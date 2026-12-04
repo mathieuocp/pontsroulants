@@ -44,7 +44,7 @@ gh api -X PUT repos/$R/pulls/$n/merge -f merge_method=merge --jq .sha
 Le corps de la PR (dans un fichier) résume les changements et se termine par les lignes d'attribution
 demandées par l'environnement. Si une PR est déjà ouverte pour la branche, la réutiliser
 (`gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number'`).
-Ne créer et fusionner la PR que si l'utilisateur a demandé de publier.
+Le propriétaire veut que chaque série de modifications soit publiée (PR et fusion).
 Si la fusion est refusée parce que les tests de la PR ne sont pas encore terminés, attendre la fin de
 l'action « Tests » puis réessayer.
 
