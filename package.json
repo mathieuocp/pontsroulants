@@ -1,0 +1,22 @@
+{
+  "name": "formation-pont-roulant",
+  "version": "0.1.1",
+  "description": "Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D (Pavillon de l'Avenir).",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=app/pont-roulant.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --outfile=app/pont-roulant.js --watch",
+    "serve": "npx --yes http-server -p 8080 -c-1 .",
+    "style:check": "node tools/sync-style.mjs --check",
+    "style:sync": "node tools/sync-style.mjs",
+    "test:interface": "node tests/interface.js",
+    "test": "npm run build && npm run test:interface",
+    "version:bump": "node tools/version.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

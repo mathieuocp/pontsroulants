@@ -1,0 +1,285 @@
+// Modèle 3D du pont roulant bipoutre (5 t) et de son chemin de roulement.
+// Axes : x = déplacement du pont (Nord = +x), z = déplacement du chariot (Est = +z), y = hauteur.
+// Chaque pièce nommée (PARTS de data.js) est enregistrée dans this.parts[id] : liste de maillages,
+// pour la mise en évidence dans la vue 3D des pièces.
+import * as THREE from 'three';
+
+export const RAIL_Y = 8.0;          // dessus des rails du chemin de roulement
+export const SPAN = 9;              // demi-portée : les rails sont à z = ±9
+export const RUNWAY = 21;           // demi-longueur du chemin de roulement : x = ±21
+export const PIVOT_Y = 9.65;        // sortie du câble sous le tambour
+export const HOOK_TO_BLOCK = 0.55;  // du fond du crochet au centre du bloc-crochet
+export const HOOK_MAX = 7.45;       // la fin de course haute arrête le crochet ici
+export const HOOK_CRASH = 8.0;      // sans fin de course : le bloc-crochet touche le tambour
+export const TROLLEY_LIM = 7.6;     // course du chariot : z = ±7,6
+export const BRIDGE_LIM = 19.2;     // course du pont : x = ±19,2
+
+const C = { yellow: 0xf2b705, steel: 0x8d949b, dark: 0x2b3036, black: 0x16181b, red: 0xc62828, blue: 0x1f5fbf, orange: 0xff7a1a, white: 0xf4f4f0, rail: 0x5b6168 };
+
+export function textTexture(lines, { w = 512, h = 256, bg = '#fbfaf7', fg = '#16181b', border = '#16181b', font = 'Barlow Condensed, Arial Narrow, sans-serif', sizes = null } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  if (border) { g.strokeStyle = border; g.lineWidth = Math.max(6, w / 60); g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, h - g.lineWidth); }
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = lines.length;
+  lines.forEach((t, i) => {
+    const s = sizes ? sizes[i] : h / (n + 0.8);
+    g.font = `700 ${s}px ${font}`;
+    g.fillText(t, w / 2, (h / (n + 1)) * (i + 1) + (n === 1 ? 0 : 0));
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+export class Crane {
+  constructor(scene) {
+    this.scene = scene;
+    this.parts = {};
+    this.root = new THREE.Group();
+    scene.add(this.root);
+    this.buildRunway();
+    this.buildBridge();
+    this.buildTrolley();
+    this.buildHook();
+    this.buildPendant();
+    this.ropes = [];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), this.mat(C.steel, 'cable', { metalness: 0.8, roughness: 0.35 }));
+      m.castShadow = true;
+      this.scene.add(m);
+      this.reg('cable', m);
+      this.ropes.push(m);
+    }
+    // point lumineux au sol, sous le crochet
+    const spot = this.spot = new THREE.Mesh(new THREE.CircleGeometry(0.32, 32), new THREE.MeshBasicMaterial({ color: 0x2a7bff, transparent: true, opacity: 0.55, depthWrite: false }));
+    spot.rotation.x = -Math.PI / 2; spot.position.y = 0.025;
+    scene.add(spot);
+    this.reg('gyrophare', spot);
+    this.state = { x: 0, z: 0, hookY: 5, swingX: 0, swingZ: 0 };
+    this.beaconOn = false;
+    this.update(this.state, 0);
+  }
+
+  mat(color, part, o = {}) {
+    return new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.55, metalness: o.metalness ?? 0.35, map: o.map || null, transparent: !!o.transparent, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1 });
+  }
+  reg(id, ...meshes) { (this.parts[id] = this.parts[id] || []).push(...meshes); }
+  box(w, h, d, color, part, parent, x = 0, y = 0, z = 0, o = {}) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(color, part, o));
+    m.position.set(x, y, z); m.castShadow = o.shadow !== false; m.receiveShadow = true;
+    parent.add(m); if (part) this.reg(part, m);
+    return m;
+  }
+  cyl(r, len, color, part, parent, x, y, z, axis = 'y', o = {}) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(o.r2 ?? r, r, len, o.seg || 20), this.mat(color, part, o));
+    if (axis === 'x') m.rotation.z = Math.PI / 2;
+    if (axis === 'z') m.rotation.x = Math.PI / 2;
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    parent.add(m); if (part) this.reg(part, m);
+    return m;
+  }
+  label(parent, tex, w, h, x, y, z, ry = 0, part = null) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, metalness: 0 }));
+    m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
+    if (part) this.reg(part, m);
+    return m;
+  }
+
+  // Chemin de roulement : poutres sur consoles de colonnes, rails, barres collectrices, arrêts
+  buildRunway() {
+    const g = this.runway = new THREE.Group();
+    this.root.add(g);
+    for (const s of [-1, 1]) {
+      this.box(2 * RUNWAY + 1.2, 0.55, 0.36, C.dark, 'chemin', g, 0, RAIL_Y - 0.43, s * SPAN);
+      this.box(2 * RUNWAY + 1.2, 0.12, 0.08, C.rail, 'chemin', g, 0, RAIL_Y - 0.08, s * SPAN, { metalness: 0.8, roughness: 0.3 });
+      // arrêts de fin de voie
+      for (const e of [-1, 1]) this.box(0.25, 0.4, 0.4, C.red, 'butoirs', g, e * (RUNWAY + 0.3), RAIL_Y + 0.1, s * SPAN);
+    }
+    // barres collectrices (côté ouest), sous tension
+    for (let k = 0; k < 3; k++) this.box(2 * RUNWAY, 0.03, 0.03, k === 0 ? 0xd9a400 : C.red, 'collecteur', g, 0, RAIL_Y - 0.85 - k * 0.09, -SPAN - 0.32, { shadow: false });
+    for (let x = -RUNWAY; x <= RUNWAY; x += 3) this.box(0.04, 0.3, 0.3, C.dark, 'collecteur', g, x, RAIL_Y - 0.9, -SPAN - 0.2, { shadow: false });
+  }
+
+  buildBridge() {
+    const b = this.bridge = new THREE.Group();
+    this.root.add(b);
+    // 2 poutres-caissons
+    for (const s of [-1, 1]) {
+      this.box(0.36, 1.0, 2 * SPAN + 0.4, C.yellow, 'poutre', b, s * 0.56, RAIL_Y + 0.8, 0);
+      this.box(0.08, 0.08, 2 * SPAN - 0.2, C.rail, 'poutre', b, s * 0.56, RAIL_Y + 1.34, 0, { metalness: 0.8 });
+    }
+    // sommiers, galets et butoirs
+    for (const s of [-1, 1]) {
+      this.box(3.2, 0.5, 0.42, C.yellow, 'sommier', b, 0, RAIL_Y + 0.38, s * SPAN);
+      this.box(3.2, 0.08, 0.5, C.dark, 'sommier', b, 0, RAIL_Y + 0.66, s * SPAN);
+      for (const e of [-1, 1]) {
+        this.cyl(0.2, 0.12, C.dark, 'galets', b, e * 1.2, RAIL_Y + 0.2, s * SPAN, 'z', { metalness: 0.7 });
+        this.cyl(0.11, 0.3, C.black, 'butoirs', b, e * 1.75, RAIL_Y + 0.38, s * SPAN, 'x', { roughness: 0.9, metalness: 0 });
+      }
+      // moteur de translation
+      this.cyl(0.13, 0.35, 0x3d6fb5, 'galets', b, 0.9, RAIL_Y + 0.4, s * (SPAN - 0.42), 'z');
+    }
+    // plaque de charge nominale (2 faces) et marques de direction
+    const plate = textTexture(['CHARGE NOMINALE', '5 t'], { w: 512, h: 300, sizes: [62, 150] });
+    for (const s of [-1, 1]) {
+      this.label(b, plate, 1.5, 0.88, s * 0.745, RAIL_Y + 0.8, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 'plaque');
+    }
+    const mk = (t) => textTexture([t], { w: 256, h: 256, bg: '#16181b', fg: '#f2b705', border: '#f2b705', sizes: [170] });
+    // face +x : vue de l'extérieur, l'est est à gauche ; face -x : l'est est à droite
+    const T = { Er: mk('E →'), El: mk('← E'), Or: mk('O →'), Ol: mk('← O') };
+    this.label(b, T.El, 0.8, 0.8, 0.745, RAIL_Y + 0.8, 6.5, Math.PI / 2, 'marques');
+    this.label(b, T.Or, 0.8, 0.8, 0.745, RAIL_Y + 0.8, -6.5, Math.PI / 2, 'marques');
+    this.label(b, T.Er, 0.8, 0.8, -0.745, RAIL_Y + 0.8, 6.5, -Math.PI / 2, 'marques');
+    this.label(b, T.Ol, 0.8, 0.8, -0.745, RAIL_Y + 0.8, -6.5, -Math.PI / 2, 'marques');
+    // N et S sur les sommiers
+    const N = mk('N'), S = mk('S');
+    for (const s of [-1, 1]) {
+      this.label(b, N, 0.42, 0.42, 1.61, RAIL_Y + 0.38, s * SPAN, Math.PI / 2, 'marques');
+      this.label(b, S, 0.42, 0.42, -1.61, RAIL_Y + 0.38, s * SPAN, -Math.PI / 2, 'marques');
+    }
+    // klaxon (sur le sommier est)
+    this.cyl(0.07, 0.2, C.red, 'klaxon', b, -0.9, RAIL_Y + 0.75, SPAN - 0.2, 'x', { r2: 0.13 });
+    // feston : chariots porte-câbles et boucles de câble plat, le long de la poutre ouest (x < 0)
+    this.festoon = [];
+    for (let i = 0; i < 7; i++) {
+      const fg = new THREE.Group();
+      this.box(0.12, 0.08, 0.14, C.dark, 'feston', fg, 0, 0, 0);
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 20, Math.PI), this.mat(C.black, 'feston', { roughness: 0.9, metalness: 0 }));
+      loop.rotation.z = Math.PI; loop.rotation.y = Math.PI / 2; loop.position.set(0, -0.02, 0.3);
+      fg.add(loop); this.reg('feston', loop);
+      fg.position.set(-0.85, RAIL_Y + 1.25, 0);
+      b.add(fg); this.festoon.push(fg);
+    }
+    this.box(0.03, 0.03, 2 * SPAN, C.dark, 'feston', b, -0.85, RAIL_Y + 1.31, 0);
+  }
+
+  buildTrolley() {
+    const t = this.trolley = new THREE.Group();
+    this.bridge.add(t);
+    const y0 = RAIL_Y + 1.38;
+    this.box(1.7, 0.16, 1.5, C.yellow, 'chariot', t, 0, y0 + 0.1, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.cyl(0.11, 0.08, C.dark, 'chariot', t, sx * 0.56, y0 + 0.04, sz * 0.55, 'x');
+    // palan : tambour, moteur, réducteur, frein
+    this.drum = this.cyl(0.25, 0.95, 0x9aa1a8, 'tambour', t, 0, y0 + 0.5, 0, 'z', { metalness: 0.75, roughness: 0.3 });
+    for (let k = -4; k <= 4; k++) this.cyl(0.255, 0.012, 0x5c6269, 'tambour', t, 0, y0 + 0.5, k * 0.1, 'z', { metalness: 0.7 });
+    this.cyl(0.21, 0.55, 0x3d6fb5, 'palan', t, 0, y0 + 0.5, 0.82, 'z');
+    this.box(0.5, 0.5, 0.25, C.dark, 'palan', t, 0, y0 + 0.45, -0.68);
+    this.cyl(0.16, 0.12, 0x6b2f2f, 'palan', t, 0, y0 + 0.5, 1.13, 'z');
+    for (const sz of [-1, 1]) this.box(0.6, 0.55, 0.06, C.yellow, 'palan', t, 0, y0 + 0.43, sz * 0.5);
+    // fin de course haute : boîtier rouge et levier à contrepoids
+    this.box(0.16, 0.16, 0.12, C.red, 'fdc', t, 0.42, y0 + 0.28, -0.3);
+    this.fdcArm = this.box(0.03, 0.03, 0.4, C.dark, 'fdc', t, 0.42, y0 + 0.17, -0.1);
+    this.box(0.08, 0.08, 0.08, C.dark, 'fdc', t, 0.42, y0 + 0.08, 0.1);
+    // gyrophare
+    this.beacon = this.cyl(0.08, 0.14, C.orange, 'gyrophare', t, -0.6, y0 + 0.28, 0.55, 'y', { emissive: 0x000000, transparent: true });
+    this.beaconLight = new THREE.PointLight(0xff8a2a, 0, 6);
+    this.beaconLight.position.set(-0.6, y0 + 0.45, 0.55);
+    t.add(this.beaconLight);
+    this.pivotY = PIVOT_Y;
+  }
+
+  buildHook() {
+    const h = this.hookBlock = new THREE.Group();
+    this.scene.add(h);
+    this.box(0.5, 0.42, 0.26, C.yellow, 'bloc', h, 0, HOOK_TO_BLOCK, 0);
+    for (const sx of [-0.12, 0.12]) this.cyl(0.17, 0.05, 0x9aa1a8, 'bloc', h, sx, HOOK_TO_BLOCK + 0.08, 0, 'x', { metalness: 0.7 });
+    this.box(0.3, 0.05, 0.14, C.dark, 'bloc', h, 0, HOOK_TO_BLOCK - 0.24, 0);
+    // crochet : tige et arc
+    this.cyl(0.035, 0.22, C.dark, 'crochet', h, 0, 0.2, 0, 'y', { metalness: 0.6 });
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 10, 24, Math.PI * 1.45), this.mat(C.dark, 'crochet', { metalness: 0.6, roughness: 0.35 }));
+    arc.position.set(0.0, 0.1, 0); arc.rotation.z = Math.PI * 0.78; arc.castShadow = true;
+    h.add(arc); this.reg('crochet', arc);
+    this.latch = this.box(0.018, 0.16, 0.05, C.yellow, 'linguet', h, 0.075, 0.13, 0);
+    this.latch.rotation.z = -0.55;
+  }
+
+  // Boîte de commande suspendue au chariot (côté est de la poutre +x)
+  buildPendant() {
+    const p = this.pendant = new THREE.Group();
+    this.trolley.add(p);
+    const top = RAIL_Y + 1.3, bot = 1.35;
+    this.pendantCable = this.cyl(0.012, top - bot, C.black, 'boite', p, 0, (top + bot) / 2, 0, 'y', { roughness: 0.9, metalness: 0 });
+    this.box(0.16, 0.42, 0.1, C.yellow, 'boite', p, 0, bot - 0.2, 0);
+    this.cyl(0.04, 0.04, C.red, 'urgence', p, 0, bot - 0.06, 0.06, 'z', { r2: 0.045 });
+    for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) this.box(0.045, 0.045, 0.02, C.black, 'boite', p, sx * 0.035, bot - 0.15 - k * 0.065, 0.055);
+    p.position.set(1.0, 0, 0.75);
+  }
+
+  // Sectionneur principal sur la colonne nord-ouest (appelé par le monde)
+  addDisconnect(parent, x, z) {
+    const g = new THREE.Group();
+    this.box(0.5, 0.7, 0.22, 0x9aa0a6, 'sectionneur', g, 0, 0, 0);
+    const lever = this.box(0.06, 0.32, 0.06, C.red, 'sectionneur', g, 0.29, 0.05, 0);
+    lever.rotation.z = 0.3;
+    this.box(0.3, 0.16, 0.01, 0xfbfaf7, 'sectionneur', g, 0, 0.18, 0.115, { map: textTexture(['SECTIONNEUR', 'PONT ROULANT'], { w: 256, h: 128, sizes: [36, 30] }) });
+    g.position.set(x, 1.5, z);
+    parent.add(g);
+  }
+
+  // État : x (pont), z (chariot), hookY (fond du crochet), swingX / swingZ (angles du câble, rad),
+  // ropeLen calculé ici. t : temps (gyrophare).
+  update(st, t) {
+    this.state = st;
+    this.bridge.position.x = st.x;
+    this.trolley.position.z = st.z;
+    const L = Math.max(0.3, PIVOT_Y - (st.hookY + HOOK_TO_BLOCK + 0.2));
+    const px = st.x + Math.sin(st.swingX) * L, pz = st.z + Math.sin(st.swingZ) * L;
+    const blockTop = PIVOT_Y - Math.cos(st.swingX) * Math.cos(st.swingZ) * L;
+    const hy = blockTop - HOOK_TO_BLOCK - 0.2;
+    this.hookPos = new THREE.Vector3(px, hy, pz);
+    this.hookBlock.position.copy(this.hookPos);
+    this.hookBlock.rotation.set(-st.swingZ, 0, st.swingX);
+    this.hookBlock.rotation.z = st.swingX; this.hookBlock.rotation.x = -st.swingZ;
+    // 4 brins de câble : du tambour aux poulies du bloc-crochet
+    const offs = [-0.15, -0.09, 0.09, 0.15];
+    this.ropes.forEach((r, i) => {
+      const a = new THREE.Vector3(st.x + offs[i], PIVOT_Y, st.z);
+      const bq = new THREE.Vector3(px + offs[i] * 0.8, blockTop + 0.02, pz);
+      const d = bq.clone().sub(a), len = d.length();
+      r.position.copy(a).addScaledVector(d, 0.5);
+      r.scale.set(1, len, 1);
+      r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    });
+    // feston : les chariots porte-câbles se répartissent entre l'extrémité ouest et le chariot
+    const z0 = -SPAN + 0.2, z1 = st.z - 0.9;
+    this.festoon.forEach((f, i) => { f.position.z = z0 + (z1 - z0) * (i / (this.festoon.length - 1)); });
+    // point lumineux : sous la charge
+    this.spot.position.x = px; this.spot.position.z = pz;
+    // gyrophare : clignote quand un mouvement est en cours
+    const on = this.beaconOn && (Math.floor(t * 3) % 2 === 0);
+    this.beacon.material.emissive.setHex(on ? 0xff6a00 : 0x000000);
+    this.beaconLight.intensity = on ? 3 : 0;
+    this.drum.rotation.y = -st.hookY * 2.2;
+  }
+
+  // Vue 3D des pièces : met en évidence une pièce (teinte lumineuse), les autres reprennent leur aspect
+  highlight(id) {
+    for (const [pid, list] of Object.entries(this.parts)) for (const m of list) {
+      const mt = m.material;
+      if (!mt || !mt.emissive) continue;
+      if (mt.userData.base === undefined) mt.userData.base = mt.emissive.getHex();
+      const on = id && (pid === id || (id === 'pont' && ['poutre', 'sommier'].includes(pid)));
+      mt.emissive.setHex(on ? 0x2a6cff : mt.userData.base);
+      mt.emissiveIntensity = on ? 0.55 : 1;
+    }
+  }
+
+  // centre approximatif d'une pièce (pour placer la caméra)
+  partCenter(id) {
+    const list = this.parts[id];
+    if (!list || !list.length) return new THREE.Vector3(0, 6, 0);
+    const box = new THREE.Box3();
+    list.forEach((m) => box.expandByObject(m));
+    return box.getCenter(new THREE.Vector3());
+  }
+  partSize(id) {
+    const list = this.parts[id];
+    if (!list || !list.length) return 6;
+    const box = new THREE.Box3();
+    list.forEach((m) => box.expandByObject(m));
+    return box.getSize(new THREE.Vector3()).length();
+  }
+}

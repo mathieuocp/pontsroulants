@@ -1,0 +1,99 @@
+/* Formation pont roulant : ajouts propres au pont.
+   Le style commun vient de style-chariot.css, copie synchronisée du simulateur de chariot élévateur.
+   Ne modifiez pas style-chariot.css : la synchro l'écrase. Placez ici les ajustements. */
+
+/* ---------------- affichage de conduite ----------------
+   Positions fixées ici (avec !important) : le HUD du chariot évolue et ses règles de placement
+   visent ses propres panneaux. Le pont garde sa disposition : état en haut à gauche, consigne au centre,
+   évaluation à droite, boîte de commande en bas à gauche, cadrans au centre, plan à droite. */
+body #hud #hud-tl { top: 12px !important; bottom: auto !important; left: 12px !important; width: 220px !important; transform: none !important; }
+body #hud #hud-tl .status, body #hud #hud-tl .plate > b:first-child { display: flex !important; }
+body #hud #hud-tl .plate > b:first-child { display: block !important; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+body #hud #hud-tr { transform: none !important; }
+body #hud #map-panel { width: 300px; transform: none !important; }
+body #hud #minimap { width: 280px; height: 131px; }
+.map-n { margin-left: auto; color: var(--muted); font-size: 11px; }
+body #hud #crane-dash { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%) !important; display: flex; gap: 18px; align-items: center; padding: 8px 16px; }
+#crane-dash small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+#crane-dash b { font-family: var(--hud-num, inherit); font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+#crane-dash .cd-g { min-width: 92px; }
+#crane-dash .cd-swing { display: flex; gap: 8px; align-items: center; }
+#crane-dash .cd-swing svg { width: 74px; height: 44px; background: #26303a; border-radius: 6px; }
+#crane-dash b.bad { color: #ff6b5e; }
+
+/* boîte de commande suspendue (cliquer ou toucher, maintenir) */
+body #hud #pendant { top: auto; bottom: 12px; left: 12px; width: 212px; padding: 8px 10px 10px; transform: none !important; }
+#hud #pendant button { font: inherit; font-weight: 800; border-radius: 6px; border: 1px solid #111; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; margin: 0; }
+#hud #pendant .pd-top { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+#hud #pendant .pd-estop { background: #d0201a; color: #fff; padding: 10px 4px; border-radius: 50px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.35); }
+#hud #pendant .pd-on { background: #2e9e5b; color: #fff; padding: 10px 4px; }
+#hud #pendant .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#hud #pendant .pd-grid button { background: #e9e9e9; color: #1a1a1a; padding: 6px 2px 4px; font-size: 18px; line-height: 1; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+#hud #pendant .pd-grid button small { display: block; font-size: 10px; font-weight: 600; color: #555; margin-top: 2px; }
+#hud #pendant button.on { background: #f5b800; color: #1a1a1a; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+#hud #pendant .pd-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+#hud #pendant .pd-bot button { background: #4a5058; color: #fff; padding: 7px 4px; font-size: 12px; }
+#hud #pendant .pd-bot button.on { background: #f5b800; color: #1a1a1a; }
+#hud #pendant .pd-bot .pd-rig { grid-column: 1 / -1; background: #5b6470; }
+#hud #pendant .pd-bot .pd-rig.ready { background: #f5b800; color: #1a1a1a; animation: pd-ready 1.2s ease-in-out infinite; }
+@keyframes pd-ready { 50% { filter: brightness(1.15); } }
+body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { display: none !important; }
+
+
+@media (max-width: 1200px) {
+  body #hud #map-panel { display: none; }
+  body #hud #crane-dash { left: auto; right: 12px; transform: none !important; gap: 10px; }
+  #crane-dash b { font-size: 20px; }
+}
+@media (max-width: 800px) {
+  body #hud #hud-tl { display: none; }
+  body #hud #crane-dash { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 10px; }
+  #crane-dash .cd-swing svg { display: none; }
+}
+
+/* ---------------- inspection avant utilisation ---------------- */
+.insp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.insp-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); }
+.insp-card p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
+.insp-btns { display: flex; gap: 6px; }
+.insp-btns button { flex: 1; font-size: 13px; padding: 6px 4px; }
+.insp-btns button.on[data-v="ok"] { background: var(--btn-good); color: #fff; }
+.insp-btns button.on[data-v="bad"] { background: var(--btn-bad); color: #fff; }
+.insp-card.truth-bad { outline: 3px solid var(--bad); }
+.insp-card.truth-ok.marked-bad { outline: 2px dashed var(--accent); }
+#insp-result { margin-top: 10px; }
+.warn-t { color: var(--accent-ink); }
+
+/* ---------------- illustrations propres au pont ---------------- */
+.th-svg .pr-trolley { animation: pr-trolley 6s ease-in-out infinite; }
+.th-svg .pr-pend { animation: pr-pend 6s ease-in-out infinite; }
+@keyframes pr-trolley { 0%, 100% { transform: translateX(-30px); } 40%, 50% { transform: translateX(30px); } }
+@keyframes pr-pend { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(9deg); } 42% { transform: rotate(0deg); } 52% { transform: rotate(-14deg); } 62% { transform: rotate(10deg); } 72% { transform: rotate(-6deg); } 84% { transform: rotate(3deg); } }
+
+/* ---------------- signaux à bras (vignette « Signaux ») ---------------- */
+.sec-slide.sig-slide { grid-template-columns: minmax(0, 58%) minmax(0, 1fr); }
+.sec-slide .sig-fig { padding: 10px; overflow: auto; }
+.sig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sig-grid .gold { text-align: left; padding: 6px; }
+.sig-grid .gold-pic { background: #fff; border-radius: 6px; }
+.sig-grid .gold-r { font-size: .9em; }
+.sig-grid .gold-pic { height: auto; aspect-ratio: auto; }
+.sig-svg { max-height: 150px; }
+.sig-grid .gold.on { outline: 3px solid var(--accent); }
+.sig-quiz .gold-pic { display: grid; place-items: center; min-height: 70px; }
+.sig-desc { margin: 10px 4px 0; font-size: .95em; line-height: 1.4; }
+.quiz-sig { max-width: 260px; margin: 6px auto 10px; background: #fff; border-radius: 8px; padding: 6px; }
+@media (max-width: 1000px) { .sec-slide.sig-slide { grid-template-columns: 1fr; } .sec-slide .sig-fig { max-width: none; } .sig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------------- calculateur d'élingage ---------------- */
+.sling-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.sling-calc label { display: block; margin-bottom: 10px; font-weight: 600; }
+.sling-calc label span { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 400; }
+.sling-calc input[type="range"] { flex: 1; }
+.sling-calc b[id$="-t"] { min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+#c-svg { width: 100%; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+.calc-key { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 5px 0; }
+.calc-key b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.sling-calc .good { color: var(--good-ink); } .sling-calc .bad { color: var(--bad-ink); }
+@media (max-width: 800px) { .sling-calc { grid-template-columns: 1fr; } }
+.th-more { margin-top: 10px; }

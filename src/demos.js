@@ -1,0 +1,241 @@
+// Démonstrations scénarisées (section Prévention). Chaque film montre la pratique à risque à vitesse
+// réelle, puis au ralenti, puis la bonne pratique. Les scènes s'inspirent de situations décrites dans
+// des rapports d'enquête de la CNESST (charge qui tombe, levée en biais, balancement, rupture d'élingue).
+// Script : { t, do(app) } au temps t (s), ou { when(app), do(app) } dès que la condition est vraie (une fois).
+const cmd = (a, c) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false }, c);
+// charge élinguée et déjà suspendue (début de scène)
+function hang(a, load, clear) {
+  const s = a.sim;
+  s.x = load.x; s.z = load.z;
+  s.hookY = load.g.position.y + load.h + load.sling + 0.01;
+  s.attach(load); s.step(0.001);
+  s.hookY = load.g.position.y + load.h + load.sling + clear; s.step(0.001);
+  a.safety.trialDone = true;
+}
+
+export const DEMOS = [
+  {
+    id: 'personne', title: 'Charge au-dessus d\'un travailleur', icon: '⚠',
+    summary: "L'opérateur déplace la charge en ligne droite au-dessus d'un travailleur.",
+    predict: "Un travailleur est à son poste, sur le trajet de la charge. Que va-t-il se passer ?",
+    focus: 'Observez le trajet de la charge et la position du travailleur.',
+    lesson: ["Ne déplacez jamais une charge au-dessus d'une personne.", 'Klaxonnez avant de déplacer le pont.', 'Contournez les postes de travail, ou attendez que la personne s\'éloigne.'],
+    cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
+    bad: {
+      dur: 14,
+      setup(a) {
+        const w = a.world;
+        this.ld = w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 900, x: -10, z: 0, label: '900 kg' });
+        this.wk = w.worker(-1.5, 0.3, { ry: Math.PI / 2 }); w.obstacle(-1.5, 1.3, 1.6, 0.9, 0.7, { label: 'établi', color: 0x6a7a8a });
+        hang(a, this.ld, 1.6);
+      },
+      script: [
+        { t: 0.6, do: (a) => cmd(a, { bridge: 1, fast: true }) },
+        { when(a) { return a.sim.load && Math.abs(a.sim.load.x - (-1.5)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
+      ],
+      caps: [[0, "Aucun klaxon. Le pont part en vitesse rapide, en ligne droite."], [5, "La charge passe au-dessus du poste de travail."], [9, "Une sangle cède : la charge tombe sur le travailleur."]],
+    },
+    good: {
+      dur: 30,
+      setup(a) { DEMOS[0].bad.setup.call(this, a); },
+      script: [
+        { t: 0.3, do: (a) => a.sim.horn() },
+        { t: 1.2, do: (a) => cmd(a, { trolley: 1 }) },
+        { t: 3.2, do: (a) => cmd(a, { trolley: 1, fast: true }) },
+        { when(a) { return a.sim.z > 3.6; }, do: (a) => cmd(a, { trolley: 1 }) },
+        { when(a) { return a.sim.z > 4.4; }, do: (a) => cmd(a, {}) },
+        { when(a) { return a.sim.z > 4.4 && !a.sim.moving && a.sim.swingDeg < 1.5; }, do: (a) => { a.sim.horn(); cmd(a, { bridge: 1 }); } },
+        { when(a) { return a.sim.x > -8.5; }, do: (a) => cmd(a, { bridge: 1, fast: true }) },
+        { when(a) { return a.sim.x > 3.5; }, do: (a) => cmd(a, { bridge: 1 }) },
+        { when(a) { return a.sim.x > 5; }, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Klaxon. Le chariot part en vitesse lente, puis rapide.'], [7, 'La charge contourne le poste de travail par l\'est.'], [18, 'Personne ne se trouve sous la charge.']],
+    },
+  },
+  {
+    id: 'balancement', title: 'Arrêt brusque et balancement', icon: '↔',
+    summary: "L'opérateur démarre en vitesse rapide et arrête la charge d'un coup, près d'une pile de caisses.",
+    predict: "Le bloc d'acier doit s'arrêter devant une pile de caisses. Que va-t-il se passer ?",
+    focus: 'Observez la vitesse du pont au départ et à l\'arrêt.',
+    lesson: ['Démarrez en vitesse lente, puis accélérez.', 'Ralentissez tôt, avant la zone de dépose.', 'Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.'],
+    cam: { pos: [-7.5, 3.2, 8], look: [-6, 1.5, 0] },
+    bad: {
+      dur: 13,
+      setup(a) {
+        const w = a.world;
+        this.ld = w.load({ kind: 'bloc', size: [1, 0.8, 1], mass: 2000, x: -13, z: 0, label: '2 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
+        w.obstacle(-3.6, 0, 1.2, 2.4, 2.4, { kind: 'pile', label: 'pile de caisses' });
+        this.wk = w.worker(-3, 3.2, { ry: -1.8 });
+        hang(a, this.ld, 0.6);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { bridge: 1, fast: true }) },
+        { when(a) { return a.sim.x > -6.6; }, do(a) { cmd(a, {}); a.sim.setEstop(true); } },
+      ],
+      caps: [[0, 'Démarrage direct en vitesse rapide.'], [5, "Arrêt d'un coup, près de la pile."], [7, 'La charge continue sur sa lancée et frappe la pile.']],
+    },
+    good: {
+      dur: 24,
+      setup(a) { DEMOS[1].bad.setup.call(this, a); },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { bridge: 1 }) },
+        { t: 3, do: (a) => cmd(a, { bridge: 1, fast: true }) },
+        { when(a) { return a.sim.x > -9.4; }, do: (a) => cmd(a, { bridge: 1 }) },
+        { when(a) { return a.sim.x > -7.4; }, do: (a) => cmd(a, {}) },
+        // petit mouvement dans le sens du balancement
+        { when(a) { return !a.sim.moving && a.sim.thx > 0.02; }, do: (a) => cmd(a, { bridge: 1 }) },
+        { when(a) { return a.sim.vx > 0.12; }, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Démarrage en vitesse lente, puis rapide.'], [8, 'Ralentissement tôt, avant la pile.'], [13, 'Un petit mouvement dans le sens de la charge arrête le balancement.']],
+    },
+  },
+  {
+    id: 'biais', title: 'Levée en biais', icon: '↗',
+    summary: "L'opérateur lève la charge sans centrer le crochet au-dessus.",
+    predict: "Le crochet n'est pas au-dessus de la caisse. L'élingueur est derrière. Que va-t-il se passer ?",
+    focus: 'Observez la position du crochet par rapport au centre de la caisse.',
+    lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
+    cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },
+    bad: {
+      dur: 12,
+      setup(a) {
+        const w = a.world;
+        this.ld = w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 1000, x: 1.2, z: 0, label: '1 000 kg', sling: 1.8 });
+        this.wk = w.worker(-2.7, 0.5, { ry: Math.PI / 2 });
+        const s = a.sim;
+        s.x = -1.2; s.z = 0; s.hookY = this.ld.hookYWhenTaut() - 0.3;
+        s.attach(this.ld);
+      },
+      script: [
+        { t: 0.8, do: (a) => cmd(a, { hoist: 1, fast: true }) },
+        { t: 4.2, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Le crochet est à 2,4 m de la caisse. Montée en vitesse rapide.'], [3, 'Au décollage, la caisse part en balancier.'], [5, "Elle frappe l'élingueur."]],
+    },
+    good: {
+      dur: 16,
+      setup(a) {
+        DEMOS[2].bad.setup.call(this, a);
+        this.wk.g.position.set(-2.7, 0, 3.4);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { bridge: 1 }) },
+        { when(a) { return a.sim.x > 1.1; }, do: (a) => cmd(a, {}) },
+        { when(a) { return a.sim.x > 1.1 && !a.sim.moving; }, do: (a) => cmd(a, { hoist: 1 }) },
+        { when(a) { return a.sim.load && a.sim.load.lifted && a.sim.load.g.position.y > 0.1; }, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.'], [6, "L'élingueur se tient loin. Levée d'essai à 10 cm."], [11, 'La caisse décolle à la verticale, sans balancement.']],
+    },
+  },
+  {
+    id: 'angle', title: "Angle des élingues trop petit", icon: '∠',
+    summary: "L'opérateur lève une poutre longue avec des élingues trop courtes, à un angle de 18°.",
+    predict: "Les élingues sont courtes : elles font un angle de 18° avec la poutre. Que va-t-il se passer ?",
+    focus: 'Observez l\'angle entre les élingues et la poutre.',
+    lesson: ["Gardez un angle d'au moins 60° entre l'élingue et l'horizontale.", 'À 30°, chaque élingue porte toute la charge.', 'Pour une charge longue, utilisez des élingues plus longues ou un palonnier.'],
+    cam: { pos: [3, 2.8, 8], look: [0, 2, 0] },
+    bad: {
+      dur: 12,
+      setup(a) {
+        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1500, x: 0, z: 0, label: '1 500 kg', sling: 0.6 });
+        a.world.worker(4.5, 3.5, { ry: -2.2 });
+        hang(a, this.ld, 0.05);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { hoist: 1 }) },
+        { t: 3, do: (a) => cmd(a, { hoist: 1, fast: true }) },
+        { when(a) { return a.sim.load && a.sim.load.g.position.y > 0.9; }, do(a) { cmd(a, {}); a.sim.breakSling(1); } },
+      ],
+      caps: [[0, 'Angle de 18° : la force dans chaque élingue est multipliée par 3,2.'], [3, "La sangle dépasse sa charge nominale."], [6, 'Elle cède : la poutre tombe.']],
+    },
+    good: {
+      dur: 12,
+      setup(a) {
+        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1500, x: 0, z: 0, label: '1 500 kg', sling: 3.1 });
+        a.world.worker(4.5, 3.5, { ry: -2.2 });
+        hang(a, this.ld, 0.05);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { hoist: 1 }) },
+        { when(a) { return a.sim.load && a.sim.load.g.position.y > 1.2; }, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Élingues plus longues : angle de 60°.'], [4, 'La force dans chaque élingue est multipliée par 1,15 seulement.'], [8, 'La poutre monte sans danger.']],
+    },
+  },
+  {
+    id: 'fdc', title: 'Fin de course défectueuse', icon: '⤒',
+    summary: "L'opérateur monte la charge sans regarder, avec une fin de course qui ne fonctionne pas.",
+    predict: "La fin de course haute ne fonctionne pas. L'opérateur monte la charge et regarde ailleurs. Que va-t-il se passer ?",
+    focus: 'Observez la distance entre le bloc-crochet et le tambour.',
+    lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si elle ne fonctionne pas, retirez le pont du service.', 'Arrêtez toujours la montée avant la fin de course.'],
+    cam: { pos: [5, 3, 7], look: [0, 4.5, 0] },
+    bad: {
+      dur: 16,
+      setup(a) {
+        this.ld = a.world.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 700, x: 0, z: 0, label: '700 kg', sling: 1.4 });
+        a.world.worker(4, 3, { ry: -2 });
+        hang(a, this.ld, 3.8);
+        a.sim.fdcWorking = false;
+      },
+      script: [{ t: 0.5, do: (a) => cmd(a, { hoist: 1, fast: true }) }],
+      caps: [[0, 'La montée continue en vitesse rapide.'], [5.5, "La fin de course ne coupe pas la montée."], [8.6, 'Le bloc-crochet frappe le tambour : le câble se rompt.']],
+    },
+    good: {
+      dur: 16,
+      setup(a) {
+        a.world.worker(4, 3, { ry: -2 });
+        const s = a.sim; s.x = 0; s.z = 0; s.hookY = 5.5;
+        a.safety.fdcAllowed = true;
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { hoist: 1 }) },
+        { when(a) { return a.sim.fdcHit; }, do: (a) => cmd(a, {}) },
+        { t: 9, do: (a) => cmd(a, { hoist: -1 }) },
+        { t: 12, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, "Au début du quart : essai de la fin de course, à vide et en vitesse lente."], [6, "La montée s'arrête seule : la fin de course fonctionne."], [10, "Pendant le travail, l'opérateur arrête toujours la montée avant."]],
+    },
+  },
+  {
+    id: 'mains', title: 'Charge guidée avec les mains', icon: '✋',
+    summary: "Un travailleur guide une poutre avec les mains, entre la charge et une colonne.",
+    predict: "Un travailleur tient la poutre avec les mains, près d'une colonne. Que va-t-il se passer ?",
+    focus: 'Observez l\'espace entre la poutre, le travailleur et la colonne.',
+    lesson: ['Ne guidez jamais une charge avec les mains.', 'Utilisez un câble guide, à distance de la charge.', 'Ne vous placez jamais entre la charge et un obstacle.'],
+    cam: { pos: [5, 3, 0.5], look: [-3, 1.3, 8] },
+    bad: {
+      dur: 12,
+      setup(a) {
+        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -3, z: 6.4, label: '1 200 kg', sling: 2.4 });
+        this.wk = a.world.worker(-3, 6.9, { ry: Math.PI });
+        this.wk.ghost = true;
+        hang(a, this.ld, 0.8);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { trolley: 1, fast: true }) },
+        { t: 3.2, do: (a) => cmd(a, {}) },
+        { when(a) { return a.sim.load && a.sim.load.z > 8.1; }, do(a) { DEMOS[5].bad.wk.fall(-1); } },
+      ],
+      tick(a) {
+        // le travailleur reste collé à la poutre, du côté de la colonne
+        const l = this.ld, w = this.wk;
+        if (!w.fallen && l) w.g.position.z = Math.min(9.0, l.z + 0.5);
+      },
+      caps: [[0, 'Le travailleur tient la poutre avec les mains.'], [3, 'Le chariot avance vers la colonne.'], [5, 'La poutre balance : le travailleur est coincé contre la colonne.']],
+    },
+    good: {
+      dur: 12,
+      setup(a) {
+        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -3, z: 5.4, label: '1 200 kg', sling: 2.4, tag: true });
+        this.wk = a.world.worker(3.2, 7.8, { ry: -2, helmet: 0xffffff });
+        this.wk.tagHolder = true; this.ld.tagHolder = this.wk;
+        hang(a, this.ld, 0.8);
+      },
+      script: [
+        { t: 0.5, do: (a) => cmd(a, { trolley: 1 }) },
+        { t: 5, do: (a) => cmd(a, {}) },
+      ],
+      caps: [[0, 'Le travailleur tient un câble guide, à 4 m de la poutre.'], [4, 'Vitesse lente : la poutre ne balance presque pas.'], [8, "Personne ne se trouve entre la charge et la colonne."]],
+    },
+  },
+];
