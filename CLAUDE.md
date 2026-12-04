@@ -42,10 +42,11 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
    captures `tests/captures/*.png` des pages touchées.
 3. Si une scène 3D d'une carte a changé : `node tools/cartes.js` (images `assets/cartes/`).
 
-## Publier
+## Publier (le propriétaire veut que chaque modification soit publiée)
 
-Commande `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests, commit, push,
-puis pull request et fusion **si l'utilisateur le demande**.
+À la fin de chaque série de modifications, utiliser la commande `/publier` (`.claude/skills/publier/SKILL.md`) :
+version (`npm run version:bump`), tests, commit, push, pull request vers `main`, fusion, puis vérification du
+déploiement GitHub Pages. Le site n'est à jour qu'après la fusion.
 
 ## Narration
 
