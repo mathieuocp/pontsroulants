@@ -240,7 +240,7 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xe9e4da, 1); r.clear();
+      r.setClearColor(0xdfe6ec, 1); r.clear();
       this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
