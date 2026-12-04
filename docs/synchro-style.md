@@ -1,45 +1,41 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `a081e2b` — 2026-12-04
+Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `d710473` — 2026-12-04
 
 Fichiers copiés tels quels :
 
 - `app/style.css` → `app/style-chariot.css`
 
-## Variables ajoutées (1)
+## Variables ajoutées (0)
 
-- `--manual-red`
+_aucun_
 
 ## Variables retirées (0)
 
 _aucun_
 
-## Sélecteurs ajoutés (24)
+## Sélecteurs ajoutés (20)
 
-- `body.theme-cahier #demo-predict`
-- `body.theme-cahier #demo-predict .dp-focus`
-- `body.theme-cahier #demo-predict .sc-head`
-- `body.theme-cahier #demo-predict .sc-head::after`
-- `body.theme-cahier #demo-predict .sc-num`
-- `body.theme-cahier #flash`
-- `body.theme-cahier #nav-toggle .sec-ico`
-- `body.theme-cahier #nav-toggle svg`
-- `body.theme-cahier #side-nav .brand-ver`
-- `body.theme-cahier #side-nav .tabs button.active .step-n`
-- `body.theme-cahier #side-nav .tabs button.active.visited::after`
-- `body.theme-cahier #side-nav .tabs button.visited::after`
-- `body.theme-cahier #xp-sheet .xs-ref .star`
-- `body.theme-cahier #xp-view .xv-views button.on`
-- `body.theme-cahier #xp-view::after`
-- `body.theme-cahier #xp-view::before`
-- `body.theme-cahier .ex-welcome`
-- `body.theme-cahier .free-go`
-- `body.theme-cahier .free-go:hover`
-- `body.theme-cahier .menu-nav > .tabs`
-- `body.theme-cahier .quiz-invite .qi-card`
-- `body.theme-cahier .tabs .nav-sep`
-- `body.theme-cahier .tabs button.active::after`
-- `body.theme-cahier.xp-catalog #xp-sheet`
+- `#inspection .ic`
+- `#inspection .ic .choice`
+- `#inspection .ic .choice button`
+- `body.mobile.demo #demo-slowmo`
+- `body.mobile.demo #demo-watch`
+- `body.replay-eq #hud #hud-bl`
+- `body.replay-watch #demo-watch .dw-speed`
+- `body.theme-cahier #xp-view .xv-hint`
+- `body.theme-cahier .sec-text .th-danger`
+- `body.theme-cahier .sec-text ul`
+- `body.theme-cahier .sec-text ul > li`
+- `body.theme-cahier .sec-text ul > li b`
+- `body.theme-cahier .sec-text ul > li strong`
+- `body.theme-cahier .sec-text ul > li::before`
+- `body.theme-cahier .sec-text ul > li:first-child`
+- `body.theme-cahier.xp-catalog #xp-view`
+- `container (max-width: 230px)`
+- `keyframes replay-look`
+- `media (max-width: 1400px)`
+- `media (orientation: portrait) and (max-width: 800px)`
 
 ## Sélecteurs retirés (0)
 
