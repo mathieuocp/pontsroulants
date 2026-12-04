@@ -30,12 +30,12 @@ body #hud #pendant { top: auto; bottom: 12px; left: 12px; width: 212px; padding:
 #hud #pendant .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 #hud #pendant .pd-grid button { background: #e9e9e9; color: #1a1a1a; padding: 6px 2px 4px; font-size: 18px; line-height: 1; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
 #hud #pendant .pd-grid button small { display: block; font-size: 10px; font-weight: 600; color: #555; margin-top: 2px; }
-#hud #pendant button.on { background: #f5b800; color: #1a1a1a; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+#hud #pendant button.on { background: #78b9d9; color: #1e516d; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
 #hud #pendant .pd-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
 #hud #pendant .pd-bot button { background: #4a5058; color: #fff; padding: 7px 4px; font-size: 12px; }
-#hud #pendant .pd-bot button.on { background: #f5b800; color: #1a1a1a; }
+#hud #pendant .pd-bot button.on { background: #78b9d9; color: #1e516d; }
 #hud #pendant .pd-bot .pd-rig { grid-column: 1 / -1; background: #5b6470; }
-#hud #pendant .pd-bot .pd-rig.ready { background: #f5b800; color: #1a1a1a; animation: pd-ready 1.2s ease-in-out infinite; }
+#hud #pendant .pd-bot .pd-rig.ready { background: #78b9d9; color: #1e516d; animation: pd-ready 1.2s ease-in-out infinite; }
 @keyframes pd-ready { 50% { filter: brightness(1.15); } }
 body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { display: none !important; }
 
@@ -97,3 +97,6 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 .sling-calc .good { color: var(--good-ink); } .sling-calc .bad { color: var(--bad-ink); }
 @media (max-width: 800px) { .sling-calc { grid-template-columns: 1fr; } }
 .th-more { margin-top: 10px; }
+
+/* libellés du menu plus longs que ceux du chariot (« Le pont roulant ») : retour à la ligne permis */
+body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: normal; line-height: 1.05; }
