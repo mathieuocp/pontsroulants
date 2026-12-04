@@ -1,0 +1,68 @@
+# Formation pont roulant — consignes pour les agents
+
+Formation interactive (Pavillon de l'Avenir) sur l'utilisation sécuritaire du pont roulant : vignettes de
+sécurité, signaux à bras, catalogue 3D des pièces, démonstrations filmées, quiz, conduite notée au simulateur.
+Site statique (ouvrir `index.html`). Elle copie la structure et le style du **simulateur de chariot élévateur**
+(`mathieuocp/simulateur-chariot-elevateur`) : en cas de doute sur une interface, faire comme le chariot.
+Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
+
+## Structure
+
+- `index.html` : toute la structure de la page (mêmes ID et classes que le chariot).
+- `app/style-chariot.css` : **copie exacte** du style du chariot. Ne jamais la modifier à la main :
+  `npm run style:sync` l'écrase. Les ajouts propres au pont vont dans `app/style.css` (chargé après).
+- `app/pont-roulant.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier
+  à la main, mais le valider).
+- `src/data.js` (textes), `src/illustrations.js` (SVG), `src/crane.js` (modèle 3D, pièces nommées),
+  `src/world.js` (atelier, charges, travailleurs), `src/sim.js` (physique), `src/rules.js` (règles notées),
+  `src/exercises.js`, `src/demos.js`, `src/explore.js` (catalogue 3D), `src/main.js` (application).
+- Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra de l'opérateur regarde vers le
+  nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus montrent le nord à droite.
+- Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
+
+## Style partagé avec le chariot
+
+Le chariot change souvent de style. À chaque session :
+
+1. `npm run style:check` (code 1 si le style du chariot a changé ; `--from <dossier>` pour une copie locale).
+2. Si le style a changé : `npm run style:sync`, puis lire `docs/synchro-style.md`.
+3. Reprendre dans `index.html` et `src/main.js` les nouvelles classes ou structures du chariot (exemples déjà
+   repris : `visited` sur les étapes vues, `#flash`, `.dp-focus` « À observer »), corriger ce qui utilise des
+   classes retirées, puis vérifier les captures de `npm test`.
+4. Le HUD de conduite (`#hud-tl`, `#pendant`, `#crane-dash`, `#map-panel`) a ses positions fixées dans
+   `app/style.css` : le chariot déplace souvent ses propres panneaux.
+
+Le flux `.github/workflows/style-chariot.yml` fait cette vérification chaque jour (publication sur `main` si les
+tests réussissent, sinon branche `style-chariot/<date>` et ticket).
+
+## Après chaque modification
+
+1. `npm run build`.
+2. `npm test` (compilation + test de l'interface ; Playwright : `npm i --no-save playwright`). Regarder les
+   captures `tests/captures/*.png` des pages touchées.
+3. Si une scène 3D d'une carte a changé : `node tools/cartes.js` (images `assets/cartes/`).
+
+## Publier
+
+Commande `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests, commit, push,
+puis pull request et fusion **si l'utilisateur le demande**.
+
+## Narration
+
+Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
+`tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()` et `narrator.say()`.
+`forVoice` ne lit pas les références entre parenthèses (RSST, CSA…).
+
+## Ton et rédaction (français du Québec)
+
+Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
+- Professionnel, bref ; s'adresse à l'apprenant (« Klaxonnez avant de déplacer le pont »).
+- Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
+- **Loi 101** : noms de touches en français (Maj, Échap, Entrée, Espace) ; manette : nom français, puis le
+  marquage entre parenthèses.
+- Références réglementaires : RSST art. 254.1 (formation), 188.1 à 188.13 (cadenassage), CSA B167.
+
+## Contraintes de l'environnement cloud
+
+- GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
+- Si un heredoc est bloqué par le vérificateur, écrire le script dans un fichier (outil Write) puis l'exécuter.

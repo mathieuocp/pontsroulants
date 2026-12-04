@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Utilisation sécuritaire du pont roulant</title>
+<meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
+<link rel="stylesheet" href="app/style-chariot.css?v=0.1.0">
+<link rel="stylesheet" href="app/style.css?v=0.1.0">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-accueil" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 16 5l12 10"/><path d="M7.5 12.5V27h17V12.5"/><path d="M13 27v-7.5h6V27"/></g>
+  </symbol>
+  <!-- 1. Sécurité : casque de sécurité -->
+  <symbol id="ic-securite" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.5 21.5C5.5 13 10 7.5 16 7.5S26.5 13 26.5 21.5"/>
+      <path d="M13.5 8.2v13.3M18.5 8.2v13.3"/>
+      <path d="M2 21.5h28a.9.9 0 0 1 .5 1.6c-1.2.8-2.8 1.4-4.5 1.4H6c-1.7 0-3.3-.6-4.5-1.4A.9.9 0 0 1 2 21.5z"/>
+    </g>
+  </symbol>
+  <!-- 2. Le pont roulant : poutre, chariot, câble et crochet -->
+  <symbol id="ic-pont" viewBox="0 0 40 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 5h36v4H2z"/><path d="M6 9l3 -4M12 9l3 -4M18 9l3 -4M24 9l3 -4M30 9l3 -4"/>
+      <path d="M15 9h8v4h-8z"/><path d="M18 13v8M20 13v8"/>
+      <path d="M16.5 21h5v3h-5z"/><path d="M19 24v2c0 1.6-2.6 2-2.6 3.6 0 1.3 2.3 1.8 3.4.4"/>
+    </g>
+  </symbol>
+  <!-- 3. Prévention : clap de cinéma -->
+  <symbol id="ic-demos" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="26" height="18" rx="1.5"/>
+      <path d="M3 11h26M3 21h26"/>
+      <path d="M7 7v4M11 7v4M15 7v4M19 7v4M23 7v4M27 7v4M7 21v4M11 21v4M15 21v4M19 21v4M23 21v4M27 21v4"/>
+      <path d="M14 13.5v5l4.5-2.5z"/>
+    </g>
+  </symbol>
+  <symbol id="ic-quiz" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="5" width="20" height="24" rx="1.5"/>
+      <path d="M12 5V3.5h8V5"/>
+      <path d="M10 12l1.6 1.6L14.5 10.5M10 19.5l1.6 1.6 2.9-3.1"/>
+      <path d="M17.5 12.5H22M17.5 20H22"/>
+    </g>
+  </symbol>
+  <!-- 4. Révision : mortier de fin de formation -->
+  <symbol id="ic-synthese" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12l14-6 14 6-14 6z"/>
+      <path d="M8 15v6.5c0 1.5 3.6 3.5 8 3.5s8-2 8-3.5V15"/>
+      <path d="M28 13v7"/>
+    </g>
+  </symbol>
+  <!-- Pratique : boîte de commande suspendue -->
+  <symbol id="ic-conduite" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 1v6"/><rect x="10" y="7" width="12" height="23" rx="2"/>
+      <circle cx="16" cy="11.5" r="2.2"/><path d="M13 17h2M17 17h2M13 21h2M17 21h2M13 25h2M17 25h2"/>
+    </g>
+  </symbol>
+</svg>
+<div id="app"></div>
+
+<!-- ===================== AFFICHAGE DE CONDUITE ===================== -->
+<div id="hud" class="hidden">
+  <div id="hud-tl" class="panel">
+    <div class="ptitle"><span>État du pont</span></div>
+    <div class="status">
+      <span id="st-power" class="ind" title="Marche (E)">Marche</span>
+      <span id="st-estop" class="ind" title="Arrêt d'urgence (Espace)">Arrêt d'urgence</span>
+      <span id="st-speed" class="ind" title="Vitesse 2 (Maj)">Vitesse 2</span>
+    </div>
+    <div class="plate" title="Plaque de charge nominale">
+      <b>Plaque de charge nominale</b>
+      <span>Pont et palan : <b>5 000 kg</b></span>
+      <span>Charge pesée : <b id="g-weight">0 kg</b></span>
+    </div>
+  </div>
+
+  <div id="hud-steps" class="panel">
+    <div class="ptitle steps-title"><span id="ex-title"></span><span id="step-count"></span></div>
+    <div id="step-text"></div>
+    <div id="step-hint"></div>
+    <div class="progress"><div id="step-bar"></div></div>
+  </div>
+
+  <div id="hud-tr" class="panel">
+    <div class="ptitle">Évaluation</div>
+    <div class="score-line"><span>Score</span><b id="score">100</b></div>
+    <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
+    <div class="btn-row">
+      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Opérateur</span></button>
+      <button class="icon-btn" data-act="mute" title="Son" id="mute-btn">🔊</button>
+      <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
+    </div>
+  </div>
+
+  <!-- Bande du bas : hauteur du crochet, balancement, position -->
+  <div id="crane-dash" class="panel">
+    <div class="cd-g"><small>Crochet</small><b id="cd-hook">0,00 m</b></div>
+    <div class="cd-g"><small>Charge / sol</small><b id="cd-clear">—</b></div>
+    <div class="cd-swing" title="Balancement : angle du câble avec la verticale. Au-delà de 6°, le balancement est excessif.">
+      <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 10 A55 55 0 0 0 110 10" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><path d="M40 52 A55 55 0 0 0 80 52" fill="none" stroke="#2ecc71" stroke-width="8"/><line id="cd-needle" x1="60" y1="2" x2="60" y2="62" stroke="#f5b800" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="2" r="4" fill="#f5b800"/></svg>
+      <div><small>Balancement</small><b id="cd-swing">0,0°</b></div>
+    </div>
+    <div class="cd-g"><small>Mouvement</small><b id="cd-move">—</b></div>
+  </div>
+
+  <!-- Boîte de commande à l'écran : cliquer ou toucher (maintenir) -->
+  <div id="pendant" class="panel" aria-label="Boîte de commande">
+    <div class="ptitle"><span>Boîte de commande</span></div>
+    <div class="pd-top">
+      <button class="pd-estop" data-pd="estop" title="Arrêt d'urgence (Espace)">ARRÊT</button>
+      <button class="pd-on" data-pd="on" title="Marche : réarmer après l'arrêt d'urgence (E)">MARCHE</button>
+    </div>
+    <div class="pd-grid">
+      <button data-pd="up" title="Monter (R)">▲<small>Monter</small></button>
+      <button data-pd="down" title="Descendre (F)">▼<small>Descendre</small></button>
+      <button data-pd="n" title="Pont vers le nord (↑ ou W)">N<small>Pont</small></button>
+      <button data-pd="s" title="Pont vers le sud (↓ ou S)">S<small>Pont</small></button>
+      <button data-pd="o" title="Chariot vers l'ouest (← ou A)">O<small>Chariot</small></button>
+      <button data-pd="e" title="Chariot vers l'est (→ ou D)">E<small>Chariot</small></button>
+    </div>
+    <div class="pd-bot">
+      <button data-pd="fast" class="pd-fast" title="Vitesse 2 (maintenir Maj)">Vitesse 2</button>
+      <button data-pd="horn" title="Klaxon (H)">📢 Klaxon</button>
+      <button data-pd="rig" class="pd-rig" title="Élinguer ou retirer les élingues (Entrée)">Élinguer</button>
+    </div>
+  </div>
+
+  <div id="map-panel" class="panel">
+    <div class="ptitle"><span>Plan de l'atelier</span><span class="map-n">N ▶</span></div>
+    <canvas id="minimap" width="640" height="300"></canvas>
+  </div>
+  <div id="warn" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <!-- Démonstrations -->
+  <div id="demo-phase" class="hidden"></div>
+  <div id="demo-predict" class="hidden" role="status">
+    <div class="sc-head"><span class="sc-num" id="sc-num">01</span><div class="sc-hd"><div class="sc-kicker"><span id="sc-of">Démonstration 1 sur 6</span> · <span class="sc-kind">⚠ Pratique à risque</span></div><div class="sc-title" id="sc-title"></div></div></div>
+    <div class="dp-q">Que va-t-il se passer ?</div>
+    <div class="dp-sub"></div>
+    <div class="dp-focus"><b>À observer</b><span id="dp-focus"></span></div>
+    <button class="primary" data-act="predict-go">Voir le film</button>
+  </div>
+  <div id="demo-slowmo" class="hidden"><div class="sm-arrows">▶▶</div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
+  <div id="demo-cap" class="hidden">
+    <div class="dc-row"><span id="dtl-kind" class="dtl-kind"></span><span id="demo-text"></span></div>
+    <div id="demo-tl" class="dtl"></div>
+    <div class="demo-btns">
+      <button data-act="demo-quit" class="dc-ico dc-quit" title="Quitter la démonstration" aria-label="Quitter la démonstration">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NAVIGATION ===================== -->
+<aside id="side-nav" class="menu-nav">
+  <div class="brand">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <div class="brand-title">Utilisation sécuritaire du pont roulant <small class="app-version brand-ver" title="Version"></small></div>
+  </div>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="app-version nav-ver" title="Version"></span>
+  <nav class="tabs" id="nav-tabs">
+    <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
+    <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
+    <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-pont"/></svg></span><span class="step-n">2</span>Le pont roulant</button>
+    <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Prévention</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">4</span>Révision</button>
+    <div class="nav-sep" aria-hidden="true">Pratique</div>
+    <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Conduite</button>
+  </nav>
+  <div class="nav-foot">
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+  </div>
+</aside>
+
+<!-- ===================== MENU ===================== -->
+<div id="menu" class="screen">
+  <div class="menu-shell">
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <main class="menu-main">
+    <section id="tab-home" class="tab active">
+      <div class="home-intro">
+        <div>
+          <h2 class="tab-title home-title">Utilisation sécuritaire du pont roulant</h2>
+          <p class="lead">Une charge suspendue est une <b>énergie en attente</b> : si elle tombe ou si elle balance, elle blesse. Cette formation présente les <b>lois et règlements</b>, la <b>charge nominale</b>, l'<b>élingage</b>, les <b>signaux</b> et les <b>pièces du pont roulant</b>. Des situations réelles reconstituées montrent les bons gestes. La formation vous prépare à utiliser un vrai pont roulant, sous la supervision de votre instructeur.</p>
+          <div class="home-actions">
+            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+          </div>
+        </div>
+        <figure class="home-fig" id="home-fig"></figure>
+      </div>
+      <h3 class="path-title">Votre parcours</h3>
+      <ol class="path" id="course-path"></ol>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique exigées par l'article 254.1 du RSST. Le contenu s'inspire du RSST, de la norme CSA B167 et des publications de la CNESST. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+    </section>
+    <section id="tab-theory" class="tab">
+      <header class="sec-head"></header>
+      <div id="theory"></div>
+    </section>
+    <section id="tab-demo" class="tab">
+      <header class="sec-head"></header>
+      <div id="demo-list" class="cards"></div>
+    </section>
+    <section id="tab-ex" class="tab">
+      <header class="sec-head"></header>
+      <div class="ex-top"><div id="ex-free"></div><div id="ex-welcome" class="ex-welcome"></div></div>
+      <h3 class="sec-title">Exercices</h3>
+      <div id="ex-list"></div>
+    </section>
+    <section id="tab-synth" class="tab">
+      <header class="sec-head"></header>
+      <div class="review-row">
+        <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+        <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+      </div>
+      <h3 class="synth-h">Les 10 règles d'or</h3>
+      <div class="gold-grid" id="gold-grid"></div>
+      <div class="synth-cols">
+        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul></div>
+        <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
+      </div>
+    </section>
+    <section id="tab-help" class="tab">
+      <h2 class="tab-title">Outils de l'animateur</h2>
+      <div class="tools-top">
+        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les étapes sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque étape s'ouvre quand la précédente est terminée.</label>
+          <button data-act="reset-progress">Effacer la progression</button>
+        </fieldset>
+        <fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
+          <label class="chk"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations</label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+      </div>
+      <details class="fold" open><summary>Guide de séance</summary>
+        <table class="rules-table guide-table">
+          <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras debout. Quand toutes les vignettes sont vues, le quiz de sécurité s'affiche.</td></tr>
+          <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire la question « Que va-t-il se passer ? ». Après le film, demander : « quel geste assure la sécurité ? ».</td></tr>
+          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Ensuite, présenter les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
+        </table>
+      </details>
+      <details class="fold"><summary>Calculateur d'élingage</summary><div id="calc-slot-tools"></div></details>
+      <div class="help-grid">
+        <div>
+          <details class="fold keys-fold"><summary>Commandes au clavier</summary>
+          <table class="keys">
+            <tr><td><kbd>↑</kbd> ou <kbd>W</kbd> · <kbd>↓</kbd> ou <kbd>S</kbd></td><td>Pont vers le nord · vers le sud</td></tr>
+            <tr><td><kbd>→</kbd> ou <kbd>D</kbd> · <kbd>←</kbd> ou <kbd>A</kbd></td><td>Chariot vers l'est · vers l'ouest</td></tr>
+            <tr><td><kbd>R</kbd> · <kbd>F</kbd></td><td>Monter · Descendre le crochet</td></tr>
+            <tr><td><kbd>Maj</kbd> (maintenir)</td><td>Vitesse 2 (rapide). Sans Maj : vitesse 1 (lente)</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
+            <tr><td><kbd>Entrée</kbd></td><td>Faire élinguer la charge, ou retirer les élingues</td></tr>
+            <tr><td><kbd>Espace</kbd> · <kbd>E</kbd></td><td>Arrêt d'urgence · Marche (réarmer)</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Caméra : opérateur, vue d'ensemble ou dessus</td></tr>
+            <tr><td><kbd>Échap</kbd></td><td>Pause</td></tr>
+            <tr><td>Souris (glisser)</td><td>Tourner la vue d'ensemble · molette = zoom</td></tr>
+          </table></details>
+        </div>
+        <div>
+          <details class="fold keys-fold"><summary>Manette</summary>
+          <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
+          <table class="keys">
+            <tr><td>Manche gauche ↕ · ↔</td><td>Pont (nord, sud) · Chariot (est, ouest)</td></tr>
+            <tr><td>Manche droit ↕</td><td>Monter · Descendre</td></tr>
+            <tr><td>Gâchette droite (RT · R2)</td><td>Vitesse 2</td></tr>
+            <tr><td>Bouton A (croix) · bouton B (rond)</td><td>Klaxon · Arrêt d'urgence</td></tr>
+            <tr><td>Bouton X (carré) · bouton Y (triangle)</td><td>Élinguer · Caméra</td></tr>
+            <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Marche · Pause</td></tr>
+          </table></details>
+          <h3>Réglages</h3>
+          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+          <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
+          <label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+          <label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+          <label class="chk">Seuil de réussite des exercices <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== FENÊTRES ===================== -->
+<div id="inspection" class="screen hidden">
+  <div class="modal wide insp-modal">
+    <h2>🔍 Inspection avant utilisation</h2>
+    <p class="meta">Pour chaque point, lisez le constat. Choisissez <b>Conforme</b> ou <b>Défectueux</b>. Un pont défectueux ne doit pas être utilisé.</p>
+    <div id="insp-list"></div>
+    <div id="insp-result" class="hidden"></div>
+    <div class="modal-actions">
+      <button id="insp-cancel">Retour</button>
+      <button id="insp-submit" class="primary">Valider l'inspection ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="brief" class="screen hidden">
+  <div class="modal">
+    <h2 id="brief-title"></h2>
+    <p class="meta" id="brief-meta"></p>
+    <p id="brief-text"></p>
+    <h4>Objectifs</h4>
+    <ul id="brief-goals"></ul>
+    <div class="modal-actions">
+      <button id="brief-back">Menu</button>
+      <button id="brief-go" class="primary">Commencer ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="modal small">
+    <h2>⏸ Pause <span class="version app-version"></span></h2>
+    <div class="stack">
+      <button data-act="resume" class="primary">Reprendre</button>
+      <button data-act="restart">Recommencer l'exercice</button>
+      <button data-act="finish">Voir le bilan</button>
+      <button data-act="menu">Menu principal</button>
+    </div>
+  </div>
+</div>
+
+<div id="report" class="screen hidden">
+  <div class="modal wide">
+    <div id="report-body"></div>
+    <div class="modal-actions">
+      <button data-act="restart">Recommencer</button>
+      <button data-act="menu" class="primary">Menu principal</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="screen hidden">
+  <div class="modal quiz-big">
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<div id="demo-end" class="screen hidden">
+  <div class="modal">
+    <div id="demo-end-body"></div>
+    <div class="modal-actions">
+      <button data-act="demo-replay">↻ Revoir</button>
+      <button data-act="demo-menu">Retour aux démonstrations</button>
+      <button data-act="demo-next" id="demo-next-btn" class="primary">Démonstration suivante ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LE PONT ROULANT (3D) ===================== -->
+<div id="explore" class="hidden">
+  <div id="xp-right">
+    <div id="xp-card" class="panel"><div id="xq-body"></div></div>
+    <div id="xp-side" class="panel">
+      <div class="xp-head">
+        <h3>Les pièces du pont roulant</h3>
+        <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
+      </div>
+      <div id="xp-list"></div>
+      <div class="xp-nav">
+        <button data-act="xp-prev" aria-label="Pièce précédente">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
+      </div>
+      <div class="xp-quizzes">
+        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">Quiz : nommer la pièce</button>
+      </div>
+    </div>
+  </div>
+  <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
+  <div id="xp-view" class="xp-cat-only">
+    <div class="xv-views" role="group" aria-label="Angle de vue">
+      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Face</button><button data-view="dessous">Dessous</button>
+    </div>
+    <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
+  </div>
+  <section id="xp-foot" class="xp-cat-only"></section>
+  <div id="xp-label"></div>
+  <div id="xp-help">Cliquer sur une pièce · glisser = tourner · molette = zoom · ← → = précédente · suivante · <span class="app-version"></span></div>
+</div>
+
+<div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
+  <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="nc-label">Narration</span>
+  <button id="nc-toggle" type="button" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+  <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+</div>
+
+<div id="loading">Chargement de la formation…</div>
+<!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
+<script src="assets/voix/index.js"></script>
+<script src="app/pont-roulant.js?v=0.1.0"></script>
+</body>
+</html>

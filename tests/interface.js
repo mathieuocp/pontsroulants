@@ -1,0 +1,89 @@
+// Test de l'interface (Playwright) : la formation démarre sans erreur, chaque section s'affiche,
+// chaque exercice et chaque démonstration démarrent, et les panneaux de conduite ne se chevauchent pas.
+// Usage : npm test   (Playwright requis : npm i --no-save playwright)
+// Les captures d'écran vont dans tests/captures/ (ignoré par git).
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const URL = 'file://' + path.join(ROOT, 'index.html');
+const OUT = path.join(__dirname, 'captures');
+const SIZES = [[1920, 1080], [1366, 768], [1024, 768]];
+fs.mkdirSync(OUT, { recursive: true });
+
+let fails = 0;
+const fail = (m) => { fails++; console.error('✖ ' + m); };
+const ok = (m) => console.log('✔ ' + m);
+
+// rectangles visibles des éléments donnés ; signale chaque paire qui se chevauche
+async function overlaps(p, sels) {
+  return p.evaluate((sels) => {
+    const r = sels.map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none')
+      .map(([s, e]) => [s, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0 && b.height > 0);
+    const out = [];
+    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+      const [a, A] = r[i], [b, B] = r[j];
+      const w = Math.min(A.right, B.right) - Math.max(A.left, B.left), h = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
+      if (w > 2 && h > 2) out.push(`${a} / ${b}`);
+    }
+    return out;
+  }, sels);
+}
+
+(async () => {
+  const b = await chromium.launch();
+  for (const [W, H] of SIZES) {
+    const p = await b.newPage({ viewport: { width: W, height: H } });
+    const errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND.*voix/.test(m.text())) errs.push(m.text()); });
+    await p.goto(URL);
+    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 15000 });
+    const tag = `${W}×${H}`;
+    for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
+      await p.evaluate((t) => app.selectTab(t), t);
+      await p.waitForTimeout(250);
+      await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
+    }
+    ok(`${tag} : sections affichées`);
+    // exercices : chaque exercice démarre ; le HUD ne se chevauche pas
+    const nEx = await p.evaluate(() => app.EXERCISES.length);
+    for (let i = 0; i < nEx; i++) {
+      await p.evaluate((i) => { app.ex = app.EXERCISES[i]; app.pendingFaults = []; app.startPlay(); }, i);
+      await p.waitForTimeout(300);
+      if (i === 1) await p.screenshot({ path: path.join(OUT, `${tag}-conduite.png`) });
+      const ov = await overlaps(p, ['#hud-tl', '#hud-steps', '#hud-tr', '#pendant', '#crane-dash', '#map-panel']);
+      if (ov.length) fail(`${tag} exercice ${i} : panneaux superposés : ${ov.join(', ')}`);
+      const mode = await p.evaluate(() => app.mode);
+      if (mode !== 'play') fail(`${tag} exercice ${i} : mode ${mode}`);
+    }
+    // conduite : la flèche ↑ déplace le pont vers le nord, → le chariot vers l'est (+z)
+    await p.evaluate(() => { app.ex = app.EXERCISES[0]; app.pendingFaults = []; app.startPlay(); });
+    const a = await p.evaluate(() => ({ x: app.sim.x, z: app.sim.z }));
+    await p.keyboard.down('ArrowUp'); await p.keyboard.down('ArrowRight'); await p.waitForTimeout(1200);
+    await p.keyboard.up('ArrowUp'); await p.keyboard.up('ArrowRight');
+    const c = await p.evaluate(() => ({ x: app.sim.x, z: app.sim.z }));
+    if (!(c.x > a.x + 0.01 && c.z > a.z + 0.01)) fail(`${tag} : commandes : départ ${JSON.stringify(a)}, arrivée ${JSON.stringify(c)}`); else ok(`${tag} : commandes du pont et du chariot`);
+    await p.evaluate(() => app.backToMenu('ex'));
+    // démonstrations : chaque démonstration se lit jusqu'à la fin de sa première phase
+    const nD = await p.evaluate(() => app.DEMOS.length);
+    for (let i = 0; i < nD; i++) {
+      const r = await p.evaluate((i) => {
+        app.narrator.setEnabled(false);
+        app.startDemo(app.DEMOS[i]); app.endPrediction();
+        app.seekGlobal(app.demoDur(0) - 0.1);
+        const st = { run: app.runIdx, mode: app.mode };
+        app.quitDemo(true);
+        return st;
+      }, i);
+      if (r.mode !== 'demo') fail(`${tag} démonstration ${i} : mode ${r.mode}`);
+    }
+    ok(`${tag} : ${nEx} exercices et ${nD} démonstrations`);
+    if (errs.length) fail(`${tag} : erreurs de la page :\n  ${errs.join('\n  ')}`);
+    await p.close();
+  }
+  await b.close();
+  if (fails) { console.error(`${fails} problème(s).`); process.exit(1); }
+  console.log('Interface conforme.');
+})();

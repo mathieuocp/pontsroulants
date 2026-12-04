@@ -1,0 +1,151 @@
+// Exercices notés (section Conduite). Chaque exercice : setup(app) place les objets, steps : étapes
+// dans l'ordre, chacune avec check(app) (vraie quand l'étape est réussie) et target (destination au plan).
+const near = (a, b, r) => Math.hypot(a.x - b.x, a.z - b.z) < r;
+const stopped = (s) => !s.moving;
+const inZone = (l, zn, tol = 0.35) => Math.abs(l.x - zn.x) < zn.w / 2 - tol + 0.3 && Math.abs(l.z - zn.z) < zn.d / 2 - tol + 0.3;
+
+export const EXERCISES = [
+  {
+    id: 'prise', level: 'Débutant', title: 'Prise en main', img: 0,
+    text: "Le crochet est vide. Déplacez le pont et le chariot jusqu'aux 3 cibles bleues, en vitesse lente. Arrêtez le crochet au-dessus de chaque cible. Klaxonnez avant de déplacer le pont : un travailleur est dans la travée.",
+    goals: ['Relier chaque bouton au bon sens (N, S, E, O)', 'Démarrer et arrêter doucement', 'Klaxonner avant de déplacer le pont', 'Faire l\'essai de la fin de course haute, à vide et lentement'],
+    pose: { x: -12, z: 0, hookY: 4 },
+    setup(app) {
+      const w = app.world;
+      this.t = [w.target(-4, 4, 1), w.target(6, -5, 2), w.target(14, 3, 3)];
+      w.worker(2, 8.3, { ry: Math.PI });
+      w.obstacle(0, -2, 2.4, 1.4, 1.6, { label: 'machine' });
+    },
+    steps: [
+      { text: "Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique.", hint: 'Monter (R) sans Maj. La montée s\'arrête seule.', fdc: true, check: (a) => a.sim.fdcHit && !a.sim.cmd.fast, target: null },
+      { text: 'Descendez le crochet à environ 3 m.', check: (a) => a.sim.hookY < 3.5 && a.sim.hookY > 2, target: null },
+      { text: 'Klaxonnez, puis amenez le crochet au-dessus de la cible 1. Arrêtez.', check(a) { return near(a.sim.hookPos, a.ex.t[0], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[0] },
+      { text: 'Amenez le crochet au-dessus de la cible 2. Contournez la machine. Arrêtez.', check(a) { return near(a.sim.hookPos, a.ex.t[1], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[1] },
+      { text: 'Amenez le crochet au-dessus de la cible 3. Arrêtez sans balancement.', check(a) { return near(a.sim.hookPos, a.ex.t[2], 0.6) && stopped(a.sim) && a.sim.swingDeg < 2; }, target: (a) => a.ex.t[2] },
+    ],
+  },
+  {
+    id: 'caisse', level: 'Débutant', title: "Levage d'une caisse", img: 1,
+    text: "Une caisse de 800 kg est élinguée avec 4 sangles. Centrez le crochet au-dessus de la caisse, faites une levée d'essai à 10 cm, puis déposez la caisse sur les cales de la zone verte. Passez par-dessus le muret de caisses.",
+    goals: ['Centrer le crochet avant de lever', "Faire la levée d'essai à 10 cm", 'Transporter la charge entre 30 cm et 2 m du sol', 'Déposer doucement sur les cales'],
+    pose: { x: -10, z: -3, hookY: 5 },
+    setup(app) {
+      const w = app.world;
+      this.load = w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 800, x: -6, z: 2, label: '800 kg' });
+      this.zone = w.zone(8, -2, 2.4, 2.4);
+      w.obstacle(1, 0, 1.2, 1.2, 7, { kind: 'pile', label: 'pile de caisses' });
+      w.worker(-2, 8.3, { ry: Math.PI });
+    },
+    steps: [
+      { text: 'Amenez le crochet au-dessus de la caisse. Descendez-le pour faire élinguer la charge.', hint: 'Quand le crochet est assez bas, appuyez sur Entrée (Élinguer).', check: (a) => a.sim.load === a.ex.load, target: (a) => a.ex.load },
+      { text: "Montez lentement. Arrêtez la caisse à environ 10 cm du sol : c'est la levée d'essai.", check: (a) => a.safety.trialDone, target: null },
+      { text: 'Montez la caisse au-dessus du muret, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
+      { text: 'Déposez la caisse sur les cales, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
+      { text: 'Faites retirer les élingues (Entrée), puis montez le crochet au-dessus de la hauteur des têtes.', check: (a) => !a.sim.load && a.sim.hookY > 2.5, target: null },
+    ],
+  },
+  {
+    id: 'balance', level: 'Intermédiaire', title: 'Contrôle du balancement', img: 2,
+    text: "Un bloc d'acier de 2 000 kg doit traverser un couloir étroit entre 2 machines. Le balancement doit rester sous 4°. Démarrez en vitesse lente, accélérez, puis ralentissez tôt. Pour arrêter un balancement, faites un petit mouvement dans le sens de la charge.",
+    goals: ['Démarrer et arrêter sans à-coup', 'Garder le balancement sous 4°', 'Ne toucher aucune machine', 'Déposer dans la zone verte'],
+    pose: { x: -14, z: 0, hookY: 4.5 },
+    setup(app) {
+      const w = app.world;
+      this.load = w.load({ kind: 'bloc', size: [1, 0.8, 1], mass: 2000, x: -14, z: 0, label: '2 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
+      w.obstacle(-2, -2.6, 8, 2.2, 2, { label: 'machine', color: 0x4d6a86 });
+      w.obstacle(-2, 2.6, 8, 2.2, 2, { label: 'machine', color: 0x4d6a86 });
+      this.zone = w.zone(12, 0, 2.2, 2.2);
+      this.maxSwing = 0;
+    },
+    steps: [
+      { text: 'Faites élinguer le bloc (Entrée), puis faites la levée d\'essai à 10 cm.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: 'Montez le bloc à environ 1 m du sol. Traversez le couloir entre les machines, sans les toucher.', check: (a) => a.ex.load.lifted && a.ex.load.x > 4, target: (a) => ({ x: 4, z: 0 }) },
+      { text: 'Arrêtez le bloc au-dessus de la zone verte, sans balancement. Déposez-le.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
+    ],
+    tick(app) { this.maxSwing = Math.max(this.maxSwing, app.sim.swingDeg); },
+  },
+  {
+    id: 'personnes', level: 'Intermédiaire', title: 'Zone de travail occupée', img: 3,
+    text: "Un rouleau d'acier de 2 500 kg doit traverser l'atelier. Deux travailleurs sont à leur poste, sur le trajet direct. Klaxonnez et contournez les postes : ne passez jamais la charge au-dessus d'une personne.",
+    goals: ['Klaxonner avant de déplacer le pont', "Contourner les postes de travail", 'Vitesse lente près des personnes', 'Déposer dans la zone verte'],
+    pose: { x: -15, z: -4, hookY: 4.5 },
+    setup(app) {
+      const w = app.world;
+      this.load = w.load({ kind: 'rouleau', size: [1.2, 1.2, 1.0], mass: 2500, x: -15, z: -4, label: '2 500 kg', sling: 1.3, slingColor: 0x6b6f75 });
+      w.worker(-4, -4, { ry: 0.4 }); w.worker(5, -3.5, { ry: -0.6 });
+      w.obstacle(-4, -5.4, 1.8, 0.9, 0.8, { label: 'établi', color: 0x6a7a8a });
+      w.obstacle(5, -5, 1.8, 0.9, 0.8, { label: 'établi', color: 0x6a7a8a });
+      w.barrier([[-6, -2.5], [-2, -2.5]]); w.barrier([[3, -2], [7, -2]]);
+      this.zone = w.zone(15, -4, 2.4, 2.4);
+    },
+    steps: [
+      { text: "Faites élinguer le rouleau (Entrée), puis faites la levée d'essai.", check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: 'Klaxonnez. Transportez le rouleau par le côté est, loin des postes de travail.', check: (a) => a.ex.load.lifted && a.ex.load.x > 9, target: () => ({ x: 9, z: 3 }) },
+      { text: 'Déposez le rouleau dans la zone verte, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
+    ],
+  },
+  {
+    id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4,
+    text: "Une poutre de 6 m (1 200 kg) est élinguée avec 2 sangles. Un élingueur la contrôle avec un câble guide, à distance. Déplacez la poutre lentement entre les colonnes et les piles, sans la faire tourner contre un obstacle.",
+    goals: ['Mouvements lents et progressifs', 'Garder la poutre loin des colonnes', "Ne jamais passer au-dessus de l'élingueur", 'Déposer sur les cales'],
+    pose: { x: -12, z: -5, hookY: 5 },
+    setup(app) {
+      const w = app.world;
+      this.load = w.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -12, z: -5, label: '1 200 kg', sling: 2.4, tag: true });
+      const holder = w.worker(-12, -8.2, { ry: 0, helmet: 0xffffff });
+      holder.tagHolder = true; this.load.tagHolder = holder; this.holder = holder;
+      w.obstacle(-2, -6, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
+      w.obstacle(-2, 4, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
+      this.zone = w.zone(10, -1, 6.6, 1.6);
+    },
+    steps: [
+      { text: "Faites élinguer la poutre (Entrée). Faites la levée d'essai.", check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: 'Montez la poutre au-dessus des piles, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 2), target: (a) => a.ex.zone },
+      { text: 'Déposez la poutre sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone, 0.6), target: (a) => a.ex.zone },
+    ],
+    // l'élingueur suit la poutre à 3 m de distance, du côté ouest
+    tick(app) {
+      const l = this.load, h = this.holder;
+      if (l.attached && !h.fallen) {
+        const tx = l.x + 3.4, tz = Math.max(-8.4, l.z - 3.2);
+        if (Math.hypot(tx - h.x, tz - h.z) > 0.4) h.walkTo(tx, tz, 1.2);
+      }
+    },
+  },
+  {
+    id: 'capacite', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
+    text: "Trois charges attendent. La plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et additionnez le poids du palonnier, s'il y en a un. Déposez dans la zone verte la seule charge admissible. Une charge trop lourde est une faute grave.",
+    goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge admissible', 'La déposer dans la zone verte'],
+    pose: { x: -8, z: 0, hookY: 5 },
+    setup(app) {
+      const w = app.world;
+      w.load({ kind: 'lourde', size: [1.4, 1.1, 1.4], mass: 6000, x: -12, z: -4, label: '6 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
+      w.load({ kind: 'moule', size: [1.6, 0.9, 1.2], mass: 4800, accessory: 400, x: -12, z: 0.5, label: '4 800 kg + palonnier 400 kg', sling: 1.4, slingColor: 0x6b6f75 });
+      this.load = w.load({ kind: 'moule', size: [1.3, 0.9, 1.1], mass: 3200, accessory: 50, x: -12, z: 5, label: '3 200 kg + manilles 50 kg', sling: 1.4, slingColor: 0x6b6f75 });
+      this.zone = w.zone(10, 2, 2.4, 2.4);
+    },
+    steps: [
+      { text: 'Choisissez la charge admissible. Faites-la élinguer (Entrée).', check: (a) => !!a.sim.load, target: null },
+      { text: "Faites la levée d'essai, puis transportez la charge vers la zone verte.", check: (a) => a.sim.load === a.ex.load && a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
+      { text: 'Déposez la charge sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
+    ],
+  },
+  {
+    id: 'libre', level: 'Libre', title: 'Conduite libre', img: 6, free: true,
+    text: "Déplacez librement les charges de l'atelier. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.",
+    goals: ['Appliquer toutes les règles', "Inspection, levée d'essai, trajet, dépose"],
+    pose: { x: 0, z: 0, hookY: 5 },
+    setup(app) {
+      const w = app.world;
+      w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 800, x: -10, z: 4, label: '800 kg' });
+      w.load({ kind: 'rouleau', size: [1.2, 1.2, 1.0], mass: 2500, x: -12, z: -4, label: '2 500 kg', sling: 1.3, slingColor: 0x6b6f75 });
+      w.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: 8, z: -5, label: '1 200 kg', sling: 2.4 });
+      w.load({ kind: 'lourde', size: [1.4, 1.1, 1.4], mass: 6000, x: 14, z: 5, label: '6 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
+      w.obstacle(0, 0, 2.4, 1.4, 2, { label: 'machine' });
+      w.obstacle(-4, -6, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
+      w.zone(6, 4, 2.4, 2.4); w.zone(-16, 0, 2.4, 2.4);
+      w.worker(4, -3, { ry: 1 }); w.worker(-6, 8.3, { ry: Math.PI });
+    },
+    steps: [{ text: 'Conduite libre : toutes les règles sont surveillées. Échap = bilan.', check: () => false, target: null }],
+  },
+];

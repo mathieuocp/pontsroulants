@@ -1,0 +1,25 @@
+{
+  "repo": "mathieuocp/simulateur-chariot-elevateur",
+  "branch": "main",
+  "commit": "a081e2bac8e2d02f786f8b443639945b8d90fdca",
+  "checkedAt": "2026-12-04T06:52:28.612Z",
+  "files": [
+    {
+      "src": "app/style.css",
+      "dest": "app/style-chariot.css",
+      "sha256": "26693640f3d6b817ebcab8a8da7315a6ee301512f00ee8259b6d8881eb6a3229"
+    },
+    {
+      "src": "assets/logo-pavillon-avenir.png",
+      "dest": "assets/logo-pavillon-avenir.png"
+    },
+    {
+      "src": "assets/logo-pavillon-avenir-fonce.png",
+      "dest": "assets/logo-pavillon-avenir-fonce.png"
+    },
+    {
+      "src": "assets/logo-css-kamouraska-riviere-du-loup.png",
+      "dest": "assets/logo-css-kamouraska-riviere-du-loup.png"
+    }
+  ]
+}
