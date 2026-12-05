@@ -525,10 +525,9 @@ class App {
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 
-  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux », et quiz des signaux
+  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux » (leur quiz est dans le quiz de l'étape)
   signalsHTML() {
-    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}
-      <button class="gold sig sig-quiz" data-act="quiz-signals" data-from="theory"><span class="gold-pic"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="gold-r">Quiz des signaux</span></button></div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
+    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}</div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
   }
   bindSignals() {
     $$('#sec-slide [data-sig]').forEach((b) => b.addEventListener('click', () => {
@@ -546,8 +545,9 @@ class App {
     box.innerHTML = `<div class="sc-in">
         <label>Poids de la charge et des accessoires <span><input type="range" id="c-m" min="200" max="5000" step="100" value="2000"> <b id="c-m-t"></b></span></label>
         <label>Angle des élingues avec l'horizontale <span><input type="range" id="c-a" min="20" max="90" step="5" value="60"> <b id="c-a-t"></b></span></label>
-        <label>Charge nominale de chaque élingue (à 90°) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
+        <label>Charge nominale de chaque élingue (levage vertical) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
         <p class="note">Calcul pour 2 brins porteurs. Pour 3 ou 4 brins, comptez seulement 2 brins : la charge n'est jamais répartie de façon égale.</p>
+        <p class="note">Valeur pour un <b>levage vertical</b>. En nœud coulant, la charge nominale de l'élingue est plus basse : lisez l'étiquette.</p>
       </div><div class="sc-out"><svg id="c-svg" viewBox="0 0 240 150"></svg><div id="c-res"></div></div>`;
     const upd = () => {
       const m = +$('#c-m').value, a = +$('#c-a').value, wll = +$('#c-wll').value;
@@ -834,9 +834,11 @@ class App {
   startQuiz(kind, from) {
     this.quizFrom = from; this.quizKind = kind;
     let base;
-    const demoQ = () => DEMOS.map((d) => ({ q: `« ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary)], c: 0, e: d.lesson[0] }));
+    // prévention : « Quel geste prévient… ? » (src/demos.js, champ quiz ; la bonne réponse est la première)
+    const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0 }));
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
-    if (kind === 'rules') base = QUIZ.filter((q) => q.s === 'theory');
+    // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
+    if (kind === 'rules') base = [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 8), ...shuffle(sigQ()).slice(0, 2)];
     else if (kind === 'demos') base = demoQ();
     else if (kind === 'signals') base = sigQ();
     else if (kind === 'placement') base = [...shuffle(QUIZ).slice(0, 10), ...shuffle(demoQ()).slice(0, 3), ...shuffle(sigQ()).slice(0, 2)];
