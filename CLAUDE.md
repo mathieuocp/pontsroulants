@@ -17,7 +17,12 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `src/world.js` (atelier, charges, travailleurs), `src/sim.js` (physique), `src/rules.js` (règles notées),
   `src/exercises.js`, `src/demos.js`, `src/explore.js` (catalogue 3D), `src/main.js` (application).
 - Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra de l'opérateur regarde vers le
-  nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus montrent le nord à droite.
+  nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus ont la même orientation : **nord en haut,
+  est à droite**. Vue 3D des pièces : Face = du sud (comme l'opérateur), Côté = de l'est, Isométrique = du sud-est.
+  Tout texte 3D (lettres au sol, étiquettes) doit se lire depuis le sud. Après un changement de caméra, de modèle
+  ou de commande : `npm run test:orientation` (rapport et captures dans `tests/captures/orientation/`).
+- Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
+  sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
 
 ## Style partagé avec le chariot
@@ -38,7 +43,8 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
 ## Après chaque modification
 
 1. `npm run build`.
-2. `npm test` (compilation + test de l'interface ; Playwright : `npm i --no-save playwright`). Regarder les
+2. `npm test` (compilation + test de l'interface + audit mobile iPhone/iPad ; Playwright : `npm i --no-save playwright`
+   ou `NODE_PATH=$(npm root -g)`). Regarder les
    captures `tests/captures/*.png` des pages touchées.
 3. Si une scène 3D d'une carte a changé : `node tools/cartes.js` (images `assets/cartes/`).
 

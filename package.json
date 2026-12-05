@@ -1,6 +1,6 @@
 {
   "name": "formation-pont-roulant",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D (Pavillon de l'Avenir).",
   "private": true,
   "scripts": {
@@ -10,7 +10,9 @@
     "style:check": "node tools/sync-style.mjs --check",
     "style:sync": "node tools/sync-style.mjs",
     "test:interface": "node tests/interface.js",
-    "test": "npm run build && npm run test:interface",
+    "test:mobile": "node tests/audit-mobile.js",
+    "test:orientation": "node tests/orientation.js",
+    "test": "npm run build && npm run test:interface && npm run test:mobile",
     "version:bump": "node tools/version.js"
   },
   "dependencies": {

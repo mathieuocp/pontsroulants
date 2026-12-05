@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.1.5">
-<link rel="stylesheet" href="app/style.css?v=0.1.5">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.2.0">
+<link rel="stylesheet" href="app/style.css?v=0.2.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -123,12 +123,16 @@
       <button class="pd-on" data-pd="on" title="Marche : réarmer après l'arrêt d'urgence (E)">MARCHE</button>
     </div>
     <div class="pd-grid">
-      <button data-pd="up" title="Monter (R)">▲<small>Monter</small></button>
-      <button data-pd="down" title="Descendre (F)">▼<small>Descendre</small></button>
-      <button data-pd="n" title="Pont vers le nord (↑ ou W)">N<small>Pont</small></button>
-      <button data-pd="s" title="Pont vers le sud (↓ ou S)">S<small>Pont</small></button>
-      <button data-pd="o" title="Chariot vers l'ouest (← ou A)">O<small>Chariot</small></button>
-      <button data-pd="e" title="Chariot vers l'est (→ ou D)">E<small>Chariot</small></button>
+      <button data-pd="up" class="pd-up" title="Monter (R)">▲<small>Monter</small></button>
+      <button data-pd="down" class="pd-down" title="Descendre (F)">▼<small>Descendre</small></button>
+    </div>
+    <!-- croix : même sens qu'à l'écran (l'opérateur regarde vers le nord : N en haut, E à droite) -->
+    <div class="pd-cross">
+      <button data-pd="n" class="pd-n" title="Pont vers le nord, devant vous (↑ ou W)">N<small>Pont</small></button>
+      <button data-pd="o" class="pd-o" title="Chariot vers l'ouest, à gauche (← ou A)">O<small>Chariot</small></button>
+      <span class="pd-rose" aria-hidden="true">✛</span>
+      <button data-pd="e" class="pd-e" title="Chariot vers l'est, à droite (→ ou D)">E<small>Chariot</small></button>
+      <button data-pd="s" class="pd-s" title="Pont vers le sud, derrière vous (↓ ou S)">S<small>Pont</small></button>
     </div>
     <div class="pd-bot">
       <button data-pd="fast" class="pd-fast" title="Vitesse 2 (maintenir Maj)">Vitesse 2</button>
@@ -138,8 +142,8 @@
   </div>
 
   <div id="map-panel" class="panel">
-    <div class="ptitle"><span>Plan de l'atelier</span><span class="map-n">N ▶</span></div>
-    <canvas id="minimap" width="640" height="300"></canvas>
+    <div class="ptitle"><span>Plan</span><span class="map-n" title="Le nord est en haut du plan, comme devant l'opérateur">N ▲</span></div>
+    <canvas id="minimap" width="300" height="640"></canvas>
   </div>
   <div id="warn" class="hidden"></div>
   <div id="toasts"></div>
@@ -189,15 +193,20 @@
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><span class="tt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Utilisation sécuritaire du pont roulant</h2>
           <p class="lead">Une charge suspendue est une <b>énergie en attente</b> : si elle tombe ou si elle balance, elle blesse. Cette formation présente les <b>lois et règlements</b>, la <b>charge nominale</b>, l'<b>élingage</b>, les <b>signaux</b> et les <b>pièces du pont roulant</b>. Des situations réelles reconstituées montrent les bons gestes. La formation vous prépare à utiliser un vrai pont roulant, sous la supervision de votre instructeur.</p>
+          <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
+            <p class="level-h" id="level-h">Votre expérience</p>
+            <div class="level-row" id="level-row"></div>
+            <p class="level-path" id="level-path" aria-live="polite"></p>
+          </div>
           <div class="home-actions">
-            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+            <button class="primary big" id="level-go" data-act="level-go">Commencer l'étape 1</button>
           </div>
         </div>
         <figure class="home-fig" id="home-fig"></figure>
@@ -393,7 +402,7 @@
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
-      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Face</button><button data-view="dessous">Dessous</button>
+      <button data-view="proche" title="Gros plan sur la pièce choisie, vue de face">Gros plan</button><button data-view="iso" title="Vue isométrique : en hauteur, du coin sud-est">Isométrique</button><button data-view="face" title="Vue de face : du sud, comme l'opérateur. Le nord est devant, l'est est à droite.">Face</button><button data-view="cote" title="Vue de côté : de l'est. Le nord est à droite.">Côté</button><button data-view="dessous" title="Vue de dessous : du plancher, vers le haut">Dessous</button>
     </div>
     <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
   </div>
@@ -409,9 +418,23 @@
   <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
 </div>
 
+<!-- texte de la narration : tout ce que dit la voix pour la page affichée, à lire à son rythme -->
+<div id="narr-sheet" class="narr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="ns-title">
+  <div class="ns-box">
+    <header class="ns-head">
+      <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
+      <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
+    </header>
+    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <div class="ns-body" id="ns-body"></div>
+  </div>
+</div>
+
+<div id="rotate-hint" role="status"><div class="rh-ico" aria-hidden="true">📱</div><b>Tournez votre appareil à l'horizontale</b><span>En mode paysage, la boîte de commande est à gauche de l'écran.</span></div>
+
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.1.5"></script>
+<script src="app/pont-roulant.js?v=0.2.0"></script>
 </body>
 </html>

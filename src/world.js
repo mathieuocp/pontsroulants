@@ -115,6 +115,10 @@ export class Load {
       pl.position.set(0, size[1] * 0.55, (kind === 'rouleau' ? size[2] / 2 : size[2] / 2) + 0.012);
       g.add(pl);
       const pl2 = pl.clone(); pl2.rotation.y = Math.PI; pl2.position.z = -pl.position.z; g.add(pl2);
+      // faces sud et nord : l'opérateur, au sud, regarde vers le nord ; l'étiquette se lit de face
+      if (size[2] >= 0.8) for (const sx of [-1, 1]) {
+        const p3 = pl.clone(); p3.rotation.y = sx * Math.PI / 2; p3.position.set(sx * (size[0] / 2 + 0.012), pl.position.y, 0); g.add(p3);
+      }
     }
     // élingues : 2 ou 4 brins, recalculés à chaque image
     const n = size[0] > 2.5 ? 2 : 4;
@@ -204,13 +208,14 @@ export class World {
     };
     line(-RUNWAY - 2, SPAN - 0.4, RUNWAY + 2, SPAN - 0.4); line(-RUNWAY - 2, SPAN + 1.2, RUNWAY + 2, SPAN + 1.2);
     // lettres de direction au sol (correspondent aux boutons de la boîte de commande)
+    // la lettre se lit dans le bon sens pour l'opérateur, au sud, qui regarde vers le nord (et en vue de dessus)
     const letter = (t, x, z, ry) => {
       const tex = textTexture([t], { w: 256, h: 256, bg: 'rgba(0,0,0,0)', fg: '#1d1f22', border: null, sizes: [210] });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = ry; m.position.set(x, 0.015, z); s.add(m);
     };
-    letter('N', RUNWAY - 0.5, 0, Math.PI / 2); letter('S', -RUNWAY + 0.5, 0, Math.PI / 2);
-    letter('E', 0, SPAN - 1.4, Math.PI / 2); letter('O', 0, -SPAN + 1.2, Math.PI / 2);
+    letter('N', RUNWAY - 0.5, 0, -Math.PI / 2); letter('S', -RUNWAY + 0.5, 0, -Math.PI / 2);
+    letter('E', 0, SPAN - 1.4, -Math.PI / 2); letter('O', 0, -SPAN + 1.2, -Math.PI / 2);
     // colonnes, consoles, fermes du toit
     const colM = std(0x4a5560, { m: 0.5, r: 0.5 });
     for (let x = -RUNWAY; x <= RUNWAY; x += 6) for (const sz of [-1, 1]) {
@@ -307,8 +312,10 @@ export class World {
       }
     }
     const tex = textTexture([label], { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#1f7a45', border: null, sizes: [56] });
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    t.rotation.x = -Math.PI / 2; t.position.set(0, 0.016, d / 2 + 0.35); g.add(t);
+    // texte au sol, du côté sud de la zone : il se lit depuis le poste de l'opérateur (au sud, face au nord)
+    const tw = Math.max(d, 2.2);
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(tw, tw * 96 / 512), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.set(-(w / 2 + 0.3), 0.016, 0); g.add(t);
     g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
     const zn = { x, z, w, d, restY, label, mesh: g };
     this.zones.push(zn);
@@ -321,7 +328,7 @@ export class World {
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.016; g.add(ring);
     const tex = textTexture([String(n)], { w: 128, h: 128, bg: 'rgba(0,0,0,0)', fg: '#2672c0', border: null, sizes: [100] });
     const t = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    t.rotation.x = -Math.PI / 2; t.rotation.z = Math.PI / 2; t.position.y = 0.017; g.add(t);
+    t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.y = 0.017; g.add(t);
     g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
     return { x, z, mesh: g, ring };
   }

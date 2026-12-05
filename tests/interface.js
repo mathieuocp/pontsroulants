@@ -45,7 +45,22 @@ async function overlaps(p, sels) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
+      // la barre d'outils du haut ne cache pas le titre de la page
+      // (rectangle du texte du titre, pas de toute la ligne)
+      const ovT = await p.evaluate((t) => {
+        const tb = document.querySelector('#menu .top-tools'), h = document.querySelector(`#tab-${t}.active .home-title, #tab-${t}.active .sec-head .tab-title, #tab-${t}.active > .tab-title`);
+        if (!tb || !h || h.offsetParent === null) return false;
+        const rg = document.createRange(); rg.selectNodeContents(h);
+        const A = tb.getBoundingClientRect();
+        return [...rg.getClientRects()].some((B) => Math.min(A.right, B.right) - Math.max(A.left, B.left) > 2 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 2);
+      }, t);
+      if (ovT) fail(`${tag} ${t} : la barre d'outils cache le titre`);
     }
+    // vue 3D des pièces : les boutons d'angle de vue restent dans le cadre
+    await p.evaluate(() => app.selectTab('discover'));
+    await p.waitForTimeout(300);
+    const xv = await p.evaluate(() => { const v = document.querySelector('#xp-view'), b = document.querySelector('#xp-view .xv-views'); if (!v || v.offsetParent === null) return true; const A = v.getBoundingClientRect(), B = b.getBoundingClientRect(); return B.left >= A.left - 1 && B.right <= A.right + 1; });
+    if (!xv) fail(`${tag} : boutons d'angle de vue hors du cadre`);
     ok(`${tag} : sections affichées`);
     // exercices : chaque exercice démarre ; le HUD ne se chevauche pas
     const nEx = await p.evaluate(() => app.EXERCISES.length);
