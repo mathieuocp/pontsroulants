@@ -10,6 +10,7 @@ import { Crane, RUNWAY, SPAN } from './crane.js';
 import { World } from './world.js';
 import { CraneSim, CAPACITY } from './sim.js';
 import { Safety, RULES } from './rules.js';
+import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS } from './demos.js';
 import { Explorer, partVoice, EXPLORE_INTRO } from './explore.js';
@@ -33,6 +34,9 @@ const store = {
 };
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 const DT = 1 / 120;   // pas fixe de la simulation
+// événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
+const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
+const V1 = new THREE.Vector3(), V2 = new THREE.Vector3();   // vecteurs réutilisés (caméra) : pas d'allocation par image
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];   // paliers des boutons A− / A+ (comme le chariot)
 
 // ----------------------------------------------------------------- sons (Web Audio)
@@ -73,9 +77,13 @@ class Sfx {
 // ----------------------------------------------------------------- commandes : clavier, manette, boîte à l'écran
 class Input {
   constructor() {
-    this.keys = new Set(); this.pd = new Set(); this.onAction = null; this.enabled = false;
+    this.keys = new Set(); this.pd = new Set(); this.zone = new Map(); this.onAction = null; this.enabled = false;
+    // dernier appareil utilisé : 'kbd' (clavier), 'touch' (écran tactile) ou 'pad' (manette) ; sert aux textes d'aide
+    this.device = matchMedia && matchMedia('(pointer: coarse)').matches ? 'touch' : 'kbd';
+    this.padWas = false; this.onPad = null; this.onMenuA = null;
     addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input, select, textarea')) return;
+      if (!e.repeat) this.device = 'kbd';
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (!this.enabled && k !== 'Escape') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
@@ -92,35 +100,87 @@ class Input {
   }
   // boîte de commande à l'écran : maintenir le bouton
   bindPendant(root, onAction) {
+    const cross = root.querySelector('.pd-cross');
     root.querySelectorAll('[data-pd]').forEach((b) => {
       const k = b.dataset.pd;
       const hold = ['up', 'down', 'n', 's', 'e', 'o'].includes(k);
       b.addEventListener('pointerdown', (e) => {
+        // au doigt, la croix entière est une seule zone (voir plus bas) : glisser d'un bouton à l'autre, diagonales
+        if (e.pointerType !== 'mouse' && cross && cross.contains(b)) return;
         e.preventDefault();
-        if (hold) { this.pd.add(k); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
+        if (e.pointerType !== 'mouse') this.device = 'touch';
+        if (hold) { this.pd.add(k); b.classList.add('on'); b.dataset.y0 = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
         else if (k === 'fast') { if (this.pd.has('fast')) this.pd.delete('fast'); else this.pd.add('fast'); b.classList.toggle('on', this.pd.has('fast')); }
         else onAction({ estop: 'estop', on: 'on', horn: 'horn', rig: 'rig' }[k]);
       });
-      if (hold) for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { this.pd.delete(k); b.classList.remove('on'); });
+      if (hold) {
+        // levage au doigt : glisser le doigt dans le sens du mouvement (≥ 28 px) = vitesse 2 (niveau Normal)
+        if (k === 'up' || k === 'down') b.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || !this.pd.has(k)) return;
+          const d = (e.clientY - +b.dataset.y0) * (k === 'up' ? -1 : 1);
+          if (d > 28) this.pd.add('fasth'); else if (d < 14) this.pd.delete('fasth');
+        });
+        for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { this.pd.delete(k); this.pd.delete('fasth'); b.classList.remove('on'); });
+      }
     });
+    if (!cross) return;
+    // croix au doigt : la direction suit la position du pouce par rapport au centre de la croix ;
+    // au-delà du bord de la croix (pouce glissé vers l'extérieur) = vitesse 2 (niveau Normal)
+    const sync = () => {
+      const all = new Set(); this.zone.forEach((ks) => ks.forEach((x) => all.add(x)));
+      cross.querySelectorAll('[data-pd]').forEach((x) => x.classList.toggle('on', all.has(x.dataset.pd)));
+      cross.classList.toggle('fast', all.has('fastz'));
+    };
+    const upd = (e) => {
+      const r = cross.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const ax = Math.abs(dx), ay = Math.abs(dy), ks = new Set();
+      if (Math.hypot(dx, dy) > Math.min(r.width, r.height) * 0.1) {
+        if (ay > ax * 0.45) ks.add(dy < 0 ? 'n' : 's');
+        if (ax > ay * 0.45) ks.add(dx > 0 ? 'e' : 'o');
+        if (Math.max(ax / (r.width / 2), ay / (r.height / 2)) > 1.12) ks.add('fastz');
+      }
+      this.zone.set(e.pointerId, ks); sync();
+    };
+    cross.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      e.preventDefault(); this.device = 'touch';
+      try { cross.setPointerCapture(e.pointerId); } catch (x) { /* */ }
+      upd(e);
+    });
+    cross.addEventListener('pointermove', (e) => { if (this.zone.has(e.pointerId)) upd(e); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cross.addEventListener(ev, (e) => { if (this.zone.delete(e.pointerId)) sync(); });
   }
   read() {
-    const K = this.keys, P = this.pd;
+    const K = this.keys, P = new Set(this.pd);
+    this.zone.forEach((ks) => ks.forEach((x) => P.add(x)));
     const has = (...a) => a.some((x) => K.has(x));
     let bridge = (has('ArrowUp', 'w') || P.has('n') ? 1 : 0) - (has('ArrowDown', 's') || P.has('s') ? 1 : 0);
     // nord = +x, est = +z : l'opérateur regarde vers le nord, → déplace le chariot vers l'est (à droite)
     let trolley = (has('ArrowRight', 'd') || P.has('e') ? 1 : 0) - (has('ArrowLeft', 'a') || P.has('o') ? 1 : 0);
     let hoist = (has('r') || P.has('up') ? 1 : 0) - (has('f') || P.has('down') ? 1 : 0);
-    let fast = K.has('Shift') || P.has('fast');
-    // manette
+    let fast = K.has('Shift') || P.has('fast') || P.has('fastz') || P.has('fasth');
+    // manette : manches proportionnels (zone morte ronde de 15 %), croix de direction en tout ou rien
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected) : null;
+    if (!!gp !== this.padWas) { this.padWas = !!gp; if (this.onPad) this.onPad(!!gp); }
     if (gp) {
-      const ax = (i) => (Math.abs(gp.axes[i] || 0) > 0.35 ? Math.sign(gp.axes[i]) : 0);
-      bridge = bridge || -ax(1); trolley = trolley || ax(0); hoist = hoist || -ax(3);
+      const A = (i) => gp.axes[i] || 0;
+      const lx = A(0), ly = A(1), m = Math.hypot(lx, ly);
+      const k = m > 0.15 ? Math.min(1, (m - 0.15) / 0.75) / m : 0;
+      const ry = A(3), kr = Math.abs(ry) > 0.15 ? Math.min(1, (Math.abs(ry) - 0.15) / 0.75) : 0;
       const bt = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+      const pb = (bt(12) ? 1 : 0) - (bt(13) ? 1 : 0) || -ly * k, pt = (bt(15) ? 1 : 0) - (bt(14) ? 1 : 0) || lx * k;
+      if (pb || pt || kr || gp.buttons.some((b) => b && b.pressed)) this.device = 'pad';
+      bridge = bridge || pb; trolley = trolley || pt; hoist = hoist || -Math.sign(ry) * kr;
       fast = fast || (gp.buttons[7] && gp.buttons[7].value > 0.5);
       const edge = { 0: 'horn', 1: 'estop', 2: 'rig', 3: 'camera', 8: 'on', 9: 'pause' };
-      for (const [i, a] of Object.entries(edge)) { const now = bt(+i); if (now && !this.padPrev[i] && this.onAction && (this.enabled || a === 'pause')) this.onAction(a); this.padPrev[i] = now; }
+      for (const [i, a] of Object.entries(edge)) {
+        const now = bt(+i);
+        if (now && !this.padPrev[i] && this.onAction) {
+          if (this.enabled || a === 'pause') this.onAction(a);
+          else if (+i === 0 && this.onMenuA) this.onMenuA();   // hors conduite : bouton du bas (A) = bouton principal de la fenêtre
+        }
+        this.padPrev[i] = now;
+      }
     }
     if (!this.enabled) return { bridge: 0, trolley: 0, hoist: 0, fast: false };
     return { bridge, trolley, hoist, fast };
@@ -136,19 +196,16 @@ class App {
     this.mode = 'menu';
     this.camIdx = 0;
     this.progress = store.get('progress', {}) || {};
-    this.initRenderer();
-    this.world = new World(this.scene);
-    this.crane = new Crane(this.scene);
-    this.crane.addDisconnect(this.scene, RUNWAY - 0.32, -SPAN - 0.55, -Math.PI / 2);   // colonne nord-ouest, face au sud
-    this.sim = new CraneSim(this.world);
-    this.safety = new Safety(this.sim, this.world, (t, lvl, why) => this.toast(t, lvl, why));
-    this.sim.on((type, d) => this.onSimEvent(type, d));
+    this.best = store.get('best', {}) || {};
+    if (!this.settings.drive) this.settings.drive = 'initiation';   // première fois : niveau Initiation
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
     this.input = new Input();
     this.input.onAction = (a) => this.action(a);
+    this.input.onPad = (on) => this.flash(on ? 'Manette connectée. Bouton Menu ☰ : pause. Aide : Outils, Manette.' : 'Manette débranchée.');
+    this.input.onMenuA = () => this.padPrimary();
     this.input.bindPendant($('#pendant'), (a) => this.action(a));
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);   // accueil : le pont en 3D qui tourne
@@ -166,8 +223,54 @@ class App {
     this.acc = 0;
     $('#loading').classList.add('hidden');
     this.syncNav();
-    this.loop();
+    // Démarrage en deux temps (comme le chariot) : l'accueil s'affiche d'abord, puis la 3D (moteur, atelier,
+    // pont) se prépare juste après le premier affichage. Toute action de l'utilisateur termine d'abord la 3D.
+    this.need3D = () => this.init3D();
+    for (const ev of EV_3D) addEventListener(ev, this.need3D, { capture: true, passive: true });
+    const tick = () => { if (this.step3D()) setTimeout(tick, 0); };
+    requestAnimationFrame(() => setTimeout(tick, 0));
+    setTimeout(() => { if (!this.steps3D) tick(); }, 250);   // onglet en arrière-plan : la 3D se prépare quand même
   }
+
+  // step3D fait une étape (renvoie vrai s'il en reste) ; init3D termine tout de suite ce qui reste.
+  step3D() {
+    if (this.ready3D || this.busy3D) return false;
+    const steps = this.steps3D || (this.steps3D = [
+      () => { this.initRenderer(); this.explorer.bindPointer(); },
+      () => {
+        this.world = new World(this.scene);
+        this.crane = new Crane(this.scene);
+        this.crane.addDisconnect(this.scene, RUNWAY - 0.32, -SPAN - 0.55, -Math.PI / 2);   // colonne nord-ouest, face au sud
+      },
+      () => {
+        this.sim = new CraneSim(this.world);
+        this.safety = new Safety(this.sim, this.world, (t, lvl, why) => this.toast(t, lvl, why));
+        this.sim.on((type, d) => this.onSimEvent(type, d));
+        // aide du niveau Initiation : ligne d'aplomb de la charge (ou du crochet) jusqu'au sol
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, -1, 0)]);
+        this.plumb = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x2b7399, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.9 }));
+        this.plumb.computeLineDistances(); this.plumb.visible = false; this.plumb.frustumCulled = false;
+        this.scene.add(this.plumb);
+        this.clock.getDelta();
+        this.loop();
+      },
+    ]);
+    this.busy3D = true;
+    try { steps.shift()(); } catch (e) {
+      console.error(e);
+      steps.length = 0;
+      const l = $('#loading');
+      l.textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+      l.classList.remove('hidden');
+    } finally { this.busy3D = false; }
+    if (!steps.length) {
+      this.ready3D = true;
+      for (const ev of EV_3D) removeEventListener(ev, this.need3D, { capture: true });
+    }
+    return !this.ready3D;
+  }
+  init3D() { while (this.step3D()); }
+  ensure3D() { if (!this.ready3D) this.init3D(); }
 
   // ------------------------------------------------------------- rendu 3D
   initRenderer() {
@@ -233,6 +336,7 @@ class App {
     const fall = !!this.sim.hookFall;
     this.crane.ropes.forEach((rp) => { rp.visible = !fall; });
     for (const l of this.world.loads) l.updateSlings(this.crane.hookPos, l === this.sim.load ? -1 : -1);
+    this.updatePlumb();
     if (this.mode === 'menu') this.home3d.update(dt, t);
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
@@ -242,6 +346,17 @@ class App {
       const lvl = Math.max(Math.abs(this.sim.vx) / 0.9, Math.abs(this.sim.vz) / 0.6, Math.abs(this.sim.vy) / 0.22);
       this.sfx.setMotor(Math.min(1, lvl), Math.abs(this.sim.vy) > 0.01);
     } else this.sfx.setMotor(0);
+  }
+
+  // niveau Initiation : ligne pointillée verticale sous la charge suspendue (ou sous le crochet) jusqu'au sol
+  updatePlumb() {
+    const show = this.mode === 'play' && this.sim.assist && !this.sim.hookFall;
+    this.plumb.visible = show;
+    if (!show) return;
+    const ld = this.sim.load && this.sim.load.lifted ? this.sim.load : null, h = this.crane.hookPos;
+    const x = ld ? ld.x : h.x, z = ld ? ld.z : h.z, y = ld ? ld.g.position.y : h.y - 0.25;
+    this.plumb.position.set(x, y, z);
+    this.plumb.scale.set(1, Math.max(0.01, y - 0.02), 1);
   }
 
   render() {
@@ -271,12 +386,12 @@ class App {
   updateCamera(dt) {
     const s = this.sim, h = this.crane.hookPos, cam = this.camera;
     const ld = s.load && s.load.lifted ? s.load.g.position : null;
-    const focus = new THREE.Vector3(h.x, ld ? ld.y + 0.4 : clamp(h.y * 0.7, 1, 4.5), h.z);
+    const focus = V1.set(h.x, ld ? ld.y + 0.4 : clamp(h.y * 0.7, 1, 4.5), h.z);
     let pos;
     if (this.mode === 'demo' && this.demo) {
       const c = this.demo.cam;
-      pos = new THREE.Vector3(...c.pos);
-      const look = new THREE.Vector3(...c.look).lerp(focus, 0.35);
+      pos = V2.set(...c.pos);
+      const look = (this.camLook || (this.camLook = new THREE.Vector3())).set(...c.look).lerp(focus, 0.35);
       if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); pos.y += (Math.random() - 0.5) * this.shake * 0.4; }
       cam.position.lerp(pos, this.camSnap ? 1 : Math.min(1, dt * 2)); this.camSnap = false;
       cam.lookAt(look);
@@ -285,7 +400,7 @@ class App {
     const mode = this.camIdx % 3;
     if (mode === 0) {
       // opérateur : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
-      pos = new THREE.Vector3(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
+      pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
       this.opPos = this.opPos || pos.clone();
       this.opPos.lerp(pos, Math.min(1, dt * 1.2));
       cam.position.copy(this.opPos);
@@ -333,6 +448,7 @@ class App {
     this.setNavOpen(false);
     if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(true);
     if (t === 'discover') {
+      this.ensure3D();
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       this.syncNavToggle();
       this.currentTab = t;
@@ -381,6 +497,7 @@ class App {
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
+    if (tab === 'ex') return { done: false, text: '' };
     return { done: true, text: '' };
   }
   unlocked(tab) {
@@ -436,7 +553,7 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.png" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation"><canvas id="home-3d" aria-hidden="true"></canvas>`;
+    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.webp?v=${VERSION}" width="900" height="700" decoding="async" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation"><canvas id="home-3d" aria-hidden="true"></canvas>`;
     $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
@@ -530,10 +647,9 @@ class App {
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 
-  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux », et quiz des signaux
+  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux » (leur quiz est dans le quiz de l'étape)
   signalsHTML() {
-    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}
-      <button class="gold sig sig-quiz" data-act="quiz-signals" data-from="theory"><span class="gold-pic"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="gold-r">Quiz des signaux</span></button></div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
+    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}</div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
   }
   bindSignals() {
     $$('#sec-slide [data-sig]').forEach((b) => b.addEventListener('click', () => {
@@ -551,8 +667,9 @@ class App {
     box.innerHTML = `<div class="sc-in">
         <label>Poids de la charge et des accessoires <span><input type="range" id="c-m" min="200" max="5000" step="100" value="2000"> <b id="c-m-t"></b></span></label>
         <label>Angle des élingues avec l'horizontale <span><input type="range" id="c-a" min="20" max="90" step="5" value="60"> <b id="c-a-t"></b></span></label>
-        <label>Charge nominale de chaque élingue (à 90°) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
+        <label>Charge nominale de chaque élingue (levage vertical) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
         <p class="note">Calcul pour 2 brins porteurs. Pour 3 ou 4 brins, comptez seulement 2 brins : la charge n'est jamais répartie de façon égale.</p>
+        <p class="note">Valeur pour un <b>levage vertical</b>. En nœud coulant, la charge nominale de l'élingue est plus basse : lisez l'étiquette.</p>
       </div><div class="sc-out"><svg id="c-svg" viewBox="0 0 240 150"></svg><div id="c-res"></div></div>`;
     const upd = () => {
       const m = +$('#c-m').value, a = +$('#c-a').value, wll = +$('#c-wll').value;
@@ -583,8 +700,8 @@ class App {
 
   buildExerciseCards() {
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
-      <h3>${esc(ex.title)}</h3><span class="meta"><span class="tag">${ex.steps.length} étapes</span></span></button>`;
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy"></span>
+      <h3>${esc(ex.title)}</h3><span class="meta"><span class="tag">${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}</span>${this.best[ex.id] !== undefined ? ` <span class="tag best">Meilleur : ${this.best[ex.id]}</span>` : ''}</span></button>`;
     const fi = EXERCISES.findIndex((e) => e.free);
     $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="0">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-0.jpg" alt="" loading="lazy"></span>
@@ -592,16 +709,19 @@ class App {
       <span class="free-d">${esc(EXERCISES[0].text)}</span><span class="free-go">Prendre les commandes ▶</span></span></button>`;
     $('#ex-welcome').innerHTML = `<h3>Manœuvres dans l'atelier</h3>
       <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan à la fin. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical).length})</summary>
-      <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
+      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices sans faute grave, passez au niveau <b>Normal</b>. Vous choisissez le niveau avant chaque exercice.</p>
+      <details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
+      <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
+      <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
+      <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
       <p class="crit"><b>⚠ Fautes graves :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Une faute grave met fin à l'exercice, comme lors d'une vraie évaluation.</p>
-      <p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi.</p>`;
+      ${document.body.classList.contains('touch') ? "<p><b>Commandes :</b> touchez la boîte de commande à l'écran. Pouce gauche : la croix (pont et chariot). Pouce droit : Monter et Descendre.</p>" : "<p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi. Une manette fonctionne aussi (Outils, Manette).</p>"}`;
     $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé', 'Libre'].map((lv) => {
       const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex], k) => ex.level === lv && k !== 0);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${{ Débutant: 1, Intermédiaire: 2, Avancé: 3, Libre: 1 }[lv]}">${lv}<span>${items.length} exercice${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');
-    $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
+    $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
     void fi;
   }
 
@@ -647,7 +767,7 @@ class App {
     $('#opt-inspection').checked = S.inspection; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-sound').checked = S.sound; $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; this.sfx.setMuted(!S.sound); save(); };
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
-    $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
+    $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
@@ -824,6 +944,8 @@ class App {
       case 'pause': this.action('pause'); break;
       case 'resume': this.resume(); break;
       case 'restart': this.startPlay(); break;
+      case 'drive-normal': this.setDrive('normal'); this.flash('Niveau Normal choisi. Il s\'applique au prochain exercice.'); el.disabled = true; break;
+      case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
       case 'finish': this.finish(false, true); break;
       case 'menu': this.backToMenu('ex'); break;
       case 'predict-go': this.endPrediction(); break;
@@ -838,17 +960,20 @@ class App {
 
   // ------------------------------------------------------------- quiz en classe
   startQuiz(kind, from) {
+    this.narrator.stop();
     this.quizFrom = from; this.quizKind = kind;
     let base;
-    const demoQ = () => DEMOS.map((d) => ({ q: `« ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary)], c: 0, e: d.lesson[0] }));
+    // prévention : « Quel geste prévient… ? » (src/demos.js, champ quiz ; la bonne réponse est la première)
+    const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0 }));
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
-    if (kind === 'rules') base = QUIZ.filter((q) => q.s === 'theory');
+    // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
+    if (kind === 'rules') base = [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 8), ...shuffle(sigQ()).slice(0, 2)];
     else if (kind === 'demos') base = demoQ();
     else if (kind === 'signals') base = sigQ();
     else if (kind === 'placement') base = [...shuffle(QUIZ).slice(0, 10), ...shuffle(demoQ()).slice(0, 3), ...shuffle(sigQ()).slice(0, 2)];
     else base = [...shuffle(QUIZ).slice(0, 6), ...shuffle(demoQ()).slice(0, 2), ...shuffle(sigQ()).slice(0, 2)];
     const qs = shuffle(base).slice(0, kind === 'placement' ? 15 : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
-    this.quiz = { qs, i: 0, good: 0 };
+    this.quiz = { qs, i: 0, good: 0, missed: [] };
     if (this.mode === 'explore') this.explorer.exit(null);
     this.mode = 'quiz';
     this.showScreen('#quiz');
@@ -862,7 +987,8 @@ class App {
       const place = this.quizKind === 'placement';
       body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${place ? (ok ? 'Test réussi. Toutes les étapes et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? "Objectif atteint. Passez à l'étape suivante dans le menu des sections." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <p>${place ? (ok ? 'Test réussi. Toutes les étapes et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? (this.quizKind === 'signals' ? 'Objectif atteint.' : "Objectif atteint. Passez à l'étape suivante dans le menu des sections.") : 'Revoyez ensemble les points ci-dessous. Ensuite, refaites le quiz.'}</p>
+        ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
         <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
@@ -878,7 +1004,7 @@ class App {
       if (Q.answered === Q.i) return;
       Q.answered = Q.i;
       const k = +b.dataset.k, ok = k === q.c;
-      if (ok) Q.good++;
+      if (ok) Q.good++; else Q.missed.push(q);
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       body.querySelector('.quiz-a').classList.add('answered');
@@ -888,6 +1014,7 @@ class App {
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
   }
   backToMenu(tab) {
+    this.ensure3D();
     if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(true);
     this.mode = 'menu';
     this.world.clear(); this.sim.reset();
@@ -898,6 +1025,8 @@ class App {
 
   // ------------------------------------------------------------- exercices
   prepareExercise(ex) {
+    this.ensure3D();
+    this.narrator.stop();
     this.ex = ex;
     this.pendingFaults = [];
     if (this.settings.inspection) this.startInspection(); else this.showBrief();
@@ -907,13 +1036,14 @@ class App {
     this.showScreen('#inspection');
     const defect = Math.random() < 0.5 ? Math.floor(Math.random() * INSPECTION.length) : -1;
     this.insp = { defect, ans: {} };
+    $('#insp-list').classList.remove('locked');
     $('#insp-result').classList.add('hidden');
     $('#insp-submit').textContent = "Valider l'inspection ▶";
     $('#insp-submit').onclick = () => this.submitInspection();
     $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad : p.ok)}</p>
       <div class="insp-btns"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Défectueux</button></div></div>`).join('')}</div>`;
     $$('#insp-list .insp-card').forEach((c) => c.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]'); if (!b) return;
+      const b = e.target.closest('[data-v]'); if (!b || $('#insp-list').classList.contains('locked')) return;
       this.insp.ans[c.dataset.i] = b.dataset.v;
       c.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b));
       c.classList.toggle('marked-bad', b.dataset.v === 'bad');
@@ -923,7 +1053,13 @@ class App {
     const I = this.insp, missing = INSPECTION.filter((_, i) => !I.ans[i]).length;
     const res = $('#insp-result');
     res.classList.remove('hidden');
-    if (missing) { res.innerHTML = `<b class="bad">Inspection incomplète :</b> ${missing} point(s) à vérifier.`; return; }
+    // incomplète : un avis, puis on peut continuer (les points non vérifiés comptent comme « conformes »)
+    if (missing && !I.warned) {
+      I.warned = true;
+      res.innerHTML = `<b class="warn-t">Inspection incomplète :</b> ${missing} point${missing > 1 ? 's' : ''} non vérifié${missing > 1 ? 's' : ''}. Vérifiez-${missing > 1 ? 'les' : 'le'}, ou validez de nouveau pour continuer.`;
+      return;
+    }
+    $('#insp-list').classList.add('locked');
     const falsePos = INSPECTION.filter((_, i) => i !== I.defect && I.ans[i] === 'bad').length;
     const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
     $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
@@ -943,16 +1079,37 @@ class App {
     this.mode = 'brief';
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
-    $('#brief-meta').textContent = `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100`;
+    $('#brief-meta').textContent = `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100${this.best[ex.id] !== undefined ? ` · meilleur résultat : ${this.best[ex.id]}` : ''}`;
     $('#brief-text').textContent = ex.text;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
+    let k = $('#brief-keys');
+    if (!k) { $('#brief-goals').insertAdjacentHTML('afterend', '<div class="brief-extra"><div id="brief-drive"></div><div id="brief-keys" class="brief-keys"></div></div>'); k = $('#brief-keys'); }
+    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><div class="drive-seg" role="group" aria-label="Niveau de conduite">
+      <button type="button" data-drive="initiation"><b>Initiation</b><small>Vitesse 2 bloquée, balancement amorti, ligne d'aplomb sous la charge</small></button>
+      <button type="button" data-drive="normal"><b>Normal</b><small>Comportement réel du pont, 2 vitesses</small></button></div>`;
+    $$('#brief-drive [data-drive]').forEach((b) => { b.onclick = () => this.setDrive(b.dataset.drive); });
+    this.syncDrive();
+    k.innerHTML = this.controlsHelp();
+  }
+  // aide des commandes pour l'appareil utilisé (clavier, manette ou écran tactile)
+  controlsHelp() {
+    const dev = this.input.padWas ? 'pad' : this.input.device;
+    const aim = "<li>La <b>tache bleue</b> au sol montre l'aplomb du crochet : visez avec elle.</li>";
+    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu = lent.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
+    if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
+    return `<h4>Clavier</h4><ul><li><kbd>↑</kbd> <kbd>↓</kbd> : pont (nord, sud) · <kbd>←</kbd> <kbd>→</kbd> : chariot (ouest, est)</li><li><kbd>R</kbd> <kbd>F</kbd> : monter, descendre · <kbd>Maj</kbd> (maintenir) : vitesse 2</li><li><kbd>H</kbd> : klaxon · <kbd>Entrée</kbd> : élinguer · <kbd>Espace</kbd> : arrêt d'urgence · <kbd>Échap</kbd> : pause</li>${aim}</ul>`;
   }
   startPlay() {
-    const ex = this.ex;
+    this.ensure3D();
+    this.narrator.stop();
+    const ex = this.ex, assist = this.settings.drive === 'initiation';
     this.world.clear();
-    this.sim.reset(ex.pose);
+    this.sim.reset({ ...ex.pose, assist });
+    TOL.extra = assist ? 0.3 : 0;
     this.safety.reset();
     this.safety.fdcAllowed = false;
+    this.justDetached = null;
+    $('#toasts').innerHTML = '';
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.camIdx = 0; this.opPos = null;
@@ -960,8 +1117,8 @@ class App {
     this.showScreen(null);
     this.input.enabled = true;
     $('#hud').classList.remove('hidden');
-    $('#toasts').innerHTML = '';
     $('#ex-title').textContent = ex.title;
+    this.syncDrive();
     this.showStep();
   }
   showStep() {
@@ -976,20 +1133,65 @@ class App {
     if (a === 'pause') {
       if (this.mode === 'play') { this.mode = 'pause'; this.showScreen('#pause'); }
       else if (this.mode === 'pause') this.resume();
-      else if (this.mode === 'demo') this.setDemoPaused(!this.demoPaused);
+      else if (this.mode === 'demo') {
+        // carte « Que va-t-il se passer ? » affichée : Échap (ou Menu ☰) lance le film, comme le bouton « Voir le film »
+        if (!$('#demo-predict').classList.contains('hidden')) this.endPrediction();
+        else this.setDemoPaused(!this.demoPaused);
+      }
       return;
     }
     if (a === 'camera') { this.camIdx++; this.opPos = null; $('#cam-label').textContent = ['Opérateur', "Vue d'ensemble", 'Dessus'][this.camIdx % 3]; return; }
     if (this.mode !== 'play') return;
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
-    if (a === 'estop') { s.setEstop(true); this.toast("Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche (E) pour réarmer.", 'warn'); }
+    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche${this.key('on')} pour réarmer.`, 'warn'); }
     if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Pont réarmé.', 'info'); } }
     if (a === 'rig') {
-      if (s.load) { if (s.detach()) this.toast("Élingues retirées par l'élingueur.", 'info'); else this.toast('Déposez la charge et donnez du mou au câble avant de retirer les élingues.', 'warn'); }
-      else if (s.attach()) this.toast('Charge élinguée. Montez lentement pour tendre les élingues.', 'info');
-      else this.toast("Le crochet n'est pas en place. Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'à ce qu'il touche le dessus de la charge.", 'warn');
+      if (s.load) {
+        const l = s.load;
+        if (s.detach()) { this.justDetached = { load: l, y: s.hookY }; this.toast("Élingues retirées par l'élingueur.", 'info'); }
+        else this.toast('Déposez la charge et donnez du mou au câble avant de retirer les élingues.', 'warn');
+      } else if (s.attach()) { this.justDetached = null; this.toast('Charge élinguée. Montez lentement pour tendre les élingues.', 'info'); }
+      else this.toast(this.rigAdvice(), 'warn');
     }
+  }
+  // nom de la commande selon l'appareil utilisé (aucun nom de touche sur écran tactile)
+  key(act) {
+    const dev = this.input.device;
+    const K = {
+      kbd: { rig: 'Entrée', on: 'E', horn: 'H', estop: 'Espace', fast: 'Maj', pause: 'Échap', camera: 'C' },
+      pad: { rig: 'bouton de gauche (X)', on: 'bouton Affichage ⧉', horn: 'bouton du bas (A)', estop: 'bouton de droite (B)', fast: 'gâchette droite (RT)', pause: 'bouton Menu ☰', camera: 'bouton du haut (Y)' },
+    }[dev];
+    return K && K[act] ? ` (${K[act]})` : '';
+  }
+  // crochet pas en place : dire de quel côté le déplacer (charge la plus proche)
+  rigAdvice() {
+    const s = this.sim, l = s.nearestLoad(2.5), h = s.hookPos;
+    if (!l) return "Le crochet n'est pas en place. Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'au dessus de la charge.";
+    const dx = l.x - h.x, dz = l.z - h.z, parts = [];
+    if (Math.abs(dx) > 0.15) parts.push(`${fr(Math.abs(dx))} m vers le ${dx > 0 ? 'nord' : 'sud'}`);
+    if (Math.abs(dz) > 0.15) parts.push(`${fr(Math.abs(dz))} m vers l'${dz > 0 ? 'est' : 'ouest'}`);
+    if (parts.length) return `Centrez le crochet au-dessus de la charge : ${parts.join(' et ')}.`;
+    return 'Descendez le crochet jusqu\'au dessus de la charge, puis faites élinguer.';
+  }
+  // manette, hors conduite : bouton du bas (A) = bouton principal de la fenêtre affichée
+  padPrimary() {
+    const scr = ['#brief', '#pause', '#report', '#inspection', '#demo-end', '#quiz'].map((x) => $(x)).find((e) => e && !e.classList.contains('hidden'));
+    const b = scr && [...scr.querySelectorAll('button.primary')].find((x) => x.offsetParent !== null);
+    if (b) b.click();
+  }
+  // niveau de conduite : Initiation (vitesse 2 bloquée, balancement amorti, zone plus large, ligne d'aplomb) ou Normal
+  setDrive(lv) {
+    this.settings.drive = lv; store.set('settings', this.settings);
+    if (this.sim) this.sim.assist = lv === 'initiation';
+    TOL.extra = lv === 'initiation' ? 0.3 : 0;
+    this.syncDrive();
+  }
+  syncDrive() {
+    const ini = this.settings.drive === 'initiation';
+    document.body.classList.toggle('drive-ini', ini);
+    $$('.drive-chip').forEach((c) => { c.textContent = ini ? 'Initiation' : 'Normal'; c.title = ini ? 'Niveau Initiation : vitesse 2 bloquée, balancement amorti' : 'Niveau Normal'; });
+    $$('[data-drive]').forEach((b) => { b.classList.toggle('on', b.dataset.drive === this.settings.drive); b.setAttribute('aria-pressed', String(b.dataset.drive === this.settings.drive)); });
   }
   resume() { this.mode = 'play'; this.showScreen(null); this.input.enabled = true; $('#hud').classList.remove('hidden'); }
 
@@ -1001,7 +1203,7 @@ class App {
     while (this.acc >= DT) { this.sim.step(DT); this.acc -= DT; }
     this.safety.check(dt);
     const ex = this.ex;
-    if (ex.tick) ex.tick.call(ex, this);
+    if (ex.tick) ex.tick.call(ex, this, dt);
     const st = ex.steps[this.stepIdx];
     if (st && st.check.call(ex, this)) {
       this.stepIdx++;
@@ -1023,7 +1225,8 @@ class App {
     $('#timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
     $('#st-power').classList.toggle('on', s.powered && !s.estop);
     $('#st-estop').classList.toggle('bad', s.estop);
-    $('#st-speed').classList.toggle('on', !!s.cmd.fast);
+    const v2 = !!s.cmd.fast && !s.assist;
+    $('#st-speed').classList.toggle('on', v2);
     $('#g-weight').textContent = `${s.weight.toLocaleString('fr-CA')} kg`;
     $('#cd-hook').textContent = `${fr(s.hookPos.y, 2)} m`;
     const ld = s.load;
@@ -1037,16 +1240,21 @@ class App {
     if (Math.abs(s.vx) > 0.02) mv.push(s.vx > 0 ? 'N' : 'S');
     if (Math.abs(s.vz) > 0.02) mv.push(s.vz > 0 ? 'E' : 'O');
     if (Math.abs(s.vy) > 0.005) mv.push(s.vy > 0 ? '▲' : '▼');
-    $('#cd-move').textContent = mv.length ? mv.join(' ') + (s.cmd.fast ? ' · V2' : ' · V1') : '—';
+    $('#cd-move').textContent = mv.length ? mv.join(' ') + (v2 ? ' · V2' : ' · V1') : '—';
     const rig = $('#pendant .pd-rig');
     rig.textContent = s.load ? 'Retirer les élingues' : 'Élinguer';
-    const rigReady = !!(s.load ? s.canDetach() : s.canAttach());
+    const target = s.load ? null : s.canAttach();
+    const rigReady = !!(s.load ? s.canDetach() : target);
     rig.classList.toggle('ready', rigReady);
+    // la charge qu'on vient de déposer : pas d'invitation à l'élinguer tant que le crochet n'est pas remonté de 0,5 m
+    const jd = this.justDetached;
+    if (jd && (s.load || s.hookY > jd.y + 0.5 || target !== jd.load)) this.justDetached = null;
     // crochet en place : l'opérateur doit le savoir tout de suite
-    if (!s.load && rigReady && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast("✔ Crochet en place. Appuyez sur Élinguer (Entrée) : l'élingueur accroche les élingues au crochet.", 'good'); this.sfx.ding(); }
+    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast(`✔ Crochet en place. Appuyez sur Élinguer${this.key('rig')}.`, 'good'); this.sfx.ding(); }
     if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
-    if (this.safety.warn) { w.textContent = '⚠ ' + this.safety.warn; w.classList.remove('hidden'); } else w.classList.add('hidden');
+    const busy = $('#toasts').children.length > 0;
+    if (this.safety.warn && !busy) { if (w.dataset.t !== this.safety.warn) { w.dataset.t = this.safety.warn; w.textContent = '⚠ ' + this.safety.warn; } w.classList.remove('hidden'); } else w.classList.add('hidden');
     this.drawMap();
   }
 
@@ -1096,15 +1304,26 @@ class App {
     const t = Math.floor(this.elapsed);
     const groups = {};
     for (const f of S.faults) groups[f.id] = (groups[f.id] || 0) + 1;
-    const rows = Object.entries(groups).map(([id, n]) => {
+    // fautes graves d'abord, puis fautes qui retirent des points, puis conseils
+    const order = (id) => (RULES[id].critical ? 0 : RULES[id].advice ? 2 : 1);
+    const rows = Object.entries(groups).sort((a, b) => order(a[0]) - order(b[0])).map(([id, n]) => {
       const r = RULES[id];
-      return `<tr><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Échec</b>' : `−${r.pts * n}`}</td></tr>`;
+      return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Échec</b>' : r.advice ? 'Conseil' : `−${r.pts * n}`}</td></tr>`;
     }).join('');
+    // meilleur résultat (exercice terminé) et proposition de passer au niveau Normal
+    const prevBest = this.best[ex.id];
+    if (!ex.free && done && !failed && (prevBest === undefined || score > prevBest)) { this.best[ex.id] = score; store.set('best', this.best); this.buildExerciseCards(); }
+    const ini = this.settings.drive === 'initiation';
+    if (ini && !failed && (done || ex.free)) this.settings.cleanRuns = (this.settings.cleanRuns || 0) + 1;
+    else if (failed) this.settings.cleanRuns = 0;
+    store.set('settings', this.settings);
+    const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>Bilan · ${esc(ex.title)}</h2>
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
       <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Faute grave : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu.' : pass ? '✔ Exercice réussi.' : `↺ Seuil de réussite non atteint (${this.settings.pass}).`}</p>
-      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''}</p>
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>` : '<p class="good"><b>Aucune faute : manœuvres sécuritaires.</b></p>'}`;
+      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
+      ${offer ? '<div class="drive-offer"><b>Bravo : 2 exercices sans faute grave.</b> Passez au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Aucune faute : manœuvres sécuritaires.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
@@ -1112,6 +1331,14 @@ class App {
   // ------------------------------------------------------------- événements du simulateur
   onSimEvent(type, d) {
     if (this.mode === 'play') this.safety.onEvent(type, d);
+    // charge déposée hors de la zone verte : le dire tout de suite (sinon l'apprenant attend sans savoir quoi faire)
+    if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && !inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
+      this.toast('Charge hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
+    }
+    if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
+      const e = Math.hypot(d.load.x - this.ex.zone.x, d.load.z - this.ex.zone.z);
+      this.toast(`✔ Charge déposée à ${Math.round(e * 100)} cm du centre de la zone.`, 'good');
+    }
     if (type === 'horn' && this.mode === 'demo') this.sfx.horn();
     if (type === 'impact') { this.sfx.thud(Math.min(1, (d.speed || 3) / 6)); this.shake = 0.6; }
     if (type === 'collide') this.sfx.thud(0.4);
@@ -1121,18 +1348,30 @@ class App {
     if (type === 'fdc') this.sfx.tone(600, 0.15, 'square', 0.12);
   }
 
+  // Un seul message à la fois, court. Un message plus important remplace le message affiché ; un message moins
+  // important est ignoré si le message affiché est récent. L'explication (why) n'apparaît que pour une faute grave,
+  // sur grand écran ; le bilan garde toutes les explications.
   toast(text, lvl = 'info', why = '') {
-    const box = $('#toasts');
+    const box = $('#toasts'), now = performance.now();
+    const rank = { info: 0, good: 1, warn: 2, bad: 3 }[lvl] ?? 0;
+    const cur = this.msg;
+    if (cur && cur.el.isConnected) {
+      if (cur.text === text && now - cur.t < 3000) return;
+      if (rank < cur.rank && now - cur.t < 2500) return;
+    }
+    box.innerHTML = '';
     const el = document.createElement('div');
     el.className = `toast ${lvl}`;
-    el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
-    box.prepend(el);
-    while (box.children.length > 4) box.removeChild(box.lastChild);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, lvl === 'bad' ? 7000 : 4500);
+    const phone = document.body.classList.contains('mobile') || innerHeight < 500;
+    el.innerHTML = esc(text) + (why && lvl === 'bad' && !phone ? `<small>${esc(why)}</small>` : '');
+    box.appendChild(el);
+    this.msg = { el, text, rank, t: now };
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, lvl === 'bad' ? 6000 : 3500);
   }
 
   // ------------------------------------------------------------- démonstrations
   startDemo(d) {
+    this.ensure3D();
     if (this.mode === 'explore') this.explorer.exit(null);
     this.demo = d;
     this.mode = 'demo';

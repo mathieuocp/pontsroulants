@@ -27,7 +27,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g/.test(m.text())) errs.push(m.text()); });
     await p.goto(url);
-    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 15000 });
+    await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 90000 });
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
       securite: () => p.evaluate(() => { window.app.selectTab('theory'); window.app.showTheorySlide(2); }),

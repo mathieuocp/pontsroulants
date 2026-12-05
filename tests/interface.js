@@ -39,7 +39,7 @@ async function overlaps(p, sels) {
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND.*voix/.test(m.text())) errs.push(m.text()); });
     await p.goto(URL);
-    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 15000 });
+    await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 90000 });
     const tag = `${W}×${H}`;
     for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
@@ -81,7 +81,9 @@ async function overlaps(p, sels) {
     // conduite : la flèche ↑ déplace le pont vers le nord, → le chariot vers l'est (+z)
     await p.evaluate(() => { app.ex = app.EXERCISES[0]; app.pendingFaults = []; app.startPlay(); });
     const a = await p.evaluate(() => ({ x: app.sim.x, z: app.sim.z }));
-    await p.keyboard.down('ArrowUp'); await p.keyboard.down('ArrowRight'); await p.waitForTimeout(1200);
+    await p.keyboard.down('ArrowUp'); await p.keyboard.down('ArrowRight');
+    // machine chargée : attendre le mouvement (au plus 15 s) plutôt qu'un délai fixe
+    await p.waitForFunction((a) => app.sim.x > a.x + 0.02 && app.sim.z > a.z + 0.02, a, { timeout: 15000 }).catch(() => {});
     await p.keyboard.up('ArrowUp'); await p.keyboard.up('ArrowRight');
     const c = await p.evaluate(() => ({ x: app.sim.x, z: app.sim.z }));
     if (!(c.x > a.x + 0.01 && c.z > a.z + 0.01)) fail(`${tag} : commandes : départ ${JSON.stringify(a)}, arrivée ${JSON.stringify(c)}`); else ok(`${tag} : commandes du pont et du chariot`);

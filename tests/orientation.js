@@ -32,7 +32,7 @@ const check = (name, ok, detail = '') => {
   });
   await p.emulateMedia({ reducedMotion: 'reduce' });   // l'accueil 3D ne tourne pas : angle fixé par le test
   await p.goto('file://' + path.join(ROOT, 'index.html'));
-  await p.waitForFunction(() => window.app && window.app.mode);
+  await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D);
   await p.evaluate(() => {
     // axes de la caméra dans le monde : droite de l'écran, haut de l'écran, direction du regard
     window.__axes = (cam) => {
@@ -187,7 +187,10 @@ const check = (name, ok, detail = '') => {
   const drive = async (press, release) => {
     await p.evaluate(() => { app.ex = app.EXERCISES[6]; app.pendingFaults = []; app.startPlay(); app.world.workers.forEach((w) => { w.g.position.set(30, 0, 30); }); app.sim.x = 0; app.sim.z = 0; app.sim.hookY = 4; });
     const a = await p.evaluate(() => [app.sim.x, app.sim.z, app.sim.hookY]);
-    await press(); await p.waitForTimeout(1200); await release();
+    await press();
+    // machine chargée : attendre que le pont bouge (au plus 15 s) plutôt qu'un délai fixe
+    await p.waitForFunction((a) => Math.abs(app.sim.x - a[0]) + Math.abs(app.sim.z - a[1]) + Math.abs(app.sim.hookY - a[2]) > 0.008, a, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(200); await release();
     const c = await p.evaluate(() => [app.sim.x, app.sim.z, app.sim.hookY]);
     return c.map((v, i) => v - a[i]);
   };

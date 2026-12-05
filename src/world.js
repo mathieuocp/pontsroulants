@@ -353,10 +353,18 @@ export class World {
   update(dt) { this.workers.forEach((w) => w.update(dt)); }
 
   // hauteur de l'appui sous un point (sol, zone avec cales, dessus d'un obstacle)
-  supportY(x, z, r = 0.4) {
+  // self : charge à ignorer (celle qui descend). Le dessus des autres charges posées sert aussi d'appui :
+  // une charge ne traverse pas une autre charge, elle se pose dessus.
+  // half : demi-dimensions (x, z) de la charge qui descend ; sinon r sert de rayon.
+  supportY(x, z, r = 0.4, self = null, half = null) {
+    const hx = half ? half[0] : r, hz = half ? half[1] : r;
     let y = 0;
     for (const zn of this.zones) if (Math.abs(x - zn.x) < zn.w / 2 && Math.abs(z - zn.z) < zn.d / 2) y = Math.max(y, zn.restY);
-    for (const o of this.obstacles) if (x + r > o.minX && x - r < o.maxX && z + r > o.minZ && z - r < o.maxZ) y = Math.max(y, o.h);
+    for (const o of this.obstacles) if (x + hx > o.minX && x - hx < o.maxX && z + hz > o.minZ && z - hz < o.maxZ) y = Math.max(y, o.h);
+    for (const l of this.loads) {
+      if (l === self || l.lifted || (l.dropped && !l.landed)) continue;
+      if (Math.abs(x - l.x) < hx + l.size[0] / 2 && Math.abs(z - l.z) < hz + l.size[2] / 2) y = Math.max(y, l.g.position.y + l.h);
+    }
     return y;
   }
 }

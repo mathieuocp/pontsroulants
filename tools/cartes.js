@@ -13,7 +13,7 @@ const DEMO_T = [5.5, 6.5, 2.2, 3, 5, 4];
   const p = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
   p.on('pageerror', (e) => console.error('Erreur de la page :', e.message));
   await p.goto(URL);
-  await p.waitForFunction(() => window.app && window.app.mode);
+  await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D);
   // tout masquer sauf la scène 3D
   await p.addStyleTag({ content: '#hud, #side-nav, #menu, #narr-ctl, .screen, #xp-label, #menu-flash { display: none !important; }' });
   const shot = async (file, type = 'jpeg') => {

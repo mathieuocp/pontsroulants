@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.3.0">
-<link rel="stylesheet" href="app/style.css?v=0.3.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.4.0">
+<link rel="stylesheet" href="app/style.css?v=0.4.0">
+<script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
+if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -94,7 +93,7 @@
   </div>
 
   <div id="hud-tr" class="panel">
-    <div class="ptitle">Évaluation</div>
+    <div class="ptitle">Évaluation <span class="drive-chip" title="Niveau de conduite"></span></div>
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
@@ -170,7 +169,7 @@
 <!-- ===================== NAVIGATION ===================== -->
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
-    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.webp" width="540" height="213" loading="lazy" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
     <div class="brand-title">Utilisation sécuritaire du pont roulant <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -185,8 +184,8 @@
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Conduite</button>
   </nav>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
-    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
 </aside>
 
@@ -264,7 +263,7 @@
           <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
           <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire la question « Que va-t-il se passer ? ». Après le film, demander : « quel geste assure la sécurité ? ».</td></tr>
           <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Ensuite, présenter les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Calculateur d'élingage</summary><div id="calc-slot-tools"></div></details>
@@ -288,12 +287,14 @@
           <details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
           <table class="keys">
-            <tr><td>Manche gauche ↕ · ↔</td><td>Pont (nord, sud) · Chariot (est, ouest)</td></tr>
+            <tr><td>Manche gauche ↕ · ↔</td><td>Pont (nord, sud) · Chariot (est, ouest). Poussez peu : mouvement lent.</td></tr>
+            <tr><td>Pavé directionnel</td><td>Pont et chariot, en vitesse 1</td></tr>
             <tr><td>Manche droit ↕</td><td>Monter · Descendre</td></tr>
-            <tr><td>Gâchette droite (RT · R2)</td><td>Vitesse 2</td></tr>
-            <tr><td>Bouton A (croix) · bouton B (rond)</td><td>Klaxon · Arrêt d'urgence</td></tr>
-            <tr><td>Bouton X (carré) · bouton Y (triangle)</td><td>Élinguer · Caméra</td></tr>
+            <tr><td>Gâchette droite (RT · R2)</td><td>Vitesse 2 (niveau Normal)</td></tr>
+            <tr><td>Bouton du bas (A · croix) · bouton de droite (B · rond)</td><td>Klaxon · Arrêt d'urgence</td></tr>
+            <tr><td>Bouton de gauche (X · carré) · bouton du haut (Y · triangle)</td><td>Élinguer · Caméra</td></tr>
             <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Marche · Pause</td></tr>
+            <tr><td>Bouton du bas (A · croix), hors conduite</td><td>Bouton principal de la fenêtre (Commencer, Reprendre…)</td></tr>
           </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
@@ -347,6 +348,7 @@
       <button data-act="resume" class="primary">Reprendre</button>
       <button data-act="restart">Recommencer l'exercice</button>
       <button data-act="finish">Voir le bilan</button>
+      <button data-act="drive-toggle">Niveau de conduite : <span class="drive-chip"></span></button>
       <button data-act="menu">Menu principal</button>
     </div>
   </div>
@@ -435,6 +437,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.3.0"></script>
+<script src="app/pont-roulant.js?v=0.4.0"></script>
 </body>
 </html>

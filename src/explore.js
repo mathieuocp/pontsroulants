@@ -29,7 +29,13 @@ export class Explorer {
     this.orbit = { yaw: -Math.PI / 4, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
     this.cam = { yaw: -Math.PI / 4, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
     this.buildList();
-    this.bindPointer();
+    // bindPointer() : appelé par l'application quand le moteur 3D est prêt (démarrage en deux temps)
+    // flèches ← → : pièce précédente, suivante (annoncé dans l'aide du catalogue)
+    addEventListener('keydown', (e) => {
+      if (app.mode !== 'explore' || this.quiz || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(-1); }
+    });
     $('#xp-side').addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
