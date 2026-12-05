@@ -29,6 +29,7 @@ export function textTexture(lines, { w = 512, h = 256, bg = '#fbfaf7', fg = '#16
     g.fillText(t, w / 2, (h / (n + 1)) * (i + 1) + (n === 1 ? 0 : 0));
   });
   const tex = new THREE.CanvasTexture(c);
+  tex.userData.lines = lines;   // texte affiché (tests d'orientation)
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
@@ -127,18 +128,19 @@ export class Crane {
     for (const s of [-1, 1]) {
       this.label(b, plate, 1.5, 0.88, s * 0.745, RAIL_Y + 0.8, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 'plaque');
     }
-    const mk = (t) => textTexture([t], { w: 256, h: 256, bg: '#16181b', fg: '#f2b705', border: '#f2b705', sizes: [170] });
-    // face +x : vue de l'extérieur, l'est est à gauche ; face -x : l'est est à droite
+    // marques : texte plus large que haut (lettre + flèche) pour que rien ne soit coupé au bord
+    const mk = (t, w = 384) => textTexture([t], { w, h: 256, bg: '#16181b', fg: '#f2b705', border: '#f2b705', sizes: [150] });
+    // face +x : vue de l'extérieur (du nord), l'est est à gauche ; face -x : vue du sud, l'est est à droite
     const T = { Er: mk('E →'), El: mk('← E'), Or: mk('O →'), Ol: mk('← O') };
-    this.label(b, T.El, 0.8, 0.8, 0.745, RAIL_Y + 0.8, 6.5, Math.PI / 2, 'marques');
-    this.label(b, T.Or, 0.8, 0.8, 0.745, RAIL_Y + 0.8, -6.5, Math.PI / 2, 'marques');
-    this.label(b, T.Er, 0.8, 0.8, -0.745, RAIL_Y + 0.8, 6.5, -Math.PI / 2, 'marques');
-    this.label(b, T.Ol, 0.8, 0.8, -0.745, RAIL_Y + 0.8, -6.5, -Math.PI / 2, 'marques');
-    // N et S sur les sommiers
-    const N = mk('N'), S = mk('S');
+    this.label(b, T.El, 1.2, 0.8, 0.745, RAIL_Y + 0.8, 6.5, Math.PI / 2, 'marques');
+    this.label(b, T.Or, 1.2, 0.8, 0.745, RAIL_Y + 0.8, -6.5, Math.PI / 2, 'marques');
+    this.label(b, T.Er, 1.2, 0.8, -0.745, RAIL_Y + 0.8, 6.5, -Math.PI / 2, 'marques');
+    this.label(b, T.Ol, 1.2, 0.8, -0.745, RAIL_Y + 0.8, -6.5, -Math.PI / 2, 'marques');
+    // N et S aux extrémités des sommiers, posés sur la plaque du dessus (le butoir cacherait une lettre plus basse)
+    const N = mk('N', 256), S = mk('S', 256);
     for (const s of [-1, 1]) {
-      this.label(b, N, 0.42, 0.42, 1.61, RAIL_Y + 0.38, s * SPAN, Math.PI / 2, 'marques');
-      this.label(b, S, 0.42, 0.42, -1.61, RAIL_Y + 0.38, s * SPAN, -Math.PI / 2, 'marques');
+      this.label(b, N, 0.42, 0.42, 1.56, RAIL_Y + 0.92, s * SPAN, Math.PI / 2, 'marques');
+      this.label(b, S, 0.42, 0.42, -1.56, RAIL_Y + 0.92, s * SPAN, -Math.PI / 2, 'marques');
     }
     // klaxon (sur le sommier est)
     this.cyl(0.07, 0.2, C.red, 'klaxon', b, -0.9, RAIL_Y + 0.75, SPAN - 0.2, 'x', { r2: 0.13 });
@@ -205,7 +207,20 @@ export class Crane {
     this.pendantCable = this.cyl(0.012, top - bot, C.black, 'boite', p, 0, (top + bot) / 2, 0, 'y', { roughness: 0.9, metalness: 0 });
     this.pendantBox = this.box(0.16, 0.42, 0.1, C.yellow, 'boite', p, 0, bot - 0.2, 0);
     this.cyl(0.04, 0.04, C.red, 'urgence', p, 0, bot - 0.06, 0.06, 'z', { r2: 0.045 });
-    for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) this.box(0.045, 0.045, 0.02, C.black, 'boite', p, sx * 0.035, bot - 0.15 - k * 0.065, 0.055);
+    // boutons (local +x = est = droite de l'opérateur), dans l'ordre de la boîte à l'écran :
+    // monter / descendre, N / S, O / E, marche / klaxon. Les lettres se lisent du sud.
+    const BT = [['▲', '▼'], ['N', 'S'], ['O', 'E'], ['MARCHE', 'KLAXON']];
+    const BID = [['up', 'down'], ['n', 's'], ['o', 'e'], ['on', 'horn']];
+    this.pendantButtons = {};
+    BT.forEach((row, k) => row.forEach((t, c) => {
+      const sx = c ? 1 : -1;
+      const tex = textTexture([t], { w: 128, h: 128, bg: k === 3 && !c ? '#1f7a45' : '#16181b', fg: '#f2f2f2', border: null, sizes: [k === 3 ? 27 : 96] });
+      const mats = Array.from({ length: 6 }, (_, f) => new THREE.MeshStandardMaterial(f === 4 ? { map: tex, roughness: 0.6 } : { color: C.black, roughness: 0.6 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.02), mats);
+      m.position.set(sx * 0.035, bot - 0.15 - k * 0.065, 0.055);
+      p.add(m); this.reg('boite', m);
+      this.pendantButtons[BID[k][c]] = m;
+    }));
     p.position.set(1.0, 0, 0.75);
     p.rotation.y = -Math.PI / 2;   // face avant (boutons, local +z) vers le sud (-x)
   }
@@ -261,12 +276,13 @@ export class Crane {
   // Vue 3D des pièces : met en évidence une pièce (teinte lumineuse), les autres reprennent leur aspect
   highlight(id) {
     for (const [pid, list] of Object.entries(this.parts)) for (const m of list) {
-      const mt = m.material;
-      if (!mt || !mt.emissive) continue;
-      if (mt.userData.base === undefined) mt.userData.base = mt.emissive.getHex();
       const on = id && (pid === id || (id === 'pont' && ['poutre', 'sommier'].includes(pid)));
-      mt.emissive.setHex(on ? 0x2a6cff : mt.userData.base);
-      mt.emissiveIntensity = on ? 0.55 : 1;
+      for (const mt of [].concat(m.material || [])) {
+        if (!mt.emissive) continue;
+        if (mt.userData.base === undefined) mt.userData.base = mt.emissive.getHex();
+        mt.emissive.setHex(on ? 0x2a6cff : mt.userData.base);
+        mt.emissiveIntensity = on ? 0.55 : 1;
+      }
     }
   }
 

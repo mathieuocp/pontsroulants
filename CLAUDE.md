@@ -19,8 +19,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra de l'opérateur regarde vers le
   nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus ont la même orientation : **nord en haut,
   est à droite**. Vue 3D des pièces : Face = du sud (comme l'opérateur), Côté = de l'est, Isométrique = du sud-est.
+  Vue d'ensemble (conduite) : du sud, un peu à l'est, derrière l'opérateur.
   Tout texte 3D (lettres au sol, étiquettes) doit se lire depuis le sud. Après un changement de caméra, de modèle
-  ou de commande : `npm run test:orientation` (rapport et captures dans `tests/captures/orientation/`).
+  ou de commande : `npm run test:orientation` (assertions, code 1 en cas d'échec ; rapport et captures dans
+  `tests/captures/orientation/` : regarder les captures `marque-*` et `piece-boite-boutons`). Tout nouveau texte 3D :
+  le créer avec `textTexture` (le test le retrouve et vérifie qu'il se lit de face, non inversé).
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
@@ -35,7 +38,8 @@ Le chariot change souvent de style. À chaque session :
    repris : `visited` sur les étapes vues, `#flash`, `.dp-focus` « À observer »), corriger ce qui utilise des
    classes retirées, puis vérifier les captures de `npm test`.
 4. Le HUD de conduite (`#hud-tl`, `#pendant`, `#crane-dash`, `#map-panel`) a ses positions fixées dans
-   `app/style.css` : le chariot déplace souvent ses propres panneaux.
+   `app/style.css` : le chariot déplace souvent ses propres panneaux. Le chariot cache son `#hud-tl` sur grand écran
+   (1.83.4) : `app/style.css` le réaffiche, et `npm run test:interface` signale tout panneau du pont masqué.
 
 Le flux `.github/workflows/style-chariot.yml` fait cette vérification chaque jour (publication sur `main` si les
 tests réussissent, sinon branche `style-chariot/<date>` et ticket).
@@ -43,7 +47,7 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
 ## Après chaque modification
 
 1. `npm run build`.
-2. `npm test` (compilation + test de l'interface + audit mobile iPhone/iPad ; Playwright : `npm i --no-save playwright`
+2. `npm test` (compilation + test de l'interface + orientation + audit mobile iPhone/iPad ; Playwright : `npm i --no-save playwright`
    ou `NODE_PATH=$(npm root -g)`). Regarder les
    captures `tests/captures/*.png` des pages touchées.
 3. Si une scène 3D d'une carte a changé : `node tools/cartes.js` (images `assets/cartes/`).

@@ -151,7 +151,8 @@ class App {
     this.input.bindPendant($('#pendant'), (a) => this.action(a));
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);   // accueil : le pont en 3D qui tourne
-    this.overview = { yaw: -0.9, pitch: 0.5, dist: 30 };
+    // vue d'ensemble : derrière l'opérateur, du sud un peu à l'est (nord au fond, est à droite, comme le plan)
+    this.overview = { yaw: 0.4, pitch: 0.5, dist: 30 };
     this.bindUI();
     this.applyLook();
     this.applyTouch();
