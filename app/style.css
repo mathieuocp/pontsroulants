@@ -10,6 +10,10 @@ body #hud #hud-tl { top: 12px !important; bottom: auto !important; left: 12px !i
 body #hud #hud-tl .status, body #hud #hud-tl .plate > b:first-child { display: flex !important; }
 body #hud #hud-tl .plate > b:first-child { display: block !important; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
 body #hud #hud-tr { transform: none !important; }
+/* messages : sous le panneau Évaluation (plus haut que celui du chariot), pour ne pas cacher ses boutons */
+@media (min-height: 501px) { body #hud #toasts:not(.center) { top: 180px; } }
+/* le chariot (1.83.4) masque son #hud-tl sur grand écran ; le pont garde son panneau « État du pont » */
+@media (min-width: 801px) and (min-height: 501px) { body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl { display: block !important; } }
 /* plan de l'atelier : nord en haut, est à droite (comme la vue de l'opérateur) ; panneau vertical */
 body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 190px; padding: 8px 10px; transform: none !important; }
 body #hud #minimap { display: block; width: 168px; height: 358px; margin: 0 auto; }
@@ -114,9 +118,3 @@ body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: 
 
 /* accueil : le titre passe sous la barre d'outils du haut (le choix du niveau allonge la page) */
 @media (min-width: 801px) { body:not(.mobile) #tab-home .home-intro { margin-top: 34px; } }
-
-/* Accueil : pont roulant en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
-.home-fig { position: relative; }
-.home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
-.home-fig.live #home-3d { display: block; }
-.home-fig.live img { visibility: hidden; }

@@ -58,9 +58,12 @@ le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 La caméra de l'opérateur est au sol, au sud de la charge : elle regarde vers le nord. La flèche → déplace donc
 le chariot vers la droite de l'écran (l'est), la flèche ↑ éloigne le pont (le nord). La vue de dessus et le plan
 ont la même orientation (nord en haut, est à droite), et la boîte de commande à l'écran place ses boutons en croix
-dans le même sens. Les marques N, S, E, O sont peintes sur le pont et au plancher ; elles se lisent depuis le poste de
+dans le même sens. La vue d'ensemble part de derrière l'opérateur (du sud, un peu à l'est) : le nord au fond, l'est à
+droite. Les marques N, S, E, O sont peintes sur le pont et au plancher ; elles se lisent depuis le poste de
 l'opérateur. Dans la vue 3D des pièces : **Face** = vue du sud, comme l'opérateur ; **Côté** = vue de l'est (nord à
-droite) ; **Isométrique** = du coin sud-est. `npm run test:orientation` vérifie ces sens et enregistre des captures.
+droite) ; **Isométrique** = du coin sud-est. `npm run test:orientation` vérifie ces sens (environ 220 assertions :
+vues, caméras, textes 3D, flèches des marques, clavier, manette, boîte de commande, plan, accueil) et enregistre des
+captures.
 
 ## Le style vient du simulateur de chariot
 
@@ -106,7 +109,7 @@ npm install
 npm run build                # src/*.js → app/pont-roulant.js (esbuild)
 npm run watch                # reconstruit à chaque modification
 npm run serve                # serveur local sur http://localhost:8000
-npm i --no-save playwright && npm test     # compilation + test de l'interface + audit mobile (captures dans tests/captures/)
+npm i --no-save playwright && npm test     # compilation + interface + orientation + audit mobile (captures dans tests/captures/)
 npm run test:orientation     # sens des vues, des caméras, de la boîte de commande et du plan (tests/captures/orientation/)
 node tools/cartes.js         # régénère les images des cartes (assets/cartes/) et l'image d'accueil
 npm run version:bump         # numéro de version (?v= dans index.html et src/version.js)
@@ -139,6 +142,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.2.1** — Style du chariot 1.85 repris (thème allégé) : menu clair, boutons blancs à contour bleu, filets bleus
+  SAE aux points d'accent au lieu des grands aplats marine. Panneau « État du pont » de nouveau visible en conduite
+  (le nouveau style du chariot le cachait) ; messages placés sous le panneau Évaluation (ils cachaient ses boutons).
+  Orientation revérifiée : marques « E → » et « ← O » du pont élargies (les lettres étaient coupées au bord) ; lettres
+  N et S des sommiers placées au-dessus des butoirs (le butoir cachait la lettre) ; boîte de commande 3D avec ses
+  inscriptions (▲ ▼, N S, O E, marche, klaxon ; E à droite de O, vu par l'opérateur) ; vue d'ensemble placée derrière
+  l'opérateur, au sud (avant : du sud-ouest, le nord partait vers la gauche de l'écran). `npm run test:orientation`
+  fait maintenant de vraies vérifications (échec = code 1) : clavier, manette, textes 3D et accueil compris.
 - **0.2.0** — Accueil : pont roulant en 3D qui tourne (image fixe si la 3D est absente ou si le mouvement est réduit)
   et choix « Votre expérience » (4 niveaux, test de positionnement). Barre du haut comme le chariot : taille du texte
   (A−, %, A+) et texte de la narration. Vérification de l'orientation : vue **Face** = du sud, comme l'opérateur

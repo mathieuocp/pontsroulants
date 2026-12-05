@@ -64,12 +64,17 @@ async function overlaps(p, sels) {
     ok(`${tag} : sections affichées`);
     // exercices : chaque exercice démarre ; le HUD ne se chevauche pas
     const nEx = await p.evaluate(() => app.EXERCISES.length);
+    await p.evaluate(() => app.selectTab('ex'));   // comme l'apprenant : quitter la vue des pièces avant de conduire
     for (let i = 0; i < nEx; i++) {
       await p.evaluate((i) => { app.ex = app.EXERCISES[i]; app.pendingFaults = []; app.startPlay(); }, i);
       await p.waitForTimeout(300);
       if (i === 1) await p.screenshot({ path: path.join(OUT, `${tag}-conduite.png`) });
       const ov = await overlaps(p, ['#hud-tl', '#hud-steps', '#hud-tr', '#pendant', '#crane-dash', '#map-panel']);
       if (ov.length) fail(`${tag} exercice ${i} : panneaux superposés : ${ov.join(', ')}`);
+      // panneaux du pont visibles (le style du chariot en masque parfois : ex. #hud-tl en 1.83.4)
+      const hidden = await p.evaluate((W) => ['#hud-tl', '#hud-steps', '#hud-tr', '#pendant', '#crane-dash'].concat(W > 1200 ? ['#map-panel'] : [])
+        .filter((s) => { const e = document.querySelector(s); const b = e && e.getBoundingClientRect(); return !b || b.width < 20 || b.height < 20 || getComputedStyle(e).visibility === 'hidden'; }), W);
+      if (hidden.length) fail(`${tag} exercice ${i} : panneaux masqués : ${hidden.join(', ')}`);
       const mode = await p.evaluate(() => app.mode);
       if (mode !== 'play') fail(`${tag} exercice ${i} : mode ${mode}`);
     }
