@@ -37,7 +37,7 @@ export const EXERCISES = [
       w.worker(-2, 8.3, { ry: Math.PI });
     },
     steps: [
-      { text: 'Amenez le crochet au-dessus de la caisse. Descendez-le pour faire élinguer la charge.', hint: 'Quand le crochet est assez bas, appuyez sur Entrée (Élinguer).', check: (a) => a.sim.load === a.ex.load, target: (a) => a.ex.load },
+      { text: "Amenez le crochet au-dessus de la caisse. Descendez-le jusqu'à ce qu'il touche le dessus de la caisse, puis faites élinguer la charge.", hint: 'Quand le bouton Élinguer devient jaune, appuyez dessus (ou sur Entrée) : l\'élingueur accroche les élingues au crochet.', check: (a) => a.sim.load === a.ex.load, target: (a) => a.ex.load },
       { text: "Montez lentement. Arrêtez la caisse à environ 10 cm du sol : c'est la levée d'essai.", check: (a) => a.safety.trialDone, target: null },
       { text: 'Montez la caisse au-dessus du muret, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
       { text: 'Déposez la caisse sur les cales, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
@@ -58,7 +58,7 @@ export const EXERCISES = [
       this.maxSwing = 0;
     },
     steps: [
-      { text: 'Faites élinguer le bloc (Entrée), puis faites la levée d\'essai à 10 cm.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: 'Faites élinguer le bloc (Entrée), puis faites la levée d\'essai à 10 cm.', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus (ou sur Entrée).', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
       { text: 'Montez le bloc à environ 1 m du sol. Traversez le couloir entre les machines, sans les toucher.', check: (a) => a.ex.load.lifted && a.ex.load.x > 4, target: (a) => ({ x: 4, z: 0 }) },
       { text: 'Arrêtez le bloc au-dessus de la zone verte, sans balancement. Déposez-le.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],
@@ -79,7 +79,7 @@ export const EXERCISES = [
       this.zone = w.zone(15, -4, 2.4, 2.4);
     },
     steps: [
-      { text: "Faites élinguer le rouleau (Entrée), puis faites la levée d'essai.", check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: "Faites élinguer le rouleau (Entrée), puis faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus (ou sur Entrée).', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
       { text: 'Klaxonnez. Transportez le rouleau par le côté est, loin des postes de travail.', check: (a) => a.ex.load.lifted && a.ex.load.x > 9, target: () => ({ x: 9, z: 3 }) },
       { text: 'Déposez le rouleau dans la zone verte, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],
@@ -99,7 +99,7 @@ export const EXERCISES = [
       this.zone = w.zone(10, -1, 6.6, 1.6);
     },
     steps: [
-      { text: "Faites élinguer la poutre (Entrée). Faites la levée d'essai.", check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: "Faites élinguer la poutre (Entrée). Faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus (ou sur Entrée).', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
       { text: 'Montez la poutre au-dessus des piles, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 2), target: (a) => a.ex.zone },
       { text: 'Déposez la poutre sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone, 0.6), target: (a) => a.ex.zone },
     ],
@@ -125,7 +125,7 @@ export const EXERCISES = [
       this.zone = w.zone(10, 2, 2.4, 2.4);
     },
     steps: [
-      { text: 'Choisissez la charge admissible. Faites-la élinguer (Entrée).', check: (a) => !!a.sim.load, target: null },
+      { text: 'Choisissez la charge admissible. Faites-la élinguer (Entrée).', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus (ou sur Entrée).', check: (a) => !!a.sim.load, target: null },
       { text: "Faites la levée d'essai, puis transportez la charge vers la zone verte.", check: (a) => a.sim.load === a.ex.load && a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
       { text: 'Déposez la charge sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],

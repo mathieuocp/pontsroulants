@@ -60,12 +60,13 @@ export class CraneSim {
   canAttach() {
     if (this.load || this.hookFall) return null;
     const h = this.hookPos;
-    let best = null, bd = 0.9;
+    let best = null, bd = 1.0;
     for (const l of this.world.loads) {
       if (l.dropped) continue;
       const d = Math.hypot(l.x - h.x, l.z - h.z);
       const top = l.g.position.y + l.h;
-      if (d < bd && h.y > top + 0.15 && h.y < l.hookYWhenTaut() + 0.4) { best = l; bd = d; }
+      // le crochet est au-dessus de la charge, entre son dessus et la longueur des élingues (+ 1 m)
+      if (d < bd && h.y > top - 0.05 && h.y < l.hookYWhenTaut() + 1.0) { best = l; bd = d; }
     }
     return best;
   }
@@ -74,6 +75,21 @@ export class CraneSim {
     this.load = l; l.attached = true; l.lifted = false;
     this.emit('attach', { load: l });
     return true;
+  }
+  // le crochet se pose sur le dessus d'une charge au sol : il ne la traverse pas
+  hookFloor() {
+    let f = 0;
+    for (const l of this.world.loads) {
+      if (l.dropped || l.lifted) continue;
+      if (Math.abs(this.x - l.x) < l.size[0] / 2 + 0.1 && Math.abs(this.z - l.z) < l.size[2] / 2 + 0.1) {
+        const top = l.g.position.y + l.h + 0.08;
+        if (this.hookY >= top - 0.3) {   // seulement si le crochet arrive par-dessus
+          f = Math.max(f, top);
+          if (this.hookY <= top && this.vy < 0) this.vy = 0;
+        }
+      }
+    }
+    return f;
   }
   canDetach() { return !!(this.load && !this.load.lifted && this.hookY < this.load.hookYWhenTaut() - 0.1); }
   detach() {
@@ -119,7 +135,7 @@ export class CraneSim {
         if (!this.fdcHit) { this.fdcHit = true; this.emit('fdc'); }
       } else if (this.hookY < HOOK_MAX - 0.15) this.fdcHit = false;
       if (!this.fdcWorking && this.hookY >= HOOK_CRASH) this.twoBlock();
-      this.hookY = Math.max(0.35, this.hookY);
+      this.hookY = Math.max(0.35, this.hookY, this.hookFloor());
     }
     // accélérations du point de suspension
     const axP = (this.vx - ax0) / dt, azP = (this.vz - az0) / dt;
