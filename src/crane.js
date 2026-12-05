@@ -46,6 +46,7 @@ export class Crane {
     this.buildTrolley();
     this.buildHook();
     this.buildPendant();
+    this.buildRig();
     this.ropes = [];
     for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), this.mat(C.steel, 'cable', { metalness: 0.8, roughness: 0.35 }));
@@ -117,7 +118,7 @@ export class Crane {
       this.box(3.2, 0.5, 0.42, C.yellow, 'sommier', b, 0, RAIL_Y + 0.38, s * SPAN);
       this.box(3.2, 0.08, 0.5, C.dark, 'sommier', b, 0, RAIL_Y + 0.66, s * SPAN);
       for (const e of [-1, 1]) {
-        this.cyl(0.2, 0.12, C.dark, 'galets', b, e * 1.2, RAIL_Y + 0.2, s * SPAN, 'z', { metalness: 0.7 });
+        this.cyl(0.2, 0.48, C.dark, 'galets', b, e * 1.2, RAIL_Y + 0.2, s * SPAN, 'z', { metalness: 0.7 });   // dépasse des 2 faces du sommier : visible
         this.cyl(0.11, 0.3, C.black, 'butoirs', b, e * 1.75, RAIL_Y + 0.38, s * SPAN, 'x', { roughness: 0.9, metalness: 0 });
       }
       // moteur de translation
@@ -225,6 +226,74 @@ export class Crane {
     p.rotation.y = -Math.PI / 2;   // face avant (boutons, local +z) vers le sud (-x)
   }
 
+  // Accessoires de levage (vue des pièces seulement) : sous le crochet, une élingue en chaîne à 2 brins, des
+  // manilles, un palonnier, 2 élingues en sangle autour d'une caisse et un câble guide jusqu'au plancher.
+  // Repère : origine = fond du crochet ; le palonnier est orienté est-ouest (z), vu de face par l'opérateur au sud.
+  // floor : hauteur du plancher dans ce repère (le crochet est à -floor du plancher).
+  buildRig(floor = -2.65) {
+    const g = this.rig = new THREE.Group();
+    g.visible = false;
+    this.scene.add(g);
+    const chainM = this.mat(0x7c838a, 'chaine', { metalness: 0.75, roughness: 0.35 });
+    const link = new THREE.TorusGeometry(0.032, 0.009, 6, 12);
+    const add = (geo, mat, part, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); this.reg(part, m); return m; };
+    // anneau de tête dans le crochet (plan est-ouest, perpendiculaire au crochet)
+    const ring = add(new THREE.TorusGeometry(0.085, 0.018, 8, 20), chainM, 'chaine', 0, 0.02, 0);
+    ring.rotation.y = Math.PI / 2;
+    // 2 brins de chaîne : de l'anneau aux manilles du haut du palonnier
+    const yB = -0.95, lugZ = 0.6;
+    for (const sz of [-1, 1]) {
+      const a = new THREE.Vector3(0, -0.06, sz * 0.03), bq = new THREE.Vector3(0, yB + 0.22, sz * lugZ);
+      const d = bq.clone().sub(a), n = Math.round(d.length() / 0.055);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      for (let k = 0; k <= n; k++) {
+        const m = add(link, chainM, 'chaine', 0, 0, 0);
+        m.position.copy(a).addScaledVector(d, k / n);
+        m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, k % 2 ? Math.PI / 2 : 0, Math.PI / 2)));
+        m.scale.set(1.35, 0.8, 1);
+      }
+    }
+    // palonnier : poutre de levage orange, oreilles en haut et en bas
+    const beamM = this.mat(0xd9531e, 'palonnier', { metalness: 0.3 });
+    add(new THREE.BoxGeometry(0.12, 0.16, 1.7), beamM, 'palonnier', 0, yB, 0);
+    for (const sz of [-1, 1]) {
+      add(new THREE.BoxGeometry(0.03, 0.12, 0.12), beamM, 'palonnier', 0, yB + 0.13, sz * lugZ);
+      add(new THREE.BoxGeometry(0.03, 0.12, 0.12), beamM, 'palonnier', 0, yB - 0.13, sz * 0.75);
+    }
+    // manilles : arc en U et axe vissé (2 en haut, 2 en bas du palonnier)
+    const shM = this.mat(0xb8bec4, 'manille', { metalness: 0.7, roughness: 0.3 });
+    const bow = new THREE.TorusGeometry(0.045, 0.012, 8, 16, Math.PI);
+    const pin = new THREE.CylinderGeometry(0.012, 0.012, 0.11, 10);
+    for (const [y, z, up] of [[yB + 0.19, -lugZ, 1], [yB + 0.19, lugZ, 1], [yB - 0.19, -0.75, -1], [yB - 0.19, 0.75, -1]]) {
+      const u = add(bow, shM, 'manille', 0, y, z);
+      u.rotation.y = Math.PI / 2; if (up < 0) u.rotation.z = Math.PI;
+      const pn = add(pin, shM, 'manille', 0, y - up * 0.005, z);
+      pn.rotation.z = Math.PI / 2;
+    }
+    // caisse (la charge) et 2 élingues en sangle vertes (2 t) en panier sous la caisse
+    const cw = 0.9, ch = 0.7, yTop = yB - 0.75, yC = yTop - ch / 2;
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 1.8), new THREE.MeshStandardMaterial({ color: 0xc9a16a, roughness: 0.85 }));
+    crate.position.set(0, yC, 0); crate.castShadow = true; g.add(crate);
+    const slM = this.mat(0x2e8b3a, 'elingue', { roughness: 0.9, metalness: 0 });
+    for (const sz of [-1, 1]) {
+      const z = sz * 0.75, top = new THREE.Vector3(0, yB - 0.24, z);
+      for (const sx of [-1, 1]) {
+        const e = new THREE.Vector3(sx * (cw / 2 + 0.008), yTop, z), d = e.clone().sub(top);
+        const m = add(new THREE.BoxGeometry(0.014, d.length(), 0.07), slM, 'elingue', 0, 0, 0);
+        m.position.copy(top).addScaledVector(d, 0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        add(new THREE.BoxGeometry(0.014, ch, 0.07), slM, 'elingue', sx * (cw / 2 + 0.008), yC, z);
+      }
+      add(new THREE.BoxGeometry(cw + 0.03, 0.014, 0.07), slM, 'elingue', 0, yTop - ch - 0.008, z);
+      add(new THREE.BoxGeometry(0.004, 0.07, 0.05), this.mat(0xf4f4f0, 'elingue'), 'elingue', -cw / 2 - 0.018, yTop - 0.18, z);   // étiquette
+    }
+    // câble guide : attaché au coin sud-ouest de la caisse, il descend jusqu'au plancher, vers l'élingueur
+    const pts = [new THREE.Vector3(-cw / 2, yC - 0.1, -0.9), new THREE.Vector3(-0.8, yC - 0.25, -1.2), new THREE.Vector3(-1.3, floor + 0.15, -1.5), new THREE.Vector3(-1.9, floor + 0.02, -1.7)];
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.02, 6), this.mat(0xf07a1a, 'guide', { roughness: 0.8, metalness: 0 }), 'guide', 0, 0, 0);
+    // anneau du câble guide sur la caisse
+    add(new THREE.TorusGeometry(0.03, 0.007, 6, 12), this.mat(0xf07a1a, 'guide', { roughness: 0.8, metalness: 0 }), 'guide', -cw / 2 - 0.01, yC - 0.1, -0.88).rotation.y = Math.PI / 2;
+  }
+
   // Sectionneur principal sur une colonne (appelé par l'application). ry : orientation de la face avant
   // (étiquette et levier) ; -π/2 = face vers le sud, visible de l'opérateur qui regarde vers le nord.
   addDisconnect(parent, x, z, ry = 0) {
@@ -251,6 +320,7 @@ export class Crane {
     this.hookBlock.position.copy(this.hookPos);
     this.hookBlock.rotation.set(-st.swingZ, 0, st.swingX);
     this.hookBlock.rotation.z = st.swingX; this.hookBlock.rotation.x = -st.swingZ;
+    if (this.rig.visible) { this.rig.position.copy(this.hookPos); this.rig.rotation.copy(this.hookBlock.rotation); }
     // 4 brins de câble : du tambour aux poulies du bloc-crochet
     const offs = [-0.15, -0.09, 0.09, 0.15];
     this.ropes.forEach((r, i) => {

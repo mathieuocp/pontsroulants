@@ -212,3 +212,23 @@ body.touch:not(.demo) #hud #toasts .toast { font-size: 14px; }
 @media (min-height: 501px) { body.touch:not(.demo) #hud #crane-dash { top: 205px; left: 12px; } }
 /* niveau Initiation : la vitesse 2 est bloquée */
 body.drive-ini #hud #pendant .pd-fast { opacity: .4; }
+/* vue des pièces : retour à la vue d'ensemble (posé en haut à gauche de la zone 3D visible) */
+.xp-whole { position: fixed; z-index: 21; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px;
+  border: 1px solid var(--sae-marine, #1E516D); border-radius: 6px; background: rgba(255, 255, 255, .94); color: var(--sae-marine, #1E516D);
+  font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.xp-whole[hidden] { display: none; }
+.xp-whole svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.xp-whole:hover { background: var(--sae-marine, #1E516D); color: #fff; }
+body.mobile .xp-whole span { font-size: 13px; }
+/* Accueil : le pont roulant en 3D, grand et centré sur tous les écrans (cadrage calculé : src/home3d.js) */
+body:not(.mobile) #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); }
+#tab-home .home-fig.live img { aspect-ratio: 16 / 10; width: 100%; max-height: 46vh; }
+@media (max-width: 800px) {
+  body #tab-home .home-fig { max-width: none; width: 100%; }
+  body #tab-home .home-fig.live img { max-height: 30vh; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 38%; }
+  body #tab-home .home-fig { display: block; order: 0; align-self: start; }
+  body #tab-home .home-fig.live img { max-height: 62vh; }
+}

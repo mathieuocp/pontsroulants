@@ -366,13 +366,13 @@ class App {
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       r.setClearColor(0xdfe6ec, 1); r.clear();
-      this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
+      // projection réglée par la vue des pièces (centre de la zone visible, src/cadrage.js)
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       return;
     }
-    if (this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
+    if (this.mode !== 'explore' && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
   }
 

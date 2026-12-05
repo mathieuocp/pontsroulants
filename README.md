@@ -77,6 +77,15 @@ droite) ; **Isométrique** = du coin sud-est. `npm run test:orientation` vérifi
 vues, caméras, textes 3D, flèches des marques, clavier, manette, boîte de commande, plan, accueil) et enregistre des
 captures.
 
+**Vue des pièces** : elle s'ouvre sur la vue d'ensemble du pont (du sud-est, un peu en hauteur). Chaque pièce est
+montrée comme une personne la verrait : la boîte de commande à la hauteur des yeux de l'opérateur debout qui la tient,
+les pièces du crochet et les accessoires de levage du plancher, les petites pièces en hauteur (palan, tambour, fin de
+course, klaxon, gyrophare) depuis une passerelle. La caméra se déplace en douceur (saut direct si le mouvement réduit
+est demandé). La pièce est au centre de la partie de la vue 3D qui n'est pas couverte par un panneau ; elle est le
+centre de rotation et de zoom (molette, pincement à 2 doigts). Le bouton **Vue d'ensemble** revient au pont entier.
+Le cadrage est calculé à partir de la boîte englobante de la pièce (`src/cadrage.js`) ; un lancer de rayon choisit un
+angle voisin si une autre pièce la cache. `npm run test:vues` le vérifie pour chaque pièce (ordinateur et iPhone).
+
 ## Le style vient du simulateur de chariot
 
 Les deux formations partagent la même apparence. La feuille de style du chariot (`app/style.css` de l'autre dépôt)
@@ -122,6 +131,7 @@ npm run build                # src/*.js → app/pont-roulant.js (esbuild)
 npm run watch                # reconstruit à chaque modification
 npm run serve                # serveur local sur http://localhost:8000
 npm i --no-save playwright && npm test     # compilation + interface + orientation + audit mobile (captures dans tests/captures/)
+npm run test:vues            # chaque pièce : centrée dans la zone visible, assez grande, pas cachée
 npm run test:orientation     # sens des vues, des caméras, de la boîte de commande et du plan (tests/captures/orientation/)
 node tools/cartes.js         # régénère les images des cartes (assets/cartes/) et l'image d'accueil
 npm run version:bump         # numéro de version (?v= dans index.html et src/version.js)
@@ -153,6 +163,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 `.claude/skills/ste100-writer` : phrases courtes, impératif, une idée par phrase, la raison avant l'action.
 
 ## Versions
+
+- **0.5.0** — Vues 3D des pièces et accueil : même orientation que les autres formations.
+  La vue des pièces part du **pont entier**, grand et centré. Chaque pièce est vue **à hauteur d'humain** : boîte de
+  commande comme l'opérateur debout qui la tient, crochet, linguet et accessoires vus du plancher, pièces hautes vues
+  d'une passerelle, assez près pour bien les voir ; la distance dépend de la taille de la pièce. La pièce est au
+  **centre de la zone 3D visible** (plus cachée sous le panneau sur téléphone) et devient le **centre de rotation et de
+  zoom** (molette ou pincement). Bouton **Vue d'ensemble**. Les **accessoires de levage** (élingue en sangle, élingue en
+  chaîne, manilles, palonnier, câble guide) sont maintenant en 3D sous le crochet, avec une caisse. Galets visibles
+  sous les sommiers. **Accueil** : le pont est plus grand, cadré d'après sa boîte englobante, aussi sur iPhone à
+  l'horizontale. Nouveau test `npm run test:vues`.
 
 - **0.4.0** — Conduite moins fâchante, contenu révisé, chargement plus rapide.
   **Niveaux de conduite** : **Initiation** au départ (vitesse 2 bloquée, balancement amorti, zone de dépose plus

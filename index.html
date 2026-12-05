@@ -6,8 +6,8 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.4.0">
-<link rel="stylesheet" href="app/style.css?v=0.4.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.5.0">
+<link rel="stylesheet" href="app/style.css?v=0.5.0">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -404,7 +404,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
-      <button data-view="proche" title="Gros plan sur la pièce choisie, vue de face">Gros plan</button><button data-view="iso" title="Vue isométrique : en hauteur, du coin sud-est">Isométrique</button><button data-view="face" title="Vue de face : du sud, comme l'opérateur. Le nord est devant, l'est est à droite.">Face</button><button data-view="cote" title="Vue de côté : de l'est. Le nord est à droite.">Côté</button><button data-view="dessous" title="Vue de dessous : du plancher, vers le haut">Dessous</button>
+      <button data-view="proche" title="Gros plan : la pièce vue de près, comme une personne la regarde">Gros plan</button><button data-view="iso" title="Vue isométrique : en hauteur, du coin sud-est">Isométrique</button><button data-view="face" title="Vue de face : du sud, comme l'opérateur. Le nord est devant, l'est est à droite.">Face</button><button data-view="cote" title="Vue de côté : de l'est. Le nord est à droite.">Côté</button><button data-view="dessous" title="Vue de dessous : du plancher, vers le haut">Dessous</button>
     </div>
     <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
   </div>
@@ -437,6 +437,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.4.0"></script>
+<script src="app/pont-roulant.js?v=0.5.0"></script>
 </body>
 </html>

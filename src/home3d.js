@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fitDistance, orbitDir } from './cadrage.js';
 
 // ---------------------------------------------------------------------------
 // Accueil : le pont roulant seul, en 3D (pont, chariot, palan, câble et crochet), sans bâtiment ni plancher.
@@ -85,9 +86,8 @@ export class HomeTurntable {
     this.floorY = b.min.y - 1.2;                       // ombre un peu sous le crochet
     b.min.y = this.floorY;
     this.center = b.getCenter(new THREE.Vector3());
-    const s = b.getSize(new THREE.Vector3());
-    this.radius = Math.hypot(s.x, s.z) / 2;
-    this.height = s.y;
+    this.box = b;
+    this.fitKey = null;
     this.key = `${st.x}|${st.z}|${st.hookY}`;
   }
 
@@ -129,9 +129,18 @@ export class HomeTurntable {
       // caméra : tour du pont, distance qui le fait tenir dans le cadre
       const cam = this.cam;
       cam.aspect = w / h;
-      const tv = Math.tan(FOV * deg / 2), th = tv * Math.min(1, cam.aspect);
-      const R = Math.max(this.radius, this.height * 0.55);
-      const dist = R / th * 0.98 + R * 0.25;
+      // distance calculée sur la boîte englobante (src/cadrage.js) : la plus grande sur un tour complet garde le
+      // pont entier sous tous les angles ; il remplit environ 95 % du cadre.
+      const fk = `${w}x${h}|${this.key}`;
+      if (this.fitKey !== fk) {
+        const f = (h / 2) / Math.tan(FOV * deg / 2);
+        let d = 0;
+        for (let k = 0; k < 36; k++) d = Math.max(d, fitDistance(this.box, this.center, orbitDir(k * Math.PI / 18, ELEV), f, w, h, 0.95));
+        this.dist = d; this.fitKey = fk; this.f = f;
+      }
+      // moitié distance fixe, moitié distance de l'angle actuel : le pont reste grand de tous les côtés, et sa
+      // taille ne change que lentement pendant le tour
+      const dist = 0.5 * (this.dist + fitDistance(this.box, this.center, orbitDir(this.angle, ELEV), this.f, w, h, 0.95));
       const C = this.center;
       cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dist, C.y + Math.sin(ELEV) * dist, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dist);
       cam.lookAt(C);
