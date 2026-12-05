@@ -13,13 +13,15 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 
 ## Contenu
 
-| Étape | Section | Contenu |
-|---|---|---|
-| 1 | **Sécurité** | 9 vignettes illustrées : cadre légal, charge nominale, élingage et angle des élingues, centre de gravité, balancement, zone de levage, signaux (7 signaux à bras), inspection et fin de course, cadenassage. Quiz de sécurité et quiz des signaux. |
-| 2 | **Le pont roulant** | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce ». |
-| 3 | **Prévention** | 6 démonstrations : la pratique à risque, une reprise au ralenti, puis la bonne pratique. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention. |
-| 4 | **Révision** | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
-| Pratique | **Conduite** | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
+| Étape | Section | Durée | Contenu |
+|---|---|---|---|
+| 1 | **Sécurité** | 45–60 min | 9 vignettes illustrées : cadre légal, charge nominale (limiteur de charge), élingage et angle des élingues (types d'élingage, lien vers le calculateur), centre de gravité, balancement (position de l'opérateur), zone de levage (personne ne monte sur la charge), signaux (7 signaux à bras), inspection et fin de course (inspection périodique, registre), cadenassage et panne de courant. Quiz de l'étape : 8 questions de sécurité et 2 signaux à bras. |
+| 2 | **Le pont roulant** | 20–30 min | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce ». |
+| 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une reprise au ralenti, puis la bonne pratique. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
+| 4 | **Révision** | 25–35 min | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
+| Pratique | **Conduite** | 45–60 min | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
+
+Durée totale : environ 2 h à 2 h 35 de théorie, puis 45 à 60 min de conduite.
 
 À l'accueil, le pont roulant tourne en 3D. L'apprenant choisit **son expérience** (Je découvre, Je connais déjà,
 Je suis expérimenté, Je suis enseignant) : le contenu reste le même, le chemin change (étapes dans l'ordre, quiz
@@ -43,17 +45,19 @@ le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 
 ### Commandes
 
+Manette : le nom français vient d'abord ; le marquage imprimé sur la manette (Xbox · PlayStation) est entre parenthèses.
+
 | Action | Clavier | Manette | Boîte à l'écran |
 |---|---|---|---|
 | Pont vers le nord ou le sud | ↑ ↓ (ou W S) | manche gauche ↕ | N (en haut), S (en bas) |
 | Chariot vers l'ouest ou l'est | ← → (ou A D) | manche gauche ↔ | O (à gauche), E (à droite) |
 | Monter, descendre | R, F | manche droit ↕ | ▲, ▼ |
-| Vitesse 2 | Maj (maintenir) | gâchette droite (RT) | Vitesse 2 |
-| Klaxon | H | A | Klaxon |
-| Élinguer, retirer les élingues | Entrée | X | Élinguer |
-| Arrêt d'urgence, réarmer | Espace, E | B, Affichage | ARRÊT, MARCHE |
-| Caméra (opérateur, vue d'ensemble, dessus) | C | Y | 🎥 |
-| Pause | Échap | Menu | ⏸ |
+| Vitesse 2 | Maj (maintenir) | gâchette droite (RT · R2) | Vitesse 2 |
+| Klaxon | H | bouton du bas (A · croix) | Klaxon |
+| Élinguer, retirer les élingues | Entrée | bouton de gauche (X · carré) | Élinguer |
+| Arrêt d'urgence, réarmer | Espace, E | bouton de droite (B · rond), bouton Affichage ⧉ (Partager) | ARRÊT, MARCHE |
+| Caméra (opérateur, vue d'ensemble, dessus) | C | bouton du haut (Y · triangle) | 🎥 |
+| Pause | Échap | bouton Menu ☰ (Options) | ⏸ |
 
 La caméra de l'opérateur est au sol, au sud de la charge : elle regarde vers le nord. La flèche → déplace donc
 le chariot vers la droite de l'écran (l'est), la flèche ↑ éloigne le pont (le nord). La vue de dessus et le plan
@@ -142,6 +146,17 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **Non publié** — Contenu révisé (exactitude et sécurité). Vignettes : « Ne montez jamais sur la charge ou sur le
+  crochet : le pont roulant ne lève pas de personnes » (aussi dans les règles d'or et le quiz) ; limiteur de charge (il ne
+  sert pas à peser) ; types d'élingage (vertical, nœud coulant, panier) ; position de l'opérateur avec la boîte de commande
+  (à côté de la charge, jamais dessous ni à reculons) ; inspection périodique et registre ; cadenassage avant un
+  entretien, une réparation ou un déblocage ; conduite à tenir en cas de panne de courant. Termes unifiés : sectionneur
+  principal, barres collectrices, câble guide, signaleur, poutres principales (pont bipoutre). Le palonnier a sa propre
+  plaque de charge nominale. Calculateur d'élingage : valeur pour un levage vertical (nœud coulant plus bas). Règles d'or :
+  « Centrez le crochet et faites une levée d'essai » réunies en une règle, nouvelle règle « Ne montez jamais sur la charge ».
+  Quiz réécrits : questions de mise en situation, choix plausibles de longueur semblable, explication de la bonne réponse ;
+  quiz de prévention « Quel geste prévient… ? » ; le quiz des signaux est intégré au quiz de l'étape Sécurité. Durées
+  ajoutées au tableau du contenu ; conduite : 45 à 60 min. Tableau des commandes : noms français d'abord (loi 101).
 - **0.3.0** — Style et navigation du simulateur de chariot 1.86.0. Téléphone (iPhone et Android, portrait et paysage) : barre du
   haut mince (titre de la section, « Étape n sur N », fine barre de progression, bouton du narrateur en un toucher,
   bouton ⋯), barre d'onglets en bas (Accueil, Cours, Le pont, Pratique, Plus), feuille « Parcours de formation » et
@@ -174,6 +189,6 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 ## Sources
 
 - RSST, art. 254.1 (formation des opérateurs de pont roulant) et art. 188.1 à 188.13 (cadenassage).
-- CSA B167, *Ponts roulants, portiques, ponts et monorails : inspection, essais, entretien et utilisation*.
+- CSA B167 (édition en vigueur), *Ponts roulants, portiques, ponts et monorails : inspection, essais, entretien et utilisation*.
 - CNESST et IRSST : publications sur la sécurité des appareils de levage et l'élingage.
 - CCHST : *Ponts roulants — signaux à bras* et fiches sur l'élingage.
