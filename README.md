@@ -38,9 +38,12 @@ le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 - Trois mouvements à 2 vitesses (démarrage et arrêt progressifs) : pont (nord-sud), chariot (est-ouest), levage.
 - Physique du balancement (pendule 2D), levée en biais, limiteur de charge, fin de course haute,
   rupture d'élingue, chute de charge, collisions avec les obstacles, les colonnes et les personnes.
-- Le simulateur note : charge au-dessus d'une personne, personne heurtée, surcharge, chute (fautes graves) ;
-  levée d'essai, hauteur de transport, balancement, levée en biais, klaxon, vitesse près des obstacles,
-  inversion brusque, fin de course, dépose brutale, butoirs, inspection.
+- Le simulateur note : charge au-dessus d'une personne, personne heurtée, surcharge, chute (fautes graves, fin de
+  l'exercice) ; levée d'essai, levée en biais, charge qui heurte un obstacle, fin de course, inspection (points
+  retirés). Hauteur de transport, balancement, klaxon, vitesse près des obstacles, inversion brusque, dépose
+  brusque, butoirs : **conseils sans points**, affichés une fois par exercice et comptés dans le bilan.
+- Deux niveaux de conduite : **Initiation** (au départ : vitesse 2 bloquée, balancement amorti, zone de dépose plus
+  large, ligne d'aplomb) et **Normal**.
 - Chaque faute du bilan renvoie à la vignette de sécurité correspondante.
 
 ### Commandes
@@ -49,15 +52,20 @@ Manette : le nom français vient d'abord ; le marquage imprimé sur la manette (
 
 | Action | Clavier | Manette | Boîte à l'écran |
 |---|---|---|---|
-| Pont vers le nord ou le sud | ↑ ↓ (ou W S) | manche gauche ↕ | N (en haut), S (en bas) |
-| Chariot vers l'ouest ou l'est | ← → (ou A D) | manche gauche ↔ | O (à gauche), E (à droite) |
+| Pont vers le nord ou le sud | ↑ ↓ (ou W S) | manche gauche ↕ (proportionnel), pavé directionnel | N (en haut), S (en bas) |
+| Chariot vers l'ouest ou l'est | ← → (ou A D) | manche gauche ↔ (proportionnel), pavé directionnel | O (à gauche), E (à droite) |
 | Monter, descendre | R, F | manche droit ↕ | ▲, ▼ |
-| Vitesse 2 | Maj (maintenir) | gâchette droite (RT · R2) | Vitesse 2 |
+| Vitesse 2 (niveau Normal) | Maj (maintenir) | gâchette droite (RT · R2) | Vitesse 2 ; au doigt : glisser le pouce vers l'extérieur |
 | Klaxon | H | bouton du bas (A · croix) | Klaxon |
 | Élinguer, retirer les élingues | Entrée | bouton de gauche (X · carré) | Élinguer |
 | Arrêt d'urgence, réarmer | Espace, E | bouton de droite (B · rond), bouton Affichage ⧉ (Partager) | ARRÊT, MARCHE |
 | Caméra (opérateur, vue d'ensemble, dessus) | C | bouton du haut (Y · triangle) | 🎥 |
 | Pause | Échap | bouton Menu ☰ (Options) | ⏸ |
+| Bouton principal d'une fenêtre (Commencer, Reprendre…) | Entrée (bouton actif) | bouton du bas (A · croix) | toucher |
+
+Sur écran tactile, la boîte de commande se sépare en deux : la croix au pouce gauche (une seule zone de toucher :
+glisser d'une flèche à l'autre, diagonales), Monter et Descendre au pouce droit, ARRÊT et MARCHE à côté. Le bouton
+Élinguer apparaît au centre, en bas, quand l'action est possible.
 
 La caméra de l'opérateur est au sol, au sud de la charge : elle regarde vers le nord. La flèche → déplace donc
 le chariot vers la droite de l'écran (l'est), la flèche ↑ éloigne le pont (le nord). La vue de dessus et le plan
@@ -146,7 +154,37 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
-- **Non publié** — Contenu révisé (exactitude et sécurité). Vignettes : « Ne montez jamais sur la charge ou sur le
+- **0.4.0** — Conduite moins fâchante, contenu révisé, chargement plus rapide.
+  **Niveaux de conduite** : **Initiation** au départ (vitesse 2 bloquée, balancement amorti, zone de dépose plus
+  large, ligne d'aplomb pointillée sous la charge), puis **Normal** (proposé après 2 exercices sans faute grave) ; choix
+  sur la fiche de l'exercice et dans la pause, pastille dans le panneau Évaluation. **Fautes mineures = conseils sans
+  points** (balancement, klaxon, hauteur, vitesse près d'un obstacle, inversion, dépose brusque, butoir, faux
+  signalement) : chaque conseil s'affiche une fois, puis il est compté en silence (× n dans le bilan). Les situations qui
+  durent (balancement, vitesse, hauteur) comptent une fois par épisode, plus toutes les 4 s. **Un seul message à la
+  fois**, court ; l'avertissement prend la même place. Nouvelle mission **Arrêter le balancement** (la charge part avec
+  6° ; moins de 1,5° pendant 2 s, puis dépose). Meilleur résultat gardé pour chaque exercice ; message « Charge déposée
+  à n cm du centre ». Corrections : une charge ne traverse plus une autre charge (elle se pose dessus) et ne descend
+  plus dans un obstacle ; un contact = une seule faute ; le crochet vide se pose sur les machines et les piles ; le
+  klaxon couvre toute la série de mouvements (nouveau klaxon après 15 s d'arrêt ; seuls les départs du pont comptent) ;
+  « Trop haut » tient compte de l'obstacle le plus haut à proximité (la poutre passe 50 cm au-dessus des piles sans
+  faute) ; Élinguer s'allume seulement crochet centré (0,35 m, comme la règle de la levée en biais) et le message
+  indique de quel côté déplacer le crochet ; levée d'essai validée seulement sans balancement ; message quand la
+  charge est déposée hors de la zone verte ; plus d'invitation à réélinguer la charge qu'on vient de déposer ;
+  Échap sur la carte « Que va-t-il se passer ? » lance le film (au lieu de le jouer derrière la carte) ; étape 1 de
+  « Plaque et charge nominale » validée seulement avec la charge admissible ; Prise en main : essai de la fin de course
+  à partir de 6 m (20 s au lieu de 49 s) et en vitesse 1 pendant la montée ; inspection incomplète : un avis, puis on
+  peut continuer, et les réponses sont verrouillées après la validation ; quiz : liste « À revoir » avec
+  l'explication ; Conduite plus marquée « terminée » d'office en mode individuel ; la narration s'arrête à l'ouverture
+  d'un quiz ou d'un exercice ; flèches ← → dans le catalogue des pièces. **Tactile** : croix de la boîte de commande
+  au pouce gauche (une seule zone : glisser d'une flèche à l'autre, diagonales ; pouce glissé vers l'extérieur =
+  vitesse 2), Monter et Descendre au pouce droit, ARRÊT et MARCHE à droite, Élinguer au centre seulement quand
+  l'action est possible, boutons d'au moins 52 px (téléphone) et 66 px (iPad), zones sûres de l'iPhone, aucun nom de
+  touche à l'écran. **Manette** : manches proportionnels (poussez peu = lent, zone morte ronde), pavé directionnel,
+  message « Manette connectée / débranchée », bouton du bas (A) = bouton principal des fenêtres (Commencer,
+  Reprendre…), aide de l'appareil utilisé sur la fiche de l'exercice (clavier, manette ou boîte tactile). **Chargement** :
+  polices Barlow hébergées sur le site (plus de Google Fonts), logos et image d'accueil en WebP, la 3D se prépare
+  juste après l'affichage de l'accueil.
+  Contenu révisé (exactitude et sécurité). Vignettes : « Ne montez jamais sur la charge ou sur le
   crochet : le pont roulant ne lève pas de personnes » (aussi dans les règles d'or et le quiz) ; limiteur de charge (il ne
   sert pas à peser) ; types d'élingage (vertical, nœud coulant, panier) ; position de l'opérateur avec la boîte de commande
   (à côté de la charge, jamais dessous ni à reculons) ; inspection périodique et registre ; cadenassage avant un

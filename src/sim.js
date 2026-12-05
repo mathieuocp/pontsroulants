@@ -35,6 +35,8 @@ export class CraneSim {
     this.fdcHit = false;
     this.brokenSling = -1;
     this.timeScale = 1;
+    this.inContact = false; this.lastHitT = -9;
+    this.assist = !!pose.assist;   // niveau Initiation : vitesse 2 bloquée, balancement amorti
   }
 
   get moving() { return Math.abs(this.vx) > 0.01 || Math.abs(this.vz) > 0.01 || Math.abs(this.vy) > 0.005; }
@@ -56,17 +58,28 @@ export class CraneSim {
   horn() { this.lastHorn = this.time; this.emit('horn'); }
   setEstop(on) { this.estop = on; if (on) this.emit('estop'); }
 
-  // élinguer : la charge la plus proche, sous le crochet
+  // élinguer : la charge la plus proche, sous le crochet (à moins de 0,35 m de son centre)
   canAttach() {
     if (this.load || this.hookFall) return null;
     const h = this.hookPos;
-    let best = null, bd = 1.0;
+    let best = null, bd = 0.35;   // crochet centré : au-delà, la levée serait en biais
     for (const l of this.world.loads) {
       if (l.dropped) continue;
       const d = Math.hypot(l.x - h.x, l.z - h.z);
       const top = l.g.position.y + l.h;
       // le crochet est au-dessus de la charge, entre son dessus et la longueur des élingues (+ 1 m)
       if (d < bd && h.y > top - 0.05 && h.y < l.hookYWhenTaut() + 1.0) { best = l; bd = d; }
+    }
+    return best;
+  }
+  // charge la plus proche du crochet (pour guider l'opérateur quand le crochet n'est pas centré)
+  nearestLoad(r = 2) {
+    const h = this.hookPos;
+    let best = null, bd = r;
+    for (const l of this.world.loads) {
+      if (l.dropped || l.lifted) continue;
+      const d = Math.hypot(l.x - h.x, l.z - h.z);
+      if (d < bd) { best = l; bd = d; }
     }
     return best;
   }
@@ -79,6 +92,13 @@ export class CraneSim {
   // le crochet se pose sur le dessus d'une charge au sol : il ne la traverse pas
   hookFloor() {
     let f = 0;
+    // dessus des machines et des piles : le crochet vide se pose dessus
+    for (const o of [...this.world.obstacles, ...(this.world.statics || [])]) {
+      if (this.x > o.minX - 0.1 && this.x < o.maxX + 0.1 && this.z > o.minZ - 0.1 && this.z < o.maxZ + 0.1) {
+        const top = o.h + 0.08;
+        if (this.hookY >= top - 0.3) f = Math.max(f, top);
+      }
+    }
     for (const l of this.world.loads) {
       if (l.dropped || l.lifted) continue;
       if (Math.abs(this.x - l.x) < l.size[0] / 2 + 0.1 && Math.abs(this.z - l.z) < l.size[2] / 2 + 0.1) {
@@ -104,7 +124,7 @@ export class CraneSim {
   step(dt) {
     this.time += dt;
     const c = this.cmd, ok = this.powered && !this.estop && !this.hookFall;
-    const sp = (axis, dir) => (ok && dir ? dir * SPEEDS[axis][c.fast ? 1 : 0] : 0);
+    const sp = (axis, dir) => (ok && dir ? dir * SPEEDS[axis][c.fast && !this.assist ? 1 : 0] : 0);
     // inversion du sens avant l'arrêt (contre-courant) : signalée
     const rev = (v, dir, axis) => { if (dir && v * dir < 0 && Math.abs(v) > SPEEDS[axis][0] * 0.8) this.emit('reversal', { axis }); };
     rev(this.vx, c.bridge, 'bridge'); rev(this.vz, c.trolley, 'trolley');
@@ -135,7 +155,8 @@ export class CraneSim {
         if (!this.fdcHit) { this.fdcHit = true; this.emit('fdc'); }
       } else if (this.hookY < HOOK_MAX - 0.15) this.fdcHit = false;
       if (!this.fdcWorking && this.hookY >= HOOK_CRASH) this.twoBlock();
-      this.hookY = Math.max(0.35, this.hookY, this.hookFloor());
+      const floor = Math.max(0.35, this.hookFloor());
+      if (this.hookY <= floor) { this.hookY = floor; if (this.vy < 0) this.vy = 0; }
     }
     // accélérations du point de suspension
     const axP = (this.vx - ax0) / dt, azP = (this.vz - az0) / dt;
@@ -155,7 +176,7 @@ export class CraneSim {
     }
     // ---- pendule (le bloc-crochet seul, ou avec la charge)
     if (!this.hookFall) {
-      const L = this.pendLen, damp = ld && ld.lifted ? 0.06 : 0.12;
+      const L = this.pendLen, damp = this.assist ? (ld && ld.lifted ? 0.32 : 0.5) : ld && ld.lifted ? 0.06 : 0.12;
       // variation de longueur (levée) : terme de Coriolis
       const dL = -this.vy;
       const acc = (th, w, a) => -(G / L) * Math.sin(th) - (a / L) * Math.cos(th) - damp * w - 2 * (dL / L) * w;
@@ -168,25 +189,31 @@ export class CraneSim {
     }
     // ---- charge suspendue : position, dépose, chocs
     if (ld && ld.lifted && !ld.dropped) {
-      const prev = { thx: this.thx, thz: this.thz };
+      const prev = { thx: this.thx, thz: this.thz }, yPrev = ld.g.position.y;
       this.placeLoad(ld);
-      const sup = this.world.supportY(ld.x, ld.z, Math.min(ld.size[0], ld.size[2]) / 2 * 0.8);
-      if (ld.g.position.y <= sup + 0.001) {
+      // appui sous la charge : sol, cales, obstacle ou autre charge (elle se pose dessus, sans la traverser)
+      const sup = this.world.supportY(ld.x, ld.z, 0, ld, [ld.size[0] / 2 * 0.9, ld.size[2] / 2 * 0.9]);
+      const low = ld.g.position.y <= sup + 0.001;
+      // la charge arrive par-dessus l'appui : dépose ; sinon, c'est un choc de côté (voir collide)
+      const hit = low && yPrev >= sup - 0.06 ? null : this.collide(ld);
+      if (low && !hit) {
         // dépose
         const vH = Math.hypot(this.vx + this.wx * this.pendLen, this.vz + this.wz * this.pendLen);
         ld.lifted = false; ld.restY = sup; ld.g.position.y = sup; ld.g.rotation.set(0, 0, 0);
         this.thx *= 0.2; this.thz *= 0.2; this.wx = 0; this.wz = 0;
         this.emit('setdown', { load: ld, vy: -this.vy, vh: vH });
-      } else {
-        const hit = this.collide(ld);
-        if (hit) {
-          this.thx = prev.thx - this.wx * dt * 2; this.thz = prev.thz - this.wz * dt * 2;
-          const sp = Math.hypot(this.wx, this.wz) * this.pendLen;
-          this.wx *= -0.3; this.wz *= -0.3;
-          this.placeLoad(ld);
-          if (this.time - (this.lastHitT || -9) > 0.6) { this.lastHitT = this.time; this.emit('collide', { load: ld, what: hit, speed: sp }); }
-        }
+      } else if (hit) {
+        this.thx = prev.thx - this.wx * dt * 2; this.thz = prev.thz - this.wz * dt * 2;
+        const sp = Math.hypot(this.wx, this.wz) * this.pendLen;
+        this.wx *= -0.3; this.wz *= -0.3;
+        // la charge ne descend plus dans l'obstacle : la descente s'arrête
+        if (this.vy < 0) this.vy = 0;
+        this.placeLoad(ld);
+        // un seul événement par contact ; il revient après 1 s sans contact
+        if (!this.inContact) this.emit('collide', { load: ld, what: hit, speed: sp });
+        this.inContact = true; this.lastHitT = this.time;
       }
+      if (this.inContact && this.time - this.lastHitT > 1) this.inContact = false;
     }
     // ---- chute (élingue rompue, câble rompu)
     for (const l of this.world.loads) if (l.dropped && !l.landed) this.fall(l, dt);
@@ -239,7 +266,7 @@ export class CraneSim {
     l.g.position.y += l.vy * dt;
     l.g.rotation.z += (l.tiltV || 0) * dt;
     l.g.rotation.z = Math.max(-1.2, Math.min(1.2, l.g.rotation.z));
-    const sup = this.world.supportY(l.x, l.z, 0.3);
+    const sup = this.world.supportY(l.x, l.z, 0.3, l);
     if (l.g.position.y <= sup) {
       l.g.position.y = sup; l.landed = true;
       l.g.rotation.z = Math.sign(l.g.rotation.z) * Math.min(Math.abs(l.g.rotation.z), 0.25);

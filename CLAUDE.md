@@ -27,6 +27,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
+- Démarrage en deux temps (comme le chariot) : l'accueil s'affiche, puis la 3D se prépare (`step3D`). Toute fonction
+  appelée par programme qui touche `app.world`, `app.sim`, `app.crane` ou `app.renderer` appelle d'abord
+  `ensure3D()` ; les tests attendent `app.ready3D`.
+- Règles (`src/rules.js`) : `advice: true` = conseil sans points, affiché une fois par parcours ; les situations qui
+  durent passent par `episode()`. Niveau de conduite `settings.drive` (`initiation` : `sim.assist`, `TOL.extra`).
+- Un seul emplacement de message (`toast()` remplace le message affiché) ; aucun nom de touche sur écran tactile
+  (`key(act)` donne le nom selon l'appareil : clavier, manette ou rien).
 
 ## Style partagé avec le chariot
 
