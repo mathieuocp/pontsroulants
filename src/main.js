@@ -11,12 +11,13 @@ import { CraneSim, CAPACITY } from './sim.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS } from './demos.js';
-import { Explorer } from './explore.js';
+import { Explorer, partVoice, EXPLORE_INTRO } from './explore.js';
 import { Narrator } from './narrator.js';
+import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, PARTS,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -31,6 +32,7 @@ const store = {
 };
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 const DT = 1 / 120;   // pas fixe de la simulation
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];   // paliers des boutons A− / A+ (comme le chariot)
 
 // ----------------------------------------------------------------- sons (Web Audio)
 class Sfx {
@@ -129,14 +131,14 @@ class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.store = store;
-    this.EXERCISES = EXERCISES; this.DEMOS = DEMOS;   // accès pour les outils (tools/cartes.js) et les tests
+    this.EXERCISES = EXERCISES; this.DEMOS = DEMOS; this.PARTS = PARTS;   // accès pour les outils (tools/cartes.js) et les tests
     this.mode = 'menu';
     this.camIdx = 0;
     this.progress = store.get('progress', {}) || {};
     this.initRenderer();
     this.world = new World(this.scene);
     this.crane = new Crane(this.scene);
-    this.crane.addDisconnect(this.scene, -RUNWAY, -SPAN - 0.3);
+    this.crane.addDisconnect(this.scene, RUNWAY - 0.32, -SPAN - 0.55, -Math.PI / 2);   // colonne nord-ouest, face au sud
     this.sim = new CraneSim(this.world);
     this.safety = new Safety(this.sim, this.world, (t, lvl, why) => this.toast(t, lvl, why));
     this.sim.on((type, d) => this.onSimEvent(type, d));
@@ -148,6 +150,7 @@ class App {
     this.input.onAction = (a) => this.action(a);
     this.input.bindPendant($('#pendant'), (a) => this.action(a));
     this.explorer = new Explorer(this);
+    this.home3d = new HomeTurntable(this);   // accueil : le pont en 3D qui tourne
     this.overview = { yaw: -0.9, pitch: 0.5, dist: 30 };
     this.bindUI();
     this.applyLook();
@@ -224,6 +227,7 @@ class App {
     const fall = !!this.sim.hookFall;
     this.crane.ropes.forEach((rp) => { rp.visible = !fall; });
     for (const l of this.world.loads) l.updateSlings(this.crane.hookPos, l === this.sim.load ? -1 : -1);
+    if (this.mode === 'menu') this.home3d.update(dt, t);
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
     else if (this.mode !== 'shot') this.idleCamera(t);
@@ -285,8 +289,9 @@ class App {
       cam.position.set(h.x - Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist, 1 + Math.sin(o.pitch) * o.dist, h.z + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist);
       cam.lookAt(h.x, 2.5, h.z);
     } else {
-      cam.position.set(s.x, 22, s.z + 0.01);
-      cam.up.set(0, 0, -1);
+      // dessus : nord (+x) en haut de l'écran, est (+z) à droite, comme devant l'opérateur et sur le plan
+      cam.position.set(s.x - 0.01, 22, s.z);
+      cam.up.set(1, 0, 0);
       cam.lookAt(s.x, 0, s.z);
       cam.up.set(0, 1, 0);
       return;
@@ -358,6 +363,14 @@ class App {
   // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
   stepReq(tab) {
     const p = this.progress;
+    const lv = this.settings.level, place = lv === 'experimente' && !!p.placement;
+    // « Je connais déjà » : le quiz réussi remplace la lecture complète de l'étape
+    if (lv === 'connais' || place) {
+      if (tab === 'theory') return { done: !!p.theoryQuiz || place, text: `réussir le quiz de sécurité (80 %)${p.theoryQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'discover') return { done: !!p.partsQuiz || place, text: `réussir le quiz des pièces (80 %)${p.partsQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'demo') return { done: !!p.demosQuiz || place || DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: `réussir le quiz de prévention ou voir toutes les démonstrations${p.demosQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'synth') return { done: !!p.review || place, text: `réussir le quiz de révision (80 %)${p.review || place ? ' ✔' : ''}` };
+    }
     if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
@@ -366,6 +379,8 @@ class App {
   }
   unlocked(tab) {
     if (!this.settings.student) return true;
+    // expérimenté : la théorie est ouverte ; la conduite s'ouvre après le test de positionnement réussi
+    if (this.settings.level === 'experimente') return tab !== 'ex' || !!this.progress.placement;
     const i = STEPS.findIndex((s) => s.tab === tab);
     return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
   }
@@ -380,6 +395,13 @@ class App {
       b.classList.toggle('locked', !this.unlocked(st.tab));
       const li = $(`#course-path li[data-step="${st.tab}"]`);
       if (li) { li.classList.toggle('done', !!done); li.classList.toggle('visited', !!done); li.classList.toggle('locked', !this.unlocked(st.tab)); }
+      // mode individuel : ce qu'il reste à faire pour terminer l'étape (sous le titre de la section)
+      const req = $(`[data-req="${st.tab}"]`);
+      if (req) {
+        const r = this.stepReq(st.tab);
+        req.hidden = !this.settings.student || !r.text;
+        req.innerHTML = r.done ? "<b>✔ Étape terminée.</b> L'étape suivante est ouverte dans le menu des sections." : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
+      }
     }
     document.body.classList.toggle('student', !!this.settings.student);
   }
@@ -408,7 +430,7 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.png" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation">`;
+    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.png" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation"><canvas id="home-3d" aria-hidden="true"></canvas>`;
     $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
@@ -418,9 +440,12 @@ class App {
       const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
     }
     const rs = $('#sec-reset'); if (rs) rs.addEventListener('click', () => this.resetTheory());
+    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
+    this.syncLevel();
     this.buildTheoryDeck();
     this.buildCalc();
     this.buildDemoCards();
@@ -620,7 +645,9 @@ class App {
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
-    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
+    $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
     this.syncMode();
     // fenêtres
@@ -637,8 +664,10 @@ class App {
     this.syncSteps();
   }
   syncNarrCtl() {
-    const n = this.narrator, on = n.speaking;
+    const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
+    const on = n.speaking && !demo;
     const inMenu = this.mode === 'menu';
+    document.body.classList.toggle('narr-explore', this.mode === 'explore');
     $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
     $('#narr-ctl').classList.toggle('paused', !!n.paused);
     const inl = $('#nc-inline');
@@ -660,7 +689,103 @@ class App {
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    this.uiScale = k;
+    const pct = $('#menu .tt-pct');
+    if (pct) {
+      pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
+      pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
+      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+    }
   }
+
+  // Boutons A− / A+ de la barre du haut : taille du texte de toute l'interface, par paliers (comme le chariot).
+  // dir = 0 : retour à la taille automatique (selon l'écran)
+  stepScale(dir) {
+    const k = this.uiScale || 1;
+    let v = 'auto';
+    if (dir > 0) v = String(UI_STEPS.find((x) => x > k + 0.001) ?? UI_STEPS[UI_STEPS.length - 1]);
+    else if (dir < 0) v = String([...UI_STEPS].reverse().find((x) => x < k - 0.001) ?? UI_STEPS[0]);
+    this.settings.scale = v;
+    store.set('settings', this.settings);
+    const sel = $('#opt-scale');
+    if (sel) {
+      if (![...sel.options].some((o) => o.value === v)) sel.add(new Option(`${Math.round(parseFloat(v) * 100)} %`, v));
+      sel.value = v;
+    }
+    this.applyLook();
+    this.fitSlideText();
+  }
+
+  // ------------------------------------------------------------- niveaux d'expérience (accueil)
+  // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
+  setLevel(id) {
+    if (!levelOf(id)) return;
+    this.settings.level = id;
+    this.settings.student = id !== 'enseignant';
+    store.set('settings', this.settings);
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
+    this.syncMode();
+    this.syncLevel();
+  }
+  // bouton « En classe / Individuel » et choix des Outils : garde le niveau cohérent
+  setStudent(on) {
+    const lv = this.settings.level;
+    if (!on) this.setLevel('enseignant');
+    else this.setLevel(lv && lv !== 'enseignant' ? lv : 'decouvre');
+  }
+  syncLevel() {
+    const lv = this.settings.level || (this.settings.student ? '' : 'enseignant'), l = levelOf(lv);
+    $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    const p = $('#level-path'), go = $('#level-go');
+    if (p) p.textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
+    if (go) go.textContent = l ? l.start : "Commencer l'étape 1";
+    document.body.dataset.level = lv || '';
+  }
+  levelGo() {
+    const lv = this.settings.level;
+    if (lv === 'connais') this.startQuiz('rules', 'theory');
+    else if (lv === 'experimente') this.startQuiz('placement', 'synth');
+    else this.selectTab('theory');
+  }
+
+  // ------------------------------------------------------------- texte de la narration (lire à son rythme)
+  narrSheet() {
+    const t = this.mode === 'explore' ? 'discover' : (this.currentTab || 'home'), st = stepOf(t);
+    const sec = [];
+    if (t === 'home') sec.push({ h: 'Bienvenue', p: [WELCOME_VOICE] });
+    else if (st && st.voice) sec.push({ h: st.title, p: [st.voice] });
+    if (t === 'theory') {
+      THEORY.forEach((s) => sec.push({ h: s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
+      sec.push({ h: 'Signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) });
+    }
+    if (t === 'discover') {
+      sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
+      PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(p.n.length + 2)] }));
+    }
+    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title}`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
+    if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
+    if (t === 'ex') EXERCISES.forEach((ex) => sec.push({ h: ex.title, p: [ex.text] }));
+    return { title: !st || t === 'home' ? 'Accueil' : st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
+  }
+  openNarrSheet() {
+    const { title, sections } = this.narrSheet();
+    const fmt = (x) => esc(String(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    $('#ns-sub').textContent = title;
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${fmt(x)}</p>`).join('')}</section>`).join('')
+      : "<p>Cette page n'a pas de narration.</p>";
+    const body = $('#ns-body');
+    const len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
+    const grid = wide && sections.length > 2;
+    body.className = 'ns-body' + (grid ? ' ns-grid' : '');
+    body.innerHTML = grid ? html : `<div class="ns-flow">${html}</div>`;
+    const flow = body.querySelector('.ns-flow');
+    if (flow) flow.style.columnCount = !wide ? '1' : len > 2600 ? '3' : len > 900 ? '2' : '1';
+    $('#narr-sheet').classList.remove('hidden');
+    body.scrollTop = 0;
+    $('#narr-sheet .ns-close').focus();
+  }
+  closeNarrSheet() { $('#narr-sheet').classList.add('hidden'); }
   applyTouch() {
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
     document.body.classList.toggle('touch', coarse);
@@ -679,7 +804,13 @@ class App {
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'tools': this.selectTab('help'); break;
-      case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'level-go': this.levelGo(); break;
+      case 'font-up': this.stepScale(1); break;
+      case 'font-down': this.stepScale(-1); break;
+      case 'font-reset': this.stepScale(0); break;
+      case 'narr-text': this.openNarrSheet(); break;
+      case 'narr-text-close': this.closeNarrSheet(); break;
+      case 'mode-toggle': this.setStudent(!this.settings.student); break;
       case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); this.syncSteps(); this.flash('Progression effacée.'); break;
       case 'camera': this.action('camera'); break;
       case 'mute': this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇'; store.set('settings', this.settings); break;
@@ -707,8 +838,9 @@ class App {
     if (kind === 'rules') base = QUIZ.filter((q) => q.s === 'theory');
     else if (kind === 'demos') base = demoQ();
     else if (kind === 'signals') base = sigQ();
+    else if (kind === 'placement') base = [...shuffle(QUIZ).slice(0, 10), ...shuffle(demoQ()).slice(0, 3), ...shuffle(sigQ()).slice(0, 2)];
     else base = [...shuffle(QUIZ).slice(0, 6), ...shuffle(demoQ()).slice(0, 2), ...shuffle(sigQ()).slice(0, 2)];
-    const qs = shuffle(base).slice(0, 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
+    const qs = shuffle(base).slice(0, kind === 'placement' ? 15 : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
     this.quiz = { qs, i: 0, good: 0 };
     if (this.mode === 'explore') this.explorer.exit(null);
     this.mode = 'quiz';
@@ -719,10 +851,11 @@ class App {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
-      if (ok) this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz' }[this.quizKind]);
-      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      if (ok) this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
+      const place = this.quizKind === 'placement';
+      body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? "Objectif atteint. Passez à l'étape suivante dans le menu de gauche." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <p>${place ? (ok ? 'Test réussi. Toutes les étapes et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? "Objectif atteint. Passez à l'étape suivante dans le menu des sections." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
@@ -912,22 +1045,24 @@ class App {
 
   drawMap() {
     const cv = $('#minimap'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
-    const k = Math.min(W / (2 * RUNWAY + 4), H / (2 * SPAN + 3));
-    const P = (x, z) => [W / 2 + x * k, H / 2 + z * k];   // nord à droite, est en bas
+    const k = Math.min(W / (2 * SPAN + 3), H / (2 * RUNWAY + 4));
+    // nord (+x) en haut, est (+z) à droite : même orientation que la vue de l'opérateur (au sud, face au nord)
+    const P = (x, z) => [W / 2 + z * k, H / 2 - x * k];
+    const rect = (x1, z1, x2, z2) => { const [a, b] = P(x1, z1), [c, d] = P(x2, z2); return [Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)]; };
     g.clearRect(0, 0, W, H);
     g.fillStyle = 'rgba(20,28,36,.6)'; g.fillRect(0, 0, W, H);
     // travée et rails
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
-    for (const sz of [-1, 1]) { const [a, b] = P(-RUNWAY, sz * SPAN), [c2] = P(RUNWAY, 0); g.beginPath(); g.moveTo(a, b); g.lineTo(c2, b); g.stroke(); }
+    for (const sz of [-1, 1]) { const [a, b] = P(-RUNWAY, sz * SPAN), [c2, d2] = P(RUNWAY, sz * SPAN); g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d2); g.stroke(); }
     g.fillStyle = '#6b7884';
-    for (const o of this.world.obstacles) { const [x1, y1] = P(o.minX, o.minZ), [x2, y2] = P(o.maxX, o.maxZ); g.fillRect(x1, y1, x2 - x1, y2 - y1); }
+    for (const o of this.world.obstacles) g.fillRect(...rect(o.minX, o.minZ, o.maxX, o.maxZ));
     g.strokeStyle = '#2ecc71'; g.lineWidth = 2;
-    for (const zn of this.world.zones) { const [x1, y1] = P(zn.x - zn.w / 2, zn.z - zn.d / 2); g.strokeRect(x1, y1, zn.w * k, zn.d * k); }
-    for (const l of this.world.loads) { const [x, y] = P(l.x, l.z); g.fillStyle = l === this.sim.load ? '#f5b800' : '#c9a16a'; g.fillRect(x - l.size[0] * k / 2, y - l.size[2] * k / 2, l.size[0] * k, l.size[2] * k); }
+    for (const zn of this.world.zones) g.strokeRect(...rect(zn.x - zn.w / 2, zn.z - zn.d / 2, zn.x + zn.w / 2, zn.z + zn.d / 2));
+    for (const l of this.world.loads) { g.fillStyle = l === this.sim.load ? '#f5b800' : '#c9a16a'; g.fillRect(...rect(l.x - l.size[0] / 2, l.z - l.size[2] / 2, l.x + l.size[0] / 2, l.z + l.size[2] / 2)); }
     for (const w of this.world.workers) { const [x, y] = P(w.x, w.z); g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
     // pont (poutre) et crochet
-    const [bx] = P(this.sim.x, 0), [, y1] = P(0, SPAN), [, y2] = P(0, -SPAN);
-    g.strokeStyle = '#f5b800'; g.lineWidth = 4; g.beginPath(); g.moveTo(bx, y1); g.lineTo(bx, y2); g.stroke();
+    const [bx1, by] = P(this.sim.x, -SPAN), [bx2] = P(this.sim.x, SPAN);
+    g.strokeStyle = '#f5b800'; g.lineWidth = 4; g.beginPath(); g.moveTo(bx1, by); g.lineTo(bx2, by); g.stroke();
     const h = this.crane.hookPos, [hx, hy] = P(h.x, h.z);
     g.fillStyle = '#2a7bff'; g.beginPath(); g.arc(hx, hy, 6, 0, 7); g.fill();
     // prochaine destination
@@ -939,7 +1074,9 @@ class App {
       g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.stroke();
     }
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 30px Barlow Condensed, sans-serif';
-    g.fillText('N', W - 24, H / 2 + 10); g.fillText('S', 6, H / 2 + 10); g.fillText('E', W / 2 - 8, H - 6); g.fillText('O', W / 2 - 8, 28);
+    g.textAlign = 'center';
+    g.fillText('N', W / 2, 28); g.fillText('S', W / 2, H - 6); g.fillText('E', W - 14, H / 2 + 10); g.fillText('O', 16, H / 2 + 10);
+    g.textAlign = 'start';
   }
 
   finish(done, manual = false) {

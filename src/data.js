@@ -27,6 +27,24 @@ export const STEPS = [
     lead: "Objectif : manœuvrer le pont roulant selon les règles, de l'inspection à la dépose de la charge.",
     voice: "La conduite. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur surveille les règles de sécurité. Un bilan s'affiche à la fin." },
 ];
+// ------------------------------------------------------------------ Niveaux d'expérience (accueil)
+// Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
+export const LEVELS = [
+  { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais utilisé de pont roulant.",
+    path: "Faites les étapes dans l'ordre. Chaque étape s'ouvre quand la précédente est terminée.",
+    start: "Commencer l'étape 1" },
+  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà utilisé un pont roulant.",
+    path: "Chaque étape commence par son quiz. Si vous réussissez le quiz (80 %), l'étape est terminée. Sinon, lisez l'étape, puis refaites le quiz.",
+    start: "Faire le quiz de l'étape 1" },
+  { id: 'experimente', t: 'Je suis expérimenté', d: "J'utilise un pont roulant depuis plusieurs années.",
+    path: "Faites d'abord le test de positionnement sur toute la matière (15 questions). Si vous le réussissez (80 %), toutes les étapes et la conduite s'ouvrent.",
+    start: 'Faire le test de positionnement' },
+  { id: 'enseignant', t: 'Je suis enseignant', d: "J'anime la formation en classe.",
+    path: "Toutes les étapes sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
+    start: "Ouvrir l'étape 1" },
+];
+export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
+
 export const THEORY_STEPS = 4;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 

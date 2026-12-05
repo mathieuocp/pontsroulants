@@ -123,7 +123,7 @@ export class Crane {
       this.cyl(0.13, 0.35, 0x3d6fb5, 'galets', b, 0.9, RAIL_Y + 0.4, s * (SPAN - 0.42), 'z');
     }
     // plaque de charge nominale (2 faces) et marques de direction
-    const plate = textTexture(['CHARGE NOMINALE', '5 t'], { w: 512, h: 300, sizes: [62, 150] });
+    const plate = textTexture(['CHARGE NOMINALE', '5 t'], { w: 512, h: 300, sizes: [44, 150] });
     for (const s of [-1, 1]) {
       this.label(b, plate, 1.5, 0.88, s * 0.745, RAIL_Y + 0.8, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 'plaque');
     }
@@ -142,7 +142,7 @@ export class Crane {
     }
     // klaxon (sur le sommier est)
     this.cyl(0.07, 0.2, C.red, 'klaxon', b, -0.9, RAIL_Y + 0.75, SPAN - 0.2, 'x', { r2: 0.13 });
-    // feston : chariots porte-câbles et boucles de câble plat, le long de la poutre ouest (x < 0)
+    // feston : chariots porte-câbles et boucles de câble plat, le long de la poutre sud (x < 0)
     this.festoon = [];
     for (let i = 0; i < 7; i++) {
       const fg = new THREE.Group();
@@ -196,26 +196,29 @@ export class Crane {
     this.latch.rotation.z = -0.55;
   }
 
-  // Boîte de commande suspendue au chariot (côté est de la poutre +x)
+  // Boîte de commande suspendue au chariot, du côté nord du pont (x > 0). Les boutons regardent vers le sud :
+  // l'opérateur, au sud de la charge, tient la boîte devant lui, face au nord.
   buildPendant() {
     const p = this.pendant = new THREE.Group();
     this.trolley.add(p);
     const top = RAIL_Y + 1.3, bot = 1.35;
     this.pendantCable = this.cyl(0.012, top - bot, C.black, 'boite', p, 0, (top + bot) / 2, 0, 'y', { roughness: 0.9, metalness: 0 });
-    this.box(0.16, 0.42, 0.1, C.yellow, 'boite', p, 0, bot - 0.2, 0);
+    this.pendantBox = this.box(0.16, 0.42, 0.1, C.yellow, 'boite', p, 0, bot - 0.2, 0);
     this.cyl(0.04, 0.04, C.red, 'urgence', p, 0, bot - 0.06, 0.06, 'z', { r2: 0.045 });
     for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) this.box(0.045, 0.045, 0.02, C.black, 'boite', p, sx * 0.035, bot - 0.15 - k * 0.065, 0.055);
     p.position.set(1.0, 0, 0.75);
+    p.rotation.y = -Math.PI / 2;   // face avant (boutons, local +z) vers le sud (-x)
   }
 
-  // Sectionneur principal sur la colonne nord-ouest (appelé par le monde)
-  addDisconnect(parent, x, z) {
+  // Sectionneur principal sur une colonne (appelé par l'application). ry : orientation de la face avant
+  // (étiquette et levier) ; -π/2 = face vers le sud, visible de l'opérateur qui regarde vers le nord.
+  addDisconnect(parent, x, z, ry = 0) {
     const g = new THREE.Group();
     this.box(0.5, 0.7, 0.22, 0x9aa0a6, 'sectionneur', g, 0, 0, 0);
     const lever = this.box(0.06, 0.32, 0.06, C.red, 'sectionneur', g, 0.29, 0.05, 0);
     lever.rotation.z = 0.3;
     this.box(0.3, 0.16, 0.01, 0xfbfaf7, 'sectionneur', g, 0, 0.18, 0.115, { map: textTexture(['SECTIONNEUR', 'PONT ROULANT'], { w: 256, h: 128, sizes: [36, 30] }) });
-    g.position.set(x, 1.5, z);
+    g.position.set(x, 1.5, z); g.rotation.y = ry;
     parent.add(g);
   }
 

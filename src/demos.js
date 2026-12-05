@@ -92,7 +92,7 @@ export const DEMOS = [
   {
     id: 'biais', title: 'Levée en biais', icon: '↗',
     summary: "L'opérateur lève la charge sans centrer le crochet au-dessus.",
-    predict: "Le crochet n'est pas au-dessus de la caisse. L'élingueur est derrière. Que va-t-il se passer ?",
+    predict: "Le crochet n'est pas au-dessus de la caisse. L'élingueur se tient du même côté que le crochet. Que va-t-il se passer ?",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
     lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
     cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },

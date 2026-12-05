@@ -10,12 +10,14 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-const INTRO = [
+export const EXPLORE_INTRO = [
   "Un pont roulant est un appareil de levage. Il lève et déplace des charges lourdes dans un bâtiment, au-dessus du plancher.",
   "Le pont de la formation est un **pont bipoutre de 5 t**. Il roule sur un chemin de roulement fixé aux colonnes. Le chariot porte le palan et roule sur les poutres.",
   "Le pont fait **3 mouvements** : le pont (nord et sud), le chariot (est et ouest) et le levage (monter et descendre). L'opérateur commande les mouvements avec la **boîte de commande**.",
   "Chaque mouvement a 2 vitesses. Un premier cran donne la vitesse lente. Un deuxième cran donne la vitesse rapide.",
 ];
+// gros plan : vue de face (du sud, un peu à l'est), comme l'opérateur qui tient la boîte de commande
+const FRONT_YAW = -Math.PI / 2 + 0.35;
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
 
 export class Explorer {
@@ -24,8 +26,8 @@ export class Explorer {
     this.idx = -1;
     this.seen = new Set(app.store.get('partsSeen', []));
     this.filter = app.store.get('partsFilter', 'key');
-    this.orbit = { yaw: 0.7, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
-    this.cam = { yaw: 0.7, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
+    this.orbit = { yaw: -Math.PI / 4, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
+    this.cam = { yaw: -Math.PI / 4, pitch: 0.35, dist: 24, target: new THREE.Vector3(0, 6, 0) };
     this.buildList();
     this.bindPointer();
     $('#xp-side').addEventListener('click', (e) => {
@@ -135,13 +137,14 @@ export class Explorer {
   overview() {
     this.idx = -1;
     this.app.crane.highlight(null);
-    Object.assign(this.orbit, { yaw: 0.75, pitch: 0.3, dist: 26 });
+    Object.assign(this.orbit, { yaw: -Math.PI / 4, pitch: 0.3, dist: 26 });
     this.orbit.target.set(0, 6.4, 0);
     $('#xp-label').style.display = 'none';
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.remove('active'));
     this.syncProgress();
     if (this.catalog()) { this.viewMode = 'iso'; this.syncViewBtns(); this.fillSheet(); }
+    this.resetFrame();
   }
 
   select(i) {
@@ -154,7 +157,14 @@ export class Explorer {
     this.orbit.target.copy(crane.partCenter(p.id));
     this.orbit.dist = clamp(size * 1.5, 2.2, 30);
     if (p.id === 'pont') { this.orbit.target.set(0, 6.4, 0); this.orbit.dist = 26; }
-    if (p.id === 'boite' || p.id === 'urgence') { this.orbit.dist = 2.4; this.orbit.pitch = 0.1; }
+    if (p.id === 'boite' || p.id === 'urgence') {
+      // la boîte elle-même (pas le câble qui la suspend), vue de face : boutons vers l'opérateur
+      crane.pendant.updateMatrixWorld();
+      this.orbit.target.copy(crane.pendantBox.getWorldPosition(new THREE.Vector3()));
+      this.orbit.dist = 2.4; this.orbit.pitch = 0.1; this.orbit.yaw = FRONT_YAW;
+    }
+    // marques : vues du sud, « ← O » à gauche et « E → » à droite, la plaque au centre
+    if (p.id === 'marques') { this.orbit.target.set(crane.bridge.position.x - 0.8, 8.8, 0); this.orbit.dist = 17; this.orbit.pitch = 0.08; this.orbit.yaw = -Math.PI / 2; }
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
@@ -162,7 +172,7 @@ export class Explorer {
     const act = $('.xp-item.active');
     if (this.catalog()) {
       this.syncProgress();
-      this.viewMode = size < 2.2 ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso');
+      this.viewMode = size < 2.2 || ['boite', 'urgence', 'marques'].includes(p.id) ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso');
       this.applyView();
       this.fillSheet();
       if (act) requestAnimationFrame(() => act.scrollIntoView({ block: 'nearest' }));
@@ -175,6 +185,7 @@ export class Explorer {
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
+    this.resetFrame();
     this.syncProgress();
   }
 
@@ -192,18 +203,27 @@ export class Explorer {
   }
 
   setView(mode) { this.viewMode = mode; this.applyView(); }
+  // Angles de vue. Caméra en orbite : position = cible + (sin(yaw), …, cos(yaw)) × distance, donc
+  // yaw = -π/2 : caméra au sud (-x), elle regarde vers le nord ; yaw = 0 : caméra à l'est (+z), elle regarde vers l'ouest.
+  //   Face : du sud, comme l'opérateur (nord devant, est à droite) ; boutons de la boîte de commande et
+  //          plaque de charge nominale vus de face, marques « ← O » à gauche et « E → » à droite.
+  //   Côté : de l'est (nord à droite, comme sur le plan tourné) ; on voit le sommier est et le klaxon.
+  //   Isométrique : en hauteur, du coin sud-est. Dessous : du plancher, côté sud-est.
   applyView() {
-    const V = { iso: [0.75, 0.3], cote: [Math.PI / 2, 0.12], face: [0.02, 0.12], dessous: [0.5, -0.25] };
+    const V = { iso: [-Math.PI / 4, 0.3], cote: [0, 0.12], face: [-Math.PI / 2, 0.12], dessous: [-Math.PI / 4, -0.25] };
     if (this.viewMode !== 'proche') {
       const [y, p] = V[this.viewMode] || V.iso;
       this.orbit.yaw = y; this.orbit.pitch = p;
       if (this.idx < 0 || PARTS[this.idx].id === 'pont') { this.orbit.dist = 26; this.orbit.target.set(0, 6.4, 0); }
       else this.orbit.dist = Math.max(this.orbit.dist, 9);
     } else if (this.idx >= 0) {
-      this.orbit.pitch = 0.2;
-      this.orbit.dist = clamp(this.app.crane.partSize(PARTS[this.idx].id) * 1.6, 1.8, 6);
+      const id = PARTS[this.idx].id;
+      if (id === 'marques') { this.orbit.yaw = -Math.PI / 2; this.orbit.pitch = 0.08; this.orbit.dist = 17; this.orbit.target.set(this.app.crane.bridge.position.x - 0.8, 8.8, 0); }
+      else if (id === 'boite' || id === 'urgence') { this.orbit.yaw = FRONT_YAW; this.orbit.pitch = 0.1; this.orbit.dist = 2.4; }
+      else { this.orbit.yaw = FRONT_YAW; this.orbit.pitch = 0.2; this.orbit.dist = clamp(this.app.crane.partSize(id) * 1.6, 1.8, 6); }
     }
     this.syncViewBtns();
+    this.resetFrame();
   }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
 
@@ -231,8 +251,8 @@ export class Explorer {
     const p = PARTS[this.idx];
     const nav = `<div class="xs-nav"><button data-act="xp-prev">◀ Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary">Suivante ▶</button></div>`;
     if (!p) {
-      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le pont roulant bipoutre</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le pont.</p></div>${nav}</div>`;
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le pont roulant bipoutre</h2>${EXPLORE_INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${EXPLORE_INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le pont.</p></div>${nav}</div>`;
       return;
     }
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(PART_GROUPS[p.g])}${p.s ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
@@ -287,6 +307,53 @@ export class Explorer {
     }));
   }
 
+  // ---------------------------------------------------------- cadrage du catalogue (comme le chariot)
+  // Boîte englobante de ce qu'il faut cadrer : la pièce choisie, ou le pont seul (sans le chemin de roulement).
+  frameBox() {
+    const crane = this.app.crane, b = new THREE.Box3();
+    crane.root.updateMatrixWorld(true); crane.hookBlock.updateMatrixWorld(true);
+    const id = this.idx >= 0 ? PARTS[this.idx].id : 'pont';
+    if (id === 'pont') { b.expandByObject(crane.bridge); b.expandByObject(crane.hookBlock); }
+    else if (id === 'boite' || id === 'urgence') b.expandByObject(crane.pendantBox);
+    else (crane.parts[id] || []).forEach((m) => b.expandByObject(m));
+    return b.isEmpty() ? null : b;
+  }
+  // nouveau cadrage (pièce ou angle de vue changé) : la correction repart de zéro
+  resetFrame() {
+    this.lastBox = this.frameBox();
+    if (this.frameAdj) this.frameAdj.set(0, 0, 0);
+    this.fitScale = 1;
+    this.presetDist = this.orbit.dist;
+  }
+  // Le centre de la silhouette (8 coins de la boîte projetés à l'écran) va au centre de la partie visible du
+  // cadre, sous la barre des angles de vue et au-dessus de la consigne « Glisser pour tourner ». Sans zoom choisi
+  // par l'utilisateur (molette), la silhouette occupe environ 80 % de cette zone. Correction progressive à chaque image.
+  centerInFrame(cam, dist, k) {
+    const view = $('#xp-view');
+    const r = view.getBoundingClientRect();
+    if (r.height < 40) return;
+    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
+    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
+    const bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
+    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;
+    const b = this.lastBox, v = new THREE.Vector3();
+    let minX = 9, maxX = -9, minY = 9, maxY = -9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
+      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
+    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const g = Math.min(1, k * 1.5);
+    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
+    if (this.frameAdj.length() > 6) this.frameAdj.setLength(6);
+    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
+    if (Number.isFinite(s) && s > 0.05) this.fitScale = clamp((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), 0.12, 3);
+  }
+
   // ---------------------------------------------------------- caméra en orbite, sélection à la souris
   bindPointer() {
     const el = this.app.renderer.domElement;
@@ -303,7 +370,13 @@ export class Explorer {
       if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
       drag = null;
     });
-    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 40); }, { passive: true });
+    el.addEventListener('wheel', (e) => {
+      if (this.app.mode !== 'explore') return;
+      // zoom choisi : on part de la distance affichée (cadrage compris), puis le cadrage automatique s'arrête
+      const eff = this.cam.dist * (this.fitScale && Math.abs(this.orbit.dist - (this.presetDist ?? this.orbit.dist)) < 1e-3 ? this.fitScale : 1);
+      this.cam.dist = eff; this.fitScale = 1;
+      this.orbit.dist = clamp(eff * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 60);
+    }, { passive: true });
   }
   pick(e) {
     const app = this.app;
@@ -329,10 +402,23 @@ export class Explorer {
     while (dy < -Math.PI) dy += 2 * Math.PI;
     c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
     c.target.lerp(o.target, k);
-    const cam = this.app.camera, t = c.target;
-    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, Math.max(0.3, t.y + Math.sin(c.pitch) * c.dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
-    cam.lookAt(t);
+    const cam = this.app.camera;
     this.layoutCatalog();
+    // catalogue : correction de cadrage mesurée sur la silhouette (voir centerInFrame)
+    const frame = document.body.classList.contains('xp-catalog') && !!this.lastBox;
+    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
+    if (!frame) adj.set(0, 0, 0);
+    let dist = c.dist;
+    if (frame && this.fitScale && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) dist *= this.fitScale;
+    const t = c.target.clone().add(adj);
+    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist, Math.max(0.3, t.y + Math.sin(c.pitch) * dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist);
+    cam.lookAt(t);
+    if (frame) {
+      const r = $('#xp-view').getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) cam.aspect = r.width / r.height;
+      cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      this.centerInFrame(cam, dist, k);
+    }
     // étiquette flottante au-dessus de la pièce
     const lab = $('#xp-label');
     if (this.idx < 0 || this.hideLabel) { lab.style.display = 'none'; return; }

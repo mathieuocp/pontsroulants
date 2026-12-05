@@ -21,6 +21,12 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 4 | **Révision** | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
 | Pratique | **Conduite** | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
 
+À l'accueil, le pont roulant tourne en 3D. L'apprenant choisit **son expérience** (Je découvre, Je connais déjà,
+Je suis expérimenté, Je suis enseignant) : le contenu reste le même, le chemin change (étapes dans l'ordre, quiz
+d'abord, test de positionnement de 15 questions, ou toutes les étapes ouvertes).
+La barre du haut, comme celle du chariot, donne le mode (En classe ou Individuel), la **taille du texte** (A−, %, A+),
+la narration, le **texte de la narration** (à lire à son rythme), le plein écran et les outils.
+
 Les **Outils** (roue dentée) contiennent le choix du mode (en classe ou individuel), la narration,
 le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 
@@ -39,9 +45,9 @@ le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 
 | Action | Clavier | Manette | Boîte à l'écran |
 |---|---|---|---|
-| Pont vers le nord ou le sud | ↑ ↓ (ou W S) | bâton gauche | N, S |
-| Chariot vers l'ouest ou l'est | ← → (ou A D) | bâton gauche | O, E |
-| Monter, descendre | R, F | bâton droit | ▲, ▼ |
+| Pont vers le nord ou le sud | ↑ ↓ (ou W S) | manche gauche ↕ | N (en haut), S (en bas) |
+| Chariot vers l'ouest ou l'est | ← → (ou A D) | manche gauche ↔ | O (à gauche), E (à droite) |
+| Monter, descendre | R, F | manche droit ↕ | ▲, ▼ |
 | Vitesse 2 | Maj (maintenir) | gâchette droite (RT) | Vitesse 2 |
 | Klaxon | H | A | Klaxon |
 | Élinguer, retirer les élingues | Entrée | X | Élinguer |
@@ -50,7 +56,11 @@ le guide de l'animateur, le **calculateur d'élingage** et les commandes.
 | Pause | Échap | Menu | ⏸ |
 
 La caméra de l'opérateur est au sol, au sud de la charge : elle regarde vers le nord. La flèche → déplace donc
-le chariot vers la droite de l'écran (l'est). Les marques N, S, E, O sont peintes sur le pont et au plancher.
+le chariot vers la droite de l'écran (l'est), la flèche ↑ éloigne le pont (le nord). La vue de dessus et le plan
+ont la même orientation (nord en haut, est à droite), et la boîte de commande à l'écran place ses boutons en croix
+dans le même sens. Les marques N, S, E, O sont peintes sur le pont et au plancher ; elles se lisent depuis le poste de
+l'opérateur. Dans la vue 3D des pièces : **Face** = vue du sud, comme l'opérateur ; **Côté** = vue de l'est (nord à
+droite) ; **Isométrique** = du coin sud-est. `npm run test:orientation` vérifie ces sens et enregistre des captures.
 
 ## Le style vient du simulateur de chariot
 
@@ -96,7 +106,8 @@ npm install
 npm run build                # src/*.js → app/pont-roulant.js (esbuild)
 npm run watch                # reconstruit à chaque modification
 npm run serve                # serveur local sur http://localhost:8000
-npm i --no-save playwright && npm test     # compilation + test de l'interface (captures dans tests/captures/)
+npm i --no-save playwright && npm test     # compilation + test de l'interface + audit mobile (captures dans tests/captures/)
+npm run test:orientation     # sens des vues, des caméras, de la boîte de commande et du plan (tests/captures/orientation/)
 node tools/cartes.js         # régénère les images des cartes (assets/cartes/) et l'image d'accueil
 npm run version:bump         # numéro de version (?v= dans index.html et src/version.js)
 ```
@@ -112,6 +123,7 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/exercises.js`, `src/demos.js` | Exercices notés et démonstrations scénarisées. |
 | `src/explore.js` | Catalogue 3D des pièces et quiz des pièces. |
 | `src/main.js` | Application : menus, étapes, quiz, conduite, affichage, démonstrations. |
+| `src/home3d.js` | Accueil : le pont roulant seul, en 3D, qui tourne lentement, avec un petit mouvement de temps en temps. |
 | `src/narrator.js`, `src/voice-text.js` | Narration (enregistrements fr-CA ou voix de l'ordinateur). |
 
 ### Narration
@@ -124,6 +136,19 @@ Sans enregistrement, la voix de l'ordinateur lit le texte.
 
 Les textes suivent le français du Québec et les règles de rédaction simplifiée de la compétence
 `.claude/skills/ste100-writer` : phrases courtes, impératif, une idée par phrase, la raison avant l'action.
+
+## Versions
+
+- **0.2.0** — Accueil : pont roulant en 3D qui tourne (image fixe si la 3D est absente ou si le mouvement est réduit)
+  et choix « Votre expérience » (4 niveaux, test de positionnement). Barre du haut comme le chariot : taille du texte
+  (A−, %, A+) et texte de la narration. Vérification de l'orientation : vue **Face** = du sud, comme l'opérateur
+  (avant : de l'est) ; **Côté** = de l'est ; vue de dessus et plan avec le nord en haut et l'est à droite (avant : nord
+  à droite) ; lettres au sol, étiquettes des charges et des zones lisibles depuis l'opérateur (avant : à l'envers ou de
+  côté) ; boutons de la boîte de commande 3D tournés vers l'opérateur ; sectionneur sur la colonne nord-ouest (il était
+  au sud-ouest), face visible. Boîte de commande à l'écran en croix (N en haut, E à droite). Vues des pièces centrées
+  sur la silhouette (gros plan de la boîte de commande et des marques de direction corrigés). Barre de narration
+  cachée pendant les films (elle cachait les commandes). Téléphone : conduite seulement à l'horizontale. Titre de
+  l'accueil sous la barre d'outils (iPad). Audit mobile (iPhone, iPad) ajouté à `npm test`.
 
 ## Sources
 

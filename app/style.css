@@ -10,8 +10,10 @@ body #hud #hud-tl { top: 12px !important; bottom: auto !important; left: 12px !i
 body #hud #hud-tl .status, body #hud #hud-tl .plate > b:first-child { display: flex !important; }
 body #hud #hud-tl .plate > b:first-child { display: block !important; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
 body #hud #hud-tr { transform: none !important; }
-body #hud #map-panel { width: 300px; transform: none !important; }
-body #hud #minimap { width: 280px; height: 131px; }
+/* plan de l'atelier : nord en haut, est à droite (comme la vue de l'opérateur) ; panneau vertical */
+body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 190px; padding: 8px 10px; transform: none !important; }
+body #hud #minimap { display: block; width: 168px; height: 358px; margin: 0 auto; }
+@media (max-height: 800px) { body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 156px; } body #hud #minimap { width: 134px; height: 286px; } }
 .map-n { margin-left: auto; color: var(--muted); font-size: 11px; }
 body #hud #crane-dash { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%) !important; display: flex; gap: 18px; align-items: center; padding: 8px 16px; }
 #crane-dash small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
@@ -30,6 +32,11 @@ body #hud #pendant { top: auto; bottom: 12px; left: 12px; width: 212px; padding:
 #hud #pendant .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 #hud #pendant .pd-grid button { background: #e9e9e9; color: #1a1a1a; padding: 6px 2px 4px; font-size: 18px; line-height: 1; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
 #hud #pendant .pd-grid button small { display: block; font-size: 10px; font-weight: 600; color: #555; margin-top: 2px; }
+#hud #pendant .pd-cross { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-areas: ". n ." "o r e" ". s ."; gap: 4px; margin-top: 6px; }
+#hud #pendant .pd-cross button { background: #e9e9e9; color: #1a1a1a; padding: 5px 2px 3px; font-size: 17px; line-height: 1; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+#hud #pendant .pd-cross button small { display: block; font-size: 9.5px; font-weight: 600; color: #555; margin-top: 2px; }
+#hud #pendant .pd-n { grid-area: n; } #hud #pendant .pd-s { grid-area: s; } #hud #pendant .pd-o { grid-area: o; } #hud #pendant .pd-e { grid-area: e; }
+#hud #pendant .pd-rose { grid-area: r; display: grid; place-items: center; color: rgba(255,255,255,.35); font-size: 22px; }
 #hud #pendant button.on { background: #78b9d9; color: #1e516d; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
 #hud #pendant .pd-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
 #hud #pendant .pd-bot button { background: #4a5058; color: #fff; padding: 7px 4px; font-size: 12px; }
@@ -100,3 +107,16 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 
 /* libellés du menu plus longs que ceux du chariot (« Le pont roulant ») : retour à la ligne permis */
 body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: normal; line-height: 1.05; }
+
+/* vue 3D des pièces : boutons d'angle de vue sur 2 lignes si la vue est étroite (iPad) */
+#xp-view .xv-views { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 16px); }
+@media (max-width: 1200px) { #xp-view .xv-views button { padding: 6px 8px; font-size: 12px; } }
+
+/* accueil : le titre passe sous la barre d'outils du haut (le choix du niveau allonge la page) */
+@media (min-width: 801px) { body:not(.mobile) #tab-home .home-intro { margin-top: 34px; } }
+
+/* Accueil : pont roulant en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
+.home-fig { position: relative; }
+.home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+.home-fig.live #home-3d { display: block; }
+.home-fig.live img { visibility: hidden; }
