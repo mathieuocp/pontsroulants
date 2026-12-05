@@ -848,7 +848,7 @@ class App {
     if (a === 'rig') {
       if (s.load) { if (s.detach()) this.toast("Élingues retirées par l'élingueur.", 'info'); else this.toast('Déposez la charge et donnez du mou au câble avant de retirer les élingues.', 'warn'); }
       else if (s.attach()) this.toast('Charge élinguée. Montez lentement pour tendre les élingues.', 'info');
-      else this.toast('Placez le crochet au-dessus de la charge, juste au-dessus de son dessus, pour faire élinguer.', 'warn');
+      else this.toast("Le crochet n'est pas en place. Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'à ce qu'il touche le dessus de la charge.", 'warn');
     }
   }
   resume() { this.mode = 'play'; this.showScreen(null); this.input.enabled = true; $('#hud').classList.remove('hidden'); }
@@ -900,7 +900,11 @@ class App {
     $('#cd-move').textContent = mv.length ? mv.join(' ') + (s.cmd.fast ? ' · V2' : ' · V1') : '—';
     const rig = $('#pendant .pd-rig');
     rig.textContent = s.load ? 'Retirer les élingues' : 'Élinguer';
-    rig.classList.toggle('ready', !!(s.load ? s.canDetach() : s.canAttach()));
+    const rigReady = !!(s.load ? s.canDetach() : s.canAttach());
+    rig.classList.toggle('ready', rigReady);
+    // crochet en place : l'opérateur doit le savoir tout de suite
+    if (!s.load && rigReady && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast("✔ Crochet en place. Appuyez sur Élinguer (Entrée) : l'élingueur accroche les élingues au crochet.", 'good'); this.sfx.ding(); }
+    if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
     if (this.safety.warn) { w.textContent = '⚠ ' + this.safety.warn; w.classList.remove('hidden'); } else w.classList.add('hidden');
     this.drawMap();
