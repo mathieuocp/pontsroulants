@@ -118,3 +118,13 @@ body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: 
 
 /* accueil : le titre passe sous la barre d'outils du haut (le choix du niveau allonge la page) */
 @media (min-width: 801px) { body:not(.mobile) #tab-home .home-intro { margin-top: 34px; } }
+
+/* ===== Téléphone (v1.86 du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
+body.phone-ui .path { grid-template-columns: 1fr; }
+body.phone-ui .path button, body.phone-ui .path button > * { min-width: 0; overflow-wrap: anywhere; }
+body.phone-ui .help-grid { grid-template-columns: minmax(0, 1fr) !important; }
+body.phone-ui .help-grid > * { min-width: 0; }
+body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
+body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
+body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
+body:not(.mobile) #side-nav .tabs button { white-space: normal; }
