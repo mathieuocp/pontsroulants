@@ -4,6 +4,8 @@
 // Quiz en classe : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
 import { PARTS, PART_GROUPS, stepOf } from './data.js';
+import { freeRect, coverRects, centerOn, clearCenter, orbitDir, fitDistance, visibleShare } from './cadrage.js';
+import { icon } from './phone-ui.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,8 +18,52 @@ export const EXPLORE_INTRO = [
   "Le pont fait **3 mouvements** : le pont (nord et sud), le chariot (est et ouest) et le levage (monter et descendre). L'opérateur commande les mouvements avec la **boîte de commande**.",
   "Chaque mouvement a 2 vitesses. Un premier cran donne la vitesse lente. Un deuxième cran donne la vitesse rapide.",
 ];
-// gros plan : vue de face (du sud, un peu à l'est), comme l'opérateur qui tient la boîte de commande
-const FRONT_YAW = -Math.PI / 2 + 0.35;
+// Vues « à hauteur d'humain » de chaque pièce. Le pont roulant n'a pas de cabine : l'opérateur est debout au
+// plancher, au sud de la charge, et il regarde vers le nord (est à droite). Orbite : yaw = -π/2 : caméra au sud.
+//   eye : hauteur des yeux (m) d'une personne au plancher (1,6) ; la caméra regarde la pièce vers le haut.
+//   pitch : angle fixé (vue d'une passerelle ou d'une nacelle, pour les petites pièces en hauteur).
+//   fill : fraction de la zone 3D visible occupée par la pièce. focus : partie de la pièce à cadrer
+//   (ex. : le sommier est, la plaque du côté sud). clipX : tronçon cadré d'une pièce très longue.
+const S = -Math.PI / 2, FOV0 = 55, EYE = 1.6;
+const east = (m, c) => m.getWorldPosition(new THREE.Vector3()).z > 4;
+const south = (m, c) => m.getWorldPosition(new THREE.Vector3()).x < c.bridge.position.x;
+const high = (m) => m.getWorldPosition(new THREE.Vector3()).y > 5;
+export const PART_VIEWS = {
+  chemin: { yaw: S - 0.6, pitch: -0.22, fill: 0.72, focus: east, clipX: 9 },
+  poutre: { yaw: S + 0.25, pitch: -0.3, fill: 0.74 },
+  sommier: { yaw: S - 0.55, pitch: 0.35, fill: 0.55, focus: east },
+  galets: { yaw: S - 0.55, pitch: -0.3, fill: 0.45, focus: east },
+  butoirs: { yaw: S - 0.55, pitch: 0.3, fill: 0.55, focus: (m, c) => east(m) && Math.abs(m.getWorldPosition(new THREE.Vector3()).x - c.bridge.position.x) < 4 },
+  marques: { yaw: S, pitch: -0.32, fill: 0.82, focus: south },
+  chariot: { yaw: S + 0.6, pitch: 0.38, fill: 0.55 },
+  palan: { yaw: S + 0.6, pitch: 0.32, fill: 0.55 },
+  tambour: { yaw: S + 0.25, pitch: 0.35, fill: 0.5 },
+  cable: { yaw: S + 0.45, pitch: -0.12, fill: 0.72 },
+  bloc: { yaw: S + 0.45, eye: EYE, fill: 0.42 },
+  crochet: { yaw: -0.55, eye: EYE, fill: 0.4 },
+  linguet: { yaw: 0.35, pitch: 0.12, fill: 0.3 },
+  fdc: { yaw: Math.PI / 2 + 0.55, pitch: 0.3, fill: 0.4 },
+  boite: { yaw: S + 0.2, pitch: 0.35, fill: 0.5, box: 'pendant' },
+  urgence: { yaw: S + 0.2, pitch: 0.35, fill: 0.5, box: 'button' },
+  sectionneur: { yaw: S, eye: EYE, fill: 0.42 },
+  plaque: { yaw: S + 0.15, pitch: -0.4, fill: 0.48, focus: south },
+  klaxon: { yaw: S - 0.45, pitch: 0.12, fill: 0.3 },
+  gyrophare: { yaw: S + 0.5, pitch: 0.3, fill: 0.32, focus: high },
+  feston: { yaw: S - 0.4, pitch: -0.3, fill: 0.68 },
+  collecteur: { yaw: S + 0.5, pitch: -0.3, fill: 0.62, clipX: 5 },
+  elingue: { yaw: S + 0.5, eye: EYE, fill: 0.5 },
+  chaine: { yaw: S + 0.5, eye: EYE, fill: 0.5 },
+  manille: { yaw: S + 0.5, eye: EYE, fill: 0.3, focus: (m) => m.position.z > 0 && m.position.y < -0.95 },
+  palonnier: { yaw: S + 0.5, eye: EYE, fill: 0.55 },
+  guide: { yaw: S + 0.5, eye: EYE, fill: 0.55 },
+};
+// vue d'ensemble : 3/4 avant (du sud-est), un peu en plongée ; le pont remplit environ 80 % de la zone visible (le cadrage garde
+// une marge : la boîte en perspective n'est pas symétrique autour de son centre)
+const OVERVIEW = { yaw: -Math.PI / 4, pitch: 0.3, fill: 0.86 };
+// angles de vue du catalogue (boutons)
+const ANGLES = { iso: [-Math.PI / 4, 0.3], cote: [0, 0.12], face: [-Math.PI / 2, 0.12], dessous: [-Math.PI / 4, -0.25] };
+// le rig d'accessoires est sous le crochet, sa caisse un peu au-dessus du plancher
+const EXPLORE_HOOK_Y = 2.65;
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
 
 export class Explorer {
@@ -49,6 +95,9 @@ export class Explorer {
       if (a && a.dataset.act === 'xp-next') this.step(1);
     });
     $$('#xp-view [data-view]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.setView(b.dataset.view); }));
+    // retour à la vue d'ensemble (bouton posé sur la vue 3D, en haut à gauche de la zone visible)
+    $('#explore').insertAdjacentHTML('beforeend', `<button type="button" id="xp-whole" class="xp-whole" hidden title="Revenir à la vue d'ensemble du pont roulant">${icon('overview')}<span>Vue d'ensemble</span></button>`);
+    $('#xp-whole').addEventListener('click', (e) => { e.stopPropagation(); this.overview(); });
   }
 
   // numéro de référence et ordre de la liste (par partie)
@@ -116,7 +165,8 @@ export class Explorer {
     document.body.classList.remove('xp-quiz');
     app.mode = 'explore';
     app.world.clear();
-    app.sim.reset({ x: 0, z: 0, hookY: 4.2 });
+    app.sim.reset({ x: 0, z: 0, hookY: EXPLORE_HOOK_Y });
+    app.crane.rig.visible = true;
     app.crane.update(app.simState(), 0);
     app.showScreen(null);
     $('#hud').classList.add('hidden');
@@ -133,6 +183,9 @@ export class Explorer {
     document.body.classList.remove('xp-catalog', 'xp-quiz');
     $('#xp-label').style.display = 'none';
     app.crane.highlight(null);
+    app.crane.rig.visible = false;
+    $('#xp-whole').hidden = true;
+    clearCenter(app.camera, FOV0, innerWidth / innerHeight);
     this.idx = -1;
     app.mode = 'menu';
     app.showScreen('#menu');
@@ -143,14 +196,13 @@ export class Explorer {
   overview() {
     this.idx = -1;
     this.app.crane.highlight(null);
-    Object.assign(this.orbit, { yaw: -Math.PI / 4, pitch: 0.3, dist: 26 });
-    this.orbit.target.set(0, 6.4, 0);
+    this.viewMode = 'iso';
     $('#xp-label').style.display = 'none';
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.remove('active'));
     this.syncProgress();
-    if (this.catalog()) { this.viewMode = 'iso'; this.syncViewBtns(); this.fillSheet(); }
-    this.resetFrame();
+    if (this.catalog()) { this.syncViewBtns(); this.fillSheet(); }
+    this.aim();
   }
 
   select(i) {
@@ -159,18 +211,8 @@ export class Explorer {
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.crane;
     crane.highlight(p.id);
-    const size = crane.partSize(p.id);
-    this.orbit.target.copy(crane.partCenter(p.id));
-    this.orbit.dist = clamp(size * 1.5, 2.2, 30);
-    if (p.id === 'pont') { this.orbit.target.set(0, 6.4, 0); this.orbit.dist = 26; }
-    if (p.id === 'boite' || p.id === 'urgence') {
-      // la boîte elle-même (pas le câble qui la suspend), vue de face : boutons vers l'opérateur
-      crane.pendant.updateMatrixWorld();
-      this.orbit.target.copy(crane.pendantBox.getWorldPosition(new THREE.Vector3()));
-      this.orbit.dist = 2.4; this.orbit.pitch = 0.1; this.orbit.yaw = FRONT_YAW;
-    }
-    // marques : vues du sud, « ← O » à gauche et « E → » à droite, la plaque au centre
-    if (p.id === 'marques') { this.orbit.target.set(crane.bridge.position.x - 0.8, 8.8, 0); this.orbit.dist = 17; this.orbit.pitch = 0.08; this.orbit.yaw = -Math.PI / 2; }
+    // chaque pièce s'ouvre sur sa vue « à hauteur d'humain » (gros plan) ; le pont entier : vue d'ensemble
+    this.viewMode = p.id === 'pont' ? 'iso' : 'proche';
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
@@ -178,7 +220,6 @@ export class Explorer {
     const act = $('.xp-item.active');
     if (this.catalog()) {
       this.syncProgress();
-      this.viewMode = size < 2.2 || ['boite', 'urgence', 'marques'].includes(p.id) ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso');
       this.applyView();
       this.fillSheet();
       if (act) requestAnimationFrame(() => act.scrollIntoView({ block: 'nearest' }));
@@ -191,7 +232,7 @@ export class Explorer {
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
-    this.resetFrame();
+    this.aim();
     this.syncProgress();
   }
 
@@ -211,26 +252,10 @@ export class Explorer {
   setView(mode) { this.viewMode = mode; this.applyView(); }
   // Angles de vue. Caméra en orbite : position = cible + (sin(yaw), …, cos(yaw)) × distance, donc
   // yaw = -π/2 : caméra au sud (-x), elle regarde vers le nord ; yaw = 0 : caméra à l'est (+z), elle regarde vers l'ouest.
-  //   Face : du sud, comme l'opérateur (nord devant, est à droite) ; boutons de la boîte de commande et
-  //          plaque de charge nominale vus de face, marques « ← O » à gauche et « E → » à droite.
-  //   Côté : de l'est (nord à droite, comme sur le plan tourné) ; on voit le sommier est et le klaxon.
+  //   Gros plan : la vue « à hauteur d'humain » de la pièce (PART_VIEWS).
+  //   Face : du sud, comme l'opérateur (nord devant, est à droite). Côté : de l'est (nord à droite).
   //   Isométrique : en hauteur, du coin sud-est. Dessous : du plancher, côté sud-est.
-  applyView() {
-    const V = { iso: [-Math.PI / 4, 0.3], cote: [0, 0.12], face: [-Math.PI / 2, 0.12], dessous: [-Math.PI / 4, -0.25] };
-    if (this.viewMode !== 'proche') {
-      const [y, p] = V[this.viewMode] || V.iso;
-      this.orbit.yaw = y; this.orbit.pitch = p;
-      if (this.idx < 0 || PARTS[this.idx].id === 'pont') { this.orbit.dist = 26; this.orbit.target.set(0, 6.4, 0); }
-      else this.orbit.dist = Math.max(this.orbit.dist, 9);
-    } else if (this.idx >= 0) {
-      const id = PARTS[this.idx].id;
-      if (id === 'marques') { this.orbit.yaw = -Math.PI / 2; this.orbit.pitch = 0.08; this.orbit.dist = 17; this.orbit.target.set(this.app.crane.bridge.position.x - 0.8, 8.8, 0); }
-      else if (id === 'boite' || id === 'urgence') { this.orbit.yaw = FRONT_YAW; this.orbit.pitch = 0.1; this.orbit.dist = 2.4; }
-      else { this.orbit.yaw = FRONT_YAW; this.orbit.pitch = 0.2; this.orbit.dist = clamp(this.app.crane.partSize(id) * 1.6, 1.8, 6); }
-    }
-    this.syncViewBtns();
-    this.resetFrame();
-  }
+  applyView() { this.syncViewBtns(); this.aim(); }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
 
   // Catalogue : index | fiche + vue encadrée ; sécurité en bas, sur toute la largeur
@@ -313,76 +338,146 @@ export class Explorer {
     }));
   }
 
-  // ---------------------------------------------------------- cadrage du catalogue (comme le chariot)
-  // Boîte englobante de ce qu'il faut cadrer : la pièce choisie, ou le pont seul (sans le chemin de roulement).
-  frameBox() {
+  // ---------------------------------------------------------- cadrage (src/cadrage.js)
+  // Maillages et boîte englobante à cadrer : la pièce choisie (ou la partie utile de la pièce), ou le pont entier.
+  frameInfo() {
     const crane = this.app.crane, b = new THREE.Box3();
-    crane.root.updateMatrixWorld(true); crane.hookBlock.updateMatrixWorld(true);
-    const id = this.idx >= 0 ? PARTS[this.idx].id : 'pont';
-    if (id === 'pont') { b.expandByObject(crane.bridge); b.expandByObject(crane.hookBlock); }
-    else if (id === 'boite' || id === 'urgence') b.expandByObject(crane.pendantBox);
-    else (crane.parts[id] || []).forEach((m) => b.expandByObject(m));
-    return b.isEmpty() ? null : b;
-  }
-  // nouveau cadrage (pièce ou angle de vue changé) : la correction repart de zéro
-  resetFrame() {
-    this.lastBox = this.frameBox();
-    if (this.frameAdj) this.frameAdj.set(0, 0, 0);
-    this.fitScale = 1;
-    this.presetDist = this.orbit.dist;
-  }
-  // Le centre de la silhouette (8 coins de la boîte projetés à l'écran) va au centre de la partie visible du
-  // cadre, sous la barre des angles de vue et au-dessus de la consigne « Glisser pour tourner ». Sans zoom choisi
-  // par l'utilisateur (molette), la silhouette occupe environ 80 % de cette zone. Correction progressive à chaque image.
-  centerInFrame(cam, dist, k) {
-    const view = $('#xp-view');
-    const r = view.getBoundingClientRect();
-    if (r.height < 40) return;
-    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
-    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
-    const bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
-    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;
-    const b = this.lastBox, v = new THREE.Vector3();
-    let minX = 9, maxX = -9, minY = 9, maxY = -9;
-    for (let i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
-      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
-      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    crane.root.updateMatrixWorld(true); crane.hookBlock.updateMatrixWorld(true); crane.rig.updateMatrixWorld(true);
+    const id = this.idx >= 0 ? PARTS[this.idx].id : 'pont', V = PART_VIEWS[id] || {};
+    let own = [];
+    this.focusList = [];
+    if (id === 'pont') { b.expandByObject(crane.bridge); b.expandByObject(crane.hookBlock); b.expandByObject(crane.rig); }
+    else if (V.box === 'pendant' || V.box === 'button') {
+      own = crane.parts.boite.concat(crane.parts.urgence);
+      b.expandByObject(crane.pendantBox);
+      if (V.box === 'button') { b.makeEmpty(); crane.parts.urgence.forEach((m) => b.expandByObject(m)); b.expandByScalar(0.06); }
+      this.focusList = V.box === 'button' ? crane.parts.urgence : crane.parts.boite.slice(1);
+    } else {
+      own = crane.parts[id] || [];
+      const list = V.focus ? own.filter((m) => V.focus(m, crane)) : own;
+      this.focusList = list;
+      list.forEach((m) => b.expandByObject(m));
+      if (V.clipX) { const cx = crane.bridge.position.x; b.min.x = Math.max(b.min.x, cx - V.clipX); b.max.x = Math.min(b.max.x, cx + V.clipX); }
     }
-    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
-    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-    const g = Math.min(1, k * 1.5);
-    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
-    if (this.frameAdj.length() > 6) this.frameAdj.setLength(6);
-    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
-    if (Number.isFinite(s) && s > 0.05) this.fitScale = clamp((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), 0.12, 3);
+    return { box: b.isEmpty() ? null : b, own: new Set(own), id, V, list: this.focusList };
+  }
+
+  // Zone 3D visible (px, relative au rendu) : le rendu moins les panneaux qui le couvrent
+  viewRect() {
+    const cat = document.body.classList.contains('xp-catalog');
+    const base = cat ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const covers = cat ? coverRects(['#xp-view .xv-views', '#xp-view .xv-hint']) : coverRects(['#xp-right', '#side-nav', '#m-tabbar']);
+    const r = freeRect({ left: base.left, top: base.top, width: base.width, height: base.height }, covers);
+    const m = 6;   // petite marge
+    return { base, rect: { left: r.left - base.left + m, top: r.top - base.top + m, width: Math.max(40, r.width - 2 * m), height: Math.max(40, r.height - 2 * m) }, abs: r };
+  }
+
+  // Calcule la vue visée (orbite) : cible = centre de la pièce (centre de rotation), angle selon la pièce ou le
+  // bouton choisi, distance qui donne la taille voulue dans la zone visible ; si la pièce est cachée, on décale l'angle.
+  aim() {
+    const app = this.app, crane = app.crane;
+    const { box, own, id, V, list } = this.frameInfo();
+    if (!box) return;
+    const { base, rect } = this.viewRect();
+    this.layoutKey2 = `${Math.round(base.width)}x${Math.round(base.height)}:${Math.round(rect.width)}x${Math.round(rect.height)}`;
+    const target = box.getCenter(new THREE.Vector3());
+    const f = (base.height / 2) / Math.tan(THREE.MathUtils.degToRad(FOV0) / 2);
+    const human = this.viewMode === 'proche' && id !== 'pont';
+    let yaw, pitch, fill;
+    if (human) ({ yaw, pitch, fill } = { yaw: V.yaw ?? S, pitch: V.pitch ?? 0.2, fill: V.fill ?? 0.5 });
+    else { [yaw, pitch] = ANGLES[this.viewMode] || ANGLES.iso; fill = id === 'pont' ? OVERVIEW.fill : Math.min(0.6, (V.fill ?? 0.5) + 0.05); }
+    const solve = (yw, pt) => {
+      let d = 1;
+      for (let k = 0; k < 4; k++) {
+        d = Math.max(0.35, fitDistance(box, target, orbitDir(yw, pt), f, rect.width, rect.height, fill));
+        if (!(human && V.eye !== undefined)) break;
+        pt = clamp(Math.asin(clamp((V.eye - target.y) / d, -1, 1)), -0.85, 0.6);   // les yeux d'une personne au plancher
+      }
+      return { yaw: yw, pitch: pt, dist: d };
+    };
+    let best = solve(yaw, pitch);
+    if (human) {
+      // pièce cachée par une autre (lancer de rayon) : on essaie des angles voisins
+      const obstacles = [];
+      app.scene.traverse((o) => { if (o.isMesh && o.visible && o.material && !o.material.transparent && !(o.material.isMeshBasicMaterial)) obstacles.push(o); });
+      // points visés : sur les maillages de la pièce (au plus 10 maillages)
+      const pts = [];
+      const step = Math.max(1, Math.ceil(list.length / 10));
+      const bb = new THREE.Box3(), cc = new THREE.Vector3();
+      for (let i = 0; i < list.length; i += step) {
+        // centre du maillage et 4 coins de sa boîte, ramenés de 25 % vers le centre (points sur la pièce)
+        bb.setFromObject(list[i]); bb.getCenter(cc); pts.push(cc.clone());
+        for (const k of [0, 3, 5, 6]) pts.push(new THREE.Vector3(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).lerp(cc, 0.25));
+      }
+      if (!pts.length) pts.push(target.clone());
+      const camAt = (v) => target.clone().addScaledVector(orbitDir(v.yaw, v.pitch), -v.dist);
+      let bestScore = -1;
+      for (const [dy, dp] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.25], [0.55, 0], [-0.55, 0], [0.3, 0.25], [-0.3, 0.25], [0, -0.25]]) {
+        const v = solve(yaw + dy, clamp(pitch + dp, -1, 1.2));
+        const vis = visibleShare(camAt(v), pts, own, obstacles), sc = vis - Math.abs(dy) * 0.1 - Math.abs(dp) * 0.1;
+        if (sc > bestScore + 1e-6) { bestScore = sc; best = v; this.lastVisible = vis; }
+        if (sc >= 0.999) break;
+      }
+    }
+    Object.assign(this.orbit, best);
+    this.orbit.target.copy(target);
+    this.goalDist = best.dist;
+    this.size = box.getSize(new THREE.Vector3()).length();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) this.snap = true;
+  }
+
+  // Mesure (tests) : où tombe le centre de la pièce dans la zone visible, et quelle part de la zone elle occupe
+  probe() {
+    const cam = this.app.camera, { box } = this.frameInfo();
+    if (!box) return null;
+    const { base, abs } = this.viewRect();
+    cam.updateMatrixWorld();
+    const toPx = (v) => { v.project(cam); return [base.left + (v.x * 0.5 + 0.5) * base.width, base.top + (-v.y * 0.5 + 0.5) * base.height]; };
+    const c = toPx(box.getCenter(new THREE.Vector3()));
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) {
+      const [x, y] = toPx(new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return { center: c.map(Math.round), zone: [abs.left, abs.top, abs.width, abs.height].map(Math.round),
+      share: +Math.max((x1 - x0) / abs.width, (y1 - y0) / abs.height).toFixed(2), visible: this.viewMode === 'proche' && this.lastVisible !== undefined ? +this.lastVisible.toFixed(2) : 1 };
   }
 
   // ---------------------------------------------------------- caméra en orbite, sélection à la souris
   bindPointer() {
     const el = this.app.renderer.domElement;
     let drag = null;
-    el.addEventListener('pointerdown', (e) => { if (this.app.mode !== 'explore') return; drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+    const pts = new Map();   // doigts posés (pincement = zoom vers la pièce)
+    const zoom = (k) => {
+      const g = this.goalDist || this.orbit.dist, s = this.size || 5;
+      this.orbit.dist = clamp(this.orbit.dist * k, Math.max(0.25, Math.min(g * 0.35, s * 0.6)), Math.max(g * 3, 8));
+    };
+    el.addEventListener('pointerdown', (e) => { if (this.app.mode !== 'explore') return; pts.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+    window.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); drag = null; });
     window.addEventListener('pointermove', (e) => {
       if (!drag || this.app.mode !== 'explore') return;
+      if (pts.has(e.pointerId)) {
+        const before = [...pts.values()];
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size >= 2) {
+          const after = [...pts.values()], d0 = Math.hypot(before[0][0] - before[1][0], before[0][1] - before[1][1]), d1 = Math.hypot(after[0][0] - after[1][0], after[0][1] - after[1][1]);
+          if (d0 > 10 && d1 > 10) zoom(d0 / d1);
+          drag.moved += 99; drag.x = e.clientX; drag.y = e.clientY;
+          return;
+        }
+      }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX; drag.y = e.clientY;
       this.orbit.yaw -= dx * 0.006; this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.005, -0.6, 1.35);
     });
     window.addEventListener('pointerup', (e) => {
+      pts.delete(e.pointerId);
       if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
       drag = null;
     });
-    el.addEventListener('wheel', (e) => {
-      if (this.app.mode !== 'explore') return;
-      // zoom choisi : on part de la distance affichée (cadrage compris), puis le cadrage automatique s'arrête
-      const eff = this.cam.dist * (this.fitScale && Math.abs(this.orbit.dist - (this.presetDist ?? this.orbit.dist)) < 1e-3 ? this.fitScale : 1);
-      this.cam.dist = eff; this.fitScale = 1;
-      this.orbit.dist = clamp(eff * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 60);
-    }, { passive: true });
+    // molette : zoom vers le centre de la pièce (centre de rotation), limites selon la taille de la pièce
+    el.addEventListener('wheel', (e) => { if (this.app.mode === 'explore') zoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: true });
   }
   pick(e) {
     const app = this.app;
@@ -401,38 +496,39 @@ export class Explorer {
   }
 
   update(dt) {
-    const c = this.cam, o = this.orbit, k = this.snap ? 1 : Math.min(1, dt * 4);
+    const c = this.cam, o = this.orbit;
+    // transition douce (environ 0,8 s) ; mouvement réduit : saut direct
+    const k = this.snap ? 1 : Math.min(1, dt * 5);
     this.snap = false;
     let dy = o.yaw - c.yaw;
     while (dy > Math.PI) dy -= 2 * Math.PI;
     while (dy < -Math.PI) dy += 2 * Math.PI;
-    c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
+    c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k;
+    c.dist = Math.exp(Math.log(c.dist) + (Math.log(o.dist) - Math.log(c.dist)) * k);
     c.target.lerp(o.target, k);
     const cam = this.app.camera;
     this.layoutCatalog();
-    // catalogue : correction de cadrage mesurée sur la silhouette (voir centerInFrame)
-    const frame = document.body.classList.contains('xp-catalog') && !!this.lastBox;
-    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
-    if (!frame) adj.set(0, 0, 0);
-    let dist = c.dist;
-    if (frame && this.fitScale && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) dist *= this.fitScale;
-    const t = c.target.clone().add(adj);
-    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist, Math.max(0.3, t.y + Math.sin(c.pitch) * dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist);
+    // zone visible : la cible (la pièce) est au centre ; nouveau cadrage si la zone change (rotation de l'écran)
+    const { base, rect } = this.viewRect();
+    const key = `${Math.round(base.width)}x${Math.round(base.height)}:${Math.round(rect.width)}x${Math.round(rect.height)}`;
+    if (key !== this.layoutKey2) { this.aim(); }
+    centerOn(cam, base.width, base.height, rect, FOV0);
+    const t = c.target;
+    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, t.y + Math.sin(c.pitch) * c.dist, t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
+    if (cam.position.y < 0.3) cam.position.y = 0.3;
     cam.lookAt(t);
-    if (frame) {
-      const r = $('#xp-view').getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) cam.aspect = r.width / r.height;
-      cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      this.centerInFrame(cam, dist, k);
-    }
+    cam.updateMatrixWorld();
+    // bouton « Vue d'ensemble » : en haut à gauche de la zone visible, quand une pièce est choisie
+    const wb = $('#xp-whole');
+    const showW = this.idx >= 0 && PARTS[this.idx].id !== 'pont' && !this.quiz;
+    if (wb.hidden === showW) wb.hidden = !showW;
+    if (showW) { const r = this.viewRect().abs; wb.style.left = `${Math.round(r.left + 8)}px`; wb.style.top = `${Math.round(r.top + 8)}px`; }
     // étiquette flottante au-dessus de la pièce
     const lab = $('#xp-label');
-    if (this.idx < 0 || this.hideLabel) { lab.style.display = 'none'; return; }
-    const crane = this.app.crane, id = PARTS[this.idx].id;
-    const box = new THREE.Box3(); (crane.parts[id] || []).forEach((m) => box.expandByObject(m));
-    if (box.isEmpty()) return;
+    if (this.idx < 0 || this.hideLabel || PARTS[this.idx].id === 'pont') { lab.style.display = 'none'; return; }
+    const box = this.frameInfo().box;
+    if (!box) return;
     const ctr = box.getCenter(new THREE.Vector3());
-    cam.updateMatrixWorld();
     const p = new THREE.Vector3(ctr.x, box.max.y, ctr.z).project(cam);
     const fr = document.body.classList.contains('xp-catalog') ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     lab.style.left = `${fr.left + (p.x * 0.5 + 0.5) * fr.width}px`;
