@@ -13,16 +13,16 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.',
-    voice: "Étape 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Regardez l'image : elle montre ce qui se passe." },
+    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Regardez l'image : elle montre ce qui se passe." },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du pont roulant et savoir à quoi elles servent.',
-    voice: "Étape 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui va avec." },
+    voice: "Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui va avec." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: "Étape 3 : la prévention. Chaque film reconstitue une situation de travail réelle. Le film montre d'abord la pratique à risque, puis la même scène au ralenti, puis la bonne pratique. Avant chaque film, demandez-vous : quel est le risque ?" },
+    voice: "Section 3 : la prévention. Chaque film reconstitue une situation de travail réelle. Le film montre d'abord la pratique à risque, puis la même scène au ralenti, puis la bonne pratique. Avant chaque film, demandez-vous : quel est le risque ?" },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.",
-    voice: "Étape 4 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai pont roulant, avec votre instructeur." },
+    voice: "Section 4 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai pont roulant, avec votre instructeur." },
   { tab: 'ex', n: 5, title: 'Conduite', icon: 'conduite', practice: true, goal: 'Appliquer les règles',
     lead: "Objectif : manœuvrer le pont roulant selon les règles, de l'inspection à la dépose de la charge.",
     voice: "La conduite. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur surveille les règles de sécurité. Un bilan s'affiche à la fin." },
@@ -31,17 +31,17 @@ export const STEPS = [
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais utilisé de pont roulant.",
-    path: "Faites les étapes dans l'ordre. Chaque étape s'ouvre quand la précédente est terminée.",
-    start: "Commencer l'étape 1" },
+    path: "Faites les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
+    start: 'Débuter la section 1' },
   { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà utilisé un pont roulant.",
-    path: "Chaque étape commence par son quiz. Si vous réussissez le quiz (80 %), l'étape est terminée. Sinon, lisez l'étape, puis refaites le quiz.",
-    start: "Faire le quiz de l'étape 1" },
+    path: "Chaque section commence par son quiz. Si vous réussissez le quiz (80 %), la section est terminée. Sinon, lisez la section, puis refaites le quiz.",
+    start: 'Débuter le quiz Sécurité' },
   { id: 'experimente', t: 'Je suis expérimenté', d: "J'utilise un pont roulant depuis plusieurs années.",
-    path: "Faites d'abord le test de positionnement sur toute la matière (15 questions). Si vous le réussissez (80 %), toutes les étapes et la conduite s'ouvrent.",
-    start: 'Faire le test de positionnement' },
+    path: "Faites d'abord le test de positionnement sur toute la matière (15 questions). Si vous le réussissez (80 %), toutes les sections et la conduite s'ouvrent.",
+    start: 'Débuter le test de positionnement' },
   { id: 'enseignant', t: 'Je suis enseignant', d: "J'anime la formation en classe.",
-    path: "Toutes les étapes sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
-    start: "Ouvrir l'étape 1" },
+    path: "Toutes les sections sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
+    start: 'Débuter la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
@@ -241,7 +241,7 @@ export const QUIZ = [
   { s: 'discover', q: "À quoi sert un palonnier ?", a: ["À garder les élingues presque verticales", "À augmenter la charge nominale du pont roulant", "À remplacer les élingues usées", "À amortir le balancement de la charge"], c: 0, e: "Le palonnier répartit la charge et réduit l'angle des élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever." },
 ];
 
-export const QUIZ_INVITE = "Toutes les vignettes de l'étape sont vues. Faites le quiz de l'étape pour vérifier ce que vous avez retenu.";
+export const QUIZ_INVITE = "Toutes les vignettes de la section sont vues. Faites le quiz de la section pour vérifier ce que vous avez retenu.";
 
 // ------------------------------------------------------------------ Étape 4 : règles d'or
 // art : illustration déjà vue (th = fiche de sécurité, sig = signal, img = carte de démonstration)

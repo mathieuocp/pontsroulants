@@ -63,7 +63,7 @@ const check = (name, ok, detail = '') => {
     await p.evaluate((id) => { app.explorer.setFilter('all'); app.explorer.select(app.PARTS.findIndex((x) => x.id === id)); app.explorer.setView('proche'); app.explorer.snap = true; }, id);
     await p.waitForTimeout(600);
     const a = await p.evaluate(() => __axes());
-    check(`Pièces · gros plan ${id} : vu du sud, est à droite`, a.right[2] > 0.85 && a.fwd[0] > 0.8, `droite ${JSON.stringify(r2(a.right))}`);
+    check(`Pièces · gros plan ${id} : vu du sud, est à droite`, a.right[2] > 0.85 && a.fwd[0] / Math.hypot(a.fwd[0], a.fwd[2]) > 0.8, `droite ${JSON.stringify(r2(a.right))}`);
     await p.screenshot({ path: path.join(OUT, `piece-gros-plan-${id}.png`) });
   }
   // boîte de commande en 3D : boutons face au sud, E à droite de O, lettres lisibles de face

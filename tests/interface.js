@@ -93,7 +93,7 @@ async function overlaps(p, sels) {
     for (let i = 0; i < nD; i++) {
       const r = await p.evaluate((i) => {
         app.narrator.setEnabled(false);
-        app.startDemo(app.DEMOS[i]); app.endPrediction();
+        app.startDemo(app.DEMOS[i]); app.setDemoPaused(false);
         app.seekGlobal(app.demoDur(0) - 0.1);
         const st = { run: app.runIdx, mode: app.mode };
         app.quitDemo(true);

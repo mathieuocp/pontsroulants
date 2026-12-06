@@ -33,11 +33,14 @@ const store = {
   set(k, v) { try { localStorage.setItem('pont-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+// texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
+const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}`;
 const DT = 1 / 120;   // pas fixe de la simulation
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3();   // vecteurs réutilisés (caméra) : pas d'allocation par image
-const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];   // paliers des boutons A− / A+ (comme le chariot)
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // paliers des boutons A− / A+ (comme le chariot : 150 % au plus)
+const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses de la narration (bouton 1×)
 
 // ----------------------------------------------------------------- sons (Web Audio)
 class Sfx {
@@ -302,7 +305,9 @@ class App {
       r.setSize(innerWidth, innerHeight);
       this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
       if (this.settings.scale === 'auto') this.applyLook();
+      this.fitHome();
       this.fitSlideText();
+      this.demoPageCheck();
     });
     // vue d'ensemble : glisser pour tourner, molette pour zoomer
     let drag = null;
@@ -342,7 +347,7 @@ class App {
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
     else if (this.mode !== 'shot') this.idleCamera(t);
     this.render();
-    if (this.mode === 'play' || this.mode === 'demo') {
+    if (this.mode === 'play' || (this.mode === 'demo' && !this.demoPaused && !this.demoRetenir)) {
       const lvl = Math.max(Math.abs(this.sim.vx) / 0.9, Math.abs(this.sim.vz) / 0.6, Math.abs(this.sim.vy) / 0.22);
       this.sfx.setMotor(Math.min(1, lvl), Math.abs(this.sim.vy) > 0.01);
     } else this.sfx.setMotor(0);
@@ -365,13 +370,14 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xdfe6ec, 1); r.clear();
+      r.setClearColor(0xf6f5f1, 1); r.clear();   // marges du catalogue : papier beige, comme les autres pages
       // projection réglée par la vue des pièces (centre de la zone visible, src/cadrage.js)
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       return;
     }
+    if (this.mode === 'demo') { const b = this.demoFrame(); if (b) { this.renderDemoFrame(b); return; } }
     if (this.mode !== 'explore' && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
   }
@@ -429,7 +435,7 @@ class App {
     this.syncNav();
   }
   syncNav() {
-    const driving = ['inspection', 'brief', 'play', 'pause', 'report', 'demo', 'demo-end'].includes(this.mode);
+    const driving = ['inspection', 'brief', 'play', 'pause', 'report'].includes(this.mode);
     document.body.classList.toggle('with-nav', !driving);
     document.body.classList.toggle('in-play', this.mode === 'play' || this.mode === 'pause');
     document.body.classList.toggle('demo', this.mode === 'demo' || this.mode === 'demo-end');
@@ -440,12 +446,29 @@ class App {
   }
 
   selectTab(t) {
+    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    if (t === 'help' && this.currentTab !== 'help') {
+      const xp = this.mode === 'explore';
+      this.helpFrom = { tab: xp ? 'discover' : (this.currentTab || 'home'), xpIdx: xp && this.explorer ? this.explorer.idx : -1 };
+    }
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
-      if (prev) { this.flash(`Étape verrouillée. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
+      if (prev) { this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Section verrouillée'}. Terminez d'abord la section ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
     }
     this.setNavOpen(false);
+    // Prévention sur grand écran : la page est la situation elle-même (cartes en haut, texte, film)
+    if (t === 'demo' && this.demoPageOn()) {
+      if (this.mode === 'demo' || this.mode === 'demo-end') { this.demoPick = this.demoPick || this.demo; this.narrator.stop(); this.demoHide(); }
+      if (this.mode === 'explore') this.explorer.exit(null);
+      this.currentTab = t;
+      $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+      $$('.tab').forEach((x) => x.classList.toggle('active', x.id === 'tab-' + t));
+      this.syncNavToggle();
+      this.openDemoPage();
+      if (this.quietIntro) this.syncSteps(); else this.enterStep(t);
+      return;
+    }
     if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(true);
     if (t === 'discover') {
       this.ensure3D();
@@ -466,6 +489,7 @@ class App {
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
+    this.fitHome();
     this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
   }
@@ -523,13 +547,26 @@ class App {
       if (req) {
         const r = this.stepReq(st.tab);
         req.hidden = !this.settings.student || !r.text;
-        req.innerHTML = r.done ? "<b>✔ Étape terminée.</b> L'étape suivante est ouverte dans le menu des sections." : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
+        req.innerHTML = r.done ? '<b>✔ Section terminée.</b> La section suivante est maintenant ouverte.' : `<b>Pour terminer cette section :</b> ${esc(r.text)}.`;
       }
     }
     document.body.classList.toggle('student', !!this.settings.student);
   }
 
-  // petit message temporaire (étape verrouillée, etc.) : même élément #flash que le chariot
+  // progression remise à zéro (Outils, ou bouton Recommencer à côté d'Accueil)
+  resetProgress() {
+    this.progress = {}; store.set('progress', {});
+    this.stepsSeen = {}; store.set('stepsSeen', {});
+    this.theoryRead = {}; store.set('theoryRead', {});
+    this.demosSeen = {}; store.set('demosSeen', {});
+    $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
+    $$('[data-demo]').forEach((c) => c.classList.remove('seen', 'read'));
+    if (this.explorer && this.explorer.resetSeen) this.explorer.resetSeen();
+    this.syncSteps();
+    this.flash('Progression remise à zéro.');
+  }
+
+  // petit message temporaire (section verrouillée, etc.) : même élément #flash que le chariot
   flash(t) {
     let el = $('#flash');
     if (!el) { el = document.createElement('div'); el.id = 'flash'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -544,26 +581,35 @@ class App {
   }
   syncVoiceBtn() {
     const b = $('#voice-btn');
-    if (!b) return;
-    b.classList.toggle('off', !this.settings.narrSlides);
-    b.setAttribute('aria-pressed', String(!!this.settings.narrSlides));
+    if (b) {
+      const on = !!this.settings.narrSlides;
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-pressed', String(on));
+      b.title = on ? 'Narration activée : la voix lit les pages et les diapositives. Cliquez pour la couper.' : 'Narration coupée : cliquez pour que la voix lise les pages et les diapositives.';
+    }
+    if (this.narrator) this.syncNarrCtl();
+  }
+  // bouton Lire de la commande de narration : la voix lit la page affichée
+  speakCurrent() {
+    const t = this.currentTab || 'home', st = stepOf(t);
+    if (this.mode === 'menu' && t === 'theory' && this.theoryIdx !== undefined) { this.speakPage(slideVoice(THEORY[this.theoryIdx])); return; }
+    this.speakPage(t === 'home' ? WELCOME_VOICE : st && st.voice);
   }
 
   // ------------------------------------------------------------- construction du menu
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.webp?v=${VERSION}" width="900" height="700" decoding="async" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation"><canvas id="home-3d" aria-hidden="true"></canvas>`;
-    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
+    $('#home-fig').innerHTML = `<img src="assets/pont-roulant.webp?v=${VERSION}" width="900" height="700" decoding="async" alt="Le pont roulant bipoutre de 5 t utilisé dans la formation"><canvas id="home-3d" aria-label="Le pont roulant bipoutre de 5 t utilisé dans la formation, en 3D" role="img"></canvas><span class="hf-wait" aria-hidden="true"></span>`;
+    if ($('#course-path')) $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const kicker = st.practice ? '' : `Étape ${st.n} sur ${THEORY_STEPS}`;
       const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
     }
     const rs = $('#sec-reset'); if (rs) rs.addEventListener('click', () => this.resetTheory());
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
@@ -584,7 +630,7 @@ class App {
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${THEORY.map((s, i) => `<button class="sec-thumb${this.theoryRead[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
         <span class="th-mini">${THEORY_ILLUS[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de l'étape : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
@@ -605,20 +651,55 @@ class App {
     const sig = s.w === 'Signaux';
     box.classList.toggle('sig-slide', sig);
     box.innerHTML = `${sig ? this.signalsHTML() : `<figure class="th-fig">${THEORY_ILLUS[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
-      <div class="sec-text"><h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}</div>`;
+      <div class="sec-text">${theoryTextHtml(s, extra)}</div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     if (sig) this.bindSignals();
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
     if (this.theoryUser) this.speakPage(slideVoice(s));
   }
+  // Texte de la fiche aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
+  // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches (celle de la plus longue)
   fitSlideText() {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null) return;
-    if (innerWidth <= 1000) { t.style.fontSize = ''; return; }
-    let size = 1.25;
-    t.style.fontSize = size + 'em';
-    while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    const sl = $('#sec-slide');
+    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.gridTemplateColumns = ''; sl.classList.remove('fit-fig'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
+    if (innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
+    const k = this.uiScale || 1;
+    document.body.classList.remove('sec-stack');
+    sl.classList.remove('sec-hug');
+    if (innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }
+    const sig = sl.classList.contains('sig-slide');
+    const fig = sl.querySelector('.th-fig'), cap = fig && !sig && fig.querySelector('figcaption'), svg = fig && !sig && fig.querySelector('.th-svg');
+    sl.style.gridTemplateColumns = '';
+    sl.classList.toggle('fit-fig', !sig);
+    const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+    const fitFig = () => {
+      if (!svg) return;
+      svg.style.maxHeight = '';
+      const over = fig.scrollHeight - room();
+      if (over > 0) svg.style.maxHeight = Math.max(80, svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1) - over) + 'px';
+    };
+    const fits = () => t.scrollHeight <= t.clientHeight + 1;
+    const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
+    const tab = $('#tab-theory');
+    const key = `${innerWidth}x${innerHeight}@${k}`;
+    if (!sig && (!this.secFit || this.secFit.key !== key)) {
+      const keep = t.innerHTML, slides = THEORY.filter((x) => x.w !== 'Signaux' && THEORY_ILLUS[x.t]);
+      const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+      const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x, x.w === 'Élingage' ? '<p class="th-more"><button class="sec-link">Calculateur</button></p>' : ''); return need(); }));
+      tab.classList.remove('sec-tight');
+      let tight = false, z = each();
+      if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+      t.innerHTML = keep;
+      this.secFit = { key, z, tight };
+    }
+    if (this.secFit) tab.classList.toggle('sec-tight', this.secFit.tight);
+    let z = sig ? 1 : (this.secFit ? this.secFit.z : 1);
+    setAll(z);
+    while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+    if (!sig) sl.classList.add('sec-hug');
   }
   markTheoryRead(s) {
     const before = THEORY.every((x) => this.theoryRead[x.t]);
@@ -695,6 +776,13 @@ class App {
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><h3>Quiz de prévention</h3></button>`;
+    // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories des pièces
+    $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary)}">
+      <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">✔</i></span>
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span></button>`).join('')
+      + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
+      <span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+      <span class="ds-word">Quiz</span></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDemo(DEMOS[+b.dataset.demo]); }));
   }
 
@@ -758,9 +846,13 @@ class App {
     $('#nc-stop').addEventListener('click', () => this.narrator.stop());
     const nci = $('#nc-inline');
     if (nci) {
-      nci.querySelector('.nci-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
+      nci.querySelector('.nci-toggle').addEventListener('click', () => {
+        const n = this.narrator;
+        if (n.paused) n.resume(); else if (n.speaking) n.pause(); else this.speakCurrent();
+      });
       nci.querySelector('.nci-stop').addEventListener('click', () => this.narrator.stop());
-      const rate = nci.querySelector('.nci-rate'); if (rate) rate.style.display = 'none';
+      const rate = nci.querySelector('.nci-rate');
+      if (rate) rate.addEventListener('click', () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); });
     }
     // réglages
     const S = this.settings, save = () => store.set('settings', S);
@@ -776,6 +868,7 @@ class App {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
     this.syncMode();
+    this.setNarrRate(S.narrRate || 1);
     // fenêtres
     $('#insp-cancel').onclick = () => this.backToMenu('ex');
     $('#insp-submit').onclick = () => this.submitInspection();
@@ -784,20 +877,35 @@ class App {
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
   }
+  setNarrRate(r) {
+    this.settings.narrRate = r;
+    store.set('settings', this.settings);
+    this.narrator.setRate(r);
+    const txt = `${String(r).replace('.', ',')}×`;
+    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
+  }
   syncMode() {
     const b = $('#mode-badge');
-    if (b) b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>${this.settings.student ? '' : '<circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>'}</svg><span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+    if (b) {
+      const ico = this.settings.student
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
+      b.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+      b.title = this.settings.student ? "Mode individuel : l'élève ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.classList.toggle('student', !!this.settings.student);
+    }
     this.syncSteps();
   }
   syncNarrCtl() {
     const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
-    const on = n.speaking && !demo;
-    const inMenu = this.mode === 'menu';
+    const on = !demo && (n.speaking || (this.mode === 'menu' && !!this.settings.narrSlides));
+    const playing = n.speaking && !n.paused;
     document.body.classList.toggle('narr-explore', this.mode === 'explore');
-    $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
-    $('#narr-ctl').classList.toggle('paused', !!n.paused);
+    $('#narr-ctl').classList.add('hidden');
+    $$('.voice-btn, .ab-voice').forEach((b) => b.classList.toggle('speaking', playing));
     const inl = $('#nc-inline');
-    if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !!n.paused); }
+    if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !playing); }
+    $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = n.paused ? 'Reprendre la voix' : n.speaking ? 'Mettre la voix en pause' : 'Lire la page'; t.setAttribute('aria-label', n.paused ? 'Reprendre' : n.speaking ? 'Pause' : 'Lire'); });
   }
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
@@ -810,20 +918,70 @@ class App {
   applyLook() {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
+    if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré (comme le chariot)
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
     if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
-    if (!(k > 0)) k = innerWidth >= 2400 ? 1.3 : innerWidth >= 1800 ? 1 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
+    // téléviseur et grand écran (1800 px et plus) : 150 % ; petit écran ou tactile : 85 % ; sinon 90 %
+    if (!(k > 0)) k = innerWidth >= 1800 ? 1.5 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
-    document.documentElement.style.setProperty('--ui-scale', k);
+    const R = document.documentElement.style;
+    R.setProperty('--ui-scale', k);
+    R.setProperty('--hud-scale', Math.min(k, 1.15));   // conduite et démonstrations : tableau de bord plafonné à 115 %
+    R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page, même en démonstration
     document.body.classList.toggle('big-ui', k > 1.01);
+    document.body.classList.toggle('ui-xl', k >= 1.29);
+    document.body.classList.toggle('ui-xxl', k >= 1.45);
     this.uiScale = k;
-    const pct = $('#menu .tt-pct');
+    requestAnimationFrame(() => this.fitNav());
+    const pct = $('#nav-tools .tt-pct');
     if (pct) {
       pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
       pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
-      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
-      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+      $('#nav-tools .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#nav-tools .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
     }
+  }
+
+  // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
+  fitNav() {
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
+    tiers.forEach((c) => B.toggle(c, false));
+    if (!nav || nav.offsetParent === null) return;
+    for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    this.fitNavLabels();
+  }
+
+  // Menu de gauche : les noms des sections tiennent tous à gauche de la colonne des crochets (même taille
+  // pour tous, réduite seulement si le plus long ne tient pas)
+  fitNavLabels() {
+    const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
+    L.forEach((b) => { b.style.fontSize = ''; });
+    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    let fs = parseFloat(getComputedStyle(L[0]).fontSize);
+    const over = () => L.some((b) => {
+      const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!t) return false;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+    });
+    for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
+  }
+
+  // Accueil : tient dans la fenêtre sans ascenseur ; si le contenu dépasse, tout l'accueil est réduit juste assez
+  fitHome() {
+    this.fitNav();
+    const main = $('.menu-main');
+    const home = $('#tab-home.active');
+    $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    if (!home || !main || main.offsetParent === null) return;
+    home.style.zoom = '';
+    if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
+    const fits = () => main.scrollHeight <= main.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.6, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    home.style.zoom = String(lo);
   }
 
   // Boutons A− / A+ de la barre du haut : taille du texte de toute l'interface, par paliers (comme le chariot).
@@ -841,7 +999,9 @@ class App {
       sel.value = v;
     }
     this.applyLook();
-    this.fitSlideText();
+    this.fitHome();
+    this.fitNav();
+    requestAnimationFrame(() => this.fitSlideText());
   }
 
   // ------------------------------------------------------------- niveaux d'expérience (accueil)
@@ -866,7 +1026,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
-    if (go) go.textContent = l ? l.start : "Commencer l'étape 1";
+    if (go) go.textContent = l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
   levelGo() {
@@ -931,6 +1091,21 @@ class App {
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'tools': this.selectTab('help'); break;
+      case 'help-back': {
+        const f = this.helpFrom || { tab: 'home' };
+        this.selectTab(f.tab === 'help' ? 'home' : f.tab);
+        if (f.tab === 'discover' && f.xpIdx >= 0 && this.explorer.select) this.explorer.select(f.xpIdx);
+        break;
+      }
+      case 'reset-all':
+        // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+          this.resetProgress();
+          store.set('ready', {});
+          $$('#ready-list .ready').forEach((c) => { c.classList.remove('yes'); c.setAttribute('aria-pressed', 'false'); });
+          this.setNavOpen(false); this.selectTab('home');
+        }
+        break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
@@ -938,7 +1113,7 @@ class App {
       case 'narr-text': this.openNarrSheet(); break;
       case 'narr-text-close': this.closeNarrSheet(); break;
       case 'mode-toggle': this.setStudent(!this.settings.student); break;
-      case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); this.syncSteps(); this.flash('Progression effacée.'); break;
+      case 'reset-progress': this.resetProgress(); break;
       case 'camera': this.action('camera'); break;
       case 'mute': this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇'; store.set('settings', this.settings); break;
       case 'pause': this.action('pause'); break;
@@ -948,7 +1123,7 @@ class App {
       case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
       case 'finish': this.finish(false, true); break;
       case 'menu': this.backToMenu('ex'); break;
-      case 'predict-go': this.endPrediction(); break;
+      case 'demo-go': this.setDemoPaused(false); break;
       case 'demo-quit': this.quitDemo(); break;
       case 'demo-replay': this.startDemo(this.demo); break;
       case 'demo-menu': this.quitDemo(); break;
@@ -985,11 +1160,13 @@ class App {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
       if (ok) this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
       const place = this.quizKind === 'placement';
+      const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${place ? (ok ? 'Test réussi. Toutes les étapes et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? (this.quizKind === 'signals' ? 'Objectif atteint.' : "Objectif atteint. Passez à l'étape suivante dans le menu des sections.") : 'Revoyez ensemble les points ci-dessous. Ensuite, refaites le quiz.'}</p>
+        <p>${place ? (ok ? 'Test réussi. Toutes les sections et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? (this.quizKind === 'signals' ? 'Objectif atteint.' : 'Objectif atteint. Passez à la section suivante.') : 'Revoyez ensemble les points ci-dessous. Ensuite, refaites le quiz.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
-        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ▶</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
+      if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => this.backToMenu(nextSt.tab);
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
       return;
@@ -1012,6 +1189,11 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+  // section qui suit (bouton « Section suivante » du quiz réussi)
+  nextSection(tab) {
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
   }
   backToMenu(tab) {
     this.ensure3D();
@@ -1134,9 +1316,8 @@ class App {
       if (this.mode === 'play') { this.mode = 'pause'; this.showScreen('#pause'); }
       else if (this.mode === 'pause') this.resume();
       else if (this.mode === 'demo') {
-        // carte « Que va-t-il se passer ? » affichée : Échap (ou Menu ☰) lance le film, comme le bouton « Voir le film »
-        if (!$('#demo-predict').classList.contains('hidden')) this.endPrediction();
-        else this.setDemoPaused(!this.demoPaused);
+        // situation prête (page Prévention) : Échap (ou Menu ☰) la lance, comme le bouton « Lancer la situation »
+        this.setDemoPaused(!this.demoPaused);
       }
       return;
     }
@@ -1370,8 +1551,30 @@ class App {
   }
 
   // ------------------------------------------------------------- démonstrations
-  startDemo(d) {
+  // Page Prévention (comme le chariot) : cartes des situations en haut, description à gauche (tout ce que la
+  // situation a montré reste écrit), film à droite, lecteur dessous, bouton « Lancer la situation ».
+  // Écran étroit : liste de cartes ; la situation s'ouvre dans la même disposition (film en haut, texte dessous).
+  demoPageOn() {
+    const b = document.body.classList;
+    return !b.contains('mobile') && !b.contains('phone-ui') && innerWidth > 1000 && innerWidth - this.navWidth() >= innerHeight * 1.1;
+  }
+  // la page (grand écran) ou la liste de cartes (écran étroit) selon la forme actuelle de l'écran
+  demoPageCheck() {
+    const on = this.demoPageOn();
+    if (this.mode === 'demo' && this.demoArmed && !on) this.quitDemo();
+    else if (this.mode === 'menu' && this.currentTab === 'demo' && on) { this.quietIntro = true; this.selectTab('demo'); this.quietIntro = false; }
+  }
+  // ouvre la page Prévention : la situation choisie (sinon la première pas encore vue), prête à lancer
+  openDemoPage() {
+    const seen = this.demosSeen || {};
+    const d = this.demoPick || DEMOS.find((x) => !seen[x.id]) || DEMOS[0];
+    this.demoPick = null;
+    this.startDemo(d, true);
+  }
+
+  startDemo(d, wait = false) {
     this.ensure3D();
+    this.narrator.stop();
     if (this.mode === 'explore') this.explorer.exit(null);
     this.demo = d;
     this.mode = 'demo';
@@ -1379,25 +1582,29 @@ class App {
     $('#menu').classList.add('hidden');
     $('#hud').classList.remove('hidden');
     document.body.classList.add('demo');
+    ['#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
+    $$('#demo-strip [data-demo]').forEach((b) => b.classList.toggle('on', +b.dataset.demo === DEMOS.indexOf(d)));
     this.demoRuns = [{ kind: 'bad', speed: 1 }, { kind: 'replay', speed: 0.4 }, { kind: 'good', speed: 1 }];
+    this.demoRetenir = false;
     this.buildTimeline();
+    this.demoLayoutKey = null;
+    this.layoutDemo();
+    if (document.fonts) document.fonts.ready.then(() => { this.demoLayoutKey = null; if (this.mode === 'demo') this.layoutDemo(); });
     this.startRun(0);
-    // carte de situation : la question avant le film
-    const i = DEMOS.indexOf(d);
-    $('#sc-num').textContent = String(i + 1).padStart(2, '0');
-    $('#sc-of').textContent = `Démonstration ${i + 1} sur ${DEMOS.length}`;
-    $('#sc-title').textContent = d.title;
-    $('#demo-predict .dp-sub').textContent = d.predict;
-    $('#dp-focus').textContent = d.focus || '';
-    $('#demo-predict').classList.remove('hidden');
+    this.demoTick();   // la scène est en place dès l'affichage
+    // situation prête, en pause à son début : « Lancer la situation », Espace ou Échap la démarre
+    this.demoArmed = true;
+    document.body.classList.add('demo-wait');
+    $('#demo-go').classList.remove('hidden');
     this.demoPaused = true;
     this.syncDemoPlay();
-    if (this.settings.narration) this.narrator.say(d.predict, true);
+    this.sideSync();
+    if (!wait) this.setDemoPaused(false);
   }
-  endPrediction() {
-    if ($('#demo-predict').classList.contains('hidden')) return;
-    $('#demo-predict').classList.add('hidden');
-    this.setDemoPaused(false);
+  demoWaitOff() {
+    this.demoArmed = false;
+    document.body.classList.remove('demo-wait');
+    $('#demo-go').classList.add('hidden');
   }
   phaseOf(run) { return run.kind === 'good' ? this.demo.good : this.demo.bad; }
   startRun(r) {
@@ -1412,17 +1619,11 @@ class App {
     ph.setup.call(ph, this);
     this.camSnap = true;
     this.capIdx = -1;
-    const banner = $('#demo-phase');
-    banner.className = run.kind === 'good' ? 'good' : run.kind === 'replay' ? 'bad replay' : 'bad';
-    banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
-      + (run.kind === 'replay' ? '🔁 Reprise au ralenti <small>pratique à risque</small>' : run.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
-    $('#demo-slowmo').classList.toggle('hidden', run.kind !== 'replay');
-    $('#demo-cap').classList.remove('hidden');
-    $('#dtl-kind').textContent = { bad: 'Pratique à risque', replay: 'Ralenti', good: 'Bonne pratique' }[run.kind];
-    $('#dtl-kind').className = `dtl-kind ${run.kind}`;
+    this.demoRetenir = false;
     $$('#demo-tl .dtl-seg').forEach((b, k) => b.classList.toggle('on', k === r));
+    this.sideSync();
   }
-  // un pas fixe de démonstration
+  // un pas fixe de démonstration (1/120 s ; le ralenti fait moins de pas par seconde, la physique reste la même)
   demoTick() {
     const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run);
     this.demoT += DT;
@@ -1436,30 +1637,182 @@ class App {
   }
   updateDemo(dt) {
     this.input.read();
+    this.layoutDemo();
+    if (this.demoRetenir) return;
     const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run);
     if (!this.demoPaused) {
       this.acc += dt * run.speed;
       while (this.acc >= DT) { this.demoTick(); this.acc -= DT; }
     }
-    // légende de la scène
+    // légende de la scène : elle s'ajoute à la description (colonne de gauche) et la voix la lit
     const caps = ph.caps || [];
     let ci = -1; caps.forEach((c, i) => { if (this.demoT >= c[0]) ci = i; });
     if (ci !== this.capIdx) {
       this.capIdx = ci;
-      $('#demo-text').textContent = ci >= 0 ? caps[ci][1] : '';
-      if (ci >= 0 && this.settings.narration && !this.demoPaused) this.narrator.say(caps[ci][1], run.kind !== 'replay');
+      this.sideSync();
+      if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
     }
     this.syncTimeline();
     if (this.demoT >= ph.dur) {
       if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
-      else this.endDemo();
+      else this.startRetenir();
     }
   }
-  setDemoPaused(p) { this.demoPaused = p; this.syncDemoPlay(); if (p) this.narrator.pause(); else if (this.narrator.paused) this.narrator.resume(); }
-  syncDemoPlay() { const b = $('#demo-tl .dtl-play'); if (b) b.classList.toggle('paused', !!this.demoPaused); }
+  // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
+  startRetenir() {
+    this.demoRetenir = true;
+    this.sideSync();
+    const t = 'À retenir. ' + this.demo.lesson.join(' ');
+    if (this.settings.narration) this.narrator.say(t, false);
+    const d = this.demo;
+    clearTimeout(this.retenirT);
+    this.retenirT = setTimeout(() => { if (this.mode === 'demo' && this.demo === d && this.demoRetenir) this.endDemo(); }, Math.max(3500, t.length * 65));
+  }
+
+  // Description de la situation : tout ce que la situation a montré reste écrit, par partie
+  // (pratique à risque, ralenti, bonne pratique, à retenir) ; la ligne en cours est en évidence.
+  sideSync() {
+    const d = this.demo;
+    if (!d || !$('#demo-side')) return;
+    const k = DEMOS.indexOf(d), r = this.runIdx || 0, kind = this.demoRuns ? this.demoRuns[r].kind : 'bad';
+    let badge = 'Pratique à risque', cls = 'bad';
+    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Reprise au ralenti'; cls = 'key'; }
+    $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
+    const b = $('#ds-badge');
+    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-badge ' + cls; }
+    $('#ds-title').textContent = d.title;
+    const upto = (ph, cond) => (cond === Infinity ? ph.caps : ph.caps.filter((c, i) => i <= cond)).map((c) => ({ t: c[1] }));
+    const cur = this.capIdx ?? -1;
+    const parts = [];
+    if (this.demoArmed) parts.push({ cls: 'key', h: 'Que va-t-il se passer ?', items: [{ t: d.predict }, ...(d.focus ? [{ t: d.focus }] : [])] });
+    else {
+      parts.push({ cls: 'bad', h: 'Pratique à risque', items: upto(d.bad, r > 0 ? Infinity : cur) });
+      if (r >= 1) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le geste qui crée le danger.' }] });
+      if (r >= 2) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, this.demoRetenir ? Infinity : cur) });
+      if (this.demoRetenir) parts.push({ cls: 'ret', h: 'À retenir', items: d.lesson.map((t) => ({ t })) });
+    }
+    const active = this.demoArmed ? 'key' : this.demoRetenir ? 'ret' : kind === 'good' ? 'good' : kind === 'replay' ? 'key' : 'bad';
+    const html = parts.filter((p) => p.items.length).map((p) => `<section class="dl-part ${p.cls}${p.cls === active ? ' act' : ''}"><h4>${esc(p.h)}</h4><ul>${p.items.map((it, i) => `<li class="${p.cls === active && i === p.items.length - 1 ? 'on' : ''}">${esc(it.t)}</li>`).join('')}</ul></section>`).join('');
+    const log = $('#ds-log');
+    if (log && log.dataset.h !== html) {
+      log.innerHTML = html; log.dataset.h = html;
+      const on = log.querySelector('li.on');
+      if (on) on.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // Mise en page (comme le chariot) : description à gauche, film à droite, lecteur sous le film ;
+  // grand écran : cartes des situations en haut ; écran en hauteur : film en haut, lecteur, puis texte.
+  layoutDemo() {
+    const side = $('#demo-side'), film = $('#demo-film'), cap = $('#demo-cap');
+    if (!side || !film || !cap) return;
+    const W = innerWidth, H = innerHeight;
+    const phone = document.body.classList.contains('phone-ui');
+    const top = phone ? Math.round($('#side-nav').getBoundingClientRect().bottom) : 0;
+    const nav = this.navWidth();
+    const st0 = $('#demo-strip');
+    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}x${st0 ? st0.offsetHeight : 0}`;
+    if (key === this.demoLayoutKey) return;
+    this.demoLayoutKey = key;
+    const hr = $('#hud').getBoundingClientRect(), ox = hr.left, oy = hr.top;
+    const put = (e, l, t, w, h) => Object.assign(e.style, { left: `${l - ox}px`, top: `${t - oy}px`, width: `${w}px`, height: h == null ? '' : `${h}px` });
+    const g = W < 1000 ? 8 : 16, x0 = Math.max(nav, Math.round(hr.left)) + g, avail = W - x0 - g;
+    const portrait = (W <= 800 && H > W) || avail < (H - top) * 0.95;
+    document.body.classList.toggle('demo-portrait', portrait);
+    const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w < 1000);
+    const strip = $('#demo-strip');
+    if (portrait) {
+      strip.classList.add('hidden');
+      document.body.classList.remove('demo-wide');
+      wrapCap(avail);
+      const fw = avail, fh = Math.round(Math.min(fw * 0.9, (H - top) * 0.5));
+      put(film, x0, top + g, fw, fh);
+      put(cap, x0, top + g + fh + g, fw, null);
+      const ct = top + g + fh + g + cap.offsetHeight + g;
+      put(side, x0, ct, fw, Math.max(80, H - ct - g));
+      this.placeDemoGo();
+      return;
+    }
+    const wide = !phone && this.demoPageOn();
+    strip.classList.toggle('hidden', !wide);
+    document.body.classList.toggle('demo-wide', wide);
+    let x = x0, aw = avail, y0 = top + g, bottom = H - g, gap = g;
+    if (wide) {
+      const k = this.uiScale || 1, mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
+      x = nav + mx; aw = W - x - mx; bottom = H - mb; gap = 12;
+      const n = DEMOS.length + 1, cw = (aw / k - (n - 1) * 8) / n;
+      const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.1 / k), 34, 100));
+      strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
+      Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt - oy}px`, width: `${aw}px` });
+      y0 = mt + Math.round(strip.getBoundingClientRect().height) + gap;
+    }
+    const sideW = Math.round(clamp(aw * (W < 1000 ? 0.36 : 0.33), 230, 640));
+    const fl = x + sideW + gap, fw = x + aw - fl;
+    wrapCap(fw);
+    put(side, x, y0, sideW, bottom - y0);
+    put(cap, fl, 0, fw, null);
+    const ch = cap.offsetHeight;
+    const fh = bottom - y0 - gap - ch;
+    put(film, fl, y0, fw, fh);
+    cap.style.top = `${y0 + fh + gap - oy}px`;
+    this.placeDemoGo();
+  }
+  // bouton « Lancer la situation » : au centre du film
+  placeDemoGo() {
+    const go = $('#demo-go'), f = $('#demo-film');
+    if (!go || !f) return;
+    const b = f.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
+    const z = parseFloat(getComputedStyle(go).zoom) || 1;   // le bouton est agrandi avec le texte
+    Object.assign(go.style, { left: `${Math.round((b.left + b.width / 2 - hr.left) / z)}px`, top: `${Math.round((b.top + b.height / 2 - hr.top) / z)}px` });
+  }
+  // rectangle du film à l'écran (la caméra prend ses proportions)
+  demoFrame() {
+    const f = $('#demo-film');
+    if (!f || f.classList.contains('hidden')) return null;
+    const b = f.getBoundingClientRect();
+    if (b.width < 20 || b.height < 20) return null;
+    this.camera.aspect = b.width / b.height;
+    this.camera.updateProjectionMatrix();
+    return b;
+  }
+  // film dessiné seulement dans son cadre ; le reste de l'écran est effacé (gris bleuté SAE)
+  renderDemoFrame(b) {
+    const r = this.renderer, H = innerHeight;
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    r.setClearColor(0xe9eef2, 1);
+    r.clear();
+    const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
+    r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
+    r.render(this.scene, this.camera);
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+  }
+
+  setDemoPaused(p) {
+    if (!p && this.demoArmed) {
+      // premier lancement depuis la page : la voix de la page s'arrête, la situation commence
+      this.demoWaitOff();
+      this.narrator.stop();
+      this.startRun(0);
+      this.demoPaused = false;
+      this.syncDemoPlay();
+      if (this.settings.narration) this.narrator.say(this.demo.predict, true);
+      return;
+    }
+    this.demoPaused = p;
+    this.syncDemoPlay();
+    if (p) this.narrator.pause(); else if (this.narrator.paused) this.narrator.resume();
+  }
+  syncDemoPlay() {
+    const b = $('#demo-tl .dtl-play');
+    if (b) { b.classList.toggle('paused', !!this.demoPaused); b.title = this.demoPaused ? 'Lecture (Échap)' : 'Pause (Échap)'; }
+    const tl = $('#demo-tl'); if (tl) tl.classList.toggle('paused', !!this.demoPaused);
+  }
   demoDur(r) { const run = this.demoRuns[r]; return this.phaseOf(run).dur / run.speed; }
   demoPos() { let p = 0; for (let r = 0; r < this.runIdx; r++) p += this.demoDur(r); return p + this.demoT / this.demoRuns[this.runIdx].speed; }
   seekGlobal(pos) {
+    if (this.demoArmed) this.demoWaitOff();
     let r = 0;
     pos = Math.max(0, pos);
     while (r < this.demoRuns.length - 1 && pos > this.demoDur(r)) { pos -= this.demoDur(r); r++; }
@@ -1468,60 +1821,77 @@ class App {
     while (this.demoT < target) this.demoTick();
     this.camSnap = true;
     this.narrator.stop();
+    this.sideSync();
   }
   buildTimeline() {
     const el = $('#demo-tl'), k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     const label = { bad: 'Pratique à risque', replay: 'Ralenti', good: 'Bonne pratique' };
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
-        <button class="dtl-btn" data-tl="prev" title="Début de la démonstration">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
-        <button class="dtl-btn" data-tl="back" title="Reculer de 5 s">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
-        <button class="dtl-btn dtl-play" data-tl="play" title="Lecture ou pause (Échap)"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
-        <button class="dtl-btn" data-tl="fwd" title="Avancer de 5 s">${svg('M13 6v12l8-6zM3 6v12l8-6z')}</button>
-        <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Démonstration suivante' : 'Terminer'}">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
+        <button class="dtl-btn" data-tl="prev" title="Début de la situation" aria-label="Début de la situation">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
+        <button class="dtl-btn" data-tl="back" title="Reculer de 5 s" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
+        <button class="dtl-btn dtl-play" data-tl="play" title="Lecture ou pause (Échap)" aria-label="Lecture ou pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+        <button class="dtl-btn" data-tl="fwd" title="Avancer de 5 s" aria-label="Avancer de 5 secondes">${svg('M13 6v12l8-6zM3 6v12l8-6z')}</button>
+        <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Situation suivante' : 'Terminer'}" aria-label="Situation suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
       </div>
       <div class="dtl-track"><div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${this.demoDur(r).toFixed(2)}" title="${label[run.kind]}"><i></i><span>${label[run.kind]}</span></button>`).join('')}</div>
-        <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans la démonstration"></div>
-      <span id="dtl-time" class="dtl-time">0:00</span><span class="dtl-dn">Démo ${k + 1} / ${n}</span>`;
-    const at = (sel, f) => el.querySelector(sel).addEventListener('click', () => { this.endPrediction(); f(); });
+        <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans la situation"></div>
+      <span id="dtl-time" class="dtl-time">0:00</span><span class="dtl-dn" title="${esc(this.demo.title)}">Situation ${k + 1} / ${n}</span>`;
+    const at = (sel, f) => el.querySelector(sel).addEventListener('click', f);
     at('[data-tl="prev"]', () => { this.seekGlobal(0); this.setDemoPaused(false); });
     at('[data-tl="back"]', () => this.seekGlobal(this.demoPos() - 5));
     at('[data-tl="fwd"]', () => this.seekGlobal(this.demoPos() + 5));
     at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
-    at('[data-tl="next"]', () => { if (k + 1 < n) this.startDemo(DEMOS[k + 1]); else this.endDemo(); });
-    el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
+    at('[data-tl="next"]', () => { this.narrator.stop(); if (k + 1 < n) this.startDemo(DEMOS[k + 1]); else this.endDemo(); });
+    el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { if (this.demoArmed) this.demoWaitOff(); this.narrator.stop(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     const rg = $('#dtl-range');
-    rg.addEventListener('input', () => { const tot = this.demoRuns.reduce((s, _, r) => s + this.demoDur(r), 0); this.endPrediction(); this.seekGlobal(rg.value / 100 * tot); });
+    rg.addEventListener('input', () => { const tot = this.demoRuns.reduce((s, _, r) => s + this.demoDur(r), 0); this.seekGlobal(rg.value / 100 * tot); });
   }
   syncTimeline() {
     const tot = this.demoRuns.reduce((s, _, r) => s + this.demoDur(r), 0), p = this.demoPos();
     const rg = $('#dtl-range');
     if (rg && document.activeElement !== rg) rg.value = (p / tot) * 100;
-    const t = Math.floor(p);
-    $('#dtl-time').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const tt = `${mmss(p)} / ${mmss(tot)}`;
+    const te = $('#dtl-time');
+    if (te.textContent !== tt) te.textContent = tt;
+  }
+  // sortie de la situation : panneaux masqués, caméra rendue à tout l'écran
+  demoHide() {
+    clearTimeout(this.retenirT);
+    ['#demo-side', '#demo-film', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s).classList.add('hidden'));
+    document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide');
+    this.demoArmed = false; this.demoRetenir = false;
+    if (this.camera) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
   }
   endDemo() {
     const d = this.demo, di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     this.demosSeen[d.id] = true; store.set('demosSeen', this.demosSeen);
-    const card = $(`[data-demo="${di}"]`); if (card) card.classList.add('seen');
+    $$(`#demo-list [data-demo="${di}"]`).forEach((c) => c.classList.add('seen'));
+    $$(`#demo-strip [data-demo="${di}"]`).forEach((c) => c.classList.add('read'));
+    this.narrator.stop();
+    this.demoHide();
     this.mode = 'demo-end';
-    $('#demo-cap').classList.add('hidden'); $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
-    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
-    $('#demo-next-btn').textContent = next ? 'Démonstration suivante ▶' : 'Quiz de prévention ▶';
+    $('#hud').classList.add('hidden');
+    this.sfx.setMotor(0);
+    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette situation est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+    $('#demo-next-btn').textContent = next ? 'Situation suivante ▶' : 'Quiz de prévention ▶';
     $('#demo-next-btn').dataset.act = next ? 'demo-next' : 'quiz-demos';
     $('#demo-next-btn').dataset.from = 'demo';
     this.showScreen('#demo-end');
-    if (this.settings.narration) this.narrator.say('À retenir. ' + d.lesson.join(' '), true);
     this.syncSteps();
   }
+  // retour à la page Prévention (la même situation, prête à relancer, sur grand écran) ; silent : sans y retourner
   quitDemo(silent = false) {
     this.narrator.stop();
-    ['#demo-cap', '#demo-phase', '#demo-slowmo', '#demo-predict'].forEach((s) => $(s).classList.add('hidden'));
+    if (!silent) this.demoPick = this.demo;
+    this.demoHide();
     document.body.classList.remove('demo');
     this.world.clear(); this.sim.reset();
     this.mode = 'menu';
+    this.sfx.setMotor(0);
     $('#hud').classList.add('hidden');
-    if (!silent) { this.showScreen('#menu'); this.selectTab('demo'); }
+    if (!silent) { this.showScreen('#menu'); this.quietIntro = true; this.selectTab('demo'); this.quietIntro = false; }
   }
 }
 
