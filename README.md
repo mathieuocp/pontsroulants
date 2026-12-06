@@ -164,6 +164,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.7.1** — **Accueil** : le plan d'ensemble est cadré sur les pièces réelles du pont et de la charge (projection),
+  centré, à 88 % de la largeur ou de la hauteur du cadre : le pont est bien plus gros. Plans rapprochés : chariot et
+  palan (logo du SAE), crochet avec l'élingue, la charge entière et la boîte de commande avec son câble, logos de la
+  poutre vus presque de face. Le plan de la boîte de commande seule est retiré. **Logos** de la poutre : petit espace
+  entre le Pavillon et le Centre de services scolaire, même centre.
 - **0.7.0** — **Accueil** : visite guidée lente du pont en 3D (« écran de veille »), cycle d'environ 85 s. Plan
   d'ensemble de trois quarts, un peu sous le pont (vue d'une personne au sol), avec une charge suspendue qui donne
   l'échelle ; la caméra fait le tour en 50 s. Plans rapprochés de 8 à 9 s : chariot et palan, crochet et linguet, boîte

@@ -5,8 +5,9 @@ import { fitDistance, orbitDir } from './cadrage.js';
 // Accueil : visite guidée lente du pont roulant en 3D (« écran de veille »), sans bâtiment ni plancher.
 // Une charge suspendue (palonnier et caisse) donne l'échelle. Plan d'ensemble de trois quarts, un peu en dessous
 // du pont, comme une personne au sol qui le regarde ; la caméra en fait lentement le tour. De temps en temps, un
-// plan rapproché : chariot et palan, crochet et linguet, boîte de commande ; puis retour au plan d'ensemble.
-// Cycle d'environ 85 s. Transitions de 5 s, départ et arrivée en douceur (cible, distance et hauteur) ; l'angle
+// plan rapproché : chariot et palan (logo du SAE), crochet avec l'élingue et la charge entière, logos de la
+// poutre vus de face ; puis retour au plan d'ensemble. Cycle d'environ 100 s. Le plan d'ensemble est cadré sur
+// les points réels du pont et de la charge (projection), centré, à 88 % de la largeur ou de la hauteur utile. Transitions de 5 s, départ et arrivée en douceur (cible, distance et hauteur) ; l'angle
 // autour du pont avance toujours dans le même sens, sans à-coup (au plus 7,2°/s).
 // L'apprenant garde la main : glisser tourne la vue, la molette ou le pincement zoome ; la visite s'arrête et
 // reprend en douceur après 15 s sans action. Double-clic : retour à la taille normale et reprise de la visite.
@@ -23,22 +24,26 @@ const TR = 5;               // durée d'une transition (s)
 const IDLE = 15;            // reprise de la visite après 15 s sans action
 const deg = Math.PI / 180;
 
+const corners = (b) => Array.from({ length: 8 }, (_, i) => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const lerp = (a, b, u) => a + (b - a) * u;
 
 // suite des plans (s) ; 'tr' = transition entre le plan d'avant et celui d'après
 const SHOTS = [
-  { k: 'ov', d: 22 },
+  { k: 'ov', d: 20 },
   { k: 'tr', d: TR }, { k: 'trolley', d: 9 }, { k: 'tr', d: TR },
-  { k: 'ov', d: 18 },
-  { k: 'tr', d: TR }, { k: 'hook', d: 8 }, { k: 'tr', d: TR }, { k: 'pendant', d: 8 }, { k: 'tr', d: TR },
+  { k: 'ov', d: 16 },
+  { k: 'tr', d: TR }, { k: 'hook', d: 9 }, { k: 'tr', d: TR },
+  { k: 'ov', d: 14 },
+  { k: 'tr', d: 7 }, { k: 'logos', d: 9 }, { k: 'tr', d: 7 },
 ];
 // plans rapprochés : hauteur de vue, part du cadre occupée, vitesse de rotation (fraction de l'orbite)
 const CLOSE = {
   trolley: { pitch: 0.42, fill: 0.62, spin: 0.25 },
-  hook: { pitch: 0.06, fill: 0.5, spin: 0.25 },
-  pendant: { pitch: 0.05, fill: 0.55, spin: 0.2 },
+  hook: { pitch: 0.1, fill: 0.8, spin: 0.25 },
+  logos: { pitch: -0.08, fill: 0.72, spin: 0 },
 };
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class HomeTurntable {
   constructor(app) {
@@ -134,23 +139,69 @@ export class HomeTurntable {
     // chariot et palan sans la boîte de commande (suspendue au chariot jusqu'au plancher)
     const tb = new THREE.Box3();
     for (const o of cr.trolley.children) if (o !== cr.pendant && !o.isLight) tb.expandByObject(o);
-    this.parts = { trolley: tb.expandByScalar(0.1), hook: bx(cr.hookBlock, 0.05), pendant: bx(cr.pendantBox, 0.12) };
+    // crochet : bloc-crochet, élingue, palonnier et caisse entiers
+    const hk = bx(cr.hookBlock, 0.05).union(bx(cr.rig, 0.1));
+    this.parts = { trolley: tb.expandByScalar(0.1), hook: hk };
+    // la boîte de commande et son câble pendent tout près : on les cadre aussi (sinon, un fil coupé au bord)
+    this.pts = { trolley: corners(this.parts.trolley), hook: corners(hk).concat(corners(bx(cr.pendantBox, 0.1))) };
+    // plan d'ensemble : coins des boîtes du pont, du bloc-crochet et de la charge (pas la boîte commune, trop large)
+    // (une boîte par pièce : la boîte d'ensemble ajoute des coins vides qui rapetissent le pont en bout)
+    const each = (g) => g.children.filter((o) => !o.isLight).flatMap((o) => { const q = bx(o); return q.isEmpty() ? [] : corners(q); });
+    this.pts.ov = [].concat(each(cr.bridge), corners(bx(cr.hookBlock)), each(cr.rig));
+    // logos de la poutre : une face de chaque côté (normale ±x)
+    this.logos = (cr.logoFaces || []).map((f) => {
+      const lb = new THREE.Box3(); f.meshes.forEach((m) => lb.expandByObject(m)); lb.expandByScalar(0.12);
+      return { yaw: f.side * Math.PI / 2, box: lb, pts: corners(lb) };
+    });
     this.fitKey = null;
     this.key = `${st.x}|${st.z}|${st.hookY}`;
   }
 
-  // pose d'un plan (cible, hauteur de vue, distance) pour l'angle actuel autour du pont
+  // cadrage par projection : cible et distance pour que les points occupent « fill » du cadre, centrés
+  frame(pts, yaw, pitch, fill) {
+    const fw = orbitDir(yaw, pitch), up0 = new THREE.Vector3(0, 1, 0);
+    const right = new THREE.Vector3().crossVectors(fw, up0).normalize(), up = new THREE.Vector3().crossVectors(right, fw);
+    const tv = Math.tan(FOV * deg / 2), th = tv * this.w / this.h;
+    const t = new THREE.Vector3(); pts.forEach((q) => t.add(q)); t.multiplyScalar(1 / pts.length);
+    let d = 10;
+    const c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let it = 0; it < 10; it++) {
+      c.copy(t).addScaledVector(fw, -d);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of pts) {
+        v.subVectors(q, c); const z = Math.max(0.05, v.dot(fw));
+        const x = v.dot(right) / (z * th), y = v.dot(up) / (z * tv);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      t.addScaledVector(right, (x0 + x1) / 2 * th * d).addScaledVector(up, (y0 + y1) / 2 * tv * d);
+      d *= Math.max((x1 - x0) / 2, (y1 - y0) / 2) / fill;
+    }
+    return { t, d };
+  }
+
+  // pose d'un plan (cible, hauteur de vue, distance ; angle imposé pour les logos) pour l'angle actuel
   pose(k) {
     const yaw = this.angle;
-    if (k === 'ov' || !this.parts[k]) {
-      const pitch = OV_PITCH;
-      // 30 % distance fixe (la plus grande sur un tour), 70 % distance de l'angle actuel : le pont reste
-      // grand de tous les côtés et sa taille change lentement pendant le tour
-      const dist = (0.3 * this.dist + 0.7 * fitDistance(this.box, this.center, orbitDir(yaw, pitch), this.f, this.w, this.h, 0.88));
-      return { t: this.center, pitch, dist };
+    if (k === 'logos' && this.logos && this.logos.length) {
+      // face de la poutre la plus proche de l'angle actuel, vue presque de face (léger biais)
+      if (this.logoPick === undefined || this.shotK !== 'logos-set') {
+        let best = this.logos[0];
+        for (const L of this.logos) if (Math.abs(wrap(L.yaw - yaw)) < Math.abs(wrap(best.yaw - yaw))) best = L;
+        this.logoPick = best; this.shotK = 'logos-set';
+      }
+      const L = this.logoPick, c = CLOSE.logos, ly = L.yaw + 0.12;
+      const { t, d } = this.frame(L.pts, ly, c.pitch, c.fill);
+      return { t, pitch: c.pitch, dist: d, yaw: ly };
     }
-    const c = CLOSE[k], b = this.parts[k], t = b.getCenter(new THREE.Vector3());
-    return { t, pitch: c.pitch, dist: fitDistance(b, t, orbitDir(yaw, c.pitch), this.f, this.w, this.h, c.fill) };
+    if (k === 'ov' || !this.pts || !this.pts[k]) {
+      const pitch = OV_PITCH;
+      // 10 % distance fixe (la plus grande sur un tour), 90 % distance de l'angle actuel : le pont reste
+      // grand de tous les côtés ; sa taille change lentement pendant le tour
+      const { t, d } = this.frame(this.pts.ov, yaw, pitch, 0.88);
+      return { t, pitch, dist: 0.1 * this.dist + 0.9 * d };
+    }
+    const c = CLOSE[k], { t, d } = this.frame(this.pts[k], yaw, c.pitch, c.fill);
+    return { t, pitch: c.pitch, dist: d };
   }
 
   // position dans la suite des plans : pose de la caméra et vitesse de rotation
@@ -160,13 +211,17 @@ export class HomeTurntable {
     if (this.st >= SHOTS[this.shot].d) { this.st -= SHOTS[this.shot].d; this.shot = (this.shot + 1) % SHOTS.length; }
     const s = SHOTS[this.shot];
     const spinOf = (k) => (k === 'ov' ? 1 : CLOSE[k].spin);
+    const near = (k) => k === 'logos' || (s.k === 'tr' && SHOTS[(this.shot + 1) % SHOTS.length].k === 'logos');
+    if (!near()) this.shotK = null;   // prochain plan des logos : choisir la face à ce moment-là
     if (s.k !== 'tr') return { p: this.pose(s.k), spin: spinOf(s.k) };
     const a = SHOTS[(this.shot + SHOTS.length - 1) % SHOTS.length].k, b = SHOTS[(this.shot + 1) % SHOTS.length].k;
     const u = ease(this.st / s.d), A = this.pose(a), B = this.pose(b);
-    return {
-      p: { t: A.t.clone().lerp(B.t, u), pitch: lerp(A.pitch, B.pitch, u), dist: Math.exp(lerp(Math.log(A.dist), Math.log(B.dist), u)) },
-      spin: lerp(spinOf(a), spinOf(b), u),
-    };
+    const p = { t: A.t.clone().lerp(B.t, u), pitch: lerp(A.pitch, B.pitch, u), dist: Math.exp(lerp(Math.log(A.dist), Math.log(B.dist), u)) };
+    if (A.yaw !== undefined || B.yaw !== undefined) {
+      const ya = A.yaw ?? this.angle, yb = B.yaw ?? this.angle;
+      p.yaw = ya + wrap(yb - ya) * u;
+    }
+    return { p, spin: lerp(spinOf(a), spinOf(b), u) };
   }
 
   // sortie de l'accueil : la charge de l'accueil disparaît de la scène (la vue des pièces la remontre elle-même)
@@ -204,13 +259,14 @@ export class HomeTurntable {
       if (this.fitKey !== fk) {
         this.w = w; this.h = h; this.f = (h / 2) / Math.tan(FOV * deg / 2);
         let d = 0;
-        for (let k = 0; k < 36; k++) d = Math.max(d, fitDistance(this.box, this.center, orbitDir(k * Math.PI / 18, OV_PITCH), this.f, w, h, 0.88));
+        for (let k = 0; k < 36; k++) d = Math.max(d, this.frame(this.pts.ov, k * Math.PI / 18, OV_PITCH, 0.88).d);
         this.dist = d; this.fitKey = fk;
       }
       // l'apprenant a la main : la visite attend ; ensuite, zoom et hauteur reviennent en douceur
       let p, spin;
       if (this.userT > 0) {
         this.userT -= step;
+        if (this.hold && this.hold.yaw !== undefined) { this.angle = this.hold.yaw; this.hold = { ...this.hold, yaw: undefined }; }
         p = this.hold || this.pose('ov'); spin = 0;
       } else {
         ({ p, spin } = this.timeline(step, still));
@@ -220,7 +276,10 @@ export class HomeTurntable {
       }
       this.angle += step * spin * (Math.PI * 2 / TURN);
       const pitch = Math.max(-0.5, Math.min(1.2, p.pitch + this.userPitch)), dist = p.dist / this.zoom;
-      cam.position.copy(p.t).addScaledVector(orbitDir(this.angle, pitch), -dist);
+      // plan des logos : angle imposé ; en quittant ce plan, l'orbite reprend de là
+      if (p.yaw !== undefined) { if (this.shot >= 0 && SHOTS[this.shot].k === 'logos') this.angle = p.yaw; }
+      const yaw = p.yaw ?? this.angle;
+      cam.position.copy(p.t).addScaledVector(orbitDir(yaw, pitch), -dist);
       cam.lookAt(p.t);
       cam.near = Math.max(0.05, dist * 0.02);
       cam.updateProjectionMatrix();

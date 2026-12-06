@@ -154,10 +154,13 @@ export class Crane {
     const T = { Er: mk('E →'), El: mk('← E'), Or: mk('O →'), Ol: mk('← O') };
     // logos sur chaque face extérieure de la poutre (comme une plaque de marque) :
     // Pavillon de l'Avenir en haut, Centre de services scolaire juste en dessous, même centre
+    // (espace entre les deux ≈ 4,5 % de la largeur du Pavillon ; même centre)
+    this.logoFaces = [];
     for (const s of [-1, 1]) {
       const ry = s * Math.PI / 2, z = 3.4;   // côté est : loin du feston quand le chariot est au centre
-      this.decal(b, logoPavillon, 1.4, 355 / 900, s * 0.742, RAIL_Y + 0.966, z, ry, 'poutre');
-      this.decal(b, logoCss, 0.8, 344 / 871, s * 0.742, RAIL_Y + 0.508, z, ry, 'poutre');
+      const pav = this.decal(b, logoPavillon, 1.36, 355 / 900, s * 0.742, RAIL_Y + 0.983, z, ry, 'poutre');
+      const css = this.decal(b, logoCss, 0.78, 344 / 871, s * 0.742, RAIL_Y + 0.499, z, ry, 'poutre');
+      this.logoFaces.push({ side: s, meshes: [pav, css] });
     }
     this.label(b, T.El, 1.2, 0.8, 0.745, RAIL_Y + 0.8, 6.5, Math.PI / 2, 'marques');
     this.label(b, T.Or, 1.2, 0.8, 0.745, RAIL_Y + 0.8, -6.5, Math.PI / 2, 'marques');
