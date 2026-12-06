@@ -217,3 +217,51 @@ export const THEORY_ILLUS = {
   ),
 };
 
+
+// Dessins des catégories de la page « Le pont roulant » : même style que les vignettes de la section Sécurité
+// (trait noir, pont jaune, repères et étiquettes techniques). Cadre 240 × 120 (tuile plus basse, comme le chariot).
+const csvg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 120" fill="none" stroke-linejoin="round" role="img" aria-label="${label}">${body}</svg>`;
+const col = (x, y1, y2) => `<rect x="${x - 4}" y="${y1}" width="8" height="${y2 - y1}" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>`;
+export const CAT_ILLUS = [
+  // Vue d'ensemble : colonnes, chemin de roulement, pont, chariot, crochet
+  csvg(ground(8, 232, 112) + col(30, 22, 112) + col(210, 22, 112)
+    + `<rect x="20" y="20" width="200" height="5" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>`
+    + girder(36, 204, 26) + trolley(132, 26) + hook(132, 44, 84)
+    + `<rect x="118" y="88" width="28" height="22" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>`
+    + leader(60, 30, 52, 52) + txt(36, 62, 'Pont', { size: 9 })
+    + leader(140, 38, 176, 56) + txt(160, 66, 'Chariot', { size: 9 })
+    + leader(26, 22, 8, 10) + txt(8, 8, 'Chemin de roulement', { size: 7.5 }), "Vue d'ensemble du pont roulant"),
+  // Structure : poutres, sommiers, butoir de fin de voie
+  csvg(`<rect x="8" y="58" width="224" height="5" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>`
+    + `<rect x="30" y="40" width="34" height="18" fill="${YEL}" stroke="${INK}" stroke-width="1.1"/><circle cx="38" cy="58" r="4" fill="${WHT}" stroke="${INK}"/><circle cx="56" cy="58" r="4" fill="${WHT}" stroke="${INK}"/>`
+    + girder(64, 196, 42) + girder(64, 196, 30)
+    + `<rect x="196" y="40" width="20" height="18" fill="${YEL}" stroke="${INK}" stroke-width="1.1"/>`
+    + `<rect x="220" y="46" width="10" height="12" fill="${RED}" stroke="${INK}" stroke-width="1"/>`
+    + leader(110, 36, 104, 84) + txt(84, 94, 'Poutres', { size: 9 })
+    + leader(46, 46, 34, 84) + txt(14, 94, 'Sommier', { size: 9 })
+    + leader(225, 52, 206, 84) + txt(180, 94, 'Butoir', { size: 9 }), 'Structure du pont : poutres, sommiers et butoir'),
+  // Chariot et palan : chariot, tambour, câble, bloc-crochet
+  csvg(girder(8, 232, 10)
+    + `<rect x="80" y="19" width="80" height="20" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>`
+    + `<rect x="94" y="23" width="40" height="12" rx="6" fill="${WHT}" stroke="${INK}" stroke-width="1"/><path d="M100 23 v12 M106 23 v12 M112 23 v12 M118 23 v12 M124 23 v12" stroke="${GRY}" stroke-width=".6"/>`
+    + hook(120, 39, 104)
+    + leader(150, 30, 186, 40) + txt(172, 50, 'Chariot', { size: 9 })
+    + leader(100, 29, 54, 48) + txt(14, 58, 'Tambour', { size: 9 })
+    + leader(122, 70, 170, 78) + txt(158, 88, 'Câble', { size: 9 })
+    + leader(125, 94, 170, 104) + txt(158, 114, 'Crochet', { size: 9 }), 'Chariot et palan : tambour, câble et crochet'),
+  // Commandes et sécurité : boîte de commande, arrêt d'urgence, sectionneur
+  csvg(`<path d="M70 4 V22" stroke="${GRY}" stroke-width="1.2"/><rect x="56" y="22" width="28" height="80" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="1.2"/>`
+    + `<circle cx="70" cy="34" r="7" fill="${RED}" stroke="${INK}"/>`
+    + [50, 62, 74, 86].map((y) => `<rect x="61" y="${y}" width="8" height="7" fill="${GRY}" stroke="${INK}" stroke-width=".6"/><rect x="71" y="${y}" width="8" height="7" fill="${GRY}" stroke="${INK}" stroke-width=".6"/>`).join('')
+    + `<rect x="160" y="30" width="40" height="54" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/><rect x="176" y="46" width="8" height="22" fill="${RED}" stroke="${INK}"/><path d="M164 92 h32" stroke="${INK}"/>`
+    + leader(76, 34, 104, 22) + txt(96, 16, "Arrêt d'urgence", { size: 8 })
+    + leader(84, 70, 108, 84) + txt(92, 96, 'Boîte de', { size: 8 }) + txt(92, 105, 'commande', { size: 8 })
+    + txt(180, 104, 'Sectionneur', { size: 8, anchor: 'middle' }), "Commandes et sécurité : boîte de commande, arrêt d'urgence et sectionneur"),
+  // Accessoires de levage : élingues, manille, charge
+  csvg(hook(120, 2, 30) + `<path d="M118 30 L64 80 M122 30 L176 80" stroke="${BLU}" stroke-width="3"/>`
+    + `<rect x="50" y="80" width="140" height="28" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/>`
+    + `<path d="M58 80 a6 6 0 0 1 12 0 M170 80 a6 6 0 0 1 12 0" stroke="${INK}" stroke-width="1.4"/>`
+    + ground(8, 232, 112)
+    + leader(90, 56, 40, 50) + txt(8, 46, 'Élingue', { size: 9 })
+    + leader(176, 78, 204, 62) + txt(188, 56, 'Manille', { size: 9 }), 'Accessoires de levage : élingues et manille'),
+];

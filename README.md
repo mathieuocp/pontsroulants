@@ -164,6 +164,18 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.6.0** — Interface sur le modèle du simulateur de chariot (1.96.30).
+  **Menu de gauche** avec les outils en bas (mode, voix, plein écran, taille du texte, texte lu, paramètres) et la
+  commande de la narration ; « sections » au lieu d'« étapes » ; bouton **✕ Retour** dans Outils ; quiz réussi :
+  bouton **Section suivante**. **Accueil** à deux colonnes. **Sécurité** : vignettes en rangée, texte des fiches ajusté
+  pour tenir sans ascenseur. **Le pont** : catégories en tuiles illustrées en haut, fiche, pont encadré, sécurité en bas.
+  **Prévention** : une page, comme le chariot — cartes des situations en haut, description à gauche (tout ce que la
+  situation a montré reste écrit : pratique à risque, ralenti, bonne pratique, à retenir), film à droite, lecteur
+  dessous, bouton **Lancer la situation** ; le menu reste affiché et garde sa taille. **Conduite** : les 8 exercices en
+  cartes de même gabarit, 4 par ligne, avec le niveau en étiquette ; la page tient dans l'écran.
+  Physique : une charge qui touche un obstacle **s'arrête** (le pont et le chariot ne la poussent plus au travers) et
+  un message dit quoi faire ; les sons se taisent en pause, en attente de la situation, à l'écran de fin et quand
+  l'onglet est caché.
 - **0.5.0** — Vues 3D des pièces et accueil : même orientation que les autres formations.
   La vue des pièces part du **pont entier**, grand et centré. Chaque pièce est vue **à hauteur d'humain** : boîte de
   commande comme l'opérateur debout qui la tient, crochet, linguet et accessoires vus du plancher, pièces hautes vues

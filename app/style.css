@@ -125,15 +125,11 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 @media (max-width: 800px) { .sling-calc { grid-template-columns: 1fr; } }
 .th-more { margin-top: 10px; }
 
-/* libellés du menu plus longs que ceux du chariot (« Le pont roulant ») : retour à la ligne permis */
-body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: normal; line-height: 1.05; }
 
 /* vue 3D des pièces : boutons d'angle de vue sur 2 lignes si la vue est étroite (iPad) */
 #xp-view .xv-views { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 16px); }
 @media (max-width: 1200px) { #xp-view .xv-views button { padding: 6px 8px; font-size: 12px; } }
 
-/* accueil : le titre passe sous la barre d'outils du haut (le choix du niveau allonge la page) */
-@media (min-width: 801px) { body:not(.mobile) #tab-home .home-intro { margin-top: 34px; } }
 
 /* ===== Téléphone (v1.86 du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
 body.phone-ui .path { grid-template-columns: 1fr; }
@@ -143,7 +139,6 @@ body.phone-ui .help-grid > * { min-width: 0; }
 body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
 body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
 body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
-body:not(.mobile) #side-nav .tabs button { white-space: normal; }
 
 /* ===== 0.4.0 : un seul emplacement de message (avertissement et messages au même endroit) ===== */
 #hud #toasts .toast small { display: block; margin-top: 3px; font-weight: 500; opacity: .9; }
@@ -220,15 +215,41 @@ body.drive-ini #hud #pendant .pd-fast { opacity: .4; }
 .xp-whole svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .xp-whole:hover { background: var(--sae-marine, #1E516D); color: #fff; }
 body.mobile .xp-whole span { font-size: 13px; }
-/* Accueil : le pont roulant en 3D, grand et centré sur tous les écrans (cadrage calculé : src/home3d.js) */
-body:not(.mobile) #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); }
-#tab-home .home-fig.live img { aspect-ratio: 16 / 10; width: 100%; max-height: 46vh; }
-@media (max-width: 800px) {
-  body #tab-home .home-fig { max-width: none; width: 100%; }
-  body #tab-home .home-fig.live img { max-height: 30vh; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 38%; }
-  body #tab-home .home-fig { display: block; order: 0; align-self: start; }
-  body #tab-home .home-fig.live img { max-height: 62vh; }
-}
+
+
+/* ===== 0.6.0 : page « Le pont roulant » comme « Le chariot » (catégories en tuiles en haut, vignette Quiz au bout) =====
+   5 catégories + Quiz. Le pont garde ses boutons d'angle de vue (Gros plan, Isométrique, Face, Côté, Dessous) :
+   ils sont vérifiés par npm run test:vues. */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); }
+body.xp-catalog #xp-view .xv-views { display: flex !important; }
+/* Fin de situation (écran « À retenir ») : le menu de gauche garde la taille des autres pages */
+body.demo.with-nav #side-nav { --ui-scale: var(--page-scale, 1); }
+
+/* Conduite (0.6.0) : un seul écran sur ordinateur. Présentation en deux colonnes, puis les 8 exercices,
+   4 par ligne, du plus simple au plus difficile (le niveau est une étiquette de couleur). */
+body:not(.phone-ui) #tab-ex .ex-top { display: block; margin-bottom: 0; }
+#tab-ex #ex-free:empty { display: none; }
+body:not(.phone-ui) #tab-ex .ex-welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; padding: 12px 18px; margin: 0; }
+#tab-ex .ex-welcome .exw-b .fold { margin: 0 0 6px; }
+#tab-ex .ex-welcome p { margin: 4px 0; }
+body:not(.phone-ui) #tab-ex .ex-top { margin-top: 14px; }
+body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#ex-list .ex-card .vcard-pic { position: relative; aspect-ratio: 16 / 6; }
+#ex-list .ex-card h3 { font-size: 1.05em; }
+#ex-list .ex-reco { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: var(--sae-rouge, #c4313a); color: #fff; font-style: normal; font-weight: 700; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
+#ex-list .tag.lvl { display: inline-flex; align-items: center; gap: 5px; }
+#ex-list .tag.lvl::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #78b9d9; }
+#ex-list .tag.lvl-1::before { background: #2e9e4f; } #ex-list .tag.lvl-2::before { background: #f5b800; } #ex-list .tag.lvl-3::before { background: #c4313a; }
+@media (max-width: 1000px) { body:not(.phone-ui) #tab-ex .ex-welcome { grid-template-columns: 1fr; } body:not(.phone-ui) #ex-list .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#tab-ex .ex-welcome .exw-b { display: contents; }
+#tab-ex .ex-welcome .exw-b .fold { grid-column: 2; }
+#tab-ex .ex-welcome .exw-b .crit, #tab-ex .ex-welcome .exw-b > p { grid-column: 3; }
+#tab-ex .ex-welcome .exw-a { grid-row: 1 / span 4; }
+#tab-ex .ex-welcome .exw-b .fold:first-of-type { grid-row: 1; } #tab-ex .ex-welcome .exw-b .fold:nth-of-type(2) { grid-row: 2; }
+#tab-ex .ex-welcome .exw-b .crit { grid-row: 1 / span 2; margin-top: 0; } #tab-ex .ex-welcome .exw-b > p:not(.crit) { grid-row: 3 / span 2; }
+@media (max-width: 1000px) { #tab-ex .ex-welcome .exw-b { display: block; } #tab-ex .ex-welcome .exw-a { grid-row: auto; } }
+#tab-ex .ex-welcome { font-size: .86em; }
+#ex-list .ex-card .vcard-img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+#tab-ex .ex-welcome h3 { font-size: 1.25em; }
+#ex-list .ex-card .vcard-pic { overflow: hidden; min-height: 0; display: block; width: 100%; }
+#ex-list .ex-card .vcard-img { position: absolute; inset: 0; }
