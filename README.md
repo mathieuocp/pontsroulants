@@ -164,6 +164,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.7.0** — **Accueil** : visite guidée lente du pont en 3D (« écran de veille »), cycle d'environ 85 s. Plan
+  d'ensemble de trois quarts, un peu sous le pont (vue d'une personne au sol), avec une charge suspendue qui donne
+  l'échelle ; la caméra fait le tour en 50 s. Plans rapprochés de 8 à 9 s : chariot et palan, crochet et linguet, boîte
+  de commande ; transitions de 5 s en douceur. Glisser, molette ou pincement : la visite attend, puis reprend après
+  15 s ; double-clic : taille normale. Mouvement réduit : orbite très lente seulement. Le cadre 3D prend un peu plus
+  de la moitié de la largeur. **Modèle** : arêtes légèrement adoucies (poutres, sommiers, chariot, bloc-crochet,
+  boîte de commande, palonnier, caisse), comme le chariot élévateur.
 - **0.6.1** — **Conduite** comme le chariot : pleine largeur, présentation en haut, puis les 8 exercices en cartes de
   la taille du chariot, 4 par ligne ; le texte garde sa taille (la page peut défiler). **Révision** : les règles d'or 5, 6,
   8 et 10 ont chacune leur dessin (charge au-dessus d'une personne, personne sur la charge ou le crochet, klaxon avant

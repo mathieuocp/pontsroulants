@@ -3,6 +3,7 @@
 // Chaque pièce nommée (PARTS de data.js) est enregistrée dans this.parts[id] : liste de maillages,
 // pour la mise en évidence dans la vue 3D des pièces.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export const RAIL_Y = 8.0;          // dessus des rails du chemin de roulement
 export const SPAN = 9;              // demi-portée : les rails sont à z = ±9
@@ -69,8 +70,12 @@ export class Crane {
     return new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.55, metalness: o.metalness ?? 0.35, map: o.map || null, transparent: !!o.transparent, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1 });
   }
   reg(id, ...meshes) { (this.parts[id] = this.parts[id] || []).push(...meshes); }
+  // boîte à arêtes légèrement adoucies (comme le chariot élévateur : pas trop carré, pas trop rond) ;
+  // rayon ≈ 15 % de la plus petite cote, au plus 4 cm ; les pièces très minces restent à angles vifs
   box(w, h, d, color, part, parent, x = 0, y = 0, z = 0, o = {}) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(color, part, o));
+    const mn = Math.min(w, h, d), r = Math.min(0.04, mn * 0.15);
+    const geo = mn >= 0.05 && o.round !== false ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Mesh(geo, this.mat(color, part, o));
     m.position.set(x, y, z); m.castShadow = o.shadow !== false; m.receiveShadow = true;
     parent.add(m); if (part) this.reg(part, m);
     return m;
@@ -255,7 +260,7 @@ export class Crane {
     }
     // palonnier : poutre de levage orange, oreilles en haut et en bas
     const beamM = this.mat(0xd9531e, 'palonnier', { metalness: 0.3 });
-    add(new THREE.BoxGeometry(0.12, 0.16, 1.7), beamM, 'palonnier', 0, yB, 0);
+    add(new RoundedBoxGeometry(0.12, 0.16, 1.7, 2, 0.018), beamM, 'palonnier', 0, yB, 0);
     for (const sz of [-1, 1]) {
       add(new THREE.BoxGeometry(0.03, 0.12, 0.12), beamM, 'palonnier', 0, yB + 0.13, sz * lugZ);
       add(new THREE.BoxGeometry(0.03, 0.12, 0.12), beamM, 'palonnier', 0, yB - 0.13, sz * 0.75);
@@ -272,7 +277,7 @@ export class Crane {
     }
     // caisse (la charge) et 2 élingues en sangle vertes (2 t) en panier sous la caisse
     const cw = 0.9, ch = 0.7, yTop = yB - 0.75, yC = yTop - ch / 2;
-    const crate = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 1.8), new THREE.MeshStandardMaterial({ color: 0xc9a16a, roughness: 0.85 }));
+    const crate = new THREE.Mesh(new RoundedBoxGeometry(cw, ch, 1.8, 2, 0.03), new THREE.MeshStandardMaterial({ color: 0xc9a16a, roughness: 0.85 }));
     crate.position.set(0, yC, 0); crate.castShadow = true; g.add(crate);
     const slM = this.mat(0x2e8b3a, 'elingue', { roughness: 0.9, metalness: 0 });
     for (const sz of [-1, 1]) {

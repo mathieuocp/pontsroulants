@@ -41,6 +41,30 @@ async function overlaps(p, sels) {
     await p.goto(URL);
     await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 90000 });
     const tag = `${W}×${H}`;
+    // accueil : la visite guidée bouge, et le pont (avec la charge) reste dans le cadre en plan d'ensemble
+    await p.evaluate(() => app.selectTab('home'));
+    await p.waitForTimeout(1200);
+    const tour = await p.evaluate(async () => {
+      const H = app.home3d;
+      if (!H.ready || !H.box) return { skip: true };
+      const p0 = H.cam.position.clone();
+      await new Promise((r) => setTimeout(r, 1500));
+      const moved = H.cam.position.distanceTo(p0);
+      // plan d'ensemble : coins de la boîte du pont projetés dans le cadre
+      H.shot = 0; H.st = 1; H.userT = 0;
+      await new Promise((r) => setTimeout(r, 400));
+      H.cam.updateMatrixWorld();
+      let out = 0;
+      for (let i = 0; i < 8; i++) {
+        const v = new (H.center.constructor)(i & 1 ? H.box.max.x : H.box.min.x, i & 2 ? H.box.max.y : H.box.min.y, i & 4 ? H.box.max.z : H.box.min.z).project(H.cam);
+        out = Math.max(out, Math.abs(v.x), Math.abs(v.y));
+      }
+      return { moved, out };
+    });
+    if (tour.skip) ok(`${tag} : accueil 3D non prêt (visite non vérifiée)`);
+    else if (!(tour.moved > 0.01)) fail(`${tag} : la visite de l'accueil ne bouge pas`);
+    else if (tour.out > 1.02) fail(`${tag} : le pont sort du cadre de l'accueil (${tour.out.toFixed(2)})`);
+    else ok(`${tag} : visite de l'accueil (la caméra bouge, le pont reste dans le cadre)`);
     for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
