@@ -50,13 +50,13 @@ async function overlaps(p, sels) {
       const p0 = H.cam.position.clone();
       await new Promise((r) => setTimeout(r, 1500));
       const moved = H.cam.position.distanceTo(p0);
-      // plan d'ensemble : coins de la boîte du pont projetés dans le cadre
+      // plan d'ensemble : coins des boîtes du pont et de la charge projetés dans le cadre
       H.shot = 0; H.st = 1; H.userT = 0;
       await new Promise((r) => setTimeout(r, 400));
       H.cam.updateMatrixWorld();
       let out = 0;
-      for (let i = 0; i < 8; i++) {
-        const v = new (H.center.constructor)(i & 1 ? H.box.max.x : H.box.min.x, i & 2 ? H.box.max.y : H.box.min.y, i & 4 ? H.box.max.z : H.box.min.z).project(H.cam);
+      for (const q of H.pts.ov) {   // coins du pont, du bloc-crochet et de la charge
+        const v = q.clone().project(H.cam);
         out = Math.max(out, Math.abs(v.x), Math.abs(v.y));
       }
       return { moved, out };
