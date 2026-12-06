@@ -225,16 +225,17 @@ body.xp-catalog #xp-view .xv-views { display: flex !important; }
 /* Fin de situation (écran « À retenir ») : le menu de gauche garde la taille des autres pages */
 body.demo.with-nav #side-nav { --ui-scale: var(--page-scale, 1); }
 
-/* Conduite (0.6.0) : un seul écran sur ordinateur. Présentation en deux colonnes, puis les 8 exercices,
-   4 par ligne, du plus simple au plus difficile (le niveau est une étiquette de couleur). */
+/* Conduite (comme le chariot) : pleine largeur, présentation en haut (trois colonnes), puis les 8 exercices,
+   4 par ligne à la taille des cartes du chariot, du plus simple au plus difficile (niveau en étiquette de couleur).
+   La page peut défiler : le texte garde la taille des autres pages. */
 body:not(.phone-ui) #tab-ex .ex-top { display: block; margin-bottom: 0; }
 #tab-ex #ex-free:empty { display: none; }
 body:not(.phone-ui) #tab-ex .ex-welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; padding: 12px 18px; margin: 0; }
 #tab-ex .ex-welcome .exw-b .fold { margin: 0 0 6px; }
 #tab-ex .ex-welcome p { margin: 4px 0; }
-body:not(.phone-ui) #tab-ex .ex-top { margin-top: 14px; }
+body:not(.phone-ui) #tab-ex .sec-title { margin: 18px 0 10px; }
 body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-#ex-list .ex-card .vcard-pic { position: relative; aspect-ratio: 16 / 6; }
+#ex-list .ex-card .vcard-pic { position: relative; }
 #ex-list .ex-card h3 { font-size: 1.05em; }
 #ex-list .ex-reco { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: var(--sae-rouge, #c4313a); color: #fff; font-style: normal; font-weight: 700; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
 #ex-list .tag.lvl { display: inline-flex; align-items: center; gap: 5px; }
@@ -248,8 +249,6 @@ body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: re
 #tab-ex .ex-welcome .exw-b .fold:first-of-type { grid-row: 1; } #tab-ex .ex-welcome .exw-b .fold:nth-of-type(2) { grid-row: 2; }
 #tab-ex .ex-welcome .exw-b .crit { grid-row: 1 / span 2; margin-top: 0; } #tab-ex .ex-welcome .exw-b > p:not(.crit) { grid-row: 3 / span 2; }
 @media (max-width: 1000px) { #tab-ex .ex-welcome .exw-b { display: block; } #tab-ex .ex-welcome .exw-a { grid-row: auto; } }
-#tab-ex .ex-welcome { font-size: .86em; }
-#ex-list .ex-card .vcard-img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
 #tab-ex .ex-welcome h3 { font-size: 1.25em; }
-#ex-list .ex-card .vcard-pic { overflow: hidden; min-height: 0; display: block; width: 100%; }
-#ex-list .ex-card .vcard-img { position: absolute; inset: 0; }
+/* Prévention, liste des situations (écran étroit, iPad en paysage) : 4 cartes par ligne si la largeur le permet */
+@media (min-width: 901px) { body:not(.phone-ui) #demo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

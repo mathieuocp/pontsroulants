@@ -250,12 +250,12 @@ export const GOLDEN_RULES = [
   { r: 'Respectez la charge nominale, accessoires compris', art: { th: 'Charge nominale' } },
   { r: 'Gardez un angle des élingues de 60° ou plus', art: { th: 'Élingage et angle des élingues' } },
   { r: "Centrez le crochet sur la charge et faites une levée d'essai à 10 cm", art: { th: 'Centre de gravité et crochet' } },
-  { r: "Ne passez jamais une charge au-dessus d'une personne", art: { th: 'Zone de levage et personnes' } },
-  { r: 'Ne montez jamais sur la charge ou sur le crochet', art: { th: 'Zone de levage et personnes' } },
+  { r: "Ne passez jamais une charge au-dessus d'une personne", art: { gold: 4 } },
+  { r: 'Ne montez jamais sur la charge ou sur le crochet', art: { gold: 5 } },
   { r: 'Démarrez et arrêtez doucement', art: { th: 'Balancement de la charge' } },
-  { r: 'Klaxonnez avant de déplacer le pont', art: { th: 'Zone de levage et personnes' } },
+  { r: 'Klaxonnez avant de déplacer le pont', art: { gold: 7 } },
   { r: "Arrêtez si le signal n'est pas clair", art: { th: 'Communication et signaux' } },
-  { r: 'Ne laissez jamais une charge suspendue sans surveillance', art: { th: 'Zone de levage et personnes' } },
+  { r: 'Ne laissez jamais une charge suspendue sans surveillance', art: { gold: 9 } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [
