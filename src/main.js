@@ -17,7 +17,7 @@ import { Explorer, partVoice, EXPLORE_INTRO } from './explore.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
-import { THEORY_ILLUS, signalSVG } from './illustrations.js';
+import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, PARTS, LEVELS, levelOf,
 } from './data.js';
@@ -811,7 +811,7 @@ class App {
   }
 
   buildSynth() {
-    const art = (a) => (a.th ? THEORY_ILLUS[a.th] || '' : '');
+    const art = (a) => (a.gold !== undefined ? GOLD_ILLUS[a.gold] || '' : a.th ? THEORY_ILLUS[a.th] || '' : '');
     $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
     $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
       $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
@@ -969,9 +969,8 @@ class App {
   fitHome() {
     this.fitNav();
     const main = $('.menu-main');
-    // accueil et Conduite : la page entière tient dans l'écran (réduite au besoin, au plus à 60 %)
-    const home = $('#tab-home.active') || $('#tab-ex.active');
-    $$('#tab-home, #tab-demo, #tab-synth, #tab-ex').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    const home = $('#tab-home.active');
+    $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;

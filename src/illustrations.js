@@ -265,3 +265,70 @@ export const CAT_ILLUS = [
     + leader(90, 56, 40, 50) + txt(8, 46, 'Élingue', { size: 9 })
     + leader(176, 78, 204, 62) + txt(188, 56, 'Manille', { size: 9 }), 'Accessoires de levage : élingues et manille'),
 ];
+
+
+// Dessins propres à certaines règles d'or (page Révision), quand aucune fiche de sécurité ne montre la règle.
+// Clé = numéro de la règle (index dans GOLDEN_RULES). Même cadre et même style que les fiches (240 × 160).
+const box = (x, y, w, h, fill = KRAFT) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width="1.1"/>`;
+const sling = (x, y1, y2, hw, c = BLU) => `<path d="M${x} ${y1} L${x - hw} ${y2} M${x} ${y1} L${x + hw} ${y2}" stroke="${c}" stroke-width="1.4"/>`;
+const sx = (cx, base, s, body) => `<g transform="translate(${cx} ${base}) scale(${s}) translate(${-cx} ${-base})">${body}</g>`;
+const waves = (x, y) => `<g class="th-horn"><path d="M${x} ${y - 6} a8 8 0 0 1 0 12 M${x + 5} ${y - 10} a13 13 0 0 1 0 20 M${x + 10} ${y - 14} a18 18 0 0 1 0 28" stroke="${RED}" stroke-width="1.3" fill="none"/></g>`;
+export const GOLD_ILLUS = {
+  // 5. Ne passez jamais une charge au-dessus d'une personne : trajet au-dessus du travailleur (non), trajet qui le contourne (oui)
+  4: svg(girder(8, 232, 10)
+    // gauche : la charge passe au-dessus de la personne
+    + trolley(42, 10) + hook(42, 28, 58) + sling(42, 58, 74, 14) + box(24, 74, 36, 22)
+    + `<path d="M62 85 H110" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>` + head(116, 85, 1, 0, RED)
+    + `<rect x="74" y="74" width="36" height="22" fill="none" stroke="${RED}" stroke-width=".9" stroke-dasharray="3 2"/>`
+    + sx(92, 148, 0.7, person(92, 148)) + `<g class="th-blink">${no(110, 56)}</g>`
+    + txt(64, 156, 'Au-dessus : non', { anchor: 'middle', size: 6.5, fill: RED, upper: false })
+    // droite : la personne est hors du trajet, la charge passe loin d'elle
+    + `<path d="M126 18 V146" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
+    + trolley(192, 10) + hook(192, 28, 58) + sling(192, 58, 74, 14) + box(174, 74, 36, 22)
+    + arrow(212, 85, 232, 85, { c: GRN, w: 1.6 })
+    + sx(144, 148, 0.7, person(144, 148)) + arrow(160, 136, 132, 136, { c: GRN, w: 1 })
+    + ok(162, 104) + txt(182, 156, 'Personne hors du trajet', { anchor: 'middle', size: 6.5, fill: GRN, upper: false })
+    + ground(6, 234, 148, { d: 3, step: 5 })),
+
+  // 6. Ne montez jamais sur la charge ou sur le crochet
+  5: svg(girder(8, 232, 10)
+    // gauche : personne debout sur la charge
+    + trolley(62, 10) + hook(62, 28, 64) + sling(62, 64, 96, 26) + box(30, 96, 64, 26)
+    + sx(62, 96, 0.55, person(62, 96, `<path d="M${62 - 7} ${96 - 46} L${62 - 16} ${96 - 34} M${62 + 7} ${96 - 46} L${62 + 4} ${96 - 64 + 24}"/>`))
+    + `<g class="th-blink">${no(104, 58)}</g>`
+    + txt(62, 146, 'Sur la charge : non', { anchor: 'middle', size: 6.5, fill: RED, upper: false })
+    // droite : personne accrochée au crochet
+    + `<path d="M124 18 V140" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
+    + trolley(178, 10) + hook(178, 28, 64)
+    + sx(178, 112, 0.55, person(178, 112, `<path d="M${178 - 6} ${112 - 46} L${178 - 2} ${112 - 82} M${178 + 6} ${112 - 46} L${178 + 2} ${112 - 82}"/>`))
+    + `<g class="th-blink">${no(214, 58)}</g>`
+    + txt(178, 146, 'Sur le crochet : non', { anchor: 'middle', size: 6.5, fill: RED, upper: false })
+    + ground(6, 234, 124, { d: 3, step: 5 })),
+
+  // 8. Klaxonnez avant de déplacer le pont : 1. klaxon, 2. les personnes s'éloignent, 3. le pont part
+  7: svg(girder(8, 232, 12) + trolley(70, 12) + hook(70, 30, 62)
+    + `<rect x="96" y="22" width="12" height="9" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>` + waves(110, 26)
+    + num(8, 26, 1) + txt(22, 34, 'Klaxon', { size: 7 })
+    + arrow(150, 40, 214, 40, { c: BLU, w: 1.6 }) + num(150, 46, 3) + txt(164, 54, 'Le pont part', { size: 7 })
+    // boîte de commande tenue par l'opérateur, bouton du klaxon allumé
+    + `<rect x="30" y="80" width="16" height="36" rx="2" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`
+    + `<circle cx="38" cy="87" r="3" fill="${RED}" stroke="${INK}" stroke-width=".6"/><rect class="th-blink" x="34" y="94" width="8" height="5" fill="${BLU}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M38 80 V66" stroke="${GRY}" stroke-width=".8"/>` + sx(54, 150, 0.75, person(54, 150))
+    // travailleur alerté qui s'éloigne de la travée
+    + sx(170, 150, 0.75, person(170, 150)) + arrow(186, 128, 226, 128, { c: GRN, w: 1.2 })
+    + num(150, 84, 2) + txt(164, 92, "Les personnes s'éloignent", { size: 6.5, upper: false })
+    + ground(6, 234, 150, { d: 3, step: 5 })),
+
+  // 10. Ne laissez jamais une charge suspendue sans surveillance : opérateur qui part (non), charge déposée (oui)
+  9: svg(girder(8, 232, 10)
+    + trolley(58, 10) + hook(58, 28, 60) + sling(58, 60, 78, 18) + box(36, 78, 44, 26)
+    + sx(98, 148, 0.7, person(98, 148)) + arrow(108, 120, 122, 120, { c: RED, w: 1.2 })
+    + `<g class="th-blink">${no(92, 52)}</g>`
+    + txt(64, 158, 'Charge suspendue, opérateur parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
+    + `<path d="M130 18 V146" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
+    // droite : la charge est posée sur des cales, le crochet est remonté
+    + trolley(184, 10) + hook(184, 28, 52)
+    + box(162, 114, 44, 26) + `<rect x="166" y="140" width="10" height="8" fill="${GRY}" stroke="${INK}" stroke-width=".8"/><rect x="192" y="140" width="10" height="8" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>`
+    + ok(220, 100) + txt(184, 158, 'Charge déposée sur des cales', { anchor: 'middle', size: 5.6, fill: GRN, upper: false })
+    + ground(6, 234, 148, { d: 3, step: 5 })),
+};

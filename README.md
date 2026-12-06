@@ -164,6 +164,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.6.1** — **Conduite** comme le chariot : pleine largeur, présentation en haut, puis les 8 exercices en cartes de
+  la taille du chariot, 4 par ligne ; le texte garde sa taille (la page peut défiler). **Révision** : les règles d'or 5, 6,
+  8 et 10 ont chacune leur dessin (charge au-dessus d'une personne, personne sur la charge ou le crochet, klaxon avant
+  de déplacer le pont, charge déposée plutôt que laissée suspendue). **iPad en paysage** : liste des situations
+  4 par ligne ; la page Prévention en deux colonnes dès que la largeur sans le menu atteint 1,1 fois la hauteur.
 - **0.6.0** — Interface sur le modèle du simulateur de chariot (1.96.30).
   **Menu de gauche** avec les outils en bas (mode, voix, plein écran, taille du texte, texte lu, paramètres) et la
   commande de la narration ; « sections » au lieu d'« étapes » ; bouton **✕ Retour** dans Outils ; quiz réussi :
