@@ -344,7 +344,7 @@ class App {
     this.crane.ropes.forEach((rp) => { rp.visible = !fall; });
     for (const l of this.world.loads) l.updateSlings(this.crane.hookPos, l === this.sim.load ? -1 : -1);
     this.updatePlumb();
-    if (this.mode === 'menu') this.home3d.update(dt, t);
+    if (this.mode === 'menu') this.home3d.update(dt, t); else this.home3d.leave();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
     else if (this.mode !== 'shot') this.idleCamera(t);
