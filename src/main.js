@@ -56,6 +56,8 @@ class Sfx {
       o.type = 'sawtooth'; o.frequency.value = 70; f.type = 'lowpass'; f.frequency.value = 300; g.gain.value = 0;
       o.connect(f); f.connect(g); g.connect(this.master); o.start();
       this.motor = { o, g };
+      // onglet caché ou fenêtre réduite : les sons se taisent
+      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) this.ctx.suspend(); else this.ctx.resume(); });
     } catch (e) { this.ctx = null; }
   }
   setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.5; }
@@ -786,31 +788,26 @@ class App {
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDemo(DEMOS[+b.dataset.demo]); }));
   }
 
+  // Page Conduite : un seul écran sur ordinateur. Les 8 exercices en cartes de même gabarit, 4 par ligne,
+  // dans l'ordre de difficulté ; le niveau est une étiquette de couleur sur chaque carte.
   buildExerciseCards() {
-    const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy"></span>
-      <h3>${esc(ex.title)}</h3><span class="meta"><span class="tag">${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}</span>${this.best[ex.id] !== undefined ? ` <span class="tag best">Meilleur : ${this.best[ex.id]}</span>` : ''}</span></button>`;
-    const fi = EXERCISES.findIndex((e) => e.free);
-    $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="0">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-0.jpg" alt="" loading="lazy"></span>
-      <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[0].title)}</h3>
-      <span class="free-d">${esc(EXERCISES[0].text)}</span><span class="free-go">Prendre les commandes ▶</span></span></button>`;
-    $('#ex-welcome').innerHTML = `<h3>Manœuvres dans l'atelier</h3>
-      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan à la fin. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices sans faute grave, passez au niveau <b>Normal</b>. Vous choisissez le niveau avant chaque exercice.</p>
-      <details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
+    const LV = { Débutant: 1, Intermédiaire: 2, Avancé: 3, Libre: 0 };
+    const card = (ex, i) => `<button class="card vcard ex-card" data-ex="${i}" title="${esc(ex.text || '')}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy">${i === 0 ? '<i class="ex-reco">Pour commencer</i>' : ''}</span>
+      <h3>${esc(ex.title)}</h3><span class="meta"><span class="tag lvl lvl-${LV[ex.level] ?? 0}">${esc(ex.level)}</span><span class="tag">${ex.free ? 'Sans consigne' : `${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}`}</span>${this.best[ex.id] !== undefined ? ` <span class="tag best">Meilleur : ${this.best[ex.id]}</span>` : ''}</span></button>`;
+    const order = EXERCISES.map((ex, i) => [ex, i]).sort((x, y) => (x[1] === 0 ? -1 : y[1] === 0 ? 1 : ((LV[x[0].level] || 9) - (LV[y[0].level] || 9)) || x[1] - y[1]));
+    $('#ex-free').innerHTML = '';
+    $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
+      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
+      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices sans faute grave, passez au niveau <b>Normal</b>.</p></div>
+      <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
       <p class="crit"><b>⚠ Fautes graves :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Une faute grave met fin à l'exercice, comme lors d'une vraie évaluation.</p>
-      ${document.body.classList.contains('touch') ? "<p><b>Commandes :</b> touchez la boîte de commande à l'écran. Pouce gauche : la croix (pont et chariot). Pouce droit : Monter et Descendre.</p>" : "<p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi. Une manette fonctionne aussi (Outils, Manette).</p>"}`;
-    $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé', 'Libre'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex], k) => ex.level === lv && k !== 0);
-      return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${{ Débutant: 1, Intermédiaire: 2, Avancé: 3, Libre: 1 }[lv]}">${lv}<span>${items.length} exercice${items.length > 1 ? 's' : ''}</span></h4>
-        <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
-    }).join('');
+      ${document.body.classList.contains('touch') ? "<p><b>Commandes :</b> touchez la boîte de commande à l'écran. Pouce gauche : la croix (pont et chariot). Pouce droit : Monter et Descendre.</p>" : "<p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi. Une manette fonctionne aussi (Outils, Manette).</p>"}</div>`;
+    $('#ex-list').innerHTML = `<div class="cards ex-grid">${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
     $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
-    void fi;
   }
 
   buildSynth() {
@@ -972,8 +969,9 @@ class App {
   fitHome() {
     this.fitNav();
     const main = $('.menu-main');
-    const home = $('#tab-home.active');
-    $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    // accueil et Conduite : la page entière tient dans l'écran (réduite au besoin, au plus à 60 %)
+    const home = $('#tab-home.active') || $('#tab-ex.active');
+    $$('#tab-home, #tab-demo, #tab-synth, #tab-ex').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
@@ -1522,7 +1520,11 @@ class App {
     }
     if (type === 'horn' && this.mode === 'demo') this.sfx.horn();
     if (type === 'impact') { this.sfx.thud(Math.min(1, (d.speed || 3) / 6)); this.shake = 0.6; }
-    if (type === 'collide') this.sfx.thud(0.4);
+    if (type === 'collide') {
+      this.sfx.thud(0.4);
+      // ce qu'il faut faire : après le message de la faute
+      if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('Charge bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
+    }
     if (type === 'drop' || type === 'twoblock') this.sfx.snap();
     if (type === 'hit_person' && d.worker) d.worker.fall(d.load && d.load.x > d.worker.x ? -1 : 1);
     if (type === 'overload' && this.mode === 'play') this.sfx.buzz();

@@ -123,6 +123,8 @@ export class CraneSim {
   // ----------------------------------------------------------- un pas de simulation
   step(dt) {
     this.time += dt;
+    // position au début du pas : une charge qui touche un obstacle y revient (rien ne traverse)
+    const x0 = this.x, z0 = this.z, y0 = this.hookY;
     const c = this.cmd, ok = this.powered && !this.estop && !this.hookFall;
     const sp = (axis, dir) => (ok && dir ? dir * SPEEDS[axis][c.fast && !this.assist ? 1 : 0] : 0);
     // inversion du sens avant l'arrêt (contre-courant) : signalée
@@ -206,8 +208,10 @@ export class CraneSim {
         this.thx = prev.thx - this.wx * dt * 2; this.thz = prev.thz - this.wz * dt * 2;
         const sp = Math.hypot(this.wx, this.wz) * this.pendLen;
         this.wx *= -0.3; this.wz *= -0.3;
-        // la charge ne descend plus dans l'obstacle : la descente s'arrête
-        if (this.vy < 0) this.vy = 0;
+        // la charge ne traverse pas l'obstacle : le pont et le chariot s'arrêtent à la position d'avant le contact,
+        // et la descente s'arrête (l'opérateur doit reculer ou monter la charge)
+        this.x = x0; this.z = z0; this.vx = 0; this.vz = 0;
+        if (this.vy < 0) { this.vy = 0; this.hookY = y0; }
         this.placeLoad(ld);
         // un seul événement par contact ; il revient après 1 s sans contact
         if (!this.inContact) this.emit('collide', { load: ld, what: hit, speed: sp });
