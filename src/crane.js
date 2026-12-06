@@ -4,6 +4,10 @@
 // pour la mise en évidence dans la vue 3D des pièces.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+// Logos intégrés au paquet (data URL), comme dans le chariot élévateur
+import logoPavillon from './decal-pavillon-fonce.webp';
+import logoSae from './decal-sae.webp';
+import logoCss from './decal-css.webp';
 
 export const RAIL_Y = 8.0;          // dessus des rails du chemin de roulement
 export const SPAN = 9;              // demi-portée : les rails sont à z = ±9
@@ -88,6 +92,16 @@ export class Crane {
     parent.add(m); if (part) this.reg(part, m);
     return m;
   }
+  // autocollant plat (logo) : léger décalage de profondeur pour éviter le scintillement sur la surface
+  decal(parent, url, w, aspect, x, y, z, ry, part) {
+    const tex = new THREE.TextureLoader().load(url);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * aspect), mat);
+    m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
+    if (part) this.reg(part, m);
+    return m;
+  }
   label(parent, tex, w, h, x, y, z, ry = 0, part = null) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, metalness: 0 }));
     m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
@@ -138,6 +152,13 @@ export class Crane {
     const mk = (t, w = 384) => textTexture([t], { w, h: 256, bg: '#16181b', fg: '#f2b705', border: '#f2b705', sizes: [150] });
     // face +x : vue de l'extérieur (du nord), l'est est à gauche ; face -x : vue du sud, l'est est à droite
     const T = { Er: mk('E →'), El: mk('← E'), Or: mk('O →'), Ol: mk('← O') };
+    // logos sur chaque face extérieure de la poutre (comme une plaque de marque) :
+    // Pavillon de l'Avenir en haut, Centre de services scolaire juste en dessous, même centre
+    for (const s of [-1, 1]) {
+      const ry = s * Math.PI / 2, z = 3.4;   // côté est : loin du feston quand le chariot est au centre
+      this.decal(b, logoPavillon, 1.4, 355 / 900, s * 0.742, RAIL_Y + 0.966, z, ry, 'poutre');
+      this.decal(b, logoCss, 0.8, 344 / 871, s * 0.742, RAIL_Y + 0.508, z, ry, 'poutre');
+    }
     this.label(b, T.El, 1.2, 0.8, 0.745, RAIL_Y + 0.8, 6.5, Math.PI / 2, 'marques');
     this.label(b, T.Or, 1.2, 0.8, 0.745, RAIL_Y + 0.8, -6.5, Math.PI / 2, 'marques');
     this.label(b, T.Er, 1.2, 0.8, -0.745, RAIL_Y + 0.8, 6.5, -Math.PI / 2, 'marques');
@@ -169,6 +190,11 @@ export class Crane {
     this.bridge.add(t);
     const y0 = RAIL_Y + 1.38;
     this.box(1.7, 0.16, 1.5, C.yellow, 'chariot', t, 0, y0 + 0.1, 0);
+    // tôle de protection sur les 2 côtés du chariot (descend à côté de la poutre) ; logo du SAE dessus
+    for (const sx of [-1, 1]) {
+      this.box(0.04, 0.36, 1.2, C.yellow, 'chariot', t, sx * 0.87, y0 + 0.0, 0);
+      this.decal(t, logoSae, 1.05, 201 / 1024, sx * 0.892, y0 + 0.0, 0, sx * Math.PI / 2, 'chariot');
+    }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.cyl(0.11, 0.08, C.dark, 'chariot', t, sx * 0.56, y0 + 0.04, sz * 0.55, 'x');
     // palan : tambour, moteur, réducteur, frein
     this.drum = this.cyl(0.25, 0.95, 0x9aa1a8, 'tambour', t, 0, y0 + 0.5, 0, 'z', { metalness: 0.75, roughness: 0.3 });

@@ -170,7 +170,9 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
   de commande ; transitions de 5 s en douceur. Glisser, molette ou pincement : la visite attend, puis reprend après
   15 s ; double-clic : taille normale. Mouvement réduit : orbite très lente seulement. Le cadre 3D prend un peu plus
   de la moitié de la largeur. **Modèle** : arêtes légèrement adoucies (poutres, sommiers, chariot, bloc-crochet,
-  boîte de commande, palonnier, caisse), comme le chariot élévateur.
+  boîte de commande, palonnier, caisse), comme le chariot élévateur. **Logos** sur l'équipement : Pavillon de
+  l'Avenir et, juste en dessous, Centre de services scolaire sur les 2 faces de la poutre ; SAE sur les tôles des 2 côtés du
+  cadre du chariot (images nettes, à plat).
 - **0.6.1** — **Conduite** comme le chariot : pleine largeur, présentation en haut, puis les 8 exercices en cartes de
   la taille du chariot, 4 par ligne ; le texte garde sa taille (la page peut défiler). **Révision** : les règles d'or 5, 6,
   8 et 10 ont chacune leur dessin (charge au-dessus d'une personne, personne sur la charge ou le crochet, klaxon avant
