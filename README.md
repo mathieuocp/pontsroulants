@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.8.3** : Balisage québécois : cônes à bout arrondi avec deux bandes réfléchissantes, balises tubulaires orange (environ 1,2 m) autour des zones.
 - **0.8.2** : Menu : logos sans déformation ; numéro de version toujours visible sous les logos.
 - **0.8.1** — **Exercices et décor** : nouvel exercice « Bobine : de chevalet à chevalet » (prise sur un chevalet,
   dépose sur un autre, en contournant une zone interdite hachurée et sans passer au-dessus de l'allée piétonne où marche

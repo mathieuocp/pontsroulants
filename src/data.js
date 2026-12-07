@@ -116,7 +116,7 @@ export const THEORY = [
     d: "Une charge suspendue peut **tomber** à tout moment. Si quelqu'un est dessous, il peut **mourir**.",
     p: [
       "Ne passez **jamais une charge au-dessus d'une personne**. Faites le tour.",
-      "Mettez des **cônes ou un ruban** autour de la zone. Personne ne passe sous la charge.",
+      "Mettez des **cônes, des balises ou un ruban** autour de la zone. Personne ne passe sous la charge.",
       "**Klaxonnez** avant de déplacer le pont près des travailleurs.",
       "Transportez la charge **le plus bas possible**, juste assez haut pour passer au-dessus des obstacles.",
       "Ne laissez **jamais** une charge suspendue sans surveillance.",

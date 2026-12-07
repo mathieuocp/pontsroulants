@@ -1,6 +1,7 @@
 // L'atelier : travée de 42 m × 18 m, colonnes, murs, plancher marqué, postes de travail, obstacles,
 // travailleurs et charges à lever. Les objets de chaque exercice sont ajoutés puis retirés (clear()).
 import * as THREE from 'three';
+import { baliseQC } from './signalisation-qc.js';
 import { RAIL_Y, SPAN, RUNWAY, textTexture } from './crane.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0.05, map: o.map || null });
@@ -519,19 +520,16 @@ export class World {
     g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
     return { x, z, mesh: g, ring };
   }
-  // balises de la zone de levage (cônes et chaîne)
+  // balises de la zone de levage (balises tubulaires et chaîne)
   barrier(points) {
     const g = new THREE.Group();
-    const cone = std(0xff6d00, { r: 0.6 });
-    for (const [x, z] of points) {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.6, 16), cone);
-      c.position.set(x, 0.3, z); c.castShadow = true; g.add(c);
-    }
+    // balises tubulaires orange (modèle québécois, src/signalisation-qc.js)
+    for (const [x, z] of points) { const b = baliseQC(); b.position.set(x, 0, z); g.add(b); }
     for (let i = 0; i < points.length - 1; i++) {
       const [x1, z1] = points[i], [x2, z2] = points[i + 1];
       const len = Math.hypot(x2 - x1, z2 - z1);
       const ch = new THREE.Mesh(new THREE.BoxGeometry(len, 0.03, 0.03), std(0xd21f1f));
-      ch.position.set((x1 + x2) / 2, 0.5, (z1 + z2) / 2); ch.rotation.y = -Math.atan2(z2 - z1, x2 - x1); g.add(ch);
+      ch.position.set((x1 + x2) / 2, 0.95, (z1 + z2) / 2); ch.rotation.y = -Math.atan2(z2 - z1, x2 - x1); g.add(ch);
     }
     this.scene.add(g); this.dyn.push(g);
   }
