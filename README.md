@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.8.5** : Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
 - **0.8.4** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
 - **0.8.3** : Balisage québécois : cônes à bout arrondi avec deux bandes réfléchissantes, balises tubulaires orange (environ 1,2 m) autour des zones.
 - **0.8.2** : Menu : logos sans déformation ; numéro de version toujours visible sous les logos.

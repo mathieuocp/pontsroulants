@@ -57,6 +57,7 @@ export const THEORY = [
     t: 'Cadre légal (Québec)', w: 'Loi',
     d: "Si vous n'êtes pas formé, vous ne voyez pas les **dangers**. C'est pourquoi la loi vous oblige à suivre une **formation** avant d'utiliser un pont roulant.",
     p: [
+      "Au Québec, la **CNESST** a le mandat de faire respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST). Ses inspecteurs peuvent **arrêter les travaux** dangereux (LSST, art. 186).",
       "Un instructeur doit vous donner une formation **théorique et pratique** (RSST, art. 254.1).",
       "Vous apprenez à **vérifier le pont** et les élingues, et à suivre les **règles de sécurité**.",
       "La norme **CSA B167** donne les règles pour construire, vérifier, réparer et utiliser un pont roulant (CSA B167, édition en vigueur).",
