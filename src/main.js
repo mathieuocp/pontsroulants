@@ -7,7 +7,8 @@ import { installPhoneUI } from './phone-ui.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
-import { World } from './world.js';
+import { World, Worker } from './world.js';
+import { CraneCams, CAM_NAMES, CYCLE } from './sim-camera.js';
 import { CraneSim, CAPACITY } from './sim.js';
 import { Safety, RULES } from './rules.js';
 import { TOL, inZone } from './exercises.js';
@@ -286,23 +287,24 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 1.1;
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xc9d3dd);
     s.fog = new THREE.Fog(0xc9d3dd, 45, 110);
     const pm = new THREE.PMREMGenerator(r);
     s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    s.environmentIntensity = 0.6;
-    s.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.0));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(10, 26, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 14, bottom: -14, near: 1, far: 70 });
+    s.environmentIntensity = 0.8;
+    s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 0.9));
+    const sun = new THREE.DirectionalLight(0xfff6ea, 1.8);
+    sun.position.set(14, 30, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 16, bottom: -16, near: 1, far: 80 });
     sun.shadow.bias = -0.0006;
     s.add(sun);
     this.camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 200);
     this.camera.position.set(-18, 6, 12);
     this.camera.lookAt(0, 4, 0);
+    this.cams = new CraneCams(this);
     addEventListener('resize', () => {
       r.setSize(innerWidth, innerHeight);
       this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
@@ -317,11 +319,19 @@ class App {
     addEventListener('pointerup', () => { drag = null; });
     addEventListener('pointermove', (e) => {
       if (!drag || this.mode === 'explore') return;
+      if (this.camIdx >= 3 && this.mode === 'play') { this.cams.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY }; return; }
       const o = this.overview;
       o.yaw -= (e.clientX - drag.x) * 0.006; o.pitch = clamp(o.pitch + (e.clientY - drag.y) * 0.004, 0.1, 1.4);
       drag = { x: e.clientX, y: e.clientY };
     });
-    r.domElement.addEventListener('wheel', (e) => { if (this.mode !== 'explore') this.overview.dist = clamp(this.overview.dist * (e.deltaY > 0 ? 1.1 : 0.9), 8, 60); }, { passive: true });
+    r.domElement.addEventListener('wheel', (e) => { if (this.camIdx >= 3 && this.mode === 'play') this.cams.zoomBy(e.deltaY > 0 ? 1.1 : 0.9); else if (this.mode !== 'explore') this.overview.dist = clamp(this.overview.dist * (e.deltaY > 0 ? 1.1 : 0.9), 8, 60); }, { passive: true });
+  }
+
+  // change de caméra de conduite (fondu, sauf au départ)
+  setCam(i, now = false) {
+    this.camIdx = i;
+    if (this.cams) { if (now) this.cams.reset(); else this.cams.changed(); }
+    const l = $('#cam-label'); if (l) l.textContent = CAM_NAMES[i];
   }
 
   simState() {
@@ -357,6 +367,18 @@ class App {
 
   // niveau Initiation : ligne pointillée verticale sous la charge suspendue (ou sous le crochet) jusqu'au sol
   updatePlumb() {
+    // zone interdite sous la charge suspendue : anneau rouge au plancher (personne ne doit y entrer)
+    const lifted = ['play', 'demo'].includes(this.mode) && this.sim.load && this.sim.load.lifted && !this.sim.hookFall;
+    if (!this.underRing) {
+      const m = this.underRing = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xd32f2f, transparent: true, opacity: 0.85, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.renderOrder = 2; this.scene.add(m);
+    }
+    this.underRing.visible = !!lifted;
+    if (lifted) {
+      const L = this.sim.load, r = L.radius + 0.6;
+      this.underRing.position.set(L.x, 0.03, L.z);
+      this.underRing.scale.set(r, r, 1);
+    }
     const show = this.mode === 'play' && this.sim.assist && !this.sim.hookFall;
     this.plumb.visible = show;
     if (!show) return;
@@ -405,12 +427,14 @@ class App {
       cam.lookAt(look);
       return;
     }
-    const mode = this.camIdx % 3;
+    const mode = this.camIdx % CAM_NAMES.length;
+    // opérateur : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
+    pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
+    this.opPos = this.opPos || pos.clone();
+    this.opPos.lerp(pos, Math.min(1, dt * 1.2));
+    this.placeOperator(mode !== 0 && this.mode !== 'demo', focus);
+    if (mode >= 3) { this.cams.update(dt, mode); return; }
     if (mode === 0) {
-      // opérateur : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
-      pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
-      this.opPos = this.opPos || pos.clone();
-      this.opPos.lerp(pos, Math.min(1, dt * 1.2));
       cam.position.copy(this.opPos);
       cam.lookAt(focus);
     } else if (mode === 1) {
@@ -423,9 +447,28 @@ class App {
       cam.up.set(1, 0, 0);
       cam.lookAt(s.x, 0, s.z);
       cam.up.set(0, 1, 0);
+      this.cams.update(dt, -1, true);
       return;
     }
     cam.up.set(0, 1, 0);
+    this.cams.update(dt, -1, true);
+  }
+
+  // opérateur au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
+  placeOperator(show, focus) {
+    if (!this.operatorFig) {
+      const w = this.operatorFig = new Worker(this.scene, 0, 0, { helmet: 0xffffff });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.08), new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.6 }));
+      box.position.set(0, 1.05, 0.3); w.g.add(box);
+      const btn = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0xc62828 }));
+      btn.position.set(0, 1.13, 0.345); w.g.add(btn);
+      w.arms.forEach((a, i) => { a.rotation.x = -0.9; a.position.z = 0.14; a.position.x = i ? 0.17 : -0.17; });
+    }
+    const w = this.operatorFig;
+    w.g.visible = show && !!this.opPos;
+    if (!w.g.visible) return;
+    w.g.position.set(this.opPos.x, 0, this.opPos.z);
+    w.g.rotation.y = Math.atan2(focus.x - this.opPos.x, focus.z - this.opPos.z);
   }
 
   // ------------------------------------------------------------- interface : écrans, navigation
@@ -1291,7 +1334,8 @@ class App {
     $('#toasts').innerHTML = '';
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
-    this.stepIdx = 0; this.elapsed = 0; this.camIdx = 0; this.opPos = null;
+    this.stepIdx = 0; this.elapsed = 0; this.opPos = null;
+    this.setCam(3, true);   // Caméraman au départ
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1318,7 +1362,7 @@ class App {
       }
       return;
     }
-    if (a === 'camera') { this.camIdx++; this.opPos = null; $('#cam-label').textContent = ['Opérateur', "Vue d'ensemble", 'Dessus'][this.camIdx % 3]; return; }
+    if (a === 'camera') { this.setCam(CYCLE[(CYCLE.indexOf(this.camIdx % CAM_NAMES.length) + 1) % CYCLE.length]); return; }
     if (this.mode !== 'play') return;
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }

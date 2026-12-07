@@ -164,6 +164,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.8.0** — **Conduite** : 5 caméras (touche C) : **Caméraman** au départ (suit le crochet ou la charge en
+  douceur, du côté sud pour garder l'est à droite, et cadre aussi la cible de l'étape et le travailleur proche ; plus
+  près et plus bas pour la prise et la dépose), Opérateur, **Crochet** (du crochet jusqu'à l'appui : élingues,
+  charge, cales), Vue d'ensemble, Dessus ; fondu de 0,9 s entre les vues ; glisser et molette, retour au plan après
+  4 s. L'**opérateur au sol** avec sa télécommande est visible dans les autres vues. **Anneau rouge** au plancher
+  sous la charge suspendue (zone interdite). **Atelier** plus riche, hors de la course du crochet : postes de
+  travail A, B et C, perceuse, armoires, écran de soudage, chevalets avec bobines, moule, support à poutres,
+  remorque de livraison, zones interdites hachurées, allée piétonne verte avec un passant, panneaux de sécurité ;
+  tout ce qui a du volume arrête une charge. Éclairage comme le chariot (plancher et murs plus foncés, plus de
+  contraste). Cartes d'inspection : seule la pastille tourne (style du chariot 1.97.4).
 - **0.7.1** — **Accueil** : le plan d'ensemble est cadré sur les pièces réelles du pont et de la charge (projection),
   centré, à 88 % de la largeur ou de la hauteur du cadre : le pont est bien plus gros. Plans rapprochés : chariot et
   palan (logo du SAE), crochet avec l'élingue, la charge entière et la boîte de commande avec son câble, logos de la
