@@ -20,6 +20,7 @@ export const RULES = {
   fdc: { label: 'Fin de course utilisée comme arrêt', pts: 10, th: 'Inspection et fin de course', why: "La fin de course haute est un dispositif de sécurité. Arrêtez la montée avant." },
   hard_set: { advice: true, label: 'Dépose brusque', pts: 5, th: 'Balancement de la charge', why: "Déposez la charge en vitesse lente, sans balancement." },
   bumper: { advice: true, label: 'Butoir heurté', pts: 5, th: 'Inspection et fin de course', why: "Ralentissez en vitesse lente près des extrémités du pont et du chariot." },
+  forbidden: { label: 'Charge au-dessus d\'une zone interdite ou d\'une allée piétonne', pts: 10, th: 'Zone de levage et personnes', why: "Ne passez jamais une charge au-dessus d'une zone hachurée ni d'une allée piétonne. Contournez-les." },
   inspection: { label: 'Défectuosité non détectée', pts: 25, th: 'Inspection et fin de course', why: "Un point de l'inspection était défectueux. Un pont défectueux ne doit pas être utilisé." },
   inspection_false: { advice: true, label: 'Point conforme signalé défectueux', pts: 5, th: 'Inspection et fin de course', why: "Regardez chaque point avec attention : un faux signalement arrête la production sans raison." },
 };
@@ -120,6 +121,10 @@ export class Safety {
         if (d < 0.2) this.penalty('over_person');
         else if (d < 2) this.warn = 'Personne près du trajet de la charge : contournez-la.';
       }
+      // zone interdite ou allée piétonne sous la charge
+      const fz = w.forbidAt ? w.forbidAt(ld) : null;
+      this.episode('forbidden', !!fz && horiz, dt);
+      if (!fz && w.forbids && w.forbids.some((f) => Math.abs(ld.x - f.x) < f.w / 2 + ld.size[0] / 2 + 1.2 && Math.abs(ld.z - f.z) < f.d / 2 + ld.size[2] / 2 + 1.2)) this.warn = this.warn || (w.forbids.length ? 'Zone interdite ou allée piétonne proche : contournez-la.' : '');
       // vitesse rapide près d'un obstacle ou d'une personne
       this.episode('fast_near', !!s.cmd.fast && horiz && (this.nearObstacle(ld.x, ld.z, 3) || w.workers.some((k) => !k.tagHolder && Math.hypot(k.x - ld.x, k.z - ld.z) < 3 + ld.radius)), dt);
     } else {

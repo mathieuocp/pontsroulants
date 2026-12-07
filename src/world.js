@@ -5,6 +5,19 @@ import { RAIL_Y, SPAN, RUNWAY, textTexture } from './crane.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0.05, map: o.map || null });
 
+// hachures rouges et blanches (zones interdites), partagées
+let HATCH = null;
+function hatchTexture(w, d) {
+  if (!HATCH) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#c62828'; g.lineWidth = 22;
+    for (let k = -128; k < 256; k += 64) { g.beginPath(); g.moveTo(k, 128); g.lineTo(k + 128, 0); g.stroke(); }
+    HATCH = c;
+  }
+  const t = new THREE.CanvasTexture(HATCH); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(w / 0.8, d / 0.8); return t;
+}
+
 function floorTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 1024;
   const g = c.getContext('2d');
@@ -192,6 +205,7 @@ export class World {
     this.workers = [];
     this.loads = [];
     this.zones = [];
+    this.forbids = [];      // zones interdites et allées piétonnes de l'exercice : aucune charge au-dessus
     this.build();
   }
 
@@ -399,7 +413,7 @@ export class World {
     for (const o of this.dyn) this.scene.remove(o);
     this.workers.forEach((w) => w.dispose());
     this.loads.forEach((l) => l.dispose());
-    this.dyn = []; this.obstacles = []; this.workers = []; this.loads = []; this.zones = [];
+    this.dyn = []; this.obstacles = []; this.workers = []; this.loads = []; this.zones = []; this.forbids = [];
   }
   // obstacle : machine, pile de caisses, palettier bas
   obstacle(x, z, w, h, d, { color = 0x5d7083, label = 'obstacle', kind = 'machine' } = {}) {
@@ -446,6 +460,54 @@ export class World {
     this.zones.push(zn);
     return zn;
   }
+  // chevalet de dépôt (bobines) : socle et 2 madriers en V ; la bobine y repose à 35 cm du plancher
+  cradle(x, z, { label = 'Chevalet', w = 1.8, d = 1.8 } = {}) {
+    const zn = this.zone(x, z, w, d, { label, cales: false, color: 0x1f5fbf });
+    const g = zn.mesh;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.3), std(0x2b3036, { m: 0.5 }));
+    base.position.y = 0.07; base.castShadow = true; base.receiveShadow = true; g.add(base);
+    for (const sx of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 1.3), std(0xf2b705, { m: 0.3 }));
+      b.position.set(sx * 0.42, 0.24, 0); b.rotation.z = -sx * 0.5; b.castShadow = true; g.add(b);
+    }
+    zn.restY = 0.35; zn.cradle = true;
+    return zn;
+  }
+  // zone interdite (hachures rouges) : aucune charge au-dessus
+  forbid(x, z, w, d, label = 'INTERDIT') {
+    const g = new THREE.Group();
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: hatchTexture(w, d), roughness: 0.9 }));
+    q.rotation.x = -Math.PI / 2; q.position.y = 0.012; q.receiveShadow = true; g.add(q);
+    const tex = textTexture([label], { w: 512, h: 128, bg: '#c62828', fg: '#ffffff', border: '#ffffff', sizes: [70] });
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(d - 0.3, 2.4), 0.6), new THREE.MeshBasicMaterial({ map: tex }));
+    t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.y = 0.014; g.add(t);
+    g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
+    const f = { x, z, w, d, label, kind: 'interdit' }; this.forbids.push(f); return f;
+  }
+  // allée piétonne (bande verte, nord-sud) avec un piéton qui va et vient ; aucune charge au-dessus
+  aisle(z, w, x0, x1, { walker = true } = {}) {
+    const g = new THREE.Group();
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, w), std(0x7fbf8a, { r: 0.9 }));
+    q.rotation.x = -Math.PI / 2; q.position.y = 0.011; q.receiveShadow = true; g.add(q);
+    for (const sz of [-1, 1]) {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 0.1), new THREE.MeshBasicMaterial({ color: 0xf2b705 }));
+      l.rotation.x = -Math.PI / 2; l.position.set(0, 0.013, sz * w / 2); g.add(l);
+    }
+    for (let x = x0 + 3; x < x1 - 1; x += 8) {
+      const tex = textTexture(['PIÉTONS'], { w: 512, h: 160, bg: 'rgba(0,0,0,0)', fg: '#ffffff', border: null, sizes: [120] });
+      const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w - 0.2, 1.3), 0.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.set(x - (x0 + x1) / 2, 0.015, 0); g.add(t);
+    }
+    g.position.set((x0 + x1) / 2, 0, z); this.scene.add(g); this.dyn.push(g);
+    const f = { x: (x0 + x1) / 2, z, w: x1 - x0, d: w, label: 'allée piétonne', kind: 'allée' }; this.forbids.push(f);
+    if (walker) { const p = this.worker(x0 + 2, z, { ry: 0 }); p.walkLoop = [[x0 + 1, z], [x1 - 1, z]]; p.pedestrian = true; }
+    return f;
+  }
+  // charge (enveloppe) au-dessus d'une zone interdite ou d'une allée : la zone, sinon null
+  forbidAt(l) {
+    for (const f of this.forbids) if (Math.abs(l.x - f.x) < f.w / 2 + l.size[0] / 2 && Math.abs(l.z - f.z) < f.d / 2 + l.size[2] / 2) return f;
+    return null;
+  }
   // cible au sol (prise en main) : anneau
   target(x, z, n) {
     const g = new THREE.Group();
@@ -476,10 +538,9 @@ export class World {
   worker(x, z, o) { const w = new Worker(this.scene, x, z, o); this.workers.push(w); return w; }
   load(o) { const l = new Load(this.scene, o); this.loads.push(l); return l; }
   update(dt) {
-    this.workers.forEach((w) => w.update(dt));
-    // passant de l'allée : va et vient d'un bout à l'autre
-    for (const w of this.ambient || []) {
-      if (w.walkLoop && !w.path) { w.leg = !w.leg; w.walkTo(w.walkLoop[w.leg ? 1 : 0], w.z, 1.0); }
+    // piétons : va et vient d'un bout à l'autre de leur allée
+    for (const w of [...this.workers, ...(this.ambient || [])]) {
+      if (w.walkLoop && !w.path && !w.fallen) { w.leg = !w.leg; const p = w.walkLoop[w.leg ? 1 : 0]; w.walkTo(p[0] ?? p, p[1] ?? w.z, 1.0); }
       w.update(dt);
     }
   }
