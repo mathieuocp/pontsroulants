@@ -164,6 +164,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.8.1** — **Exercices et décor** : nouvel exercice « Bobine : de chevalet à chevalet » (prise sur un chevalet,
+  dépose sur un autre, en contournant une zone interdite hachurée et sans passer au-dessus de l'allée piétonne où marche
+  un piéton). Poutre longue : dépose sur le support à poutres, allée piétonne avec piéton. Conduite libre : chevalets,
+  zone interdite et allée. Nouvelle règle notée : charge au-dessus d'une zone interdite ou d'une allée piétonne (10 points).
+  Les 2 prochaines destinations sont marquées au sol (anneaux cyan) et sur le plan (chemin pâle vers la suivante) ; le
+  plan montre les zones interdites et les allées. **Démonstrations** : filmées par le Caméraman (il suit la charge et
+  cadre le point important de la scène).
 - **0.8.0** — **Conduite** : 5 caméras (touche C) : **Caméraman** au départ (suit le crochet ou la charge en
   douceur, du côté sud pour garder l'est à droite, et cadre aussi la cible de l'étape et le travailleur proche ; plus
   près et plus bas pour la prise et la dépose), Opérateur, **Crochet** (du crochet jusqu'à l'appui : élingues,

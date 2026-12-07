@@ -354,6 +354,7 @@ class App {
     this.crane.ropes.forEach((rp) => { rp.visible = !fall; });
     for (const l of this.world.loads) l.updateSlings(this.crane.hookPos, l === this.sim.load ? -1 : -1);
     this.updatePlumb();
+    this.updateGoalRings();
     if (this.mode === 'menu') this.home3d.update(dt, t); else this.home3d.leave();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
@@ -419,12 +420,11 @@ class App {
     const focus = V1.set(h.x, ld ? ld.y + 0.4 : clamp(h.y * 0.7, 1, 4.5), h.z);
     let pos;
     if (this.mode === 'demo' && this.demo) {
-      const c = this.demo.cam;
-      pos = V2.set(...c.pos);
-      const look = (this.camLook || (this.camLook = new THREE.Vector3())).set(...c.look).lerp(focus, 0.35);
-      if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); pos.y += (Math.random() - 0.5) * this.shake * 0.4; }
-      cam.position.lerp(pos, this.camSnap ? 1 : Math.min(1, dt * 2)); this.camSnap = false;
-      cam.lookAt(look);
+      // démonstration : le Caméraman suit la charge et cadre aussi le point important de la scène
+      if (this.camSnap) { this.cams.reset(); this.camSnap = false; }
+      this.cams.poi = V2.set(...this.demo.cam.look).clone();
+      this.cams.update(dt, 3);
+      if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); cam.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
@@ -1493,6 +1493,8 @@ class App {
     for (const sz of [-1, 1]) { const [a, b] = P(-RUNWAY, sz * SPAN), [c2, d2] = P(RUNWAY, sz * SPAN); g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d2); g.stroke(); }
     g.fillStyle = '#6b7884';
     for (const o of this.world.obstacles) g.fillRect(...rect(o.minX, o.minZ, o.maxX, o.maxZ));
+    // zones interdites (rouge) et allées piétonnes (vert)
+    for (const f of this.world.forbids || []) { g.fillStyle = f.kind === 'allée' ? 'rgba(127,191,138,.55)' : 'rgba(198,40,40,.6)'; g.fillRect(...rect(f.x - f.w / 2, f.z - f.d / 2, f.x + f.w / 2, f.z + f.d / 2)); }
     g.strokeStyle = '#2ecc71'; g.lineWidth = 2;
     for (const zn of this.world.zones) g.strokeRect(...rect(zn.x - zn.w / 2, zn.z - zn.d / 2, zn.x + zn.w / 2, zn.z + zn.d / 2));
     for (const l of this.world.loads) { g.fillStyle = l === this.sim.load ? '#f5b800' : '#c9a16a'; g.fillRect(...rect(l.x - l.size[0] / 2, l.z - l.size[2] / 2, l.x + l.size[0] / 2, l.z + l.size[2] / 2)); }
@@ -1509,11 +1511,39 @@ class App {
       const [tx, ty] = P(tg.x, tg.z);
       g.strokeStyle = '#00e5ff'; g.setLineDash([6, 5]); g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
       g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.stroke();
+      // destination suivante : chemin plus pâle
+      const tg2 = this.nextTarget(1);
+      if (tg2) {
+        const [ux, uy] = P(tg2.x, tg2.z);
+        g.strokeStyle = 'rgba(0,229,255,.45)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(tx, ty); g.lineTo(ux, uy); g.stroke(); g.setLineDash([]);
+        g.beginPath(); g.arc(ux, uy, 6, 0, 7); g.stroke();
+      }
     }
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 30px Barlow Condensed, sans-serif';
     g.textAlign = 'center';
     g.fillText('N', W / 2, 28); g.fillText('S', W / 2, H - 6); g.fillText('E', W - 14, H / 2 + 10); g.fillText('O', 16, H / 2 + 10);
     g.textAlign = 'start';
+  }
+
+  // destination de l'étape courante + k (au plan et au sol) ; null si l'étape n'en a pas
+  nextTarget(k = 0) {
+    const st = this.ex && this.ex.steps[this.stepIdx + k];
+    try { const t = st && st.target ? st.target.call(this.ex, this) : null; return t && Number.isFinite(t.x) ? t : null; } catch (e) { return null; }
+  }
+  // cibles au sol : les 2 prochaines destinations (anneau cyan, puis anneau pâle)
+  updateGoalRings() {
+    if (!this.goalRings) {
+      this.goalRings = [0.85, 0.4].map((op) => {
+        const m = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 40), new THREE.MeshBasicMaterial({ color: 0x00b8d4, transparent: true, opacity: op, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.renderOrder = 2; this.scene.add(m); return m;
+      });
+    }
+    const on = this.mode === 'play' || this.mode === 'pause';
+    this.goalRings.forEach((m, k) => {
+      const t = on ? this.nextTarget(k) : null;
+      m.visible = !!t;
+      if (t) { m.position.set(t.x, 0.035, t.z); const pulse = k ? 1 : 1 + 0.08 * Math.sin(performance.now() / 260); m.scale.set(pulse, pulse, 1); }
+    });
   }
 
   finish(done, manual = false) {

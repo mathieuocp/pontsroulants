@@ -55,7 +55,8 @@ export class CraneCams {
     const size = L ? Math.max(L.size ? Math.max(L.size[0], L.size[2]) : 1.5, 1) : 0.6;
     let tg = null;
     const st = a.ex && a.ex.steps ? a.ex.steps[a.stepIdx] : null;
-    try { const t = st && st.target ? st.target.call(a.ex, a) : null; if (t && Number.isFinite(t.x)) tg = new THREE.Vector3(t.x, 0.2, t.z); } catch (e) { /* étape sans cible */ }
+    if (a.mode === 'demo' && this.poi) tg = this.poi.clone();
+    else try { const t = st && st.target ? st.target.call(a.ex, a) : null; if (t && Number.isFinite(t.x)) tg = new THREE.Vector3(t.x, 0.2, t.z); } catch (e) { /* étape sans cible */ }
     let ped = null, pd = 12;
     for (const w of [...(a.world.workers || []), ...(a.world.ambient || [])]) {
       const d = Math.hypot(w.x - c.x, w.z - c.z);

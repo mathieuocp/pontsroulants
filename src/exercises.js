@@ -82,28 +82,29 @@ export const EXERCISES = [
     tick(app) { this.maxSwing = Math.max(this.maxSwing, app.sim.swingDeg); },
   },
   {
-    id: 'personnes', level: 'Intermédiaire', title: 'Zone de travail occupée', img: 3,
-    text: "Un rouleau d'acier de 2 500 kg doit traverser l'atelier. Deux travailleurs sont à leur poste, sur le trajet direct. Klaxonnez et contournez les postes : ne passez jamais la charge au-dessus d'une personne.",
-    goals: ['Klaxonner avant de déplacer le pont', "Contourner les postes de travail", 'Vitesse lente près des personnes', 'Déposer dans la zone verte'],
-    pose: { x: -15, z: -4, hookY: 4.5 },
+    id: 'personnes', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
+    text: "Une bobine d'acier de 2 500 kg repose sur un chevalet. Déposez-la sur le chevalet du nord. Une zone interdite (électricien au travail) est sur le trajet direct, et un piéton marche dans l'allée de l'est. Contournez la zone par l'est, sans passer au-dessus de l'allée.",
+    goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Ne jamais passer au-dessus de l'allée piétonne", 'Klaxonner, vitesse lente près des personnes'],
+    pose: { x: -16, z: -3, hookY: 4.5 },
     setup(app) {
       const w = app.world;
-      this.load = w.load({ kind: 'rouleau', size: [1.2, 1.2, 1.0], mass: 2500, x: -15, z: -4, label: '2 500 kg', sling: 1.3, slingColor: 0x6b6f75 });
-      w.worker(-4, -4, { ry: 0.4 }); w.worker(5, -3.5, { ry: -0.6 });
-      w.obstacle(-4, -5.4, 1.8, 0.9, 0.8, { label: 'établi', color: 0x6a7a8a });
-      w.obstacle(5, -5, 1.8, 0.9, 0.8, { label: 'établi', color: 0x6a7a8a });
-      w.barrier([[-6, -2.5], [-2, -2.5]]); w.barrier([[3, -2], [7, -2]]);
-      this.zone = w.zone(15, -4, 2.4, 2.4);
+      this.from = w.cradle(-13, -3, { label: 'Chevalet A' });
+      this.zone = w.cradle(13, -3, { label: 'Chevalet B' });
+      this.load = w.load({ kind: 'rouleau', size: [1.2, 1.2, 1.0], mass: 2500, x: -13, z: -3, y: 0.35, label: '2 500 kg', sling: 1.3, slingColor: 0x6b6f75 });
+      w.forbid(0, -3.4, 5, 6, 'INTERDIT');
+      w.worker(0.8, -4.6, { ry: -0.5 });
+      w.aisle(5.6, 1.5, -18, 18);
     },
     steps: [
-      { text: "Faites élinguer le rouleau, puis faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
-      { text: 'Klaxonnez. Transportez le rouleau par le côté est, loin des postes de travail.', check: (a) => a.ex.load.lifted && a.ex.load.x > 9, target: () => ({ x: 9, z: 3 }) },
-      { text: 'Déposez le rouleau dans la zone verte, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
+      { text: "Faites élinguer la bobine, puis faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.ex.load.lifted && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: "Klaxonnez. Amenez la bobine à l'est de la zone interdite, entre la zone et l'allée piétonne.", check: (a) => a.ex.load.lifted && a.ex.load.x > -3 && a.ex.load.z > 0.4, target: () => ({ x: -3, z: 2 }) },
+      { text: "Longez la zone interdite par l'est, jusqu'au nord de la zone.", check: (a) => a.ex.load.lifted && a.ex.load.x > 4, target: () => ({ x: 5, z: 2 }) },
+      { text: 'Amenez la bobine au-dessus du chevalet B. Déposez-la en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],
   },
   {
     id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
-    text: "Une poutre de 6 m (1 200 kg) est élinguée avec 2 sangles. Un élingueur la contrôle avec un câble guide, à distance. Déplacez la poutre lentement entre les colonnes et les piles, sans la faire tourner contre un obstacle.",
+    text: "Une poutre de 6 m (1 200 kg) est élinguée avec 2 sangles. Un élingueur la contrôle avec un câble guide, à distance. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : ne passez pas au-dessus.",
     goals: ['Mouvements lents et progressifs', 'Garder la poutre loin des colonnes', "Ne jamais passer au-dessus de l'élingueur", 'Déposer sur les cales'],
     pose: { x: -12, z: -5, hookY: 5 },
     setup(app) {
@@ -113,7 +114,8 @@ export const EXERCISES = [
       holder.tagHolder = true; this.load.tagHolder = holder; this.holder = holder;
       w.obstacle(-2, -6, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
       w.obstacle(-2, 4, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
-      this.zone = w.zone(10, -1, 6.6, 1.6);
+      this.zone = w.zone(10, -1, 6.6, 1.6, { label: 'Support à poutres' });
+      w.aisle(6.4, 1.4, -18, 18);
     },
     steps: [
       { text: "Faites élinguer la poutre. Faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
@@ -160,7 +162,8 @@ export const EXERCISES = [
       w.load({ kind: 'lourde', size: [1.4, 1.1, 1.4], mass: 6000, x: 14, z: 5, label: '6 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
       w.obstacle(0, 0, 2.4, 1.4, 2, { label: 'machine' });
       w.obstacle(-4, -6, 1.2, 1.8, 3, { kind: 'pile', label: 'pile de caisses' });
-      w.zone(6, 4, 2.4, 2.4); w.zone(-16, 0, 2.4, 2.4);
+      w.zone(6, 4, 2.4, 2.4); w.cradle(-16, 0, { label: 'Chevalet' }); w.cradle(16, -2, { label: 'Chevalet' });
+      w.forbid(10, -5.5, 3, 3); w.aisle(6.6, 1.3, -18, 18);
       w.worker(4, -3, { ry: 1 }); w.worker(-6, 8.3, { ry: Math.PI });
     },
     steps: [{ text: 'Conduite libre : toutes les règles sont surveillées. Pause, puis Voir le bilan.', check: () => false, target: null }],
