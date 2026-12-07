@@ -156,8 +156,10 @@ const check = (name, ok, detail = '') => {
     ['opérateur', (a) => a.right[2] > 0.9 && a.fwd[0] > 0.8 && a.up[1] > 0.8, 'regarde vers le nord, est à droite'],
     ["vue d'ensemble", (a) => a.right[2] > 0.85 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "derrière l'opérateur (sud), est à droite"],
     ['dessus', (a) => a.right[2] > 0.99 && a.up[0] > 0.99 && a.fwd[1] < -0.99, 'nord en haut, est à droite (comme le plan)'],
+    ['Caméraman', (a) => a.right[2] > 0.5 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "du côté sud, l'est reste à droite"],
+    ['crochet', (a) => a.right[2] > 0.5 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "de trois quarts sud-ouest, l'est reste à droite"],
   ];
-  for (let cam = 0; cam < 3; cam++) {
+  for (let cam = 0; cam < CAMS.length; cam++) {
     const r = await p.evaluate((cam) => {
       app.ex = app.EXERCISES[6]; app.pendingFaults = []; app.startPlay(); app.input.enabled = false;
       app.camIdx = cam; app.opPos = null;
@@ -177,6 +179,15 @@ const check = (name, ok, detail = '') => {
     await p.waitForTimeout(700);
     await p.screenshot({ path: path.join(OUT, `conduite-camera-${cam}.png`) });
   }
+  // touche C : les 5 caméras de conduite, Caméraman au départ ; Caméraman, opérateur et crochet restent dans l'atelier
+  const cyc = await p.evaluate(async () => {
+    app.ex = app.EXERCISES[0]; app.pendingFaults = []; app.startPlay();
+    const seen = [document.querySelector('#cam-label').textContent], pos = [];
+    for (let i = 0; i < 5; i++) { app.action('camera'); for (let k = 0; k < 40; k++) app.updateCamera(0.05); seen.push(document.querySelector('#cam-label').textContent); const c = app.camera.position; pos.push([c.x, c.y, c.z]); }
+    return { seen, pos };
+  });
+  check(`Touche C : 5 caméras (${cyc.seen.join(' → ')})`, cyc.seen[0] === 'Caméraman' && new Set(cyc.seen).size === 5 && cyc.seen[5] === 'Caméraman');
+  check('Caméraman, opérateur et crochet : dans l\'atelier, au-dessus du plancher', [0, 1, 4].map((i) => cyc.pos[i]).every(([x, y, z]) => Math.abs(x) < 25 && Math.abs(z) < 12 && y > 0.5), JSON.stringify(cyc.pos.map((v) => v.map((n) => +n.toFixed(1)))));
   // lettres au sol vues par l'opérateur (N au fond, E à droite)
   await p.evaluate(() => { app.ex = app.EXERCISES[6]; app.pendingFaults = []; app.startPlay(); app.camIdx = 0; app.opPos = null; app.sim.x = 8; app.sim.z = 0; app.sim.hookY = 6; });
   await p.waitForTimeout(1200);

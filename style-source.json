@@ -1,13 +1,13 @@
 {
   "repo": "mathieuocp/simulateur-chariot-elevateur",
   "branch": "main",
-  "commit": "83e97cd63567f0ea5a031531b2ae47dc8aeb7ff5",
-  "checkedAt": "2026-12-06T08:08:03.853Z",
+  "commit": "35e014244c4214afaf5c05ddfa7431f8e61da207",
+  "checkedAt": "2026-12-07T00:03:39.923Z",
   "files": [
     {
       "src": "app/style.css",
       "dest": "app/style-chariot.css",
-      "sha256": "07d46ca88d99b2ff47a5a7852488382b8ba0bf208d6811f4e67c99de5504c8b8"
+      "sha256": "7d7bb12d3c8d47c521e2decdf41229684684bb076689d3c1225ca85d13ee4849"
     },
     {
       "src": "assets/logo-pavillon-avenir.png",
