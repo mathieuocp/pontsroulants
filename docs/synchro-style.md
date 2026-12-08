@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `35e0142` — 2026-12-07
+Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `5f24679` — 2026-12-07
 
 Fichiers copiés tels quels :
 
@@ -14,18 +14,15 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (0)
+## Sélecteurs ajoutés (3)
+
+- `#hud-dash .dv-btn`
+- `#hud-dash .dv-btn:focus-visible`
+- `#hud-dash .dv-btn:hover`
+
+## Sélecteurs retirés (0)
 
 _aucun_
-
-## Sélecteurs retirés (6)
-
-- `.ic-grid.hint .ic-in`
-- `.ic-grid.hint .ic:nth-child(2) .ic-in`
-- `.ic-grid.hint .ic:nth-child(3) .ic-in`
-- `.ic-grid.hint .ic:nth-child(4) .ic-in`
-- `body.still-illus .ic-grid.hint .ic-in`
-- `keyframes flip-tease`
 
 ## Classes disparues du chariot mais utilisées ici (0)
 
