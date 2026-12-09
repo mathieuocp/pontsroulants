@@ -261,3 +261,8 @@ body:not(.phone-ui) #tab-home .home-fig { min-height: 340px; }
 /* numéro de version, toujours visible au bas du menu (le titre du haut se cache quand le menu est serré) */
 #side-nav .nav-foot .nf-ver { display: block; margin-top: 4px; text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: none; opacity: .75; }
 body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
+
+/* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
+   puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
