@@ -41,6 +41,7 @@ const DT = 1 / 120;   // pas fixe de la simulation
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3();   // vecteurs réutilisés (caméra) : pas d'allocation par image
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // paliers des boutons A− / A+ (comme le chariot : 150 % au plus)
+const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses de la narration (bouton 1×)
 
 // ----------------------------------------------------------------- sons (Web Audio)
@@ -732,7 +733,7 @@ class App {
     const key = `${innerWidth}x${innerHeight}@${k}`;
     if (!sig && (!this.secFit || this.secFit.key !== key)) {
       const keep = t.innerHTML, slides = THEORY.filter((x) => x.w !== 'Signaux' && THEORY_ILLUS[x.t]);
-      const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+      const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } return z; };
       const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x, x.w === 'Élingage' ? '<p class="th-more"><button class="sec-link">Calculateur</button></p>' : ''); return need(); }));
       tab.classList.remove('sec-tight');
       let tight = false, z = each();
@@ -743,7 +744,7 @@ class App {
     if (this.secFit) tab.classList.toggle('sec-tight', this.secFit.tight);
     let z = sig ? 1 : (this.secFit ? this.secFit.z : 1);
     setAll(z);
-    while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+    while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); }
     if (!sig) sl.classList.add('sec-hug');
   }
   markTheoryRead(s) {
@@ -958,6 +959,15 @@ class App {
       b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
     });
   }
+  // taille réelle (px à l'écran) des titres du menu de gauche : plancher du texte des pages
+  navTextPx() {
+    const b = $('#side-nav .tabs button[data-tab]');
+    if (!b || b.offsetParent === null) return 0;
+    return parseFloat(getComputedStyle(b).fontSize) * (b.currentCSSZoom || this.navScale || 1);
+  }
+  // plus petite réduction du texte d'une fiche : jamais sous la taille du menu (sinon, la fiche défile)
+  slideZMin() { return Math.max(0.62, this.navTextPx() / (18 * (this.uiScale || 1))); }
+
   applyLook() {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
@@ -971,6 +981,9 @@ class App {
     R.setProperty('--ui-scale', k);
     R.setProperty('--hud-scale', Math.min(k, 1.15));   // conduite et démonstrations : tableau de bord plafonné à 115 %
     R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page, même en démonstration
+    // menu de gauche : 100 % jusqu'à 115 % (plus petit si l'écran l'exige), puis une seule taille à 130 % et 150 %
+    this.navScale = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
+    R.setProperty('--nav-scale', this.navScale);
     document.body.classList.toggle('big-ui', k > 1.01);
     document.body.classList.toggle('ui-xl', k >= 1.29);
     document.body.classList.toggle('ui-xxl', k >= 1.45);
@@ -1022,7 +1035,7 @@ class App {
     if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     const fits = () => main.scrollHeight <= main.clientHeight + 1;
     if (fits()) return;
-    let lo = 0.6, hi = 1;
+    let lo = Math.min(1, (this.navScale || 1) / (this.uiScale || 1)), hi = 1;   // jamais plus petit que le menu
     for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
     home.style.zoom = String(lo);
   }
