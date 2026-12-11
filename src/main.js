@@ -557,9 +557,9 @@ class App {
   // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
   stepReq(tab) {
     const p = this.progress;
-    const lv = this.settings.level, place = lv === 'experimente' && !!p.placement;
+    const lv = this.settings.level === 'connais' ? 'experimente' : this.settings.level, place = lv === 'experimente' && !!p.placement;
     // « Je connais déjà » : le quiz réussi remplace la lecture complète de l'étape
-    if (lv === 'connais' || place) {
+    if (place) {
       if (tab === 'theory') return { done: !!p.theoryQuiz || place, text: `réussir le quiz de sécurité (80 %)${p.theoryQuiz || place ? ' ✔' : ''}` };
       if (tab === 'discover') return { done: !!p.partsQuiz || place, text: `réussir le quiz des pièces (80 %)${p.partsQuiz || place ? ' ✔' : ''}` };
       if (tab === 'demo') return { done: !!p.demosQuiz || place || DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: `réussir le quiz de prévention ou voir toutes les démonstrations${p.demosQuiz || place ? ' ✔' : ''}` };
@@ -575,12 +575,14 @@ class App {
   unlocked(tab) {
     if (!this.settings.student) return true;
     // expérimenté : la théorie est ouverte ; la conduite s'ouvre après le test de positionnement réussi
-    if (this.settings.level === 'experimente') return tab !== 'ex' || !!this.progress.placement;
+    // J'utilise déjà : tout est ouvert ; le simulateur s'ouvre après le test, quand les notions à revoir sont revues
+    if (['experimente', 'connais'].includes(this.settings.level)) return tab !== 'ex' || (!!this.progress.placement && !this.todoList().length);
     const i = STEPS.findIndex((s) => s.tab === tab);
     return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
   }
   progressSet(k) { this.progress[k] = true; store.set('progress', this.progress); this.syncSteps(); }
   syncSteps() {
+    this.syncTodo();   // fiches et films « À revoir »
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
@@ -657,10 +659,10 @@ class App {
       const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
     }
     const rs = $('#sec-reset'); if (rs) rs.addEventListener('click', () => this.resetTheory());
-    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     this.buildTheoryDeck();
@@ -752,6 +754,7 @@ class App {
   markTheoryRead(s) {
     const before = THEORY.every((x) => this.theoryRead[x.t]);
     this.theoryRead[s.t] = true;
+    this.todoClear('theory:' + s.t);
     store.set('theoryRead', this.theoryRead);
     const th = $(`#theory .sec-thumb[data-slide="${THEORY.indexOf(s)}"]`);
     if (th) th.classList.add('read');
@@ -1109,13 +1112,25 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
-    if (go) go.textContent = l ? l.start : 'Débuter la section 1';
+    // reprise (progression mémorisée sur le poste) : première section pas encore terminée
+    const r = this.resumeStep();
+    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
+  resumeStep() {
+    if (!this.settings.student) return null;
+    const p = this.progress || {};
+    // J'utilise déjà : le test d'abord
+    if (['experimente', 'connais'].includes(this.settings.level) && !p.placement) return null;
+    // la première fiche s'affiche à l'ouverture : la reprise commence après une deuxième fiche ou un quiz
+    const started = Object.keys(p).some((k) => k !== 'todo') || Object.keys(this.theoryRead || {}).length > 1;
+    if (!started) return null;
+    return STEPS.find((st) => st.n && !st.practice && !this.stepReq(st.tab).done) || null;
+  }
   levelGo() {
-    const lv = this.settings.level;
-    if (lv === 'connais') this.startQuiz('rules', 'theory');
-    else if (lv === 'experimente') this.startQuiz('placement', 'synth');
+    const lv = this.settings.level, r = this.resumeStep();
+    if (r) { this.selectTab(r.tab); return; }
+    if (lv === 'experimente' || lv === 'connais') this.startQuiz('placement', 'home');
     else this.selectTab('theory');
   }
 
@@ -1222,15 +1237,21 @@ class App {
     this.quizFrom = from; this.quizKind = kind;
     let base;
     // prévention : « Quel geste prévient… ? » (src/demos.js, champ quiz ; la bonne réponse est la première)
-    const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0 }));
+    const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0, r: 'demo:' + d.id }));
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
     if (kind === 'rules') base = [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 8), ...shuffle(sigQ()).slice(0, 2)];
     else if (kind === 'demos') base = demoQ();
     else if (kind === 'signals') base = sigQ();
-    else if (kind === 'placement') base = [...shuffle(QUIZ).slice(0, 10), ...shuffle(demoQ()).slice(0, 3), ...shuffle(sigQ()).slice(0, 2)];
+    else if (kind === 'placement') {
+      // test de classement (J'utilise déjà) : toute la matière ; 2 questions par fiche de sécurité (3 pour le cadre légal)
+      // et 1 par film ; les pièces suivent (quiz 3D)
+      const per = { 'Cadre légal (Québec)': 3 }, bySheet = {};
+      QUIZ.filter((q) => q.r).forEach((q) => { (bySheet[q.r] = bySheet[q.r] || []).push(q); });
+      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ()];
+    }
     else base = [...shuffle(QUIZ).slice(0, 6), ...shuffle(demoQ()).slice(0, 2), ...shuffle(sigQ()).slice(0, 2)];
-    const qs = shuffle(base).slice(0, kind === 'placement' ? 15 : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
+    const qs = shuffle(base).slice(0, kind === 'placement' ? base.length : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
     this.quiz = { qs, i: 0, good: 0, missed: [] };
     if (this.mode === 'explore') this.explorer.exit(null);
     this.mode = 'quiz';
@@ -1241,8 +1262,12 @@ class App {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
-      if (ok) this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
+      // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion à revoir
+      this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
+      const keys = [...new Set(Q.missed.map((m) => m.r && (m.r.startsWith('demo:') ? m.r : 'theory:' + m.r)).filter(Boolean))];
+      if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); store.set('progress', this.progress); this.syncTodo(); this.syncSteps(); }
       const place = this.quizKind === 'placement';
+      if (place) { this.placementResult(Q, keys); return; }
       const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
@@ -1272,6 +1297,44 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+  // Résultat du test de classement : pas d'échec ; la liste des notions à revoir, puis la partie 2 (les pièces)
+  placementResult(Q, keys) {
+    const body = $('#quiz-body');
+    const name = (k) => k.startsWith('demo:') ? (DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || '' : k.slice(7);
+    const open = (k) => {
+      if (k.startsWith('demo:')) { this.backToMenu('demo'); return; }
+      const i = THEORY.findIndex((s) => s.t === k.slice(7));
+      this.backToMenu('theory'); this.theoryUser = true; if (i >= 0) this.showTheorySlide(i);
+    };
+    const parts = () => { this.backToMenu('discover'); requestAnimationFrame(() => this.explorer.startQuiz()); };
+    body.innerHTML = `<h2>Résultat du test</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      <p>${keys.length ? `Notions à revoir : ${keys.length}. Elles sont marquées « À revoir » dans les sections.` : 'Toutes vos réponses sont bonnes.'}</p>
+      ${keys.length ? `<div class="quiz-todo"><b>À revoir</b><div class="qt-row">${keys.map((k) => `<button data-todo="${esc(k)}">${esc(name(k))}</button>`).join('')}</div></div>` : ''}
+      <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-parts" class="primary">Partie 2 : les pièces ▶</button></div>`;
+    body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
+    $('#qz-close').onclick = () => this.backToMenu('home');
+    $('#qz-parts').onclick = parts;
+    this.speakPage(keys.length ? `${Q.good} sur ${Q.qs.length}. Notions à revoir : ${keys.length}.` : `${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+  }
+  // notions à revoir (questions manquées) : clés « theory:<titre> » et « demo:<id> »
+  todoList(prefix) {
+    const T = (this.progress && this.progress.todo) || {};
+    return Object.keys(T).filter((k) => T[k] && (!prefix || k.startsWith(prefix)));
+  }
+  todoClear(key) {
+    const T = this.progress && this.progress.todo;
+    if (!T || !T[key]) return;
+    delete T[key];
+    store.set('progress', this.progress);
+    if (['experimente', 'connais'].includes(this.settings.level) && this.progress.placement && !this.todoList().length) this.toast('Tout est revu. Le simulateur est ouvert.', 'good');
+    this.syncTodo();
+    this.syncSteps();
+  }
+  syncTodo() {
+    const T = (this.progress && this.progress.todo) || {};
+    $$('#theory .sec-thumb[data-slide]').forEach((b) => { const sl = THEORY[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['theory:' + sl.t])); });
+    $$('#demo-list [data-demo]').forEach((c) => { const d = DEMOS[+c.dataset.demo]; c.classList.toggle('todo', !!(d && T['demo:' + d.id])); });
   }
   // section qui suit (bouton « Section suivante » du quiz réussi)
   nextSection(tab) {
@@ -2007,6 +2070,7 @@ class App {
   endDemo() {
     const d = this.demo, di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     this.demosSeen[d.id] = true; store.set('demosSeen', this.demosSeen);
+    this.todoClear('demo:' + d.id);
     $$(`#demo-list [data-demo="${di}"]`).forEach((c) => c.classList.add('seen'));
     $$(`#demo-strip [data-demo="${di}"]`).forEach((c) => c.classList.add('read'));
     this.narrator.stop();

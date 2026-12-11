@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.1">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.0">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.0">
-<link rel="stylesheet" href="app/style.css?v=0.9.0">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.1">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.1">
+<link rel="stylesheet" href="app/style.css?v=0.9.1">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -267,7 +267,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Utilisation sécuritaire du pont roulant</h2>
-          <p class="lead">Une charge suspendue est une <b>énergie en attente</b> : si elle tombe ou si elle balance, elle blesse. Cette formation présente les <b>lois et règlements</b>, la <b>charge nominale</b>, l'<b>élingage</b>, les <b>signaux</b> et les <b>pièces du pont roulant</b>. Des situations réelles reconstituées montrent les bons gestes. La formation vous prépare à utiliser un vrai pont roulant, sous la supervision de votre instructeur.</p>
+          <p class="lead">Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une <b>attention constante</b> et un <b>élingage</b> bien fait. Cette formation présente les <b>lois et les règlements</b>, les <b>pièces du pont roulant</b>, ainsi que des <b>mises en situation</b> : des situations à risque et les bonnes pratiques à adopter. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettez le tout en pratique au <b>simulateur</b>.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -514,6 +514,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.0"></script>
+<script src="app/pont-roulant.js?v=0.9.1"></script>
 </body>
 </html>
