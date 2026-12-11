@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.4">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.5">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.4">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.4">
-<link rel="stylesheet" href="app/style.css?v=0.9.4">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.5">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.5">
+<link rel="stylesheet" href="app/style.css?v=0.9.5">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -371,7 +371,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 </div></details>
 <details class="fold set-sec"><summary>Commandes</summary>
 <div class="set-body">
-<div id="cheat-slot"></div>
+<details class="fold keys-fold" open><summary>Aide-mémoire des commandes</summary><div id="cheat-slot" class="cheat-slot"></div></details>
 <details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
             <tr><td><kbd>↑</kbd> ou <kbd>W</kbd> · <kbd>↓</kbd> ou <kbd>S</kbd></td><td>Pont vers le nord · vers le sud</td></tr>
@@ -450,9 +450,18 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <button data-act="resume" class="primary">Reprendre</button>
       <button data-act="restart">Recommencer l'exercice</button>
       <button data-act="finish">Voir le bilan</button>
+      <button data-act="cheat-open">Aide-mémoire des commandes</button>
       <button data-act="drive-toggle">Niveau de conduite : <span class="drive-chip"></span></button>
       <button data-act="menu">Menu principal</button>
     </div>
+  </div>
+</div>
+
+<div id="cheat" class="screen hidden">
+  <div class="modal wide cheat-modal">
+    <h2>Aide-mémoire des commandes</h2>
+    <div class="cheat-slot" id="cheat-box"></div>
+    <div class="modal-actions"><button class="primary" data-act="cheat-close">Fermer</button></div>
   </div>
 </div>
 
@@ -545,6 +554,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.4"></script>
+<script src="app/pont-roulant.js?v=0.9.5"></script>
 </body>
 </html>

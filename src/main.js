@@ -4,6 +4,7 @@
 // Même interface que la formation chariot élévateur (app/style-chariot.css, copie synchronisée).
 import * as THREE from 'three';
 import { installPhoneUI } from './phone-ui.js';
+import { cheatSheetHTML } from './cheatsheet.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
@@ -868,7 +869,7 @@ class App {
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
       <p class="crit"><b>⚠ Règles essentielles :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Si une règle essentielle n'est pas respectée, l'exercice s'arrête, comme lors d'une vraie évaluation.</p>
-      ${document.body.classList.contains('touch') ? "<p><b>Commandes :</b> touchez la boîte de commande à l'écran. Pouce gauche : la croix (pont et chariot). Pouce droit : Monter et Descendre.</p>" : "<p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi. Une manette fonctionne aussi (Outils, Manette).</p>"}</div>`;
+      <details class="fold"><summary>Aide-mémoire des commandes</summary><div class="cheat-slot">${cheatSheetHTML()}</div></details></div>`;
     $('#ex-list').innerHTML = `<div class="cards ex-grid">${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
     $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
   }
@@ -915,6 +916,7 @@ class App {
       if (rate) rate.addEventListener('click', () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); });
     }
     // réglages
+    $('#cheat-slot').innerHTML = cheatSheetHTML();
     const S = this.settings, save = () => store.set('settings', S);
     $('#opt-inspection').checked = S.inspection; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-sound').checked = S.sound; $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; this.sfx.setMuted(!S.sound); save(); };
@@ -1232,6 +1234,8 @@ class App {
       case 'resume': this.resume(); break;
       case 'restart': this.startPlay(); break;
       case 'drive-normal': this.setDrive('normal'); this.flash('Niveau Normal choisi. Il s\'applique au prochain exercice.'); el.disabled = true; break;
+      case 'cheat-open': $('#cheat-box').innerHTML = cheatSheetHTML(); $('#pause').classList.add('hidden'); $('#cheat').classList.remove('hidden'); break;
+      case 'cheat-close': $('#cheat').classList.add('hidden'); if (this.mode === 'pause') $('#pause').classList.remove('hidden'); break;
       case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
       case 'finish': this.finish(false, true); break;
       case 'menu': this.backToMenu('ex'); break;
@@ -1508,7 +1512,7 @@ class App {
   key(act) {
     const dev = this.input.device;
     const K = {
-      kbd: { rig: 'Entrée', on: 'E', horn: 'H', estop: 'Espace', fast: 'Maj', pause: 'Échap', camera: 'C' },
+      kbd: { rig: 'touche Entrée', on: 'touche E', horn: 'touche H', estop: 'touche Espace', fast: 'touche Maj', pause: 'touche Échap', camera: 'touche C' },
       pad: { rig: 'bouton de gauche (X)', on: 'bouton Affichage ⧉', horn: 'bouton du bas (A)', estop: 'bouton de droite (B)', fast: 'gâchette droite (RT)', pause: 'bouton Menu ☰', camera: 'bouton du haut (Y)' },
     }[dev];
     return K && K[act] ? ` (${K[act]})` : '';
