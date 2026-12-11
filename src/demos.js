@@ -16,12 +16,12 @@ function hang(a, load, clear) {
 // quiz : question « Quel geste prévient… ? » du quiz de prévention (la bonne réponse est la première).
 export const DEMOS = [
   {
-    id: 'personne', title: 'Charge au-dessus d\'un travailleur', icon: '⚠',
+    id: 'personne', title: 'Contourner les personnes avec la charge', risk: 'chute de la charge sur un travailleur', icon: '⚠',
     summary: "L'opérateur déplace la charge en ligne droite au-dessus d'un travailleur.",
-    predict: "Un travailleur est à son poste, sur le trajet de la charge. Que va-t-il se passer ?",
+    predict: "Un travailleur est à son poste, sur le trajet de la charge.",
     focus: 'Observez le trajet de la charge et la position du travailleur.',
-    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit, mais il ne protège pas : ne passez jamais une charge au-dessus d'une personne." },
-    lesson: ["Ne déplacez jamais une charge au-dessus d'une personne.", 'Klaxonnez avant de déplacer le pont.', 'Contournez les postes de travail, ou attendez que la personne s\'éloigne.'],
+    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes. Faites passer la charge à côté d'elles." },
+    lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que la personne s\'éloigne.'],
     cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
     bad: {
       dur: 14,
@@ -35,7 +35,7 @@ export const DEMOS = [
         { t: 0.6, do: (a) => cmd(a, { bridge: 1, fast: true }) },
         { when(a) { return a.sim.load && Math.abs(a.sim.load.x - (-1.5)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
       ],
-      caps: [[0, "Aucun klaxon. Le pont part en vitesse rapide, en ligne droite."], [5, "La charge passe au-dessus du poste de travail."], [9, "Une sangle cède : la charge tombe sur le travailleur."]],
+      caps: [[0, "Aucun klaxon. Le pont part en vitesse rapide, en ligne droite."], [5, "La charge passe au-dessus du poste de travail."], [9, "Une sangle cède : la charge tombe sur le poste de travail."]],
     },
     good: {
       dur: 30,
@@ -55,9 +55,9 @@ export const DEMOS = [
     },
   },
   {
-    id: 'balancement', title: 'Arrêt brusque et balancement', icon: '↔',
+    id: 'balancement', title: 'Ralentir tôt avant la dépose', risk: 'balancement de la charge à l\'arrêt', icon: '↔',
     summary: "L'opérateur démarre en vitesse rapide et arrête la charge d'un coup, près d'une pile de caisses.",
-    predict: "Le bloc d'acier doit s'arrêter devant une pile de caisses. Que va-t-il se passer ?",
+    predict: "Le bloc d'acier doit s'arrêter devant une pile de caisses.",
     focus: 'Observez la vitesse du pont au départ et à l\'arrêt.',
     quiz: { q: "Quel geste prévient le balancement de la charge à l'arrêt ?", a: ["Ralentir tôt, avant la zone de dépose", "Arrêter d'un coup, juste devant la pile", "Garder la vitesse rapide jusqu'à la pile", "Inverser le mouvement pour freiner la charge"], e: "Après un arrêt brusque, la charge continue sur sa lancée. Démarrez en vitesse lente et ralentissez tôt : la charge reste sous le crochet." },
     lesson: ['Démarrez en vitesse lente, puis accélérez.', 'Ralentissez tôt, avant la zone de dépose.', 'Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.'],
@@ -93,9 +93,9 @@ export const DEMOS = [
     },
   },
   {
-    id: 'biais', title: 'Levée en biais', icon: '↗',
+    id: 'biais', title: 'Centrer le crochet avant de lever', risk: 'départ en balancier au décollage', icon: '↗',
     summary: "L'opérateur lève la charge sans centrer le crochet au-dessus.",
-    predict: "Le crochet n'est pas au-dessus de la caisse. L'élingueur se tient du même côté que le crochet. Que va-t-il se passer ?",
+    predict: "Le crochet n'est pas au-dessus de la caisse. L'élingueur se tient du même côté que le crochet.",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
     quiz: { q: "Quel geste prévient le départ en balancier de la charge au décollage ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet n'est pas au-dessus du centre, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
     lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
@@ -132,9 +132,9 @@ export const DEMOS = [
     },
   },
   {
-    id: 'angle', title: "Angle des élingues trop petit", icon: '∠',
+    id: 'angle', title: 'Garder les élingues à 60° ou plus', risk: 'rupture d\'une élingue trop à plat', icon: '∠',
     summary: "L'opérateur lève une poutre longue avec des élingues trop courtes, à un angle de 18°.",
-    predict: "Les élingues sont courtes : elles font un angle de 18° avec la poutre. Que va-t-il se passer ?",
+    predict: "Les élingues sont courtes : elles font un angle de 18° avec la poutre.",
     focus: 'Observez l\'angle entre les élingues et la poutre.',
     quiz: { q: "Quel geste prévient la rupture d'une élingue trop à plat ?", a: ["Prendre des élingues plus longues ou un palonnier", "Prendre des élingues plus courtes pour lever plus haut", "Lever plus lentement pour réduire la force", "Protéger les coins de la poutre avec des cales"], e: "À 18°, la force dans chaque élingue est multipliée par 3,2. Des élingues plus longues ou un palonnier donnent un angle de 60° ou plus. La vitesse ne change pas cette force." },
     lesson: ["Gardez un angle d'au moins 60° entre l'élingue et l'horizontale.", 'À 30°, chaque élingue porte toute la charge.', 'Pour une charge longue, utilisez des élingues plus longues ou un palonnier.'],
@@ -164,16 +164,16 @@ export const DEMOS = [
         { t: 0.5, do: (a) => cmd(a, { hoist: 1 }) },
         { when(a) { return a.sim.load && a.sim.load.g.position.y > 1.2; }, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, 'Élingues plus longues : angle de 60°.'], [4, 'La force dans chaque élingue est multipliée par 1,15 seulement.'], [8, 'La poutre monte sans danger.']],
+      caps: [[0, 'Élingues plus longues : angle de 60°.'], [4, 'La force dans chaque élingue est multipliée par 1,15 seulement.'], [8, 'La poutre monte, bien droite.']],
     },
   },
   {
-    id: 'fdc', title: 'Fin de course défectueuse', icon: '⤒',
+    id: 'fdc', title: 'Essayer la fin de course au début du quart', risk: 'choc du bloc-crochet contre le tambour', icon: '⤒',
     summary: "L'opérateur monte la charge sans regarder, avec une fin de course qui ne fonctionne pas.",
-    predict: "La fin de course haute ne fonctionne pas. L'opérateur monte la charge et regarde ailleurs. Que va-t-il se passer ?",
+    predict: "La fin de course haute ne fonctionne pas. L'opérateur monte la charge et regarde ailleurs.",
     focus: 'Observez la distance entre le bloc-crochet et le tambour.',
     quiz: { q: "Quel geste prévient le choc du bloc-crochet contre le tambour ?", a: ["Essayer la fin de course à vide, au début du quart", "Monter jusqu'à la fin de course à chaque levage", "Monter en vitesse rapide pour finir la levée plus tôt", "Regarder la charge seulement au début de la montée"], e: "L'essai à vide trouve une fin de course défectueuse avant le levage. Ensuite, regardez le crochet et arrêtez toujours la montée vous-même." },
-    lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si elle ne fonctionne pas, retirez le pont du service.', 'Arrêtez toujours la montée avant la fin de course.'],
+    lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si elle reste sans effet, retirez le pont du service.', 'Arrêtez la montée vous-même, avant la fin de course.'],
     cam: { pos: [5, 3, 7], look: [0, 4.5, 0] },
     bad: {
       dur: 16,
@@ -203,12 +203,12 @@ export const DEMOS = [
     },
   },
   {
-    id: 'mains', title: 'Charge guidée avec les mains', icon: '✋',
+    id: 'mains', title: 'Guider la charge avec un câble guide', risk: 'main coincée entre la charge et une colonne', icon: '✋',
     summary: "Un travailleur guide une poutre avec les mains, entre la charge et une colonne.",
-    predict: "Un travailleur tient la poutre avec les mains, près d'une colonne. Que va-t-il se passer ?",
+    predict: "Un travailleur tient la poutre avec les mains, près d'une colonne.",
     focus: 'Observez l\'espace entre la poutre, le travailleur et la colonne.',
-    quiz: { q: "Quel geste prévient l'écrasement entre la charge et une colonne ?", a: ["Guider la charge avec un câble guide, à distance", "Guider la charge avec des gants, à deux mains", "Se placer entre la charge et la colonne pour la freiner", "Pousser la charge avec le pied quand elle approche"], e: "La charge balance et peut coincer une personne contre un obstacle. Le câble guide garde la personne loin de la charge." },
-    lesson: ['Ne guidez jamais une charge avec les mains.', 'Utilisez un câble guide, à distance de la charge.', 'Ne vous placez jamais entre la charge et un obstacle.'],
+    quiz: { q: "Quel geste garde le travailleur loin de la charge près d'une colonne ?", a: ["Guider la charge avec un câble guide, à distance", "Guider la charge avec des gants, à deux mains", "Se placer entre la charge et la colonne pour la freiner", "Pousser la charge avec le pied quand elle approche"], e: "La charge balance et peut coincer une personne contre un obstacle. Le câble guide garde la personne loin de la charge." },
+    lesson: ['Gardez vos mains loin de la charge.', 'Tenez-vous à côté de la charge, loin des obstacles.', 'Guidez la charge avec un câble guide, à distance.'],
     cam: { pos: [5, 3, 0.5], look: [-3, 1.3, 8] },
     bad: {
       dur: 12,
@@ -228,7 +228,7 @@ export const DEMOS = [
         const l = this.ld, w = this.wk;
         if (!w.fallen && l) w.g.position.z = Math.min(9.0, l.z + 0.5);
       },
-      caps: [[0, 'Le travailleur tient la poutre avec les mains.'], [3, 'Le chariot avance vers la colonne.'], [5, 'La poutre balance : le travailleur est coincé contre la colonne.']],
+      caps: [[0, 'Le travailleur tient la poutre avec les mains.'], [3, 'Le chariot avance vers la colonne.'], [5, 'La poutre balance : la main du travailleur est coincée contre la colonne.']],
     },
     good: {
       dur: 12,

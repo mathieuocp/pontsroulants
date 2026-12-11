@@ -33,9 +33,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('pont-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pont-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
-const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+const slideVoice = (s) => [(s.h || s.t) + '.', s.d, ...s.p].join(' ');
 // texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
-const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}`;
+const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}`;
 const DT = 1 / 120;   // pas fixe de la simulation
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
@@ -678,7 +678,7 @@ class App {
   buildTheoryDeck() {
     this.theoryRead = store.get('theoryRead', {}) || {};
     $('#theory').innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${THEORY.map((s, i) => `<button class="sec-thumb${this.theoryRead[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+      <div class="sec-strip" role="tablist">${THEORY.map((s, i) => `<button class="sec-thumb${this.theoryRead[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.h || s.t)}">
         <span class="th-mini">${THEORY_ILLUS[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
@@ -828,12 +828,12 @@ class App {
     this.demosSeen = store.get('demosSeen', {}) || {};
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard${this.demosSeen[d.id] ? ' seen' : ''}" data-demo="${i}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
-      <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
+      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><h3>Quiz de prévention</h3></button>`;
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories des pièces
     $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary)}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">✔</i></span>
-      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span></button>`).join('')
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
       + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
       <span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
       <span class="ds-word">Quiz</span></button>`;
@@ -851,12 +851,12 @@ class App {
     $('#ex-free').innerHTML = '';
     $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
       <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices sans faute grave, passez au niveau <b>Normal</b>.</p></div>
+      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où les règles essentielles sont respectées, passez au niveau <b>Normal</b>.</p></div>
       <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
-      <p class="crit"><b>⚠ Fautes graves :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Une faute grave met fin à l'exercice, comme lors d'une vraie évaluation.</p>
+      <p class="crit"><b>⚠ Règles essentielles :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Si une règle essentielle n'est pas respectée, l'exercice s'arrête, comme lors d'une vraie évaluation.</p>
       ${document.body.classList.contains('touch') ? "<p><b>Commandes :</b> touchez la boîte de commande à l'écran. Pouce gauche : la croix (pont et chariot). Pouce droit : Monter et Descendre.</p>" : "<p><b>Commandes :</b> flèches (pont et chariot), R et F (levage), Maj (vitesse 2), H (klaxon), Entrée (élinguer), Espace (arrêt d'urgence). La boîte de commande à l'écran se touche aussi. Une manette fonctionne aussi (Outils, Manette).</p>"}</div>`;
     $('#ex-list').innerHTML = `<div class="cards ex-grid">${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
     $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
@@ -944,7 +944,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       b.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      b.title = this.settings.student ? "Mode individuel : l'élève ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.title = this.settings.student ? "Mode individuel : le participant ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       b.classList.toggle('student', !!this.settings.student);
     }
     this.syncSteps();
@@ -1141,14 +1141,14 @@ class App {
     if (t === 'home') sec.push({ h: 'Bienvenue', p: [WELCOME_VOICE] });
     else if (st && st.voice) sec.push({ h: st.title, p: [st.voice] });
     if (t === 'theory') {
-      THEORY.forEach((s) => sec.push({ h: s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
+      THEORY.forEach((s) => sec.push({ h: s.h || s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
       sec.push({ h: 'Signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) });
     }
     if (t === 'discover') {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
       PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(p.n.length + 2)] }));
     }
-    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title}`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
+    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
     if (t === 'ex') EXERCISES.forEach((ex) => sec.push({ h: ex.title, p: [ex.text] }));
     return { title: !st || t === 'home' ? 'Accueil' : st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
@@ -1222,6 +1222,7 @@ class App {
       case 'finish': this.finish(false, true); break;
       case 'menu': this.backToMenu('ex'); break;
       case 'demo-go': this.setDemoPaused(false); break;
+      case 'demo-log': this.demoLogToggle(); break;
       case 'demo-quit': this.quitDemo(); break;
       case 'demo-replay': this.startDemo(this.demo); break;
       case 'demo-menu': this.quitDemo(); break;
@@ -1301,7 +1302,7 @@ class App {
   // Résultat du test de classement : pas d'échec ; la liste des notions à revoir, puis la partie 2 (les pièces)
   placementResult(Q, keys) {
     const body = $('#quiz-body');
-    const name = (k) => k.startsWith('demo:') ? (DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || '' : k.slice(7);
+    const name = (k) => k.startsWith('demo:') ? (DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || '' : ((THEORY.find((s) => s.t === k.slice(7)) || {}).h || k.slice(7));
     const open = (k) => {
       if (k.startsWith('demo:')) { this.backToMenu('demo'); return; }
       const i = THEORY.findIndex((s) => s.t === k.slice(7));
@@ -1335,6 +1336,12 @@ class App {
     const T = (this.progress && this.progress.todo) || {};
     $$('#theory .sec-thumb[data-slide]').forEach((b) => { const sl = THEORY[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['theory:' + sl.t])); });
     $$('#demo-list [data-demo]').forEach((c) => { const d = DEMOS[+c.dataset.demo]; c.classList.toggle('todo', !!(d && T['demo:' + d.id])); });
+  }
+  // Texte complet de la situation (Prévention, grand écran) : ouvert au-dessus de la bande, ou fermé
+  demoLogToggle(on = !document.body.classList.contains('demo-logopen')) {
+    document.body.classList.toggle('demo-logopen', on);
+    const b = $('#ds-more');
+    if (b) b.setAttribute('aria-expanded', String(on));
   }
   // section qui suit (bouton « Section suivante » du quiz réussi)
   nextSection(tab) {
@@ -1700,9 +1707,9 @@ class App {
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>Bilan · ${esc(ex.title)}</h2>
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Faute grave : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu.' : pass ? '✔ Exercice réussi.' : `↺ Seuil de réussite non atteint (${this.settings.pass}).`}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Règle essentielle à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu.' : pass ? '✔ Exercice réussi.' : `↺ Seuil de réussite non atteint (${this.settings.pass}).`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
-      ${offer ? '<div class="drive-offer"><b>Bravo : 2 exercices sans faute grave.</b> Passez au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
+      ${offer ? '<div class="drive-offer"><b>Bravo : 2 exercices où les règles essentielles sont respectées.</b> Passez au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
       ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Aucune faute : manœuvres sécuritaires.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
@@ -1799,6 +1806,7 @@ class App {
     this.demoArmed = true;
     document.body.classList.add('demo-wait');
     $('#demo-go').classList.remove('hidden');
+    this.placeDemoGo(); requestAnimationFrame(() => this.placeDemoGo());
     this.demoPaused = true;
     this.syncDemoPlay();
     this.sideSync();
@@ -1882,20 +1890,25 @@ class App {
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Reprise au ralenti'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
-    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-badge ' + cls; }
+    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
     $('#ds-title').textContent = d.title;
+    if ($('#ds-risk')) $('#ds-risk').innerHTML = d.risk ? `<b>Risque :</b> ${esc(d.risk)}` : '';
     const upto = (ph, cond) => (cond === Infinity ? ph.caps : ph.caps.filter((c, i) => i <= cond)).map((c) => ({ t: c[1] }));
     const cur = this.capIdx ?? -1;
     const parts = [];
-    if (this.demoArmed) parts.push({ cls: 'key', h: 'Que va-t-il se passer ?', items: [{ t: d.predict }, ...(d.focus ? [{ t: d.focus }] : [])] });
+    if (this.demoArmed) parts.push({ cls: 'key', h: 'Mise en situation', items: [{ t: d.predict }, ...(d.focus ? [{ t: d.focus }] : [])] });
     else {
       parts.push({ cls: 'bad', h: 'Pratique à risque', items: upto(d.bad, r > 0 ? Infinity : cur) });
-      if (r >= 1) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le geste qui crée le danger.' }] });
+      if (r >= 1) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le moment où la situation devient à risque.' }] });
       if (r >= 2) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, this.demoRetenir ? Infinity : cur) });
       if (this.demoRetenir) parts.push({ cls: 'ret', h: 'À retenir', items: d.lesson.map((t) => ({ t })) });
     }
     const active = this.demoArmed ? 'key' : this.demoRetenir ? 'ret' : kind === 'good' ? 'good' : kind === 'replay' ? 'key' : 'bad';
     const html = parts.filter((p) => p.items.length).map((p) => `<section class="dl-part ${p.cls}${p.cls === active ? ' act' : ''}"><h4>${esc(p.h)}</h4><ul>${p.items.map((it, i) => `<li class="${p.cls === active && i === p.items.length - 1 ? 'on' : ''}">${esc(it.t)}</li>`).join('')}</ul></section>`).join('');
+    const ap = parts.find((p) => p.cls === active && p.items.length);
+    const lt = ap ? ap.items[ap.items.length - 1].t : d.summary || '';
+    const line = $('#ds-line');
+    if (line && line.textContent !== lt) line.textContent = lt;
     const log = $('#ds-log');
     if (log && log.dataset.h !== html) {
       log.innerHTML = html; log.dataset.h = html;
@@ -1964,9 +1977,10 @@ class App {
   placeDemoGo() {
     const go = $('#demo-go'), f = $('#demo-film');
     if (!go || !f) return;
-    const b = f.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
-    const z = parseFloat(getComputedStyle(go).zoom) || 1;   // le bouton est agrandi avec le texte
-    Object.assign(go.style, { left: `${Math.round((b.left + b.width / 2 - hr.left) / z)}px`, top: `${Math.round((b.top + b.height / 2 - hr.top) / z)}px` });
+    // cadre du film (variables CSS du chariot) : #demo-go-wrap le couvre et centre le bouton
+    const b = f.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect(), st = document.body.style;
+    st.setProperty('--film-l', `${Math.round(b.left - hr.left)}px`); st.setProperty('--film-t', `${Math.round(b.top - hr.top)}px`);
+    st.setProperty('--film-w', `${Math.round(b.width)}px`); st.setProperty('--film-h', `${Math.round(b.height)}px`);
   }
   // rectangle du film à l'écran (la caméra prend ses proportions)
   demoFrame() {
@@ -2063,7 +2077,7 @@ class App {
   demoHide() {
     clearTimeout(this.retenirT);
     ['#demo-side', '#demo-film', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s).classList.add('hidden'));
-    document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide');
+    document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide', 'demo-logopen');
     this.demoArmed = false; this.demoRetenir = false;
     if (this.camera) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
   }

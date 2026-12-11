@@ -72,6 +72,12 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
 version (`npm run version:bump`), tests, commit, push, pull request vers `main`, fusion, puis vérification du
 déploiement GitHub Pages. Le site n'est à jour qu'après la fusion.
 
+## Textes (guide de la signature, partie F)
+
+`npm run textes` écrit `docs/textes-formation.md` (tous les textes, règles d'écriture en tête, mots à surveiller).
+Relancer après tout changement de texte. Fiches : `t` = clé (illustrations, quiz, règles d'or), `h` = titre affiché
+(le bon geste). Films : `title` = le bon geste, `risk` = le risque (« Risque : … »). Règles notées : `label` = le bon geste.
+
 ## Narration
 
 Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
