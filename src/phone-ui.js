@@ -118,9 +118,7 @@ export function installPhoneUI(app, o) {
   tabs.insertAdjacentHTML('afterbegin', `<div class="nd-grip" aria-hidden="true"></div><div class="nd-head"><h2 class="nd-h">Parcours de formation</h2><button type="button" class="nd-close" data-nav-close aria-label="Fermer le parcours">${icon('close')}</button></div><p class="nd-title">${o.title || ''}</p>`);
   tabs.insertAdjacentHTML('beforeend', '<div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" loading="lazy" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>');
   // feuille d'options, fond, barre d'onglets, coin de la narration
-  const machineIco = (() => { const b = $(`.tabs button[data-tab="${o.machine}"] .ico`); return b ? b.innerHTML : icon('gear'); })();
   const practiceIco = (() => { const b = $(`.tabs button[data-tab="${o.practice}"] .ico`); return b ? b.innerHTML : icon('gamepad'); })();
-  const homeIco = (() => { const b = $('.tabs button[data-tab="home"] .ico'); return b ? b.innerHTML : ''; })();
   const tbIco = (n) => `<svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SPRITE[n]}</svg>`;
   body.insertAdjacentHTML('beforeend', `<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>
 <div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
@@ -136,16 +134,15 @@ export function installPhoneUI(app, o) {
     <button type="button" class="ms-row ms-mode" data-act="mode-toggle"><span class="ms-ico">${icon('group')}</span><span class="ms-lab">Mode d'utilisation<small class="ms-mode-sub"></small></span><b class="ms-val"></b></button>
   </div>
   <div class="ms-group">
-    <button type="button" class="ms-row" data-goto="help" data-sheet-close><span class="ms-ico">${icon('gear')}</span><span class="ms-lab">Réglages et aide<small>Narration, son, manette, progression, aide.</small></span>${icon('forward', 'ms-chev')}</button>
+    <button type="button" class="ms-row" data-goto="help" data-sheet-close><span class="ms-ico">${icon('gear')}</span><span class="ms-lab">Réglages<small>Séance, narration et son, affichage, aides, commandes.</small></span>${icon('forward', 'ms-chev')}</button>
   </div>
   <p class="ms-ver">Version <span class="app-version">${($('.app-version') || {}).textContent || ''}</span></p>
 </div>
 <nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale">
-  <button type="button" data-tb="home">${homeIco}<span>Accueil</span></button>
   <button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs">${tbIco('book')}<span>Cours</span></button>
-  <button type="button" data-tb="${o.machine}">${machineIco}<span>${o.machineLabel}</span></button>
-  <button type="button" data-tb="${o.practice}">${practiceIco}<span>Pratique</span></button>
-  <button type="button" data-tb="help">${tbIco('grid')}<span>Plus</span></button>
+  <button type="button" data-tb="${o.practice}">${practiceIco}<span>Simulateur</span></button>
+  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${VOICE.replace('class="talk-ico i"', 'class="sec-ico talk-ico"')}<span>Narration</span></button>
+  <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false">${tbIco('grid')}<span>Options</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');
   const home = inl ? { parent: inl.parentNode, next: inl.nextSibling } : null;
@@ -162,6 +159,7 @@ export function installPhoneUI(app, o) {
     body.classList.toggle('sheet-open', on);
     sheet.hidden = !on;
     more.setAttribute('aria-expanded', String(on));
+    const tbm = $('#m-tabbar [data-tb="more"]'); if (tbm) { tbm.setAttribute('aria-expanded', String(on)); tbm.classList.toggle('open', on); }
     if (on) { sync(); sheet.tabIndex = -1; sheet.focus({ preventScroll: true }); } else if (was && sheet.contains(document.activeElement)) more.focus({ preventScroll: true });
   };
   if (app.setNavOpen) { const orig = app.setNavOpen.bind(app); app.setNavOpen = (on) => { orig(on); setNav(on); }; }
@@ -185,11 +183,12 @@ export function installPhoneUI(app, o) {
     const pg = $('.ab-prog', nav);
     if (pg.getAttribute('aria-valuenow') !== String(pct)) { pg.setAttribute('aria-valuenow', String(pct)); pg.firstElementChild.style.width = `${pct}%`; }
     const t = act ? act.dataset.tab : app.currentTab;
-    const tb = t === 'home' || t === o.machine || t === 'help' ? t : o.practiceTabs.includes(t) ? o.practice : 'cours';
+    const tb = t === 'help' ? 'more' : o.practiceTabs.includes(t) ? o.practice : 'cours';
     $$('#m-tabbar [data-tb]').forEach((b) => { const on = b.dataset.tb === tb; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     // narrateur
     const vb = $('#voice-btn'), von = vb ? !vb.classList.contains('off') : false;
     $$('.ab-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
+    $$('#m-tabbar .tb-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
     $$('.ms-voice').forEach((b) => { if (b.getAttribute('aria-checked') !== String(von)) b.setAttribute('aria-checked', String(von)); });
     const mb = $('#mode-badge'), student = mb ? /Individuel/.test(mb.textContent) : false;
     const mv = student ? 'Individuel' : 'En classe', ms = student ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
@@ -219,7 +218,7 @@ export function installPhoneUI(app, o) {
     if (dock.classList.contains('on') !== (host === dock && on)) dock.classList.toggle('on', host === dock && on);
     if (inl.parentNode !== host) { if (host === home.parent) host.insertBefore(inl, home.next); else host.insertBefore(inl, host.firstChild); }
     const pl = inl.classList.contains('paused');
-    $$('.voice-btn, .ab-voice').forEach((b) => { const sp = on && !pl; if (b.classList.contains('speaking') !== sp) b.classList.toggle('speaking', sp); });
+    $$('.voice-btn, .ab-voice, #m-tabbar .tb-voice').forEach((b) => { const sp = on && !pl; if (b.classList.contains('speaking') !== sp) b.classList.toggle('speaking', sp); });
     if (host === dock && on) {
       let right = '';
       const xp = $('#xp-right');
@@ -249,8 +248,10 @@ export function installPhoneUI(app, o) {
   $('.ab-title', nav).addEventListener('click', toTop);
   $$('#m-tabbar [data-tb]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    setSheet(false);
     const t = b.dataset.tb;
+    if (t === 'voice') { const v = $('#voice-btn'); if (v) v.click(); return; }
+    if (t === 'more') { if (app.setNavOpen) app.setNavOpen(false); else setNav(false); setSheet(!body.classList.contains('sheet-open')); return; }
+    setSheet(false);
     if (t === 'cours') { const on = !body.classList.contains('nav-open'); if (app.setNavOpen) app.setNavOpen(on); else setNav(on); return; }
     if (app.setNavOpen) app.setNavOpen(false); else setNav(false);
     if (t === app.currentTab && app.mode === 'menu') { toTop(); return; }

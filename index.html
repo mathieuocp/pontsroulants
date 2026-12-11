@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.3">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.4">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.3">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.3">
-<link rel="stylesheet" href="app/style.css?v=0.9.3">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.4">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.4">
+<link rel="stylesheet" href="app/style.css?v=0.9.4">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -318,20 +318,15 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-help" class="tab">
       <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Réglages et outils du formateur</h2>
-      <div class="tools-top">
-        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
+      <h2 class="tab-title">Réglages</h2>
+<details class="fold set-sec" open><summary>Séance</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <span><b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</span></label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <span><b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</span></label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
-        <fieldset class="mode-set"><legend>Narration</legend>
-          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
-          <label class="chk"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations</label>
-          <p class="note" id="voice-info"></p>
-        </fieldset>
-      </div>
-      <details class="fold" open><summary>Guide de séance</summary>
+<details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras debout. Quand toutes les vignettes sont vues, le quiz de sécurité s'affiche.</td></tr>
@@ -341,10 +336,43 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
         </table>
       </details>
-      <details class="fold"><summary>Calculateur d'élingage</summary><div id="calc-slot-tools"></div></details>
-      <div class="help-grid">
-        <div>
-          <details class="fold keys-fold"><summary>Commandes au clavier</summary>
+</div></details>
+<details class="fold set-sec"><summary>Narration et son</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Narration des pages et des fiches</label>
+          <label class="chk"><input type="checkbox" id="opt-narration" checked> Narration des démonstrations</label>
+          <label class="eng-vol-row">Vitesse de la narration <select id="opt-narr-rate"><option value="0.8">0,8× (lente)</option><option value="0.9">0,9×</option><option value="1">1× (normale)</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5× (rapide)</option></select></label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+<fieldset class="mode-set"><legend>Son</legend>
+<label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
+</fieldset>
+</div></details>
+<details class="fold set-sec"><summary>Affichage</summary>
+<div class="set-body">
+<label class="chk">Apparence
+            <select id="opt-look"><option value="nuit">Nuit (fond foncé, par défaut)</option><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option></select>
+          </label>
+<label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+<label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+</div></details>
+<details class="fold set-sec"><summary>Aides au simulateur</summary>
+<div class="set-body">
+<label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+<label class="chk">Niveau de conduite
+            <select id="opt-drive"><option value="initiation">Initiation : vitesse 2 bloquée, balancement amorti, ligne d'aplomb</option><option value="normal">Normal</option></select>
+          </label>
+<label class="chk">Seuil de réussite des exercices <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
+</div></details>
+<details class="fold set-sec"><summary>Commandes</summary>
+<div class="set-body">
+<div id="cheat-slot"></div>
+<details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
             <tr><td><kbd>↑</kbd> ou <kbd>W</kbd> · <kbd>↓</kbd> ou <kbd>S</kbd></td><td>Pont vers le nord · vers le sud</td></tr>
             <tr><td><kbd>→</kbd> ou <kbd>D</kbd> · <kbd>←</kbd> ou <kbd>A</kbd></td><td>Chariot vers l'est · vers l'ouest</td></tr>
@@ -357,9 +385,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>Échap</kbd></td><td>Pause</td></tr>
             <tr><td>Souris (glisser), un doigt</td><td>Tourner la vue (Caméraman, crochet, vue d'ensemble) · molette = zoom ; Caméraman et crochet reviennent seuls à leur plan après 4 s</td></tr>
           </table></details>
-        </div>
-        <div>
-          <details class="fold keys-fold"><summary>Manette</summary>
+<details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
           <table class="keys">
             <tr><td>Manche gauche ↕ · ↔</td><td>Pont (nord, sud) · Chariot (est, ouest). Poussez peu : mouvement lent.</td></tr>
@@ -371,21 +397,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Marche · Pause</td></tr>
             <tr><td>Bouton du bas (A · croix), hors conduite</td><td>Bouton principal de la fenêtre (Commencer, Reprendre…)</td></tr>
           </table></details>
-          <h3>Réglages</h3>
-          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
-          <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
-          <label class="chk">Apparence
-            <select id="opt-look"><option value="nuit">Nuit (fond foncé)</option><option value="classique">Classique</option><option value="clair">Claire (texte plus gros, pages qui défilent)</option></select>
-          </label>
-          <label class="chk">Taille de l'interface
-            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
-          </label>
-          <label class="chk">Qualité graphique
-            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
-          </label>
-          <label class="chk">Seuil de réussite des exercices <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
-        </div>
-      </div>
+<details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
+          <table class="keys">
+            <tr><td>Boîte de commande</td><td>Maintenez un bouton : le pont bouge tant que le doigt reste sur le bouton. Relâchez : le pont s'arrête.</td></tr>
+            <tr><td>Bouton rouge</td><td>Arrêt d'urgence. Bouton Marche : réarmer.</td></tr>
+            <tr><td>Glisser un doigt sur la vue</td><td>Tourner la vue · pincer = zoom</td></tr>
+            <tr><td>En haut à droite</td><td>Caméra, son, Pause</td></tr>
+          </table></details>
+</div></details>
+<details class="fold set-sec set-adv"><summary>Avancé</summary>
+<div class="set-body">
+<details class="fold"><summary>Calculateur d'élingage</summary><div id="calc-slot-tools"></div></details>
+<p class="note">Version <span class="app-version"></span></p>
+</div></details>
     </section>
     </main>
   </div>
@@ -521,6 +545,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.3"></script>
+<script src="app/pont-roulant.js?v=0.9.4"></script>
 </body>
 </html>

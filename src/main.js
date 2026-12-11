@@ -924,6 +924,8 @@ class App {
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
+    $('#opt-drive').value = S.drive; $('#opt-drive').onchange = (e) => this.setDrive(e.target.value);
+    $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
@@ -946,6 +948,7 @@ class App {
     store.set('settings', this.settings);
     this.narrator.setRate(r);
     const txt = `${String(r).replace('.', ',')}×`;
+    const sel = $('#opt-narr-rate'); if (sel) sel.value = String(r);
     $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
   }
   syncMode() {
@@ -1537,6 +1540,7 @@ class App {
     const ini = this.settings.drive === 'initiation';
     document.body.classList.toggle('drive-ini', ini);
     $$('.drive-chip').forEach((c) => { c.textContent = ini ? 'Initiation' : 'Normal'; c.title = ini ? 'Niveau Initiation : vitesse 2 bloquée, balancement amorti' : 'Niveau Normal'; });
+    const od = $('#opt-drive'); if (od) od.value = this.settings.drive;
     $$('[data-drive]').forEach((b) => { b.classList.toggle('on', b.dataset.drive === this.settings.drive); b.setAttribute('aria-pressed', String(b.dataset.drive === this.settings.drive)); });
   }
   resume() { this.mode = 'play'; this.showScreen(null); this.input.enabled = true; $('#hud').classList.remove('hidden'); }
