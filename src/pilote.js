@@ -2,7 +2,9 @@
 // L'exercice « Levage d'une caisse » se joue seul, dans l'écran du simulateur : le pilote commande le pont
 // comme un opérateur (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
 // dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et le temps de la phrase.
-import { SPEEDS } from './sim.js';
+// vitesses de src/sim.js (SPEEDS) : copiées ici, car tools/narration-texts.mjs lit ce fichier sous Node,
+// et sim.js mène à crane.js, qui charge des images (.webp) que Node ne sait pas lire
+const SPEEDS = { bridge: [0.3, 0.9], trolley: [0.22, 0.6] };
 
 const ACC = { bridge: 0.5, trolley: 0.45 };
 const off = (a) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false });
