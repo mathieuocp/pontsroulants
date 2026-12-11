@@ -325,3 +325,10 @@ body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 #hud .auto-cap { top: auto; bottom: 120px; }
 body.auto-on #pendant { pointer-events: none; }
 body.theme-nuit #hud .auto-cap { background: #1d242e; color: #eef2f6; border-top-color: #78b9d9; }
+
+/* Accueil, texte agrandi : la colonne du texte du pont est plus étroite que celle du chariot ;
+   la phrase sous les niveaux et le bouton « Débuter » prennent chacun toute la largeur (revue G, 150 %) */
+body.big-ui:not(.phone-ui) #tab-home .level-pick > .level-path { grid-column: 1 / -1; margin: 6px 0 0; }
+body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 1 / -1; justify-self: start; }
+/* Accueil, texte agrandi : le pont en 3D reste plus bas que la fenêtre (sinon home3d ne le dessine pas) */
+body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale, 1)); align-self: center; }
