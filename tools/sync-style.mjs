@@ -9,7 +9,7 @@
 // Usage :
 //   node tools/sync-style.mjs            copie les fichiers qui ont changé et écrit le rapport
 //   node tools/sync-style.mjs --check    vérifie seulement (code de sortie 1 si le style a changé)
-//   node tools/sync-style.mjs --from ../simulateur-chariot-elevateur   lit une copie locale du dépôt
+//   node tools/sync-style.mjs --from ../chariotelevateur   lit une copie locale du dépôt
 //
 // Sorties : style-source.json (commit et empreintes de la dernière synchronisation) et
 // docs/synchro-style.md (rapport : sélecteurs et variables ajoutés ou retirés, à adapter au besoin).

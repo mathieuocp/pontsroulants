@@ -3,7 +3,7 @@
 Formation interactive (Pavillon de l'Avenir) sur l'utilisation sécuritaire du pont roulant : vignettes de
 sécurité, signaux à bras, catalogue 3D des pièces, démonstrations filmées, quiz, conduite notée au simulateur.
 Site statique (ouvrir `index.html`). Elle copie la structure et le style du **simulateur de chariot élévateur**
-(`mathieuocp/simulateur-chariot-elevateur`) : en cas de doute sur une interface, faire comme le chariot.
+(`mathieuocp/chariotelevateur`) : en cas de doute sur une interface, faire comme le chariot.
 Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
 
 ## Structure
@@ -36,6 +36,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (`key(act)` donne le nom selon l'appareil : clavier, manette ou rien).
 
 ## Style partagé avec le chariot
+
+Guide à suivre : `docs/signature-formation.md` du dépôt du chariot (liste à cocher en 7 parties ; documents à lire avant).
+- Apparences : **Nuit** par défaut, Classique et Claire (réglages, `settings.lookChosen`) ; `app/theme-clair.css` et
+  `app/theme-nuit.css` sont des copies exactes du chariot. Toute modification de style se vérifie dans les trois.
+- Menu escamotable en rail étroit (`#nav-fold`, `setNavRail`, choix mémorisé `navRail`).
+- Conduite, colonne de gauche : « À faire maintenant » (`#hud-steps`) en haut, état du pont (`#hud-tl`, placé par
+  `placeStateCard`) dessous, boîte de commande en bas.
 
 Le chariot change souvent de style. À chaque session :
 

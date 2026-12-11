@@ -2,7 +2,7 @@
 
 Formation interactive en 3D pour le Pavillon de l'Avenir (CSS de Kamouraska–Rivière-du-Loup).
 Elle reprend la structure, le style et les principes du **simulateur de chariot élévateur**
-([mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur)).
+([mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur)).
 
 Ouvrez `index.html` dans un navigateur récent (Chrome, Edge, Firefox ou Safari). La formation exige WebGL.
 Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis le disque.
@@ -107,7 +107,7 @@ du chariot a changé :
 Le style d'origine est noté dans `style-source.json` (dépôt, commit, empreinte des fichiers).
 
 **Dépôt du chariot privé ?** Le jeton par défaut de GitHub Actions ne lit que ce dépôt-ci. Créez un jeton
-d'accès personnel (lecture seule du contenu de `simulateur-chariot-elevateur`) et enregistrez-le dans les secrets
+d'accès personnel (lecture seule du contenu de `chariotelevateur`) et enregistrez-le dans les secrets
 de ce dépôt sous le nom `CHARIOT_TOKEN`.
 
 ### Vérification à la main
@@ -116,7 +116,7 @@ de ce dépôt sous le nom `CHARIOT_TOKEN`.
 npm install
 npm run style:check          # le style du chariot a-t-il changé ?
 npm run style:sync           # copier le nouveau style et écrire docs/synchro-style.md
-node tools/sync-style.mjs --from ../simulateur-chariot-elevateur   # depuis une copie locale
+node tools/sync-style.mjs --from ../chariotelevateur   # depuis une copie locale
 ```
 
 Après une synchronisation, lisez `docs/synchro-style.md`. Les nouvelles classes du chariot (par exemple `visited`
