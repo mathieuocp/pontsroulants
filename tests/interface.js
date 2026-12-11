@@ -35,6 +35,7 @@ async function overlaps(p, sels) {
   const b = await chromium.launch();
   for (const [W, H] of SIZES) {
     const p = await b.newPage({ viewport: { width: W, height: H } });
+    await p.addInitScript(() => localStorage.setItem("pont-tourSeen", "true"));   // visite guidée : testée à part
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND.*voix/.test(m.text())) errs.push(m.text()); });

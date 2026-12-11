@@ -79,3 +79,8 @@ export function cheatSheetHTML() {
   <figure class="cs-card cs-legcard"><figcaption>Les dessins</figcaption>${legend(['pontN', 'pontS', 'chE', 'chO', 'up', 'down', 'fast', 'horn', 'rig', 'estop', 'on', 'cam', 'pause'])}</figure>
 </div>`;
 }
+
+// un pictogramme seul (cartes de la visite guidée, démonstration d'une mission)
+export function picto(k, size = 32) {
+  return `<svg class="picto" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${pic(k, 0, 0)}</svg>`;
+}

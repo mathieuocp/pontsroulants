@@ -23,6 +23,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
   for (const [name, dev] of DEV) {
     const c = await b.newContext({ ...dev, deviceScaleFactor: 1 });
     const p = await c.newPage();
+    await p.addInitScript(() => localStorage.setItem("pont-tourSeen", "true"));   // visite guidée : testée à part
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g/.test(m.text())) errs.push(m.text()); });

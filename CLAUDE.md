@@ -32,6 +32,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `ensure3D()` ; les tests attendent `app.ready3D`.
 - Règles (`src/rules.js`) : `advice: true` = conseil sans points, affiché une fois par parcours ; les situations qui
   durent passent par `episode()`. Niveau de conduite `settings.drive` (`initiation` : `sim.assist`, `TOL.extra`).
+- Visite guidée de l'écran du simulateur : `src/tour.js` (6 étapes au plus, au premier exercice, revue depuis la Pause ;
+  les tests posent `pont-tourSeen`). Aide-mémoire dessiné des commandes : `src/cheatsheet.js` (Réglages, Pause, Simulateur).
 - Un seul emplacement de message (`toast()` remplace le message affiché) ; aucun nom de touche sur écran tactile
   (`key(act)` donne le nom selon l'appareil : clavier, manette ou rien).
 
