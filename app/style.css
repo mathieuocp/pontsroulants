@@ -278,3 +278,29 @@ a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s
 body.demo-wide #demo-side { display: flex !important; flex-direction: column; align-items: stretch; gap: calc(14px * var(--ui-scale, 1)); overflow: auto; }
 body.demo-wide #demo-side .ds-now, body.demo-wide #demo-side .ds-more { display: none !important; }
 body.demo-wide #demo-side .ds-full { display: flex !important; position: static; width: auto; max-height: none; padding: 0; border: 0; box-shadow: none; background: none; }
+
+/* Aide-mémoire des commandes (signature C2) : appareils dessinés, fonction dessinée sur chaque bouton */
+.cs-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.cs-card { margin: 0; padding: 10px 12px; border: 1px solid var(--border, #ccd); border-radius: 10px; background: var(--panel, transparent); }
+.cs-card figcaption { font-weight: 700; margin: 0 0 6px; }
+.cs-card figcaption small { font-weight: 400; color: var(--muted); }
+.cs-svg { display: block; width: 100%; height: auto; color: var(--text); }
+.cs-pend { max-height: 360px; }
+.cs-key rect { fill: var(--bg-2, #f3f5f7); stroke: currentColor; stroke-opacity: .45; stroke-width: 1.5; }
+.cs-kn { font: 600 12px 'Barlow', system-ui, sans-serif; fill: currentColor; opacity: .7; }
+.cs-body { fill: var(--bg-2, #eef1f4); stroke: currentColor; stroke-opacity: .5; stroke-width: 2; }
+.cs-trig, .cs-small, .cs-stick { fill: #555c66; stroke: #222; }
+.cs-stick-in { fill: #3a4048; }
+.cs-pm { font: 700 15px 'Barlow', system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+.cs-pm.cs-dark { fill: #fff; font-size: 13px; }
+.cs-lead { stroke: currentColor; stroke-opacity: .4; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.cs-pbody { fill: #f2c200; stroke: #6b5500; stroke-width: 3; }
+.cs-pb { fill: #2b2f36; stroke: #111; }
+.cs-pend g { color: #fff; }
+.cs-cable { stroke: #333; stroke-width: 6; }
+.cs-leg { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cs-leg li { display: flex; align-items: center; gap: 8px; }
+.cs-leg svg { width: 26px; height: 26px; flex: none; color: var(--text); }
+.cheat-modal { max-width: min(1100px, 96vw); max-height: 94vh; overflow-y: auto; }
+body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
+@media (max-width: 800px) { .cs-grid { grid-template-columns: 1fr; } .cs-pend { max-height: 300px; margin: 0 auto; } }
