@@ -218,7 +218,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Pratique à risque : Angle de 18° : la force dans chaque élingue est multipliée par 3,2.
 - Pratique à risque : La sangle dépasse sa charge nominale.
 - Pratique à risque : Elle cède : la poutre tombe.
-- Bonne pratique : Élingues plus longues : angle de 60°.
+- Bonne pratique : Élingues longues : angle de 60°.
 - Bonne pratique : La force dans chaque élingue est multipliée par 1,15 seulement.
 - Bonne pratique : La poutre monte, bien droite.
 - À retenir : Gardez un angle d'au moins 60° entre l'élingue et l'horizontale. À 30°, chaque élingue porte toute la charge. Pour une charge longue, utilisez des élingues plus longues ou un palonnier.
