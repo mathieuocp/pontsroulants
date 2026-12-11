@@ -641,6 +641,8 @@ class App {
       if (!box) return;
       const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
       items.forEach((el, k) => el && el.classList.toggle('reading', k === i));
+      this.figTour(false);
+      this.setFigPt(i >= 0 && i < items.length ? i : -1);
     });
   }
   syncVoiceBtn() {
@@ -720,7 +722,31 @@ class App {
     if (sig) this.bindSignals();
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakSlide(s);
+    // D3 : toucher un point éclaire la partie du dessin dont il parle
+    box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.setFigPt(el.matches('li') ? [...el.parentNode.children].indexOf(el) + 1 : 0); }));
+    if (this.theoryUser && this.settings.narrSlides) this.speakSlide(s);
+    else this.figTour(true);
+  }
+  // D3 : l'illustration suit la voix ; k = partie lue (0 = introduction, 1… = points)
+  setFigPt(k) {
+    const f = $('#sec-slide .th-fig');
+    if (!f) return;
+    if (k >= 0 && f.querySelector(`.hl-${k}`)) f.dataset.pt = String(k); else delete f.dataset.pt;
+  }
+  // sans narration, les parties du dessin s'éclairent à tour de rôle (une fois), comme pendant la lecture
+  figTour(on) {
+    clearTimeout(this.figT);
+    if (!on) return;
+    const f = $('#sec-slide .th-fig');
+    if (!f) return;
+    const ks = [...new Set([...f.querySelectorAll('.hl')].flatMap((g) => [...g.classList].filter((c) => /^hl-\d+$/.test(c)).map((c) => +c.slice(3))))].sort((a, b) => a - b);
+    let i = 0;
+    const next = () => {
+      if (this.narrator.speaking || $('#sec-slide .th-fig') !== f) return;
+      this.setFigPt(i < ks.length ? ks[i] : -1);
+      if (i++ < ks.length) this.figT = setTimeout(next, 2600);
+    };
+    this.figT = setTimeout(next, 1200);
   }
   // Texte de la fiche aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
   // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches (celle de la plus longue)
