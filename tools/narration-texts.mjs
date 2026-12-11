@@ -9,7 +9,8 @@ import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 const texts = [
   WELCOME_VOICE,
   ...STEPS.map((s) => s.voice),
-  ...THEORY.map((s) => [(s.h || s.t) + '.', s.d, ...s.p].join(' ')),
+  // fiches : une partie par point (src/main.js, slideVoice), puis la fin de page dite
+  ...THEORY.flatMap((s) => [`${s.h || s.t}. ${s.d}`, ...s.p]), 'Appuyez sur Suivant pour continuer.',
   ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
   QUIZ_INVITE,
   ...GOLDEN_RULES.map((g) => g.v),

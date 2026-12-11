@@ -75,14 +75,18 @@ export class Narrator {
   }
 
   // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
-  sayAll(texts) {
+  // onitem(i) : appelé quand la voix commence la partie i (surbrillance du point lu) ; -1 à la fin
+  sayAll(texts, onitem = null) {
     if (!this.enabled) return;
     const list = texts.map((x) => clean(x)).filter(Boolean);
     if (!list.length) return;
     this.stop();
     this.queue = list.slice(1);
+    this.itemCb = onitem; this.itemIdx = 0;
+    if (onitem) onitem(0);
     this.start(list[0]);
   }
+  itemEnd() { const cb = this.itemCb; this.itemCb = null; if (cb) cb(-1); }
 
   // Vitesse de lecture (enregistrements et voix de l'ordinateur), appliquée aussi à la phrase en cours
   setRate(r) {
@@ -100,7 +104,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else this.changed();
+      if (this.pending) { const n = this.pending; this.pending = null; this.itemEnd(); this.start(n); } else if (this.queue.length) { this.itemIdx++; if (this.itemCb) this.itemCb(this.itemIdx); this.start(this.queue.shift()); } else { this.itemEnd(); this.changed(); }
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -143,6 +147,7 @@ export class Narrator {
     this.queue = [];
     this.current = null;
     this.paused = false;
+    this.itemEnd();
     if (this.synth) this.synth.cancel();
     if (this.audio) { this.audio.onended = null; this.audio.onerror = null; this.audio.pause(); }
     if (was) this.changed();

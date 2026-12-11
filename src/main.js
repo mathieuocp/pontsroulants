@@ -33,7 +33,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('pont-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pont-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
-const slideVoice = (s) => [(s.h || s.t) + '.', s.d, ...s.p].join(' ');
+// voix d'une fiche : une partie par point (surbrillance du point lu), puis la fin de page dite
+const THEORY_NEXT = 'Appuyez sur Suivant pour continuer.';
+const slideVoice = (s) => [`${s.h || s.t}. ${s.d}`, ...s.p, THEORY_NEXT];
 // texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
 const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}`;
 const DT = 1 / 120;   // pas fixe de la simulation
@@ -625,9 +627,18 @@ class App {
   }
 
   // narration des pages (option) : la voix lit la page affichée
-  speakPage(text) {
+  speakPage(text, onitem = null) {
     if (!this.settings.narrSlides || !text) return;
-    this.narrator.sayAll([text]);
+    this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
+  }
+  // fiche de sécurité lue : le point lu (risque, puis a, b, c…) est encadré pendant la lecture
+  speakSlide(s) {
+    this.speakPage(slideVoice(s), (i) => {
+      const box = $('#sec-slide .sec-text');
+      if (!box) return;
+      const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
+      items.forEach((el, k) => el && el.classList.toggle('reading', k === i));
+    });
   }
   syncVoiceBtn() {
     const b = $('#voice-btn');
@@ -642,7 +653,7 @@ class App {
   // bouton Lire de la commande de narration : la voix lit la page affichée
   speakCurrent() {
     const t = this.currentTab || 'home', st = stepOf(t);
-    if (this.mode === 'menu' && t === 'theory' && this.theoryIdx !== undefined) { this.speakPage(slideVoice(THEORY[this.theoryIdx])); return; }
+    if (this.mode === 'menu' && t === 'theory' && this.theoryIdx !== undefined) { this.speakSlide(THEORY[this.theoryIdx]); return; }
     this.speakPage(t === 'home' ? WELCOME_VOICE : st && st.voice);
   }
 
@@ -706,7 +717,7 @@ class App {
     if (sig) this.bindSignals();
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakPage(slideVoice(s));
+    if (this.theoryUser) this.speakSlide(s);
   }
   // Texte de la fiche aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
   // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches (celle de la plus longue)
