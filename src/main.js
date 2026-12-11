@@ -197,7 +197,9 @@ class Input {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false, look: 'nuit' }, store.get('settings', {}));
+    // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée
+    if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
     this.EXERCISES = EXERCISES; this.DEMOS = DEMOS; this.PARTS = PARTS;   // accès pour les outils (tools/cartes.js) et les tests
     this.mode = 'menu';
@@ -396,7 +398,7 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xf6f5f1, 1); r.clear();   // marges du catalogue : papier beige, comme les autres pages
+      r.setClearColor(document.body.classList.contains('theme-nuit') ? 0x12161c : 0xf6f5f1, 1); r.clear();   // marges du catalogue : papier beige, comme les autres pages
       // projection réglée par la vue des pièces (centre de la zone visible, src/cadrage.js)
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
@@ -902,6 +904,10 @@ class App {
     const S = this.settings, save = () => store.set('settings', S);
     $('#opt-inspection').checked = S.inspection; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-sound').checked = S.sound; $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; this.sfx.setMuted(!S.sound); save(); };
+    $('#opt-look').value = S.look;
+    $('#opt-look').onchange = (e) => { S.look = e.target.value; S.lookChosen = true; save(); this.applyLook(); };
+    $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
+    this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
@@ -968,8 +974,13 @@ class App {
   // plus petite réduction du texte d'une fiche : jamais sous la taille du menu (sinon, la fiche défile)
   slideZMin() { return Math.max(0.62, this.navTextPx() / (18 * (this.uiScale || 1))); }
 
+  // Apparence : Nuit (par défaut), Classique ou Claire (app/theme-nuit.css, app/theme-clair.css), comme le chariot
   applyLook() {
+    const look = this.settings.look;
     document.body.classList.add('theme-cahier');
+    document.body.classList.toggle('theme-clair', look === 'clair');
+    document.body.classList.toggle('theme-nuit', look === 'nuit');
+    document.documentElement.style.colorScheme = look === 'nuit' ? 'dark' : '';
     let k = parseFloat(this.settings.scale);
     if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré (comme le chariot)
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -996,6 +1007,22 @@ class App {
       $('#nav-tools .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
       $('#nav-tools .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
     }
+  }
+
+  // Menu de gauche escamotable : rentré, il reste un rail étroit avec les dessins des sections (infobulle = nom).
+  // Le même bouton, au même endroit (coin haut gauche), le ressort. Choix mémorisé sur le poste.
+  setNavRail(on, save = true) {
+    document.body.classList.toggle('nav-rail', on);
+    const btn = $('#nav-fold'), lbl = on ? 'Ouvrir le menu' : 'Rentrer le menu';
+    btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', lbl); btn.title = lbl;
+    $$('#side-nav .tabs button[data-tab]').forEach((t) => {
+      const name = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      if (on) t.title = name; else t.removeAttribute('title');
+    });
+    if (!save) return;
+    store.set('navRail', on);
+    clearTimeout(this.railT);
+    this.railT = setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
   }
 
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
@@ -1454,10 +1481,32 @@ class App {
     this.updateHud();
   }
 
+  // Colonne de gauche (comme le chariot) : « À faire maintenant » en haut, « État du pont » dessous,
+  // boîte de commande en bas. L'état suit la hauteur de la consigne ; sans place, il passe à droite de la consigne.
+  placeStateCard() {
+    const tl = $('#hud-tl'), st = $('#hud-steps'), pd = $('#pendant');
+    if (!tl || !st) return;
+    // tablette et téléphone : disposition du chariot pour l'écran tactile (pas de colonne de gauche)
+    const B = document.body.classList;
+    if (st.offsetParent === null || B.contains('mobile') || B.contains('touch') || B.contains('demo')) {
+      if (tl.style.top) ['top', 'left', 'width'].forEach((k) => tl.style.removeProperty(k));
+      return;
+    }
+    // les panneaux du HUD sont agrandis par zoom : positions en pixels d'écran ÷ zoom
+    const a = st.getBoundingClientRect(), z = a.width / (st.offsetWidth || 1) || 1, gap = a.left;
+    const top = a.bottom + gap;
+    const bottom = pd && pd.offsetParent !== null ? pd.getBoundingClientRect().top - gap : innerHeight - gap;
+    const fits = top + tl.getBoundingClientRect().height <= bottom;
+    // consigne longue : l'état passe à droite de la consigne, en haut
+    tl.style.setProperty('top', `${Math.round((fits ? top : gap) / z)}px`, 'important');
+    tl.style.setProperty('left', `${Math.round((fits ? gap : a.right + gap) / z)}px`, 'important');
+    tl.style.setProperty('width', `${fits ? st.offsetWidth : 220}px`, 'important');
+  }
   updateHud() {
     const s = this.sim, now = performance.now();
     if (now - (this.lastHud || 0) < 80) return;
     this.lastHud = now;
+    this.placeStateCard();
     $('#score').textContent = this.safety.score;
     const t = Math.floor(this.elapsed);
     $('#timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -1871,7 +1920,7 @@ class App {
     const r = this.renderer, H = innerHeight;
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
-    r.setClearColor(0xe9eef2, 1);
+    r.setClearColor(document.body.classList.contains('theme-nuit') ? 0x12161c : 0xe9eef2, 1);
     r.clear();
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
     r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);

@@ -20,7 +20,8 @@
 
 /* ---------------- affichage de conduite ----------------
    Positions fixées ici (avec !important) : le HUD du chariot évolue et ses règles de placement
-   visent ses propres panneaux. Le pont garde sa disposition : état en haut à gauche, consigne au centre,
+   visent ses propres panneaux. Colonne de gauche : consigne « À faire maintenant » en haut (comme le chariot), état du pont
+   dessous (placé par placeStateCard dans src/main.js), boîte de commande en bas ;
    évaluation à droite, boîte de commande en bas à gauche, cadrans au centre, plan à droite. */
 body #hud #hud-tl { top: 12px !important; bottom: auto !important; left: 12px !important; width: 220px !important; transform: none !important; }
 body #hud #hud-tl .status, body #hud #hud-tl .plate > b:first-child { display: flex !important; }
