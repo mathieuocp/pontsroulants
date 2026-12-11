@@ -3,6 +3,7 @@
 // Doit suivre les appels à speakPage() et narrator.say() de src/main.js et src/explore.js.
 import { STEPS, WELCOME_VOICE, THEORY, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
+import { tourTexts } from '../src/tour.js';
 import { partVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
@@ -15,6 +16,7 @@ const texts = [
   QUIZ_INVITE,
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
+  ...tourTexts(),
   ...DEMOS.flatMap((d) => [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
 ].filter(Boolean);
 

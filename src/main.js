@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { installPhoneUI } from './phone-ui.js';
 import { cheatSheetHTML } from './cheatsheet.js';
+import { GuidedTour } from './tour.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
@@ -213,6 +214,7 @@ class App {
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
+    this.tour = new GuidedTour(this, store);
     this.narrator.setEnabled(true);
     this.input = new Input();
     this.input.onAction = (a) => this.action(a);
@@ -1234,6 +1236,7 @@ class App {
       case 'resume': this.resume(); break;
       case 'restart': this.startPlay(); break;
       case 'drive-normal': this.setDrive('normal'); this.flash('Niveau Normal choisi. Il s\'applique au prochain exercice.'); el.disabled = true; break;
+      case 'tour-open': this.tour.open(); break;
       case 'cheat-open': $('#cheat-box').innerHTML = cheatSheetHTML(); $('#pause').classList.add('hidden'); $('#cheat').classList.remove('hidden'); break;
       case 'cheat-close': $('#cheat').classList.add('hidden'); if (this.mode === 'pause') $('#pause').classList.remove('hidden'); break;
       case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
@@ -1474,6 +1477,7 @@ class App {
     $('#ex-title').textContent = ex.title;
     this.syncDrive();
     this.showStep();
+    this.tour.auto();   // premier exercice : visite guidée de l'écran
   }
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];

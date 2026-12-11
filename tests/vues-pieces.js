@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
   for (const [name, dev] of DEV) {
     const c = await b.newContext({ ...dev, reducedMotion: 'reduce' });
     const p = await c.newPage();
+    await p.addInitScript(() => localStorage.setItem("pont-tourSeen", "true"));   // visite guidée : testée à part
     p.on('pageerror', (e) => { console.log('ÉCHEC erreur JS', e.message); fail++; });
     await p.goto('file://' + path.join(ROOT, 'index.html'));
     await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 120000 });

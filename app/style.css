@@ -304,3 +304,7 @@ body.demo-wide #demo-side .ds-full { display: flex !important; position: static;
 .cheat-modal { max-width: min(1100px, 96vw); max-height: 94vh; overflow-y: auto; }
 body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 @media (max-width: 800px) { .cs-grid { grid-template-columns: 1fr; } .cs-pend { max-height: 300px; margin: 0 auto; } }
+
+/* Visite guidée (signature A8) : rangée de dessins sur la carte */
+#tour .tour-img .tim-row { display: flex; gap: 14px; justify-content: center; margin: 0 0 12px; color: var(--sae-marine, #1E516D); }
+#tour .tour-img:empty { display: none; }

@@ -23,6 +23,7 @@ const check = (name, ok, detail = '') => {
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  await p.addInitScript(() => localStorage.setItem("pont-tourSeen", "true"));   // visite guidée : testée à part
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   // manette simulée : navigator.getGamepads renvoie window.__pad
