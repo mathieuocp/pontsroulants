@@ -1,0 +1,103 @@
+// Démonstration d'une mission par pilote automatique (guide de la signature, C5).
+// L'exercice « Levage d'une caisse » se joue seul, dans l'écran du simulateur : le pilote commande le pont
+// comme un opérateur (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
+// dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et le temps de la phrase.
+import { SPEEDS } from './sim.js';
+
+const ACC = { bridge: 0.5, trolley: 0.45 };
+const off = (a) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false });
+const clearOf = (l) => l.g.position.y;   // hauteur du dessous de la charge
+
+// commande d'un axe vers une cible : vitesse 2 loin, vitesse 1 en approche, arrêt doux (rampe de freinage)
+function axis(e, v, name, fast) {
+  const stop = (v * v) / (2 * ACC[name]) + 0.03;
+  if (Math.abs(e) <= stop) return { dir: 0, done: Math.abs(e) < 0.12 && Math.abs(v) < 0.02 };
+  // vitesse 2 seulement quand le pont roule déjà en vitesse 1 (jamais un départ direct en vitesse rapide)
+  const f = fast && Math.abs(v) >= SPEEDS[name][0] * 0.95 && Math.abs(e) > (SPEEDS[name][1] ** 2) / (2 * ACC[name]) + 1.5;
+  return { dir: Math.sign(e), fast: f, done: false };
+}
+function goTo(a, x, z, fast) {
+  const s = a.sim, b = axis(x - s.x, s.vx, 'bridge', fast), t = axis(z - s.z, s.vz, 'trolley', fast);
+  Object.assign(s.cmd, { bridge: b.dir, trolley: t.dir, hoist: 0, fast: !!(b.fast || t.fast) });
+  return b.done && t.done;
+}
+// le pont est arrêté et la charge ne balance presque plus (ou attente trop longue)
+const settled = (a, p) => !a.sim.moving && (a.sim.swingDeg < 1.2 || p.t > 12);
+
+// Phases de la mission. say : la légende (dite) ; go(a, p) : un pas ; renvoie true quand le geste est fini.
+export function missionPhases(ex) {
+  const L = () => ex.load, Z = () => ex.zone;
+  return [
+    { say: 'Klaxonnez avant de déplacer le pont.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } return p.t > 1; } },
+    { say: 'Amenez le crochet au-dessus du centre de la caisse.', go: (a) => goTo(a, L().x, L().z, true) },
+    { say: 'Descendez le crochet jusqu\'au dessus de la caisse.', go: (a) => { const s = a.sim; const taut = L().hookYWhenTaut();
+      // crochet posé sur la caisse (ou sous la tension des élingues) : elles restent molles à l'accrochage
+      if ((s.hookY <= taut - 0.15 || s.hookY <= Math.max(0.35, s.hookFloor()) + 0.02) && s.canAttach() === L()) { off(a); return !s.moving; }
+      Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: s.hookY > taut + 0.6 }); return false; } },
+    { say: 'Faites élinguer la charge par l\'élingueur.', go: (a, p) => { if (!p.rig) { p.rig = true; a.action('rig'); } return p.t > 1.5; } },
+    { say: 'Levée d\'essai : montez lentement, arrêtez à 10 centimètres du sol.', go: (a) => {
+      const s = a.sim, l = L();
+      if (l.lifted && clearOf(l) > 0.1) { off(a); return a.safety.trialDone; }
+      Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: false }); return false;
+    } },
+    { say: 'La charge reste droite. Montez-la au-dessus du muret.', go: (a) => { const s = a.sim, c = clearOf(L()); if (c > 1.55) { off(a); return !s.moving; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: c > 0.3 && c < 1.3 }); return false; } },
+    { say: 'Klaxonnez. Le muret et la zone sont proches : transportez la charge en vitesse lente.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } if (p.t < 1) return false; return goTo(a, Z().x, Z().z, false); }, until: (a) => Math.abs(Z().x - a.sim.x) < 2.5 },
+    { say: 'Arrêtez doucement la charge au-dessus de la zone verte.', go: (a) => goTo(a, Z().x, Z().z, false) },
+    { say: 'Attendez que la charge ne balance plus.', go: (a, p) => { off(a); return settled(a, p); } },
+    { say: 'Descendez la caisse en vitesse lente. Posez-la sur les cales.', go: (a) => {
+      const s = a.sim, l = L();
+      if (!l.lifted && s.canDetach()) { off(a); return true; }
+      Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: l.lifted && clearOf(l) > 0.7 }); return false;
+    } },
+    { say: 'Faites retirer les élingues.', go: (a, p) => { if (!p.rig) { p.rig = true; a.action('rig'); } return p.t > 1.5; } },
+    { say: 'Montez le crochet au-dessus de la hauteur des têtes.', go: (a) => { const s = a.sim; if (s.hookY > 3) { off(a); return true; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: false }); return false; } },
+  ];
+}
+// toutes les phrases dites (tools/narration-texts.mjs)
+export const MISSION_END = 'Mission terminée. À vous de jouer.';
+export function missionTexts() { return [...missionPhases({}).map((p) => p.say), MISSION_END]; }
+
+export class AutoPilot {
+  constructor(app) {
+    this.app = app;
+    this.phases = missionPhases(app.ex);
+    this.i = -1; this.p = null;
+    this.capEl = this.cap();
+    this.next();
+  }
+  cap() {
+    let el = document.getElementById('auto-cap');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop" data-act="auto-stop">Arrêter la démonstration</button></div><i class="auto-cap-bar"></i>';
+      document.getElementById('hud').appendChild(el);
+    }
+    el.classList.remove('hidden');
+    return el;
+  }
+  say(t) {
+    this.capEl.querySelector('#auto-cap-t').textContent = t;
+    const a = this.app;
+    if (a.settings.sound !== false) a.narrator.say(t, true);
+  }
+  next() {
+    this.i++;
+    const ph = this.phases[this.i];
+    if (!ph) return;
+    this.p = { t: 0, min: Math.min(7, 1.2 + ph.say.length / 16) };
+    this.say(ph.say);
+    this.capEl.querySelector('.auto-cap-bar').style.transform = `scaleX(${this.i / this.phases.length})`;
+  }
+  get done() { return this.i >= this.phases.length; }
+  // un pas de pilote, avant le pas de simulation
+  tick(dt) {
+    const ph = this.phases[this.i];
+    if (!ph) { off(this.app); return; }
+    this.p.t += dt;
+    const fin = ph.go(this.app, this.p) || (ph.until && ph.until(this.app));
+    if (fin && this.p.t >= this.p.min) this.next();
+    else if (this.p.t > 60) this.next();   // garde-fou : une phase bloquée ne fige pas la démonstration
+  }
+  close() { this.capEl.classList.add('hidden'); off(this.app); }
+}
