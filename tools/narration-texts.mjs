@@ -17,7 +17,7 @@ const texts = [
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
   ...tourTexts(),
-  ...DEMOS.flatMap((d) => [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
+  ...DEMOS.flatMap((d) => [`Bonne pratique. ${d.title}.`, d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
 ].filter(Boolean);
 
 const seen = new Map();

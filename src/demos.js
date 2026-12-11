@@ -164,7 +164,7 @@ export const DEMOS = [
         { t: 0.5, do: (a) => cmd(a, { hoist: 1 }) },
         { when(a) { return a.sim.load && a.sim.load.g.position.y > 1.2; }, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, 'Élingues plus longues : angle de 60°.'], [4, 'La force dans chaque élingue est multipliée par 1,15 seulement.'], [8, 'La poutre monte, bien droite.']],
+      caps: [[0, 'Élingues longues : angle de 60°.'], [4, 'La force dans chaque élingue est multipliée par 1,15 seulement.'], [8, 'La poutre monte, bien droite.']],
     },
   },
   {
