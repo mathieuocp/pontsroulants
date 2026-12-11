@@ -84,7 +84,7 @@ export const EXERCISES = [
   {
     id: 'personnes', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
     text: "Une bobine d'acier de 2 500 kg repose sur un chevalet. Déposez-la sur le chevalet du nord. Une zone interdite (électricien au travail) est sur le trajet direct, et un piéton marche dans l'allée de l'est. Contournez la zone par l'est, sans passer au-dessus de l'allée.",
-    goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Ne jamais passer au-dessus de l'allée piétonne", 'Klaxonner, vitesse lente près des personnes'],
+    goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Contourner l'allée piétonne", 'Klaxonner, vitesse lente près des personnes'],
     pose: { x: -16, z: -3, hookY: 4.5 },
     setup(app) {
       const w = app.world;
@@ -105,7 +105,7 @@ export const EXERCISES = [
   {
     id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
     text: "Une poutre de 6 m (1 200 kg) est élinguée avec 2 sangles. Un élingueur la contrôle avec un câble guide, à distance. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : ne passez pas au-dessus.",
-    goals: ['Mouvements lents et progressifs', 'Garder la poutre loin des colonnes', "Ne jamais passer au-dessus de l'élingueur", 'Déposer sur les cales'],
+    goals: ['Mouvements lents et progressifs', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'élingueur", 'Déposer sur les cales'],
     pose: { x: -12, z: -5, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -133,7 +133,7 @@ export const EXERCISES = [
   },
   {
     id: 'capacite', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
-    text: "Trois charges attendent. La plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et additionnez le poids du palonnier, s'il y en a un. Déposez dans la zone verte la seule charge admissible. Une charge trop lourde est une faute grave.",
+    text: "Trois charges attendent. La plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et additionnez le poids du palonnier, s'il y en a un. Déposez dans la zone verte la seule charge admissible. Si la charge est trop lourde, l'exercice s'arrête.",
     goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge admissible', 'La déposer dans la zone verte'],
     pose: { x: -8, z: 0, hookY: 5 },
     setup(app) {

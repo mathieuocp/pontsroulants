@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.1">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.2">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.1">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.1">
-<link rel="stylesheet" href="app/style.css?v=0.9.1">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.2">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.2">
+<link rel="stylesheet" href="app/style.css?v=0.9.2">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -206,12 +206,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
   <!-- Démonstrations -->
   <nav id="demo-strip" class="hidden" aria-label="Situations"></nav>
-  <button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button>
-  <section id="demo-side" class="hidden" aria-live="polite">
-    <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
-    <span class="ds-badge bad" id="ds-badge">Pratique à risque</span>
-    <h2 class="ds-title" id="ds-title"></h2>
-    <div id="ds-log" class="ds-log"></div>
+  <!-- bouton « Lancer la situation » : centré sur le film (cadre --film-l/t/w/h, comme le chariot) -->
+  <div id="demo-go-wrap"><button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button></div>
+  <!-- Description de la situation (comme le chariot) : grand écran = bande de la phrase en cours sous le film,
+       texte complet ouvert par ☰ ; écran plus étroit = colonne à gauche du film -->
+  <section id="demo-side" class="hidden">
+    <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Pratique à risque</span><p class="ds-line" id="ds-line"></p></div>
+    <button type="button" id="ds-more" class="ds-more" data-act="demo-log" aria-expanded="false" aria-controls="ds-full" title="Tout le texte de la situation" aria-label="Tout le texte de la situation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+    <div id="ds-full" class="ds-full">
+      <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
+      <h2 class="ds-title" id="ds-title"></h2>
+      <p class="ds-risk" id="ds-risk"></p>
+      <div id="ds-log" class="ds-log"></div>
+    </div>
   </section>
   <div id="demo-film" class="hidden" aria-hidden="true"></div>
   <div id="demo-cap" class="hidden">
@@ -249,7 +256,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
        Toujours au même endroit, sur toutes les pages : mode, narration, plein écran ; taille du texte, texte de la narration, réglages. -->
   <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
     <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
-    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
+    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils du formateur et réglages" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
     <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
   </div>
   <div class="nav-foot">
@@ -311,11 +318,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-help" class="tab">
       <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Outils de l'animateur</h2>
+      <h2 class="tab-title">Réglages et outils du formateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
@@ -329,7 +336,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras debout. Quand toutes les vignettes sont vues, le quiz de sécurité s'affiche.</td></tr>
           <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire la question « Que va-t-il se passer ? ». Après le film, demander : « quel geste assure la sécurité ? ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire le titre : il nomme le bon geste. Après le film, demander : « quel geste assure la sécurité ? ».</td></tr>
           <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Ensuite, présenter les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
         </table>
@@ -514,6 +521,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.1"></script>
+<script src="app/pont-roulant.js?v=0.9.2"></script>
 </body>
 </html>

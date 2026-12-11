@@ -9,7 +9,7 @@ import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 const texts = [
   WELCOME_VOICE,
   ...STEPS.map((s) => s.voice),
-  ...THEORY.map((s) => [s.t + '.', s.d, ...s.p].join(' ')),
+  ...THEORY.map((s) => [(s.h || s.t) + '.', s.d, ...s.p].join(' ')),
   ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
   QUIZ_INVITE,
   ...GOLDEN_RULES.map((g) => g.v),
