@@ -1,6 +1,6 @@
 {
   "name": "formation-pont-roulant",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D (Pavillon de l'Avenir).",
   "private": true,
   "scripts": {

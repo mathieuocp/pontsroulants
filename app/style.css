@@ -308,3 +308,15 @@ body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 /* Visite guidée (signature A8) : rangée de dessins sur la carte */
 #tour .tour-img .tim-row { display: flex; gap: 14px; justify-content: center; margin: 0 0 12px; color: var(--sae-marine, #1E516D); }
 #tour .tour-img:empty { display: none; }
+
+/* D3 : l'illustration suit la voix. Le point lu (ou touché) éclaire la partie du dessin dont il parle ; le reste pâlit. */
+.th-fig .th-svg .hl { transition: opacity .35s, filter .35s; }
+.th-fig[data-pt] .th-svg .hl { opacity: .3; }
+.th-fig[data-pt="0"] .th-svg .hl-0 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="1"] .th-svg .hl-1 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="2"] .th-svg .hl-2 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="3"] .th-svg .hl-3 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="4"] .th-svg .hl-4 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="5"] .th-svg .hl-5 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+.th-fig[data-pt="6"] .th-svg .hl-6 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
+@media (prefers-reduced-motion: reduce) { .th-fig .th-svg .hl { transition: none; } }

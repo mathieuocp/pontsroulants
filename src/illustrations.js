@@ -81,83 +81,85 @@ export const SIGNAL_BODY = {
 };
 export const signalSVG = (id) => `<svg class="th-svg sig-svg" viewBox="52 74 150 82" fill="none" stroke-linejoin="round"><path d="M56 ${BASE} H198" stroke="${INK}" stroke-width="1.2"/>${SIGNAL_BODY[id]()}</svg>`;
 
+// partie du dessin dont parle le point lu (D3, l'illustration suit la voix) : 0 = introduction, 1… = points
+const H = (ks, body) => `<g class="hl ${ks.map((k) => `hl-${k}`).join(' ')}">${body}</g>`;
 export const THEORY_ILLUS = {
   'Cadre légal (Québec)': svg(
     txt(120, 16, 'Ce que la loi exige', { anchor: 'middle', size: 9, weight: 700 })
     + `<path d="M60 20 H180" stroke="${INK}" stroke-width=".7"/>`
     // 1. carte de formation
-    + `<rect x="10" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(10, 30, 1)
+    + H([0, 2], `<rect x="10" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(10, 30, 1)
     + `<rect x="18" y="46" width="52" height="32" fill="#fff" stroke="${INK}" stroke-width=".9"/><rect x="22" y="50" width="12" height="15" fill="${CONC}" stroke="${INK}" stroke-width=".7"/><circle cx="28" cy="55" r="3" fill="${SKIN}" stroke="${INK}" stroke-width=".5"/>`
     + `<path d="M38 53 h26 M38 59 h22 M38 65 h26 M22 71 h42" stroke="${INK}" stroke-width=".7"/>`
     + `<rect x="35" y="90" width="18" height="18" fill="#fff" stroke="${GRN}" stroke-width="1.4"/><path class="th-draw" d="M38.5 99 l4 4 l8 -9" stroke="${GRN}" stroke-width="2" fill="none"/>`
-    + txt(44, 135, 'Formation', { anchor: 'middle', size: 8, weight: 700 }) + txt(44, 145, 'RSST 254.1', { anchor: 'middle', size: 6.5, fill: GRY })
+    + txt(44, 135, 'Formation', { anchor: 'middle', size: 8, weight: 700 }) + txt(44, 145, 'RSST 254.1', { anchor: 'middle', size: 6.5, fill: GRY }))
     // 2. pont inspecté
-    + `<rect x="86" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(86, 30, 2)
+    + H([3], `<rect x="86" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(86, 30, 2)
     + girder(92, 148, 48) + trolley(120, 48) + hook(120, 66, 98)
     + `<g class="th-blink">${ok(140, 100, 0.9)}</g>`
-    + txt(120, 135, 'Inspection', { anchor: 'middle', size: 8, weight: 700 }) + txt(120, 145, 'chaque quart', { anchor: 'middle', size: 6.5, fill: GRY })
+    + txt(120, 135, 'Inspection', { anchor: 'middle', size: 8, weight: 700 }) + txt(120, 145, 'chaque quart', { anchor: 'middle', size: 6.5, fill: GRY }))
     // 3. norme
-    + `<rect x="162" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(162, 30, 3)
+    + H([4], `<rect x="162" y="30" width="68" height="92" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + num(162, 30, 3)
     + `<path d="M172 44 h38 l10 10 v58 h-48 z" fill="#fff" stroke="${INK}" stroke-width="1"/><path d="M210 44 v10 h10" stroke="${INK}" stroke-width=".8"/>`
     + txt(176, 60, 'CSA B167', { size: 7.5, weight: 700 }) + `<path d="M177 70 h36 M177 76 h30 M177 82 h36 M177 88 h26 M177 94 h34" stroke="${INK}" stroke-width=".6"/>`
-    + txt(196, 135, 'Norme', { anchor: 'middle', size: 8, weight: 700 }) + txt(196, 145, 'CSA B167', { anchor: 'middle', size: 6.5, fill: GRY })
+    + txt(196, 135, 'Norme', { anchor: 'middle', size: 8, weight: 700 }) + txt(196, 145, 'CSA B167', { anchor: 'middle', size: 6.5, fill: GRY }))
   ),
 
   'Charge nominale': svg(
     // pont et plaque
-    girder(8, 232, 14) + `<rect x="92" y="25" width="56" height="17" fill="${WHT}" stroke="${INK}" stroke-width="1"/>`
-    + txt(120, 32, 'Charge nominale', { anchor: 'middle', size: 4.6, ls: 0 }) + txt(120, 40, '5 t', { anchor: 'middle', size: 8, weight: 800 })
+    girder(8, 232, 14) + H([1], `<rect x="92" y="25" width="56" height="17" fill="${WHT}" stroke="${INK}" stroke-width="1"/>`
+    + txt(120, 32, 'Charge nominale', { anchor: 'middle', size: 4.6, ls: 0 }) + txt(120, 40, '5 t', { anchor: 'middle', size: 8, weight: 800 }))
     // gauche : 4,2 t + 0,1 t : conforme
-    + trolley(60, 14) + hook(60, 32, 76)
+    + H([2, 4], trolley(60, 14) + hook(60, 32, 76)
     + `<path d="M60 76 L40 98 M60 76 L80 98" stroke="${GRN}" stroke-width="1.2"/>`
     + `<rect x="30" y="98" width="60" height="34" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/>` + txt(60, 119, '4,2 t', { anchor: 'middle', size: 10, weight: 800 })
-    + txt(60, 150, '4,2 t + 0,1 t = 4,3 t', { anchor: 'middle', size: 6.5, upper: false }) + ok(100, 84)
+    + txt(60, 150, '4,2 t + 0,1 t = 4,3 t', { anchor: 'middle', size: 6.5, upper: false }) + ok(100, 84))
     // droite : 6 t : surcharge
-    + trolley(180, 14) + hook(180, 32, 76)
+    + H([0], trolley(180, 14) + hook(180, 32, 76)
     + `<path d="M180 76 L158 98 M180 76 L202 98" stroke="${RED}" stroke-width="1.2"/>`
     + `<rect x="148" y="98" width="64" height="34" fill="#9aa0a6" stroke="${INK}" stroke-width="1.1"/>` + txt(180, 119, '6 t', { anchor: 'middle', size: 10, weight: 800, fill: '#fff' })
-    + `<g class="th-blink">${no(222, 84)}</g>` + txt(180, 150, 'Surcharge : ne levez pas', { anchor: 'middle', size: 6.5, upper: false, fill: RED })
+    + `<g class="th-blink">${no(222, 84)}</g>` + txt(180, 150, 'Surcharge : ne levez pas', { anchor: 'middle', size: 6.5, upper: false, fill: RED }))
     + ground(6, 234, 133, { d: 3, step: 5 })
   ),
 
   'Élingage et angle des élingues': svg(
-    [[40, 60, '1,15', GRN], [120, 45, '1,41', '#b07800'], [200, 30, '2', RED]].map(([cx, ang, f, col]) => {
+    [[40, 60, '1,15', GRN, [1, 2]], [120, 45, '1,41', '#b07800', [2]], [200, 30, '2', RED, [0, 2]]].map(([cx, ang, f, col, ks]) => {
       const yb = 118;
       const h = Math.tan(ang * Math.PI / 180) * 26;   // hauteur du crochet au-dessus des points d'attache
       const yh = yb - h;
-      return `<path d="M${cx} ${yh} L${cx - 26} ${yb} M${cx} ${yh} L${cx + 26} ${yb}" stroke="${col}" stroke-width="1.8"/>`
+      return H(ks, `<path d="M${cx} ${yh} L${cx - 26} ${yb} M${cx} ${yh} L${cx + 26} ${yb}" stroke="${col}" stroke-width="1.8"/>`
         + hook(cx, Math.max(8, yh - 30), yh + 4)
         + `<rect x="${cx - 34}" y="${yb}" width="68" height="16" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>`
         + `<path d="M${cx + 26 - 12} ${yb} A12 12 0 0 0 ${r2(cx + 26 - 12 * Math.cos(ang * Math.PI / 180))} ${r2(yb - 12 * Math.sin(ang * Math.PI / 180))}" stroke="${INK}" stroke-width=".7"/>`
         + txt(cx + 8, yb - 3, `${ang}°`, { size: 6.5, weight: 700 })
         + txt(cx, 150, `× ${f}`, { anchor: 'middle', size: 10, weight: 800, fill: col, ls: 0 })
-        + txt(cx, 129, '2 t', { anchor: 'middle', size: 7, weight: 700 });
+        + txt(cx, 129, '2 t', { anchor: 'middle', size: 7, weight: 700 }));
     }).join('')
     + txt(120, 160, '', {})
   ),
 
   'Centre de gravité et crochet': svg(
     // gauche : crochet centré
-    girder(8, 112, 10) + trolley(60, 10) + hook(60, 28, 70)
+    girder(8, 112, 10) + H([1, 2, 3], trolley(60, 10) + hook(60, 28, 70)
     + `<path d="M60 70 L36 96 M60 70 L84 96" stroke="${INK}" stroke-width="1.1"/>`
     + `<rect x="22" y="96" width="76" height="24" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/><path d="M22 96 h34 v24 h-34 z" fill="#b9a57d" stroke="${INK}" stroke-width=".6"/>`
     + `<path d="M60 30 V140" stroke="${BLU}" stroke-width=".7" ${AXIS}/><circle cx="60" cy="108" r="4" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`
-    + ok(100, 76) + txt(60, 150, 'Crochet centré', { anchor: 'middle', size: 7, weight: 700 })
+    + ok(100, 76) + txt(60, 150, 'Crochet centré', { anchor: 'middle', size: 7, weight: 700 }))
     // droite : crochet décalé, la charge bascule
-    + girder(128, 232, 10) + trolley(196, 10) + hook(196, 28, 70)
+    + girder(128, 232, 10) + H([0], trolley(196, 10) + hook(196, 28, 70)
     + `<g class="th-wobble" style="transform-origin:196px 70px"><g transform="rotate(14 196 70)"><path d="M196 70 L172 96 M196 70 L220 96" stroke="${INK}" stroke-width="1.1"/>`
     + `<rect x="158" y="96" width="76" height="24" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/><path d="M158 96 h34 v24 h-34 z" fill="#b9a57d" stroke="${INK}" stroke-width=".6"/>`
     + `<circle cx="180" cy="108" r="4" fill="${YEL}" stroke="${INK}" stroke-width="1"/></g></g>`
     + `<path d="M196 30 V140" stroke="${BLU}" stroke-width=".7" ${AXIS}/>`
-    + `<g class="th-blink">${no(228, 64)}</g>` + txt(180, 150, 'Crochet décalé', { anchor: 'middle', size: 7, weight: 700, fill: RED })
+    + `<g class="th-blink">${no(228, 64)}</g>` + txt(180, 150, 'Crochet décalé', { anchor: 'middle', size: 7, weight: 700, fill: RED }))
   ),
 
   'Balancement de la charge': svg(
     girder(6, 234, 12)
-    + `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
-    + `<path d="M80 96 L64 112 M80 96 L96 112" stroke="${INK}" stroke-width="1.1"/><rect x="56" y="112" width="48" height="20" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/></g></g>`
-    + `<rect x="196" y="58" width="12" height="82" fill="${CONC}" stroke="${INK}" stroke-width="1"/>` + txt(202, 54, 'Colonne', { anchor: 'middle', size: 5.5 })
-    + arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false })
+    + H([0, 2], `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
+    + `<path d="M80 96 L64 112 M80 96 L96 112" stroke="${INK}" stroke-width="1.1"/><rect x="56" y="112" width="48" height="20" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/></g></g>`)
+    + H([1], `<rect x="196" y="58" width="12" height="82" fill="${CONC}" stroke="${INK}" stroke-width="1"/>` + txt(202, 54, 'Colonne', { anchor: 'middle', size: 5.5 }))
+    + H([0, 1, 4], arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false }))
     + `<path d="M80 30 V140" stroke="${BLU}" stroke-width=".6" ${AXIS}/>`
     + ground(4, 236, 140, { d: 3, step: 5 }).replace('M4 140 H236', 'M4 140 H236')
   ),
@@ -166,12 +168,12 @@ export const THEORY_ILLUS = {
     // vue en plan : travée, poste de travail, trajet
     `<rect x="10" y="16" width="220" height="124" fill="${CONC}" stroke="${INK}" stroke-width="1.2"/>`
     + txt(14, 12, 'Vue de dessus', { size: 6 })
-    + `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
-    + `<circle cx="120" cy="78" r="7" fill="${VEST}" stroke="${INK}" stroke-width="1"/><circle cx="120" cy="78" r="3.4" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>`
+    + H([0, 2], `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
+    + `<circle cx="120" cy="78" r="7" fill="${VEST}" stroke="${INK}" stroke-width="1"/><circle cx="120" cy="78" r="3.4" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>`)
     // trajet interdit (en ligne droite au-dessus de la personne)
-    + `<path d="M30 78 H210" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>` + `<g class="th-blink">${no(120, 110, 0.8)}</g>`
+    + H([0], `<path d="M30 78 H210" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>` + `<g class="th-blink">${no(120, 110, 0.8)}</g>`)
     // trajet sécuritaire (contourne le poste)
-    + `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8)
+    + H([1, 4], `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8))
     + `<rect x="22" y="70" width="16" height="16" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>` + txt(30, 98, 'Départ', { anchor: 'middle', size: 5.5 })
     + `<rect x="202" y="88" width="16" height="16" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/>` + txt(210, 114, 'Dépose', { anchor: 'middle', size: 5.5 })
     + txt(120, 152, 'Jamais de charge au-dessus d\'une personne', { anchor: 'middle', size: 7, upper: false, weight: 700 })
@@ -180,40 +182,40 @@ export const THEORY_ILLUS = {
   'Communication et signaux': svg(
     ['monter', 'descendre', 'pont', 'arret', 'urgence', 'chariot'].map((id, i) => {
       const cx = 30 + (i % 3) * 78, base = i < 3 ? 76 : 152;
-      return `<g transform="translate(${cx} ${base - 10}) scale(.62) translate(-120 -150)">${SIGNAL_BODY[id]()}</g>`
-        + txt(cx + 12, base, SIGNAL_LABEL[id], { anchor: 'middle', size: 5.8, weight: 700 });
+      return H(id === 'urgence' ? [2, 3] : id === 'arret' ? [2, 4] : [2], `<g transform="translate(${cx} ${base - 10}) scale(.62) translate(-120 -150)">${SIGNAL_BODY[id]()}</g>`
+        + txt(cx + 12, base, SIGNAL_LABEL[id], { anchor: 'middle', size: 5.8, weight: 700 }));
     }).join('')
   ),
 
   'Inspection et fin de course': svg(
     // câble, crochet et linguet, boîte de commande, fin de course
     girder(6, 160, 10) + trolley(60, 10)
-    + `<rect x="74" y="20" width="10" height="7" fill="${RED}" stroke="${INK}" stroke-width=".8"/>` + leader(79, 27, 100, 40) + txt(102, 42, 'Fin de course', { size: 5.5 })
-    + hook(60, 28, 100) + leader(58, 54, 30, 50) + txt(4, 47, 'Câble', { size: 5.5 })
+    + H([2, 3], `<rect x="74" y="20" width="10" height="7" fill="${RED}" stroke="${INK}" stroke-width=".8"/>` + leader(79, 27, 100, 40) + txt(102, 42, 'Fin de course', { size: 5.5 }))
+    + H([0, 1], hook(60, 28, 100) + leader(58, 54, 30, 50) + txt(4, 47, 'Câble', { size: 5.5 })
     + `<path d="M55.5 98 l3.5 -4" stroke="${GRN}" stroke-width="1.2"/>` + leader(56, 96, 26, 108) + txt(4, 116, 'Linguet', { size: 5.5 })
-    + leader(61, 102, 92, 120) + txt(80, 129, 'Crochet', { size: 5.5 })
+    + leader(61, 102, 92, 120) + txt(80, 129, 'Crochet', { size: 5.5 }))
     // boîte de commande
-    + `<path d="M140 19 V58" stroke="${INK}" stroke-width=".8"/><rect x="128" y="58" width="24" height="56" rx="3" fill="${YEL}" stroke="${INK}" stroke-width="1.1"/>`
+    + H([2, 4], `<path d="M140 19 V58" stroke="${INK}" stroke-width=".8"/><rect x="128" y="58" width="24" height="56" rx="3" fill="${YEL}" stroke="${INK}" stroke-width="1.1"/>`
     + `<circle cx="140" cy="67" r="5" fill="${RED}" stroke="${INK}" stroke-width=".8"/>`
     + [0, 1, 2].map((k) => `<rect x="132" y="${77 + k * 11}" width="7" height="7" fill="#222" /><rect x="141" y="${77 + k * 11}" width="7" height="7" fill="#222"/>`).join('')
-    + leader(145, 66, 172, 60) + txt(174, 62, "Arrêt d'urgence", { size: 5.5 }) + leader(152, 96, 172, 98) + txt(174, 100, 'Boîte de commande', { size: 5.5 })
+    + leader(145, 66, 172, 60) + txt(174, 62, "Arrêt d'urgence", { size: 5.5 }) + leader(152, 96, 172, 98) + txt(174, 100, 'Boîte de commande', { size: 5.5 }))
     // élingue
-    + `<path d="M178 132 c10 -12 30 -12 40 0" stroke="${BLU}" stroke-width="4" fill="none"/>` + txt(198, 146, 'Élingues', { anchor: 'middle', size: 5.5 })
-    + `<rect x="194" y="120" width="8" height="5" fill="#fff" stroke="${INK}" stroke-width=".5"/>`
+    + H([1], `<path d="M178 132 c10 -12 30 -12 40 0" stroke="${BLU}" stroke-width="4" fill="none"/>` + txt(198, 146, 'Élingues', { anchor: 'middle', size: 5.5 })
+    + `<rect x="194" y="120" width="8" height="5" fill="#fff" stroke="${INK}" stroke-width=".5"/>`)
   ),
 
   'Énergie et cadenassage': svg(
-    `<rect x="40" y="18" width="80" height="110" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>`
+    H([2, 5], `<rect x="40" y="18" width="80" height="110" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>`
     + txt(80, 32, 'Sectionneur', { anchor: 'middle', size: 7, weight: 700 }) + txt(80, 41, 'principal', { anchor: 'middle', size: 6 })
     + `<rect x="114" y="66" width="18" height="10" fill="${GRY}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M128 71 L148 96" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`
-    + txt(108, 60, 'ON', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'OFF', { size: 5.5, anchor: 'end', weight: 800 })
+    + txt(108, 60, 'ON', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'OFF', { size: 5.5, anchor: 'end', weight: 800 }))
     // cadenas et étiquette
-    + `<path d="M150 100 v-8 a6 6 0 0 1 12 0 v8" stroke="${INK}" stroke-width="2" fill="none"/><rect x="146" y="100" width="20" height="16" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/>`
+    + H([1, 2], `<path d="M150 100 v-8 a6 6 0 0 1 12 0 v8" stroke="${INK}" stroke-width="2" fill="none"/><rect x="146" y="100" width="20" height="16" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M156 116 v8" stroke="${INK}" stroke-width=".8"/><rect x="146" y="124" width="22" height="28" fill="#fff" stroke="${INK}" stroke-width="1"/>`
-    + txt(157, 133, 'Danger', { anchor: 'middle', size: 5, fill: RED, weight: 800 }) + txt(157, 141, 'Ne pas', { anchor: 'middle', size: 4.4 }) + txt(157, 147, 'utiliser', { anchor: 'middle', size: 4.4 })
-    + `<g class="th-blink">${ok(196, 108)}</g>` + txt(196, 126, 'Cadenassé', { anchor: 'middle', size: 6, weight: 700 })
-    + `<path d="M40 140 H120" stroke="${INK}" stroke-width=".7"/>` + txt(80, 150, 'Aucun démarrage possible', { anchor: 'middle', size: 6, upper: false })
+    + txt(157, 133, 'Danger', { anchor: 'middle', size: 5, fill: RED, weight: 800 }) + txt(157, 141, 'Ne pas', { anchor: 'middle', size: 4.4 }) + txt(157, 147, 'utiliser', { anchor: 'middle', size: 4.4 }))
+    + H([0], `<g class="th-blink">${ok(196, 108)}</g>` + txt(196, 126, 'Cadenassé', { anchor: 'middle', size: 6, weight: 700 })
+    + `<path d="M40 140 H120" stroke="${INK}" stroke-width=".7"/>` + txt(80, 150, 'Aucun démarrage possible', { anchor: 'middle', size: 6, upper: false }))
   ),
 };
 
