@@ -320,3 +320,8 @@ body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 .th-fig[data-pt="5"] .th-svg .hl-5 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
 .th-fig[data-pt="6"] .th-svg .hl-6 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
 @media (prefers-reduced-motion: reduce) { .th-fig .th-svg .hl { transition: none; } }
+
+/* Démonstration d'une mission (C5) : légende au-dessus du film, sous la consigne ; boîte de commande en lecture seule */
+#hud .auto-cap { top: auto; bottom: 120px; }
+body.auto-on #pendant { pointer-events: none; }
+body.theme-nuit #hud .auto-cap { background: #1d242e; color: #eef2f6; border-top-color: #78b9d9; }

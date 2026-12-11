@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { installPhoneUI } from './phone-ui.js';
 import { cheatSheetHTML } from './cheatsheet.js';
 import { GuidedTour } from './tour.js';
+import { AutoPilot, MISSION_END } from './pilote.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
@@ -898,7 +899,10 @@ class App {
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
       <p class="crit"><b>⚠ Règles essentielles :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Si une règle essentielle n'est pas respectée, l'exercice s'arrête, comme lors d'une vraie évaluation.</p>
       <details class="fold"><summary>Aide-mémoire des commandes</summary><div class="cheat-slot">${cheatSheetHTML()}</div></details></div>`;
-    $('#ex-list').innerHTML = `<div class="cards ex-grid">${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
+    const autoCard = `<button class="card vcard ex-card auto-card" data-act="auto-start" title="Le pilote automatique fait l'exercice « Levage d'une caisse ». La voix explique chaque geste.">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-1.jpg" alt="" loading="lazy"><i class="ex-reco">Regarder d'abord</i></span>
+      <h3>Démonstration d'une mission</h3><span class="meta"><span class="tag">Pilote automatique</span><span class="tag">Voix</span></span></button>`;
+    $('#ex-list').innerHTML = `<div class="cards ex-grid">${autoCard}${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
     $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
   }
 
@@ -1263,6 +1267,8 @@ class App {
       case 'restart': this.startPlay(); break;
       case 'drive-normal': this.setDrive('normal'); this.flash('Niveau Normal choisi. Il s\'applique au prochain exercice.'); el.disabled = true; break;
       case 'tour-open': this.tour.open(); break;
+      case 'auto-start': this.startAuto(); break;
+      case 'auto-stop': if (this.auto) { this.auto.close(); this.auto = null; document.body.classList.remove('auto-on'); this.narrator.stop(); this.backToMenu('ex'); } break;
       case 'cheat-open': $('#cheat-box').innerHTML = cheatSheetHTML(); $('#pause').classList.add('hidden'); $('#cheat').classList.remove('hidden'); break;
       case 'cheat-close': $('#cheat').classList.add('hidden'); if (this.mode === 'pause') $('#pause').classList.remove('hidden'); break;
       case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
@@ -1503,7 +1509,19 @@ class App {
     $('#ex-title').textContent = ex.title;
     this.syncDrive();
     this.showStep();
-    this.tour.auto();   // premier exercice : visite guidée de l'écran
+    if (!this.autoNext) this.tour.auto();   // premier exercice : visite guidée de l'écran
+  }
+  // Démonstration d'une mission (C5) : « Levage d'une caisse » joué par le pilote automatique, voix à chaque geste
+  startAuto() {
+    this.ensure3D();
+    this.sfx.init();
+    this.ex = EXERCISES.find((e) => e.id === 'caisse'); this.pendingFaults = [];
+    this.autoNext = true;
+    this.startPlay();
+    this.autoNext = false;
+    this.input.enabled = false;
+    document.body.classList.add('auto-on');
+    this.auto = new AutoPilot(this);
   }
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];
@@ -1581,8 +1599,7 @@ class App {
 
   updatePlay(dt) {
     this.elapsed += dt;
-    const c = this.input.read();
-    Object.assign(this.sim.cmd, c);
+    if (this.auto) { this.input.read(); this.auto.tick(dt); } else Object.assign(this.sim.cmd, this.input.read());
     this.acc += dt;
     while (this.acc >= DT) { this.sim.step(DT); this.acc -= DT; }
     this.safety.check(dt);
@@ -1732,6 +1749,8 @@ class App {
 
   finish(done, manual = false) {
     const ex = this.ex, S = this.safety;
+    const demo = !!this.auto;
+    if (demo) { this.auto.close(); this.auto = null; document.body.classList.remove('auto-on'); if (done && this.settings.sound !== false) this.narrator.say(MISSION_END, false); }
     this.mode = 'report';
     this.input.enabled = false;
     const failed = S.failed;
@@ -1748,13 +1767,13 @@ class App {
     }).join('');
     // meilleur résultat (exercice terminé) et proposition de passer au niveau Normal
     const prevBest = this.best[ex.id];
-    if (!ex.free && done && !failed && (prevBest === undefined || score > prevBest)) { this.best[ex.id] = score; store.set('best', this.best); this.buildExerciseCards(); }
+    if (!demo && !ex.free && done && !failed && (prevBest === undefined || score > prevBest)) { this.best[ex.id] = score; store.set('best', this.best); this.buildExerciseCards(); }
     const ini = this.settings.drive === 'initiation';
-    if (ini && !failed && (done || ex.free)) this.settings.cleanRuns = (this.settings.cleanRuns || 0) + 1;
+    if (demo) { /* démonstration : rien n'est compté */ } else if (ini && !failed && (done || ex.free)) this.settings.cleanRuns = (this.settings.cleanRuns || 0) + 1;
     else if (failed) this.settings.cleanRuns = 0;
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
-    $('#report-body').innerHTML = `<h2>Bilan · ${esc(ex.title)}</h2>
+    $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées : voici son bilan. Faites maintenant l\'exercice vous-même.</p>' : ''}
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
       <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Règle essentielle à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu.' : pass ? '✔ Exercice réussi.' : `↺ Seuil de réussite non atteint (${this.settings.pass}).`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>

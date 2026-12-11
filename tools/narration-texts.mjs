@@ -4,6 +4,7 @@
 import { STEPS, WELCOME_VOICE, THEORY, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { tourTexts } from '../src/tour.js';
+import { missionTexts } from '../src/pilote.js';
 import { partVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
@@ -17,6 +18,7 @@ const texts = [
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
   ...tourTexts(),
+  ...missionTexts(),
   ...DEMOS.flatMap((d) => [`Bonne pratique. ${d.title}.`, d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
 ].filter(Boolean);
 
