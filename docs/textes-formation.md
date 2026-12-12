@@ -314,15 +314,11 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - **Zone de travail** : La zone est dégagée, et le trajet du pont est libre. / Une échelle est appuyée contre le chemin de roulement.
 - **Plaque de charge nominale** : La plaque se lit du sol : 5 t. / La plaque est absente : la charge nominale est inconnue.
-- **Boîte de commande** : Le boîtier est intact, et chaque bouton porte une inscription lisible. / Un bouton relâché reste enfoncé.
-- **Arrêt d'urgence** : L'arrêt d'urgence coupe tous les mouvements. / Le pont continue de bouger après l'arrêt d'urgence.
-- **Klaxon** : Le klaxon fonctionne. / Le klaxon ne fonctionne pas.
+- **Boîte de commande et directions** : Le boîtier est intact, et chaque bouton porte une inscription lisible. Les mouvements correspondent aux lettres N, S, E, O. / Un bouton relâché reste enfoncé. / Le bouton Nord fait avancer le pont vers le sud.
+- **Arrêt d'urgence et klaxon** : L'arrêt d'urgence coupe tous les mouvements. Le klaxon fonctionne. / Le pont continue de bouger après l'arrêt d'urgence. / Le klaxon ne fonctionne pas.
 - **Câble de levage** : Le câble est propre et bien enroulé, sans fil cassé. / Le câble a plusieurs fils cassés et un écrasement.
-- **Crochet** : Le crochet est sans fissure, son ouverture est normale, et il pivote librement. / Le crochet est déformé : son ouverture est plus large que la normale.
-- **Linguet de sécurité** : Le linguet se ferme seul sur le crochet. / Le linguet est cassé et reste ouvert.
-- **Fin de course haute** : À vide et lentement, la montée s'arrête avant le tambour. / La montée ne s'arrête pas : le bloc-crochet s'approche du tambour.
-- **Frein du palan** : Le crochet reste immobile quand le bouton est relâché. / Le crochet descend un peu quand le bouton est relâché.
-- **Marques de direction** : Les mouvements correspondent aux lettres N, S, E, O. / Le bouton Nord fait avancer le pont vers le sud.
+- **Crochet et linguet** : Le crochet est sans fissure, son ouverture est normale, et il pivote librement. Le linguet se ferme seul sur le crochet. / Le crochet est déformé : son ouverture est plus large que la normale. / Le linguet est cassé et reste ouvert.
+- **Frein et fin de course haute** : Le crochet reste immobile quand le bouton est relâché. À vide et lentement, la montée s'arrête avant le tambour. / Le crochet descend un peu quand le bouton est relâché. / La montée ne s'arrête pas : le bloc-crochet s'approche du tambour.
 - **Élingues** : Les sangles sont sans coupure, et leurs étiquettes sont lisibles. / Une sangle a une coupure et une étiquette illisible.
 
 ### Exercices

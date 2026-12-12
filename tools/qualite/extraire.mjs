@@ -51,7 +51,7 @@ add('data.js:QUIZ_INVITE', QUIZ_INVITE);
 GOLDEN_RULES.forEach((g, i) => add(`data.js:GOLDEN_RULES.${i}`, g.r));
 READY.forEach((r, i) => add(`data.js:READY.${i}`, r.s));
 NEXT_PATH.forEach((n, i) => add(`data.js:NEXT_PATH.${i}.d`, n.d));
-INSPECTION.forEach((x) => { add(`data.js:INSPECTION[${x.k}].ok`, x.ok); add(`data.js:INSPECTION[${x.k}].bad`, x.bad); });
+INSPECTION.forEach((x) => { add(`data.js:INSPECTION[${x.k}].ok`, x.ok); x.bad.forEach((b, i) => add(`data.js:INSPECTION[${x.k}].bad.${i}`, b)); });
 
 // ------------------------------------------------------------------ src/explore.js
 EXPLORE_INTRO.forEach((t, i) => add(`explore.js:EXPLORE_INTRO.${i}`, t));

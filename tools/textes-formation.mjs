@@ -50,7 +50,7 @@ h(2, 'Quiz');
 QUIZ.forEach((q) => li(`${q.q} → ${q.a[q.c]}. ${q.e || ''}`));
 h(2, 'Simulateur');
 h(3, 'Inspection avant utilisation');
-INSPECTION.forEach((x) => li(`**${x.t}** : ${x.ok} / ${x.bad}`));
+INSPECTION.forEach((x) => li(`**${x.t}** : ${x.ok} / ${x.bad.join(" / ")}`));
 h(3, 'Exercices');
 EXERCISES.forEach((e) => { li(`**${e.title}** : ${e.brief || ''} ${(e.goals || []).join(' · ')}`); (e.steps || []).forEach((st) => li(`${st.text || ''} ${st.hint || ''}`)); });
 h(3, 'Règles notées');

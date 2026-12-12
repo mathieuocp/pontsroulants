@@ -4762,7 +4762,7 @@ body.phone-ui #tab-help .set-body label:has(> select) { display: flex; flex-wrap
 body.phone-ui #tab-help .set-body label:has(> select) > select { flex: 1 1 100%; width: 100%; min-width: 0; }
 
 /* Avertissement de l'accueil (demandes 137 à 139) : pictogrammes à gauche, texte à droite ;
-   « Créé avec l'IA » et « Vérifié par le formateur » (sceau de qualité). Petit écran : pictogrammes au-dessus. */
+   « Créé avec l'IA » et « Révisé et approuvé par un formateur » (sceau de qualité). Petit écran : pictogrammes au-dessus. */
 #tab-home .disclaimer { display: flex; align-items: center; gap: 10px 18px; }
 #tab-home .disclaimer > p { margin: 0; flex: 1; min-width: 0; }
 .disclaimer .ai-badge { display: flex; flex-direction: column; gap: 6px; flex: none; }
@@ -5012,3 +5012,15 @@ body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate
 .th-svg .th-draw, .th-svg .th-buckle { animation: none; }
 .th-fig[data-pt="2"] .th-svg .th-draw { animation: th-draw 3s ease-in-out both; }
 .th-fig[data-pt="4"] .th-svg .th-buckle { animation: th-buckle 3s ease-in-out both; }
+
+/* Sources et licence (demandes 162 et 164) */
+#tab-help .src-set h4 { margin: 12px 0 4px; font-size: 1em; }
+#tab-help .src-list { margin: 0 0 6px; padding-left: 1.2em; }
+#tab-help .src-list li { margin: 3px 0; line-height: 1.4; }
+#tab-help .lic-set p { margin: 4px 0; }
+#tab-help .note-auteur { margin-top: 10px; }
+#tab-help .note-auteur summary { cursor: pointer; font-weight: 600; }
+#tab-help .note-auteur p { font-style: italic; }
+#tab-help .note-auteur .sig { text-align: right; font-style: normal; font-weight: 600; }
+.disclaimer .lic-line { margin-top: 4px; font-size: .92em; opacity: .9; }
+.disclaimer .lic-src { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }

@@ -108,6 +108,7 @@ le choix des mots, sobre à l'oral (« Bonne réponse. », « Félicitations. »
 ## Ton et rédaction (français du Québec)
 
 Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - Ton **bienveillant, encourageant et respectueux** (formateur professionnel qui accompagne), au
   vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Phrases courtes et claires ; on invite plutôt qu'on ordonne (« Pensez à klaxonner avant de
   déplacer le pont : les personnes proches sont prévenues »). Les gestes qui protègent une vie restent
