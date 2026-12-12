@@ -507,6 +507,10 @@ class App {
     document.body.classList.toggle('with-nav', !driving);
     document.body.classList.toggle('in-play', this.mode === 'play' || this.mode === 'pause');
     document.body.classList.toggle('demo', this.mode === 'demo' || this.mode === 'demo-end');
+    // accessibilité (demande 196 du chariot) : on peut agrandir les pages avec deux doigts, sauf pendant la conduite
+    // (le geste gênerait les commandes tactiles)
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.content = `width=device-width, initial-scale=1${driving ? ', maximum-scale=1, user-scalable=no' : ''}, viewport-fit=cover`;
   }
   navWidth() {
     if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
@@ -1500,12 +1504,14 @@ class App {
     this.mode = 'inspection';
     this.showScreen('#inspection');
     const defect = Math.random() < 0.5 ? Math.floor(Math.random() * INSPECTION.length) : -1;
-    this.insp = { defect, ans: {} };
+    // un point regroupe parfois plusieurs vérifications : une seule défectuosité, tirée au hasard
+    const v = defect >= 0 ? Math.floor(Math.random() * INSPECTION[defect].bad.length) : 0;
+    this.insp = { defect, v, ans: {} };
     $('#insp-list').classList.remove('locked');
     $('#insp-result').classList.add('hidden');
     $('#insp-submit').textContent = "Valider l'inspection ▶";
     $('#insp-submit').onclick = () => this.submitInspection();
-    $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad : p.ok)}</p>
+    $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad[v] : p.ok)}</p>
       <div class="insp-btns"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Défectueux</button></div></div>`).join('')}</div>`;
     $$('#insp-list .insp-card').forEach((c) => c.addEventListener('click', (e) => {
       const b = e.target.closest('[data-v]'); if (!b || $('#insp-list').classList.contains('locked')) return;
@@ -1531,7 +1537,7 @@ class App {
     let html;
     if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point${falsePos > 1 ? 's' : ''} signalé${falsePos > 1 ? 's' : ''} sans défectuosité.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
     else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Le pont est étiqueté et retiré du service. Votre superviseur vous assigne un pont conforme pour l'exercice.`;
-    else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad)} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
+    else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad[I.v])} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
     res.innerHTML = html;
     this.pendingFaults = [];
     if (I.defect >= 0 && !found) this.pendingFaults.push('inspection');
