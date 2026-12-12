@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messagerie</title>
+<meta name="claude:search" content="Page de messages à écouter, réservée à la formation sur le pont roulant : chaque message porte sa date et son heure, le plus récent en haut. Le bouton Jouer lit seulement les messages pas encore écoutés ; la question en attente est mise en évidence.">
+<style>
+/*
+VOICE: chaleureuse, parlée, phrases courtes : une boîte vocale.
+IDEA: une boîte vocale propre au simulateur : le plus récent en haut, l'heure sur chaque message, « Nouveau » sur ce qui n'est pas écouté.
+PICTURE: la pile de messages horodatés, la question en attente en tête.
+COLOUR and TYPE: fond sombre #12161c, bandeau marine SAE #1e516d, rouge SAE #da3a42 pour le nouveau et l'action ; gros caractères système.
+LAYOUT: une colonne de 760px, lecteur fixe en bas.
+*/
+:root{color-scheme:dark;--bg:#12161c;--ink:#e8ebf0;--soft:#a2aab8;--line:#2a3340;--card:#1a212b;--acc:#da3a42;--now:#2c2124;--btn:#2f4357;--proj:#1e516d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:130px}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) 18px}
+.proj{display:flex;align-items:center;gap:12px;background:var(--proj);border-radius:18px;padding:14px 18px;margin-bottom:20px}
+.proj svg{flex:none;width:44px;height:44px}
+.proj b{display:block;font-size:1.2rem;line-height:1.2}.proj small{color:#cfe3ef;font-size:.9rem}
+.upd{margin:0 0 6px;font-size:1.05rem}.upd b{color:#fff}
+.howto{margin:0 0 22px;color:var(--soft);font-size:1rem}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:0 0 16px;transition:background .3s,border-color .3s}
+.msg.heard{opacity:.8}
+.msg.now{background:var(--now);border-color:var(--acc);opacity:1}
+.head{display:flex;gap:14px;align-items:flex-start}
+.play1{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--btn);color:#fff;font-size:20px;cursor:pointer}
+.msg.now .play1{background:var(--acc)}
+.when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem;color:var(--soft)}
+.when b{color:var(--ink);font-size:1.05rem}
+.new{background:var(--acc);color:#fff;font-weight:800;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.ans{background:#1f3522;color:#9fd8a6;font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.msg h2{margin:.15rem 0 0;font-size:1.3rem;line-height:1.25}
+.msg p.t{margin:.8rem 0 0;font-size:1.1rem}
+.msg.question{border:2px solid var(--acc)}
+.msg.question h2{color:#ffb3b6}
+.msg p.big{font-size:1.25rem;font-weight:700;line-height:1.4}
+details.old{margin-top:26px}
+details.old summary{cursor:pointer;font-weight:750;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.journal{list-style:none;margin:12px 0 0;padding:0;font-size:16px;line-height:1.45}
+.journal li{padding:7px 0;border-top:1px solid var(--line)}
+.journal li:first-child{border-top:0}
+.jv{display:inline-block;min-width:4.4em;margin-right:8px;padding:1px 8px;border-radius:8px;background:var(--line);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,22,28,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+#play{flex:none;min-height:60px;padding:0 1.5rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+#status{flex:1;color:var(--soft);font-size:.95rem;line-height:1.3}
+.speed{display:flex;gap:4px;align-items:center}
+.speed button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
+#rate{min-width:3.4em;text-align:center;font-weight:750}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:14px;text-align:center;background:rgba(18,22,28,.94);padding:24px}
+#gate[hidden]{display:none}
+#gate button{min-height:84px;padding:0 2.4rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.5rem;font-weight:800;cursor:pointer}
+#gate p{margin:0;color:var(--soft)}
+@media(max-width:600px){#status{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="proj"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31V19h9l3 6h5v6"/><path d="M33 13v18M33 31h6"/><circle cx="16" cy="32" r="2.6"/><circle cx="27" cy="32" r="2.6"/></g></svg><div><b>Projet : Formation pont roulant</b><small>SAE Kamouraska–Rivière-du-Loup · cette page ne parle que de ce projet</small></div></div>
+  <p class="upd" id="upd"></p>
+  <p class="howto">Le plus récent est en haut. « Jouer » lit seulement ce que vous n'avez pas encore écouté.</p>
+  <div id="list"></div>
+  <details class="old" id="olddet"><summary>Messages précédents (déjà écoutés)</summary><div id="old"></div></details>
+  <details class="old"><summary>Journal du projet</summary>
+    <ul class="journal" id="journal">
+      <li><span class="jv">msg</span><b>11 déc., 22 h 50</b> Messagerie créée (copie de celle du chariot).</li>
+    </ul>
+  </details>
+</main>
+
+<div id="gate" hidden><button type="button">▶ Écouter</button><p>Appuyez pour entendre les nouveaux messages.</p></div>
+
+<div class="bar" role="region" aria-label="Lecteur">
+  <div class="in">
+    <button id="play">▶ Jouer</button>
+    <div id="status"></div>
+    <div class="speed" role="group" aria-label="Vitesse"><button id="slower" aria-label="Moins vite">−</button><output id="rate">1,1×</output><button id="faster" aria-label="Plus vite">+</button></div>
+  </div>
+</div>
+
+<!-- Les messages, du plus ancien au plus récent. Heure du Québec, écrite telle quelle.
+     q : question ; ans : question déjà répondue ; a : enregistrement (audio/<a>.mp3), écrit par messagerie/voix.py.
+     Pour ajouter un message : une entrée à la fin, puis python3 messagerie/voix.py. -->
+<script type="application/json" id="msgs">
+[
+ {"id": "m1", "t": "2026-12-11T22:50", "h": "Le point", "p": ["Le ton bienveillant est appliqué : la présentation des sections, la bienvenue, l'invitation au quiz, les résultats et les bilans.", "Une correction : la consigne dit que les gestes qui protègent une vie restent à l'impératif simple. J'ai donc gardé « Contournez les personnes » et « Gardez la zone de levage libre », sans « Pensez à ».", "Les phrases dites qui ont changé auront de nouveaux enregistrements après la fusion."], "a": "38b314e94d02"},
+ {"id": "m2", "t": "2026-12-11T22:50", "h": "Ce que contient CLAUDE.md", "p": ["CLAUDE.md est le cahier de consignes que chaque session de Claude lit avant de travailler sur le pont roulant. Il a onze parties.", "Un : la présentation. La formation copie la structure et le style du chariot élévateur. En cas de doute, faire comme le chariot.", "Deux : la structure technique. Les fichiers, l'orientation du pont, le nord en haut du plan, le démarrage de la 3D, la visite guidée et la démonstration automatique.", "Trois : le style partagé avec le chariot. À chaque session, vérifier si le style du chariot a changé, puis le recopier.", "Quatre : après chaque modification, compiler et lancer tous les tests. Cinq : publier chaque modification, jusqu'à la fusion et la mise en ligne.", "Six : les textes. Sept : la narration. Huit : le ton et la rédaction. Neuf : les limites de l'environnement. Dix : la taille du texte et du menu. Onze : les images d'abord."], "a": "520ed75eb243"},
+ {"id": "m3", "t": "2026-12-11T22:50", "h": "Des consignes qui se contredisent", "p": ["Premier point : les personnes. CLAUDE.md dit maintenant « l'apprenant ». Mais l'outil des textes et la passation du chariot disent « formateur » et « participant », jamais « apprenant ». L'outil compte même « apprenant » comme un mot à surveiller.", "Deuxième point : les touches. Les images d'abord disent : pas de nom de touche dans une phrase. La loi 101 dit : nommez les touches en français. Et la visite guidée dit, par exemple, « Monter, touche R ».", "Troisième point : le ton. L'outil des textes dit encore « le geste à la fin, à l'impératif ». Le nouveau ton dit d'inviter plutôt que d'ordonner."], "a": "cb8e5fb6cfdc"},
+ {"id": "m4", "t": "2026-12-11T22:50", "h": "Une consigne qui vient du chariot", "p": ["Le guide d'écriture simplifiée a été copié du chariot. Sa liste de termes est celle du chariot : cariste, mât, fourches, palettier.", "Pour le pont roulant, le mot « chariot » veut dire autre chose : le chariot porte-palan. Cette liste peut induire Claude en erreur.", "La bonne liste de termes du pont roulant est en tête du fichier des textes, mais pas dans le guide."], "a": "406b691afc2d"},
+ {"id": "m5", "t": "2026-12-11T22:50", "h": "La narration et le fichier Excel", "p": ["La nouvelle consigne dit : la voix parle un français correct, au registre écrit courant, sans langage parlé.", "Dans le fichier Excel pour Copilot, j'avais écrit « langage parlé, simple et léger » pour le guide du simulateur. Je vais corriger : facile à écouter, en français correct et simple."], "a": "309f252e33f1"},
+ {"id": "m6", "t": "2026-12-11T22:50", "h": "Ce qui peut ralentir votre production", "p": ["Premièrement : à chaque session, Claude vérifie le style du chariot et recopie ses changements. Le chariot change souvent. Ce travail revient sans cesse.", "Deuxièmement : chaque modification passe par toute la publication. Version, tests, fusion, mise en ligne, puis nouveaux enregistrements de voix. Pour une petite correction, c'est long.", "Troisièmement : faire comme le chariot en cas de doute. Le pont roulant a parfois besoin d'autre chose.", "Le reste est surtout technique et utile : l'orientation, les tests, la taille du texte, les images d'abord."], "a": "6f6792e71a7f"},
+ {"id": "m7", "t": "2026-12-11T22:50", "q": 1, "h": "La question", "p": ["Voulez-vous que je corrige ces consignes dans CLAUDE.md : « participant » partout, le nom des touches seulement dans la voix, et la liste de termes du pont roulant dans le guide?", "Répondez oui ou non. Les points sur la publication et le style du chariot, on pourra en parler ensuite."], "a": "f1cf1e53d59e"}
+]
+</script>
+
+<script>
+{
+const MSGS = JSON.parse(document.getElementById('msgs').textContent);
+const $ = (s) => document.querySelector(s);
+const KEY = 'msgpont-ecoutes';
+// première visite : ce qui était déjà sur l'ancienne page compte comme écouté
+const DEJA = [];
+let heard = new Set(DEJA); try { const v = localStorage.getItem(KEY); if (v) heard = new Set(JSON.parse(v).concat(DEJA)); } catch (_) {}
+const saveHeard = () => { try { localStorage.setItem(KEY, JSON.stringify([...heard])); } catch (_) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const parts = (iso) => { const [d, h] = iso.split('T'); const [y, mo, da] = d.split('-').map(Number); const [hh, mm] = h.split(':').map(Number); return { y, mo, da, hh, mm, wd: new Date(Date.UTC(y, mo - 1, da)).getUTCDay() }; };
+const dayTxt = (iso) => { const p = parts(iso); return `${JOURS[p.wd]} ${p.da} ${MOIS[p.mo - 1]}`; };
+const hourTxt = (iso) => { const p = parts(iso); return `${p.hh} h ${String(p.mm).padStart(2, '0')}`; };
+const last = MSGS[MSGS.length - 1];
+$('#upd').innerHTML = `Dernier message : <b>${esc(dayTxt(last.t))}, ${esc(hourTxt(last.t))}</b> (heure du Québec)`;
+
+let playing = false, paused = false;
+function card(m) {
+  const isNew = !heard.has(m.id);
+  return `<article class="msg${m.q ? ' question' : ''}${isNew ? '' : ' heard'}" data-id="${m.id}">
+    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button><div>
+      <div class="when"><b>${esc(hourTxt(m.t))}</b><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
+      <h2>${esc(m.h)}</h2></div></div>
+    ${m.p.map((t) => `<p class="t${m.q && !m.ans ? ' big' : ''}">${esc(t)}</p>`).join('')}</article>`;
+}
+function render() {
+  const desc = MSGS.slice().reverse();
+  const open = desc.filter((m) => m.q && !m.ans);
+  const fresh = desc.filter((m) => !open.includes(m) && !heard.has(m.id));
+  const rest = desc.filter((m) => !open.includes(m) && heard.has(m.id));
+  const top = open.concat(fresh);
+  if (!fresh.length && rest.length) top.push(rest.shift());
+  $('#list').innerHTML = top.map(card).join('');
+  $('#old').innerHTML = rest.map(card).join('');
+  $('#olddet').hidden = !rest.length;
+  const n = MSGS.filter((m) => !heard.has(m.id)).length;
+  $('#play').textContent = playing ? (paused ? '▶ Reprendre' : '❚❚ Pause') : n ? `▶ Jouer les nouveaux (${n})` : '▶ Réécouter le dernier';
+  if (!playing) $('#status').textContent = n ? `${n} message${n > 1 ? 's' : ''} pas encore écouté${n > 1 ? 's' : ''}.` : 'Tout est écouté.';
+}
+
+// Voix enregistrée (audio/<a>.mp3) : elle fonctionne aussi dans l'application Claude sur iPhone.
+// Si un fichier manque, la voix de l'appareil lit le texte.
+const synth = window.speechSynthesis;
+const snd = new Audio(); snd.preload = 'auto';
+let rate = 1.1, queue = [], started = false;
+try { const r = parseFloat(localStorage.getItem('messages-vitesse')); if (r >= .7 && r <= 1.6) rate = r; } catch (_) {}
+const pickVoice = () => { const v = synth ? synth.getVoices() : []; const fr = v.filter((x) => /^fr/i.test(x.lang));
+  return fr.find((x) => /fr[-_]CA/i.test(x.lang) && /natural|online|neural|google/i.test(x.name)) || fr.find((x) => /fr[-_]CA/i.test(x.lang)) || fr[0] || null; };
+const speakText = (m) => { const p = parts(m.t); return [`${p.hh} heures ${p.mm || ''}.`, m.h + '.', ...m.p].join(' '); };
+const sentences = (t) => t.replace(/«|»/g, '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+const itemsOf = (m) => [...(m.a ? [{ id: m.id, file: `audio/${m.a}.mp3`, m }] : sentences(speakText(m)).map((text) => ({ id: m.id, text }))), { id: m.id, end: 1 }];
+function mark(id) {
+  document.querySelectorAll('.msg').forEach((x) => x.classList.toggle('now', x.dataset.id === id));
+  const el = id && document.querySelector(`.msg[data-id="${id}"]`);
+  if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+function blocked() { stop(); $('#gate').hidden = false; $('#gate button').focus(); }
+function stop() { playing = false; paused = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
+function next() {
+  const it = queue.shift();
+  if (!it) { playing = false; mark(null); render(); return; }
+  if (it.end) { heard.add(it.id); saveHeard(); next(); return; }
+  const cur = document.querySelector('.msg.now');
+  if (!cur || cur.dataset.id !== it.id) mark(it.id);
+  const m = MSGS.find((x) => x.id === it.id);
+  $('#status').textContent = m ? m.h : '';
+  if (it.file) {
+    snd.onended = () => { if (playing && !paused) next(); };
+    snd.onerror = () => { queue.unshift(...sentences(speakText(it.m)).map((text) => ({ id: it.id, text }))); next(); };
+    snd.src = it.file; snd.playbackRate = rate;
+    snd.play().then(() => { started = true; }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(); });
+    return;
+  }
+  if (!synth) { next(); return; }
+  const u = new SpeechSynthesisUtterance(it.text); u.rate = rate;
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'fr-CA';
+  u.onstart = () => { started = true; };
+  u.onend = () => { if (playing && !paused) next(); };
+  u.onerror = (e) => { if (e.error === 'not-allowed') { blocked(); return; } if (playing && !paused) next(); };
+  synth.speak(u);
+}
+function start(list) {
+  if (synth && (synth.speaking || synth.pending)) synth.cancel();
+  snd.pause();
+  queue = list.flatMap(itemsOf);
+  playing = true; paused = false; $('#play').textContent = '❚❚ Pause'; next();
+}
+const freshOrLast = () => { const f = MSGS.filter((m) => !heard.has(m.id)); return f.length ? f : [last]; };
+$('#play').addEventListener('click', () => {
+  if (!playing) return start(freshOrLast());
+  if (!paused) { paused = true; if (synth) synth.pause(); snd.pause(); $('#play').textContent = '▶ Reprendre'; }
+  else {
+    paused = false; $('#play').textContent = '❚❚ Pause';
+    if (snd.src && !snd.ended && snd.currentTime > 0 && !snd.error) { snd.play(); return; }
+    if (synth) synth.resume();
+    if (!synth || !synth.speaking) next();
+  }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('.play1'); if (!b) return; start([MSGS.find((x) => x.id === b.closest('.msg').dataset.id)]); });
+const out = $('#rate'), show = () => (out.textContent = rate.toFixed(2).replace(/0$/, '').replace('.', ',') + '×');
+const setR = (d) => { rate = Math.min(1.6, Math.max(.7, Math.round((rate + d) * 100) / 100)); show(); snd.playbackRate = rate; try { localStorage.setItem('messages-vitesse', rate); } catch (_) {} };
+$('#slower').addEventListener('click', () => setR(-.05)); $('#faster').addEventListener('click', () => setR(.05));
+$('#gate button').addEventListener('click', () => { $('#gate').hidden = true; start(freshOrLast()); });
+show(); render();
+// Les nouveaux messages se lisent tout seuls ; si le navigateur bloque le son (iPhone), un grand bouton apparaît.
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (MSGS.some((m) => !heard.has(m.id))) {
+  if (ios) blocked();
+  else setTimeout(() => { start(freshOrLast()); setTimeout(() => { if (playing && !started) blocked(); }, 1800); }, 900);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[
+ {
+  "id": "38b314e94d02",
+  "text": "22 heures 50. Le point. Le ton bienveillant est appliqué : la présentation des sections, la bienvenue, l'invitation au quiz, les résultats et les bilans. Une correction : la consigne dit que les gestes qui protègent une vie restent à l'impératif simple. J'ai donc gardé Contournez les personnes et Gardez la zone de levage libre , sans Pensez à . Les phrases dites qui ont changé auront de nouveaux enregistrements après la fusion."
+ },
+ {
+  "id": "520ed75eb243",
+  "text": "22 heures 50. Ce que contient CLAUDE.md. CLAUDE.md est le cahier de consignes que chaque session de Claude lit avant de travailler sur le pont roulant. Il a onze parties. Un : la présentation. La formation copie la structure et le style du chariot élévateur. En cas de doute, faire comme le chariot. Deux : la structure technique. Les fichiers, l'orientation du pont, le nord en haut du plan, le démarrage de la 3D, la visite guidée et la démonstration automatique. Trois : le style partagé avec le chariot. À chaque session, vérifier si le style du chariot a changé, puis le recopier. Quatre : après chaque modification, compiler et lancer tous les tests. Cinq : publier chaque modification, jusqu'à la fusion et la mise en ligne. Six : les textes. Sept : la narration. Huit : le ton et la rédaction. Neuf : les limites de l'environnement. Dix : la taille du texte et du menu. Onze : les images d'abord."
+ },
+ {
+  "id": "cb8e5fb6cfdc",
+  "text": "22 heures 50. Des consignes qui se contredisent. Premier point : les personnes. CLAUDE.md dit maintenant l'apprenant . Mais l'outil des textes et la passation du chariot disent formateur et participant , jamais apprenant . L'outil compte même apprenant comme un mot à surveiller. Deuxième point : les touches. Les images d'abord disent : pas de nom de touche dans une phrase. La loi 101 dit : nommez les touches en français. Et la visite guidée dit, par exemple, Monter, touche èrre . Troisième point : le ton. L'outil des textes dit encore le geste à la fin, à l'impératif . Le nouveau ton dit d'inviter plutôt que d'ordonner."
+ },
+ {
+  "id": "406b691afc2d",
+  "text": "22 heures 50. Une consigne qui vient du chariot. Le guide d'écriture simplifiée a été copié du chariot. Sa liste de termes est celle du chariot : cariste, mât, fourches, palettier. Pour le pont roulant, le mot chariot veut dire autre chose : le chariot porte-palan. Cette liste peut induire Claude en erreur. La bonne liste de termes du pont roulant est en tête du fichier des textes, mais pas dans le guide."
+ },
+ {
+  "id": "309f252e33f1",
+  "text": "22 heures 50. La narration et le fichier Excel. La nouvelle consigne dit : la voix parle un français correct, au registre écrit courant, sans langage parlé. Dans le fichier Excel pour Copilot, j'avais écrit langage parlé, simple et léger pour le guide du simulateur. Je vais corriger : facile à écouter, en français correct et simple."
+ },
+ {
+  "id": "6f6792e71a7f",
+  "text": "22 heures 50. Ce qui peut ralentir votre production. Premièrement : à chaque session, Claude vérifie le style du chariot et recopie ses changements. Le chariot change souvent. Ce travail revient sans cesse. Deuxièmement : chaque modification passe par toute la publication. Version, tests, fusion, mise en ligne, puis nouveaux enregistrements de voix. Pour une petite correction, c'est long. Troisièmement : faire comme le chariot en cas de doute. Le pont roulant a parfois besoin d'autre chose. Le reste est surtout technique et utile : l'orientation, les tests, la taille du texte, les images d'abord."
+ },
+ {
+  "id": "f1cf1e53d59e",
+  "text": "22 heures 50. La question. Voulez-vous que je corrige ces consignes dans CLAUDE.md : participant partout, le nom des touches seulement dans la voix, et la liste de termes du pont roulant dans le guide? Répondez oui ou non. Les points sur la publication et le style du chariot, on pourra en parler ensuite."
+ }
+]
