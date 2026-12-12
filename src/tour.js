@@ -14,33 +14,33 @@ export function tourSteps(dev) {
   const key = (k) => (kb ? `, touche ${k}` : '');
   return [
     { title: 'À faire maintenant', img: null, text: "L'action en cours.", sel: ['#hud-steps'], segs: [
-      S(null, 'Voici les panneaux du simulateur.'),
-      S('#step-text', "En haut à gauche, l'action à faire maintenant."),
+      S(null, 'La visite présente les panneaux du simulateur.'),
+      S('#step-text', "En haut à gauche, le panneau indique l'action à faire maintenant."),
       S('.progress', 'La barre montre votre avance dans l\'exercice.'),
     ] },
     { title: 'État du pont', img: null, text: 'Charge nominale : 5 000 kg.', sel: ['#hud-tl'], segs: [
-      S('#hud-tl .status', 'Dessous, l\'état du pont : marche, arrêt d\'urgence, vitesse.'),
+      S('#hud-tl .status', "Dessous, l'état du pont indique la marche, l'arrêt d'urgence et la vitesse."),
       S('#hud-tl .plate', 'La plaque donne la charge nominale et le poids de la charge.'),
     ] },
     { title: 'Boîte de commande', img: row('pontN', 'chE', 'up'), text: '', sel: ['#pendant'], segs: [
-      S(null, 'La boîte de commande. Maintenez un bouton : le pont bouge. Relâchez-le : le pont s\'arrête.'),
+      S(null, "Sur la boîte de commande, le pont bouge tant que vous maintenez un bouton. Il s'arrête dès que vous relâchez le bouton."),
       S('#pendant .pd-cross', kb ? 'Les flèches du clavier déplacent le pont et le chariot.' : pad ? 'Le manche gauche déplace le pont et le chariot.' : 'La croix déplace le pont et le chariot.'),
-      S('#pendant .pd-grid', `Monter${key('R')}. Descendre${key('F')}.`),
-      S('#pendant .pd-rig', `Élinguer${key('Entrée')}.`),
+      S('#pendant .pd-grid', kb ? 'Ces boutons montent le crochet, touche R, et le descendent, touche F.' : 'Ces boutons montent et descendent le crochet.'),
+      S('#pendant .pd-rig', kb ? "Le bouton Élinguer, touche Entrée, fait accrocher la charge par l'élingueur." : "Le bouton Élinguer fait accrocher la charge par l'élingueur."),
     ] },
     { title: 'Crochet et balancement', img: null, text: 'Balancement : moins de 6°.', sel: ['#crane-dash'], segs: [
-      S('#crane-dash .cd-g', 'En bas, la hauteur du crochet et la hauteur de la charge au-dessus du sol.'),
+      S('#crane-dash .cd-g', 'En bas, le tableau donne la hauteur du crochet et celle de la charge au-dessus du sol.'),
       S('#crane-dash .cd-swing', 'L\'aiguille montre le balancement. Gardez-la dans le vert.'),
     ] },
     { title: 'Évaluation et plan', img: null, text: '100 points au départ.', sel: ['#hud-tr', '#map-panel'], segs: [
-      S('#hud-tr .score-line', 'À droite, le score et le plan.'),
+      S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
       S('#minimap', 'Sur le plan, le nord est en haut, comme devant vous.'),
-      S('#hud-tr .btn-row', `Ici, la caméra${key('C')}, le son et la pause${key('Échap')}.`),
+      S('#hud-tr .btn-row', kb ? 'Ces boutons règlent la caméra, touche C, le son et la pause, touche Échap.' : 'Ces boutons règlent la caméra, le son et la pause.'),
     ] },
     { title: "Arrêt d'urgence", img: row('estop', 'on'), text: '', sel: ['#pendant .pd-top'], segs: [
-      S('#pendant .pd-estop', `En cas de doute, appuyez sur Arrêt${key('Espace')}. Tous les mouvements s'arrêtent.`),
-      S('#pendant .pd-on', `Marche${key('E')} remet le pont en service.`),
-      S(null, 'Choisissez Commencer.'),
+      S('#pendant .pd-estop', `En cas de doute, appuyez sur Arrêt${key('Espace')} : tous les mouvements s'arrêtent.`),
+      S('#pendant .pd-on', kb ? 'Le bouton Marche, touche E, remet le pont en service.' : 'Le bouton Marche remet le pont en service.'),
+      S(null, "Choisissez Commencer pour démarrer l'exercice."),
     ] },
   ];
 }

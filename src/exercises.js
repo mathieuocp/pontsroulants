@@ -18,7 +18,7 @@ function hang(a, load, clear) {
 export const EXERCISES = [
   {
     id: 'prise', level: 'Débutant', title: 'Prise en main', img: 0,
-    text: "Le crochet est vide. Déplacez le pont et le chariot en vitesse lente jusqu'aux 3 cibles bleues, et arrêtez le crochet au-dessus de chaque cible. Un travailleur se trouve dans la travée : klaxonnez avant de déplacer le pont.",
+    text: "Le crochet est vide. Déplacez le pont et le chariot en vitesse lente jusqu'aux 3 cibles bleues. Arrêtez le crochet au-dessus de chaque cible. Un travailleur se trouve dans la travée : klaxonnez avant de déplacer le pont.",
     goals: ['Relier chaque bouton au bon sens (N, S, E, O)', 'Démarrer et arrêter doucement', 'Klaxonner avant de déplacer le pont', 'Faire l\'essai de la fin de course haute, à vide et lentement'],
     pose: { x: -12, z: 0, hookY: 6 },
     setup(app) {
@@ -119,7 +119,7 @@ export const EXERCISES = [
     },
     steps: [
       { text: "Faites élinguer la poutre, puis faites la levée d'essai.", hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
-      { text: 'Montez la poutre à environ 50 cm au-dessus des piles, soit 2,3 m du sol, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 2), target: (a) => a.ex.zone },
+      { text: 'Montez la poutre à 2,3 m du sol, soit environ 50 cm au-dessus des piles. Transportez-la ensuite vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 2), target: (a) => a.ex.zone },
       { text: 'Déposez la poutre sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone, 0.6), target: (a) => a.ex.zone },
     ],
     // l'élingueur suit la poutre à 3 m de distance, du côté ouest

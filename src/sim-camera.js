@@ -14,7 +14,7 @@
 // (amortissement critique) ; passage d'une vue à l'autre en fondu de 0,9 s.
 import * as THREE from 'three';
 
-export const CAM_NAMES = ['Opérateur', "Vue d'ensemble", 'Dessus', 'Caméraman', 'Crochet'];
+export const CAM_NAMES = ['Pontier', "Vue d'ensemble", 'Dessus', 'Caméraman', 'Crochet'];
 export const CYCLE = [3, 0, 4, 1, 2];
 const IDLE_RETURN = 4;
 const BLEND = 0.9;

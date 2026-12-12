@@ -37,16 +37,16 @@ export function missionPhases(ex) {
       if ((s.hookY <= taut - 0.15 || s.hookY <= Math.max(0.35, s.hookFloor()) + 0.02) && s.canAttach() === L()) { off(a); return !s.moving; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: s.hookY > taut + 0.6 }); return false; } },
     { say: 'Faites élinguer la charge par l\'élingueur.', go: (a, p) => { if (!p.rig) { p.rig = true; a.action('rig'); } return p.t > 1.5; } },
-    { say: 'Levée d\'essai : montez lentement, arrêtez à 10 centimètres du sol.', go: (a) => {
+    { say: "Faites la levée d'essai : montez lentement et arrêtez la caisse à 10 centimètres du sol.", go: (a) => {
       const s = a.sim, l = L();
       if (l.lifted && clearOf(l) > 0.1) { off(a); return a.safety.trialDone; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: false }); return false;
     } },
-    { say: 'La charge reste droite. Montez-la au-dessus du muret.', go: (a) => { const s = a.sim, c = clearOf(L()); if (c > 1.55) { off(a); return !s.moving; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: c > 0.3 && c < 1.3 }); return false; } },
-    { say: 'Klaxonnez. Le muret et la zone sont proches : transportez la charge en vitesse lente.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } if (p.t < 1) return false; return goTo(a, Z().x, Z().z, false); }, until: (a) => Math.abs(Z().x - a.sim.x) < 2.5 },
+    { say: 'La charge reste droite : montez-la au-dessus du muret.', go: (a) => { const s = a.sim, c = clearOf(L()); if (c > 1.55) { off(a); return !s.moving; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: c > 0.3 && c < 1.3 }); return false; } },
+    { say: 'Klaxonnez, puis transportez la charge en vitesse lente : le muret et la zone sont proches.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } if (p.t < 1) return false; return goTo(a, Z().x, Z().z, false); }, until: (a) => Math.abs(Z().x - a.sim.x) < 2.5 },
     { say: 'Arrêtez doucement la charge au-dessus de la zone verte.', go: (a) => goTo(a, Z().x, Z().z, false) },
     { say: 'Attendez que la charge ne balance plus.', go: (a, p) => { off(a); return settled(a, p); } },
-    { say: 'Descendez la caisse en vitesse lente. Posez-la sur les cales.', go: (a) => {
+    { say: 'Descendez la caisse en vitesse lente et posez-la sur les cales.', go: (a) => {
       const s = a.sim, l = L();
       if (!l.lifted && s.canDetach()) { off(a); return true; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: l.lifted && clearOf(l) > 0.7 }); return false;
@@ -56,7 +56,7 @@ export function missionPhases(ex) {
   ];
 }
 // toutes les phrases dites (tools/narration-texts.mjs)
-export const MISSION_END = 'Mission terminée. À vous de jouer.';
+export const MISSION_END = "La démonstration est terminée. Faites maintenant l'exercice vous-même.";
 export function missionTexts() { return [...missionPhases({}).map((p) => p.say), MISSION_END]; }
 
 export class AutoPilot {

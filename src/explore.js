@@ -17,7 +17,7 @@ export const EXPLORE_INTRO = [
   "Un pont roulant est un appareil de levage. Il lève et déplace des charges lourdes dans un bâtiment, au-dessus du plancher.",
   "Le pont de la formation est un **pont bipoutre de 5 t**. Il roule sur un chemin de roulement fixé aux colonnes. Le chariot porte le palan et roule sur les poutres.",
   "Le pont fait **3 mouvements** : le pont (nord et sud), le chariot (est et ouest) et le levage (monter et descendre). La personne qui utilise le pont, le **pontier**, commande les mouvements avec la **boîte de commande**.",
-  "Chaque mouvement a 2 vitesses : le premier cran du bouton donne la vitesse lente, et le deuxième cran, la vitesse rapide.",
+  "Chaque mouvement a 2 vitesses. Le premier cran du bouton donne la vitesse lente, et le deuxième, la vitesse rapide.",
 ];
 // Vues « à hauteur d'humain » de chaque pièce. Le pont roulant n'a pas de cabine : l'opérateur est debout au
 // plancher, au sud de la charge, et il regarde vers le nord (est à droite). Orbite : yaw = -π/2 : caméra au sud.

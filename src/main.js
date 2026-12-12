@@ -891,7 +891,7 @@ class App {
     const order = EXERCISES.map((ex, i) => [ex, i]).sort((x, y) => (x[1] === 0 ? -1 : y[1] === 0 ? 1 : ((LV[x[0].level] || 9) - (LV[y[0].level] || 9)) || x[1] - y[1]));
     $('#ex-free').innerHTML = '';
     $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
-      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
+      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres, puis présente un bilan noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
       <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où les règles essentielles sont respectées, passez au niveau <b>Normal</b>.</p></div>
       <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
@@ -1381,7 +1381,7 @@ class App {
     if (!T || !T[key]) return;
     delete T[key];
     store.set('progress', this.progress);
-    if (['experimente', 'connais'].includes(this.settings.level) && this.progress.placement && !this.todoList().length) this.toast('Tout est revu. Le simulateur est ouvert.', 'good');
+    if (['experimente', 'connais'].includes(this.settings.level) && this.progress.placement && !this.todoList().length) this.toast('Vous avez revu toutes les notions : le simulateur est maintenant ouvert.', 'good');
     this.syncTodo();
     this.syncSteps();
   }
@@ -1483,7 +1483,7 @@ class App {
   controlsHelp() {
     const dev = this.input.padWas ? 'pad' : this.input.device;
     const aim = "<li>La <b>tache bleue</b> au sol montre l'aplomb du crochet : visez avec elle.</li>";
-    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu = lent.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
+    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu pour aller lentement.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
     if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
     return `<h4>Clavier</h4><ul><li><kbd>↑</kbd> <kbd>↓</kbd> : pont (nord, sud) · <kbd>←</kbd> <kbd>→</kbd> : chariot (ouest, est)</li><li><kbd>R</kbd> <kbd>F</kbd> : monter, descendre · <kbd>Maj</kbd> (maintenir) : vitesse 2</li><li><kbd>H</kbd> : klaxon · <kbd>Entrée</kbd> : élinguer · <kbd>Espace</kbd> : arrêt d'urgence · <kbd>Échap</kbd> : pause</li>${aim}</ul>`;
   }
@@ -1545,14 +1545,14 @@ class App {
     if (this.mode !== 'play') return;
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
-    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche pour réarmer.`, 'warn', '', 'on'); }
-    if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Pont réarmé.', 'info'); } }
+    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements s'arrêtent. Appuyez sur Marche pour réarmer le pont.`, 'warn', '', 'on'); }
+    if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Le pont est réarmé.', 'info'); } }
     if (a === 'rig') {
       if (s.load) {
         const l = s.load;
-        if (s.detach()) { this.justDetached = { load: l, y: s.hookY }; this.toast("Élingues retirées par l'élingueur.", 'info'); }
+        if (s.detach()) { this.justDetached = { load: l, y: s.hookY }; this.toast("L'élingueur a retiré les élingues.", 'info'); }
         else this.toast('Déposez la charge et donnez du mou au câble avant de retirer les élingues.', 'warn');
-      } else if (s.attach()) { this.justDetached = null; this.toast('Charge élinguée. Montez lentement pour tendre les élingues.', 'info'); }
+      } else if (s.attach()) { this.justDetached = null; this.toast('La charge est élinguée : montez lentement pour tendre les élingues.', 'info'); }
       else this.toast(this.rigAdvice(), 'warn');
     }
   }
@@ -1560,7 +1560,7 @@ class App {
   // crochet pas en place : dire de quel côté le déplacer (charge la plus proche)
   rigAdvice() {
     const s = this.sim, l = s.nearestLoad(2.5), h = s.hookPos;
-    if (!l) return "Le crochet n'est pas en place. Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'au dessus de la charge.";
+    if (!l) return "Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'à ce qu'il touche la charge.";
     const dx = l.x - h.x, dz = l.z - h.z, parts = [];
     if (Math.abs(dx) > 0.15) parts.push(`${fr(Math.abs(dx))} m vers le ${dx > 0 ? 'nord' : 'sud'}`);
     if (Math.abs(dz) > 0.15) parts.push(`${fr(Math.abs(dz))} m vers l'${dz > 0 ? 'est' : 'ouest'}`);
@@ -1665,7 +1665,7 @@ class App {
     const jd = this.justDetached;
     if (jd && (s.load || s.hookY > jd.y + 0.5 || target !== jd.load)) this.justDetached = null;
     // crochet en place : l'opérateur doit le savoir tout de suite
-    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Crochet en place. Appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
+    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Le crochet est en place : appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
     if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
     const busy = $('#toasts').children.length > 0;
@@ -1765,9 +1765,9 @@ class App {
     else if (failed) this.settings.cleanRuns = 0;
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
-    $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées : voici son bilan. Faites maintenant l\'exercice vous-même.</p>' : ''}
+    $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle essentielle est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) n'est pas encore atteint. Un nouvel essai est possible.`}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle essentielle est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
       ${offer ? '<div class="drive-offer"><b>Félicitations : 2 exercices où les règles essentielles sont respectées.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
       ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres sont sécuritaires.</b></p>'}`;
@@ -1780,18 +1780,18 @@ class App {
     if (this.mode === 'play') this.safety.onEvent(type, d);
     // charge déposée hors de la zone verte : le dire tout de suite (sinon le participant attend sans savoir quoi faire)
     if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && !inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
-      this.toast('Charge hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
+      this.toast('La charge est hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
     }
     if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
       const e = Math.hypot(d.load.x - this.ex.zone.x, d.load.z - this.ex.zone.z);
-      this.toast(`✔ Charge déposée à ${Math.round(e * 100)} cm du centre de la zone.`, 'good');
+      this.toast(`✔ La charge est déposée à ${Math.round(e * 100)} cm du centre de la zone.`, 'good');
     }
     if (type === 'horn' && this.mode === 'demo') this.sfx.horn();
     if (type === 'impact') { this.sfx.thud(Math.min(1, (d.speed || 3) / 6)); this.shake = 0.6; }
     if (type === 'collide') {
       this.sfx.thud(0.4);
       // ce qu'il faut faire : après le message de la faute
-      if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('Charge bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
+      if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('La charge est bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
     }
     if (type === 'drop' || type === 'twoblock') this.sfx.snap();
     if (type === 'hit_person' && d.worker) d.worker.fall(d.load && d.load.x > d.worker.x ? -1 : 1);
