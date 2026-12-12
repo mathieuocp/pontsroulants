@@ -431,9 +431,22 @@ class App {
     let pos;
     if (this.mode === 'demo' && this.demo) {
       // démonstration : la vue cinéma suit la charge et cadre aussi le point important de la scène
+      // gros plan sur le point critique au moment clé (phase.shots : [t, { pos, look }] ; null = retour à la vue cinéma)
+      const ph = this.phaseOf(this.demoRuns[this.runIdx]);
+      let shot = null;
+      for (const sh of ph.shots || []) if (this.demoT >= sh[0]) shot = sh[1];
+      const snap = this.camSnap;
       if (this.camSnap) { this.cams.reset(); this.camSnap = false; }
-      this.cams.poi = V2.set(...this.demo.cam.look).clone();
-      this.cams.update(dt, 3);
+      if (shot !== this.demoShot) { if (!snap) this.cams.changed(); this.demoShot = shot; }
+      if (shot) {
+        cam.up.set(0, 1, 0); cam.fov = shot.fov || 50; cam.near = 0.05;
+        cam.position.set(...shot.pos); cam.lookAt(...shot.look);
+        cam.updateProjectionMatrix();
+        this.cams.finish(cam, snap ? 0 : dt);
+      } else {
+        this.cams.poi = V2.set(...this.demo.cam.look).clone();
+        this.cams.update(dt, 3);
+      }
       if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); cam.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
       return;
     }

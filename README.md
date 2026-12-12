@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.18** : Homogénéité avec le chariot. Levée d'essai « à quelques centimètres du sol » (source : Gréage et levage) au lieu de « 10 cm » ; films de Prévention : gros plans sur le point critique au moment clé, et le bon geste du balancement s'arrête vraiment loin de la pile ; règles 187 et 198/199 au CLAUDE.md.
 - **0.9.17** : Prévention : comme au chariot, chaque film montre d'abord la situation à risque, puis la même scène au
   ralenti, puis le bon geste. Ligne du temps dans le même ordre (barre rouge « Ce qui peut arriver », points rouges des
   moments clés, barre verte « Le bon geste ») ; la description et la voix suivent cet ordre.

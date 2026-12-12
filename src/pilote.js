@@ -37,7 +37,7 @@ export function missionPhases(ex) {
       if ((s.hookY <= taut - 0.15 || s.hookY <= Math.max(0.35, s.hookFloor()) + 0.02) && s.canAttach() === L()) { off(a); return !s.moving; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: s.hookY > taut + 0.6 }); return false; } },
     { say: 'Faites élinguer la charge par l\'élingueur.', go: (a, p) => { if (!p.rig) { p.rig = true; a.action('rig'); } return p.t > 1.5; } },
-    { say: "Faites la levée d'essai : montez lentement et arrêtez la caisse à 10 centimètres du sol.", go: (a) => {
+    { say: "Faites la levée d'essai : montez lentement et arrêtez la caisse à quelques centimètres du sol.", go: (a) => {
       const s = a.sim, l = L();
       if (l.lifted && clearOf(l) > 0.1) { off(a); return a.safety.trialDone; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: false }); return false;
