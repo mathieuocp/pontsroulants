@@ -223,8 +223,6 @@ body.mobile .xp-whole span { font-size: 13px; }
    ils sont vérifiés par npm run test:vues. */
 body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); }
 body.xp-catalog #xp-view .xv-views { display: flex !important; }
-/* Fin de situation (écran « À retenir ») : le menu de gauche garde la taille des autres pages */
-body.demo.with-nav #side-nav { --ui-scale: var(--page-scale, 1); }
 
 /* Conduite (comme le chariot) : pleine largeur, présentation en haut (trois colonnes), puis les 8 exercices,
    4 par ligne à la taille des cartes du chariot, du plus simple au plus difficile (niveau en étiquette de couleur).
@@ -251,8 +249,9 @@ body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: re
 #tab-ex .ex-welcome .exw-b .crit { grid-row: 1 / span 2; margin-top: 0; } #tab-ex .ex-welcome .exw-b > p:not(.crit) { grid-row: 3 / span 2; }
 @media (max-width: 1000px) { #tab-ex .ex-welcome .exw-b { display: block; } #tab-ex .ex-welcome .exw-a { grid-row: auto; } }
 #tab-ex .ex-welcome h3 { font-size: 1.25em; }
-/* Prévention, liste des situations (écran étroit, iPad en paysage) : 4 cartes par ligne si la largeur le permet */
-@media (min-width: 901px) { body:not(.phone-ui) #demo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Prévention, liste des situations : 4 cartes par ligne au plus ; moins si la place manque (texte agrandi A+,
+   portable à 150 %) : une carte garde au moins 200 px, sinon son texte déborde */
+body:not(.phone-ui) #demo-list { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 42px) / 4)), 1fr)); }
 
 /* Accueil (0.7.0) : le pont est long et bas ; le cadre de la visite 3D prend un peu plus de la moitié de la largeur
    pour que le pont soit bien gros (le texte garde sa colonne à gauche). */
@@ -265,7 +264,7 @@ body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 
 /* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
    puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
-body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav, body.demo.with-nav #side-nav { --ui-scale: var(--nav-scale, 1); }
 body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
 
 /* logo du SAE : ramène à la page des formations */
@@ -335,3 +334,33 @@ body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale
 
 /* message de conduite : le dessin du bouton à presser, devant le texte (aucun nom de touche à l'écran) */
 #toasts .toast .picto { vertical-align: -5px; margin-right: 2px; }
+
+/* Prévention, bande des situations : le pont garde sa carte Quiz au bout de la ligne (le chariot l'a retirée,
+   demande 127 du chariot, et passe à 6 colonnes) : 6 situations + une colonne plus étroite pour le quiz */
+#demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
+
+/* Conduite sur ordinateur (layoutDesk) : boutons − / + de l'État du pont et de la boîte de commande.
+   Tablette, téléphone et démonstrations : pas de repli (disposition tactile du chariot). */
+body.mobile #hud .drawer-btn, body.touch #hud .drawer-btn, body.demo #hud .drawer-btn { display: none; }
+#hud #hud-tl > .ptitle, #hud #pendant > .ptitle { display: flex; align-items: center; }
+body #hud #hud-tl.collapsed > :not(.ptitle), body #hud #pendant.collapsed > :not(.ptitle) { display: none !important; }
+/* colonne étroite (portable à 150 %) : le libellé de la vue passe sur deux lignes au lieu d'être coupé */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { white-space: normal; height: auto; text-align: center; overflow-wrap: normal; }
+/* panneau de conduite qui défile (consigne, boîte de commande) : ombre en bas tant que la suite est cachée */
+body #hud #pendant[data-more="1"], body #hud #hud-steps[data-more="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); }
+
+/* Fiche de départ d'un exercice : la fiche défile, le pied (Menu, Commencer) reste visible en bas ;
+   niveau de conduite et commandes sur toute la largeur (le pont n'a pas de zone « situation ») */
+@media (min-width: 1000px) { body:not(.mobile) #brief .brief-extra { grid-area: s; } }
+#brief .modal { overflow: auto; max-height: 100%; }
+#brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#brief .modal { padding-bottom: 0; }
+.brief-keys ul.kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: 3px 18px; margin: 4px 0; padding: 0; list-style: none; }
+.brief-keys ul.kb li { margin: 0; }
+.brief-keys ul.kb .kb-k { display: inline-block; min-width: 4.6em; }
+/* titres de la fiche (Objectifs, Niveau de conduite, Clavier) : jamais plus petits que le texte qu'ils coiffent */
+body:not(.phone-ui) #brief .modal h4 { font-size: calc(var(--read, 18px) * 1.15); }
+/* téléphone et tablette : le pont n'a que trois boutons (Vue, son, pause) : une seule rangée, la vue plus large
+   (son libellé passe sur deux lignes au besoin) */
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child { white-space: normal; height: auto; text-align: center; }

@@ -45,8 +45,14 @@ Guide à suivre : `docs/signature-formation.md` du dépôt du chariot (liste à 
 - Apparences : **Nuit** par défaut, Classique et Claire (réglages, `settings.lookChosen`) ; `app/theme-clair.css` et
   `app/theme-nuit.css` sont des copies exactes du chariot. Toute modification de style se vérifie dans les trois.
 - Menu escamotable en rail étroit (`#nav-fold`, `setNavRail`, choix mémorisé `navRail`).
-- Conduite, colonne de gauche : « À faire maintenant » (`#hud-steps`) en haut, état du pont (`#hud-tl`, placé par
-  `placeStateCard`) dessous, boîte de commande en bas.
+- Conduite sur ordinateur (`layoutDesk()`, `src/main.js`, modèle du chariot) : deux colonnes de même largeur (342 px au plus,
+  27 %). Gauche : « À faire maintenant » (`#hud-steps`) en haut, état du pont (`#hud-tl`) dessous, boîte de commande en bas ;
+  droite : évaluation, puis le plan s'il a la place. Tableau du crochet entre les colonnes. Hauteur insuffisante : la consigne
+  rapetisse et défile (la consigne en cours reste entière), la boîte défile (texte jamais réduit), puis État du pont et la boîte se
+  replient d'eux-mêmes (bouton − / +) ; le panneau déplié par la personne reste ouvert, l'autre se replie. La visite guidée
+  déplie le panneau qu'elle présente. Test : `tests/interface.js` (aucun panneau superposé ni hors écran).
+- Menu : même largeur et même taille de texte sur toutes les pages, y compris Prévention (`body.demo.with-nav #side-nav`
+  prend `--nav-scale`, comme le chariot) ; vérifié par `tests/interface.js` à 150 %.
 
 Le chariot change souvent de style. À chaque session :
 

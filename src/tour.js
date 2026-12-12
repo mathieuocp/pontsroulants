@@ -123,6 +123,7 @@ export class GuidedTour {
     el.querySelector('#tour-prev').disabled = this.i === 0;
     el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
     this.mark(null);
+    if (this.app.deskFocus) this.app.deskFocus(st.sel);   // panneau présenté : déplié (ordinateur)
     this.place();
     // la visite parle toujours (sauf son coupé) ; l'élément nommé s'éclaire pendant sa phrase
     const a = this.app;
