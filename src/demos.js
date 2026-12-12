@@ -44,6 +44,7 @@ export const DEMOS = [
         { when(a) { return a.sim.load && Math.abs(a.sim.load.x - (-1.5)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
       ],
       caps: [[0, "Le pont part en vitesse rapide sans avertissement sonore, en ligne droite."], [5, "La charge passe au-dessus du poste de travail."], [9, "Une sangle cède : la charge tombe sur le poste de travail."]],
+      shots: [[4.5, { pos: [-3.2, 2.0, -7.4], look: [-2.6, 1.6, 0.3] }]],   // gros plan : la charge arrive au-dessus du travailleur
     },
     good: {
       dur: 30,
@@ -83,21 +84,24 @@ export const DEMOS = [
         { t: 0.5, do: (a) => cmd(a, { bridge: 1, fast: true }) },
         { when(a) { return a.sim.x > -6.6; }, do(a) { cmd(a, {}); a.sim.setEstop(true); } },
       ],
-      caps: [[0, 'Le pont démarre tout de suite en vitesse rapide.'], [5, "Le pont s'arrête d'un coup, près de la pile."], [7, 'La charge continue sur sa lancée et frappe la pile.']],
+      caps: [[0, 'Le pont démarre tout de suite en vitesse rapide.'], [8.4, "Le pont s'arrête d'un coup, près de la pile."], [9.8, 'La charge continue sur sa lancée et frappe la pile.']],
+      shots: [[6, { pos: [-5.6, 1.9, 6.8], look: [-5.4, 1.1, 0] }]],   // de côté : l'espace entre la charge et la pile
     },
     good: {
       dur: 24,
-      setup(a) { DEMOS[1].bad.setup.call(this, a); },
+      setup(a) { DEMOS[1].bad.setup.call(this, a); this.nudge = false; },
       script: [
         { t: 0.5, do: (a) => cmd(a, { bridge: 1 }) },
         { t: 3, do: (a) => cmd(a, { bridge: 1, fast: true }) },
         { when(a) { return a.sim.x > -9.4; }, do: (a) => cmd(a, { bridge: 1 }) },
         { when(a) { return a.sim.x > -7.4; }, do: (a) => cmd(a, {}) },
         // petit mouvement dans le sens du balancement
-        { when(a) { return !a.sim.moving && a.sim.thx > 0.02; }, do: (a) => cmd(a, { bridge: 1 }) },
-        { when(a) { return a.sim.vx > 0.12; }, do: (a) => cmd(a, {}) },
+        // la charge est au bout de sa course, en avant du crochet : le crochet la rejoint, puis s'arrête
+        { when(a) { return !a.sim.moving && a.sim.thx > 0.03 && Math.abs(a.sim.wx) < 0.03; }, do(a) { this.nudge = true; cmd(a, { bridge: 1 }); } },
+        { when(a) { return this.nudge && a.sim.load && a.sim.x >= a.sim.load.g.position.x - 0.15; }, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, 'Le pont démarre en vitesse lente, puis accélère.'], [8, 'Le pontier ralentit tôt, avant la pile.'], [13, 'Un petit mouvement dans le sens de la charge arrête le balancement.']],
+      caps: [[0, 'Le pont démarre en vitesse lente, puis accélère.'], [8, 'Le pontier ralentit tôt, avant la pile.'], [14, 'Un petit mouvement dans le sens de la charge arrête le balancement.']],
+      shots: [[0, { pos: [-8.4, 2.5, 9.6], look: [-8, 1.2, 0] }]],   // de côté, plus large : le départ lent, l'arrêt tôt et la pile
     },
   },
   {
@@ -105,8 +109,8 @@ export const DEMOS = [
     summary: "Le pontier lève la charge sans centrer le crochet au-dessus d'elle.",
     predict: "Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
-    quiz: { q: "Quel geste empêche la charge de partir en balancier quand elle décolle ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
-    lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
+    quiz: { q: "Quel geste empêche la charge de partir en balancier quand elle décolle ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai près du sol et tenez-vous loin de la charge." },
+    lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à quelques centimètres du sol.", 'Tenez-vous loin de la charge au décollage.'],
     cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },
     bad: {
       dur: 12,
@@ -123,6 +127,7 @@ export const DEMOS = [
         { t: 4.2, do: (a) => cmd(a, {}) },
       ],
       caps: [[0, 'Le crochet est à 2,4 m de la caisse, et le pontier monte en vitesse rapide.'], [3, 'Au décollage, la caisse part en balancier.'], [5, "La caisse frappe l'élingueur."]],
+      shots: [[2.2, { pos: [-0.8, 2.0, 7.2], look: [-0.8, 1.2, 0] }]],   // de côté : la caisse part vers l'élingueur
     },
     good: {
       dur: 16,
@@ -136,7 +141,8 @@ export const DEMOS = [
         { when(a) { return a.sim.x > 1.1 && !a.sim.moving; }, do: (a) => cmd(a, { hoist: 1 }) },
         { when(a) { return a.sim.load && a.sim.load.lifted && a.sim.load.g.position.y > 0.1; }, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, 'Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.'], [6, "L'élingueur se tient loin, et le pontier fait une levée d'essai à 10 cm."], [11, 'La caisse décolle à la verticale, sans balancement.']],
+      caps: [[0, 'Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.'], [6, "L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol."], [11, 'La caisse décolle à la verticale, sans balancement.']],
+      shots: [[5, { pos: [2.4, 2.1, 7.6], look: [-0.4, 1.2, 1.4] }]],   // de côté : le crochet centré, l'élingueur loin de la caisse
     },
   },
   {
@@ -193,12 +199,13 @@ export const DEMOS = [
       },
       script: [{ t: 0.5, do: (a) => cmd(a, { hoist: 1, fast: true }) }],
       caps: [[0, 'La montée continue en vitesse rapide.'], [5.5, "La fin de course laisse la montée continuer."], [8.6, 'Le bloc-crochet frappe le tambour : le câble se rompt.']],
+      shots: [[4.5, { pos: [0.3, 7.0, 5.6], look: [0, 8.6, 0] }], [9.6, null]],   // gros plan : le bloc-crochet monte vers le tambour
     },
     good: {
       dur: 16,
       setup(a) {
         a.world.worker(4, 3, { ry: -2 });
-        const s = a.sim; s.x = 0; s.z = 0; s.hookY = 5.5;
+        const s = a.sim; s.x = 0; s.z = 0; s.hookY = 7.0;   // près du haut : la fin de course arrête la montée pendant le film
         a.safety.fdcAllowed = true;
       },
       script: [
@@ -207,7 +214,8 @@ export const DEMOS = [
         { t: 9, do: (a) => cmd(a, { hoist: -1 }) },
         { t: 12, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, "Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente."], [6, "La montée s'arrête seule : la fin de course fonctionne."], [10, "Pendant le travail, le pontier arrête toujours la montée avant la fin de course."]],
+      caps: [[0, "Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente."], [7, "La montée s'arrête seule : la fin de course fonctionne."], [10, "Pendant le travail, le pontier arrête toujours la montée avant la fin de course."]],
+      shots: [[3.5, { pos: [0.3, 7.0, 5.6], look: [0, 8.6, 0] }], [9.5, null]],   // gros plan : la montée s'arrête sous le tambour
     },
   },
   {
@@ -237,6 +245,7 @@ export const DEMOS = [
         if (!w.fallen && l) w.g.position.z = Math.min(9.0, l.z + 0.5);
       },
       caps: [[0, 'Le travailleur tient la poutre avec les mains.'], [3, 'Le chariot avance vers la colonne.'], [5, 'La poutre balance : la main du travailleur est coincée contre la colonne.']],
+      shots: [[2.5, { pos: [-7.6, 1.9, 6.2], look: [-3, 1.1, 8.6] }]],   // gros plan : l'espace entre la poutre, le travailleur et la colonne
     },
     good: {
       dur: 12,

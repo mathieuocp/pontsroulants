@@ -43,8 +43,8 @@ export const EXERCISES = [
   },
   {
     id: 'caisse', level: 'Débutant', title: "Levage d'une caisse", img: 1,
-    text: "L'élingueur attend pour accrocher une caisse de 800 kg avec 4 sangles. Centrez le crochet au-dessus de la caisse et faites une levée d'essai à 10 cm. Passez ensuite par-dessus le muret de caisses et déposez la caisse sur les cales de la zone verte.",
-    goals: ['Centrer le crochet avant de lever', "Faire la levée d'essai à 10 cm", 'Transporter la charge entre 30 cm et 2 m du sol', 'Déposer doucement sur les cales'],
+    text: "L'élingueur attend pour accrocher une caisse de 800 kg avec 4 sangles. Centrez le crochet au-dessus de la caisse et faites une levée d'essai à quelques centimètres du sol. Passez ensuite par-dessus le muret de caisses et déposez la caisse sur les cales de la zone verte.",
+    goals: ['Centrer le crochet avant de lever', "Faire la levée d'essai près du sol", 'Transporter la charge entre 30 cm et 2 m du sol', 'Déposer doucement sur les cales'],
     pose: { x: -10, z: -3, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -55,7 +55,7 @@ export const EXERCISES = [
     },
     steps: [
       { text: "Klaxonnez, puis amenez le crochet au-dessus de la caisse. Descendez-le jusqu'à ce qu'il touche le dessus de la caisse, puis faites élinguer la charge.", hint: 'Quand le bouton Élinguer devient jaune, appuyez dessus : l\'élingueur accroche les élingues au crochet.', check: (a) => a.sim.load === a.ex.load, target: (a) => a.ex.load },
-      { text: "Montez lentement et arrêtez la caisse à environ 10 cm du sol : c'est la levée d'essai.", check: (a) => a.safety.trialDone, target: null },
+      { text: "Montez lentement et arrêtez la caisse à quelques centimètres du sol : c'est la levée d'essai.", check: (a) => a.safety.trialDone, target: null },
       { text: 'Montez la caisse au-dessus du muret, puis transportez-la vers la zone verte.', check: (a) => a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
       { text: 'Déposez la caisse sur les cales, en vitesse lente.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
       { text: 'Faites retirer les élingues, puis montez le crochet au-dessus de la hauteur des têtes.', check: (a) => !a.sim.load && a.sim.hookY > 2.5, target: null },
@@ -75,7 +75,7 @@ export const EXERCISES = [
       this.maxSwing = 0;
     },
     steps: [
-      { text: 'Faites élinguer le bloc, puis faites la levée d\'essai à 10 cm.', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
+      { text: 'Faites élinguer le bloc, puis faites la levée d\'essai près du sol.', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load && a.safety.trialDone, target: (a) => a.ex.load },
       { text: 'Montez le bloc à environ 1 m du sol, puis traversez le couloir sans toucher les machines.', check: (a) => a.ex.load.lifted && a.ex.load.x > 4, target: (a) => ({ x: 4, z: 0 }) },
       { text: 'Arrêtez le bloc sans balancement au-dessus de la zone verte, puis déposez-le.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],

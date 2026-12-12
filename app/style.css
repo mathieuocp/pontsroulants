@@ -402,7 +402,7 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 .th-fig[data-pt="2"] .th-svg .pr-el-f1 { animation-delay: 1.3s; }
 .th-fig[data-pt="2"] .th-svg .pr-el-f2 { animation-delay: 2.3s; }
 .th-fig[data-pt="4"] .th-svg .pr-el-pad { display: inline; animation: pr-pop .8s ease-out .3s both; }
-/* Centre de gravité : 0, crochet décalé, la charge penche en quittant le sol ; 1, le centre de gravité ; 2, levée d'essai de 10 cm ;
+/* Centre de gravité : 0, crochet décalé, la charge penche en quittant le sol ; 1, le centre de gravité ; 2, levée d'essai près du sol ;
    3, levée à la verticale ; 4, le linguet fermé */
 .th-fig[data-pt="0"] .th-svg .pr-cg-tilt { animation: pr-cg-tilt 4s ease-in-out both; }
 @keyframes pr-cg-tilt { 0%, 20% { transform: rotate(-14deg); } 60% { transform: rotate(2deg); } 72% { transform: rotate(-1deg); } 82%, 100% { transform: rotate(0); } }

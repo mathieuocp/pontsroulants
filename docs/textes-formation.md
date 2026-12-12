@@ -73,10 +73,10 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - Risque : Si le crochet est à côté du **centre de gravité**, la charge **penche** en quittant le sol. Elle peut alors glisser hors des élingues.
 - Repérez le **centre de gravité** de la charge, le point où son poids s'équilibre. Placez le crochet juste au-dessus.
-- Montez la charge de **10 cm**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite et que les élingues tiennent.
+- Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite et que les élingues tiennent.
 - Levez **à la verticale**, sans tirer ni traîner la charge. Une levée en biais fait balancer la charge au décollage.
 - Accrochez l'élingue **au fond du crochet** : sur la pointe, le crochet porte beaucoup moins. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.
-- Image : Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai de 10 cm. Le crochet à côté de ce point fait pencher la charge.
+- Image : Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai, à quelques centimètres du sol. Le crochet à côté de ce point fait pencher la charge.
 
 ### Démarrer et arrêter en douceur
 
@@ -147,7 +147,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Butoirs et arrêts de fin de voie** : Les butoirs amortissent le choc au bout des rails. Les arrêts de fin de voie empêchent le pont et le chariot de sortir des rails. Les butoirs servent seulement en dernier recours. Passez en vitesse lente près des extrémités.
 - **Marques de direction** : Sur le pont et au sol, des lettres marquent le nord, le sud, l'est et l'ouest. Elles correspondent aux boutons de la boîte de commande. Un bouton mal choisi envoie la charge dans le mauvais sens. Avant chaque mouvement, vérifiez la marque de direction.
 - **Chariot** : Le chariot porte le palan. Il roule sur les poutres principales, d'un côté à l'autre de la travée. Comme le pont, le chariot fait balancer la charge quand il démarre. Démarrez doucement.
-- **Palan** : Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein. Faites une levée d'essai à 10 cm et vérifiez que le frein du palan retient la charge sans glisser.
+- **Palan** : Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein. Faites une levée d'essai à quelques centimètres du sol et vérifiez que le frein du palan retient la charge sans glisser.
 - **Tambour** : Le tambour enroule le câble de levage dans des rainures. Il tourne dans un sens pour monter, dans l'autre pour descendre. Gardez au moins 2 tours de câble sur le tambour quand le crochet est au plus bas. Ces tours soulagent la fixation du câble.
 - **Câble de levage** : Le câble d'acier relie le tambour au bloc-crochet. Il passe plusieurs fois dans les poulies : ce montage s'appelle le mouflage. Si le câble a des fils cassés, un écrasement, une boucle ou de la rouille, retirez le pont du service. Avisez ensuite votre superviseur.
 - **Bloc-crochet** : Le bloc-crochet porte les poulies et le crochet. Son poids garde le câble tendu à vide. À vide, le bloc-crochet balance aussi. Déplacez-le lentement, loin des personnes.
@@ -206,9 +206,9 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Pratique à risque : Au décollage, la caisse part en balancier.
 - Pratique à risque : La caisse frappe l'élingueur.
 - Bonne pratique : Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.
-- Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à 10 cm.
+- Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol.
 - Bonne pratique : La caisse décolle à la verticale, sans balancement.
-- À retenir : Placez le crochet à la verticale du centre de gravité. Faites une levée d'essai à 10 cm du sol. Tenez-vous loin de la charge au décollage.
+- À retenir : Placez le crochet à la verticale du centre de gravité. Faites une levée d'essai à quelques centimètres du sol. Tenez-vous loin de la charge au décollage.
 
 ### 4. Garder les élingues à 45° ou plus
 
@@ -254,7 +254,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Règle 1. Inspectez le pont et les accessoires avant chaque quart.
 - Règle 2. Respectez la charge nominale, accessoires compris.
 - Règle 3. Gardez les élingues à 45° ou plus, idéalement à 60°.
-- Règle 4. Centrez le crochet sur la charge et faites une levée d'essai à 10 cm.
+- Règle 4. Centrez le crochet sur la charge et faites une levée d'essai près du sol.
 - Règle 5. Faites passer la charge à côté des personnes.
 - Règle 6. Ne montez jamais sur le crochet ni sur la charge.
 - Règle 7. Démarrez et arrêtez doucement.
@@ -283,7 +283,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Les 2 élingues font un angle de 30° avec l'horizontale. Que faites-vous ? → Je prends des élingues plus longues. À 30°, la force dans chaque élingue double : chaque élingue porte alors tout le poids de la charge. Lever lentement laisse cette force inchangée. Gardez au moins 45°, et visez 60° : prenez des élingues plus longues ou une poutre d'écartement.
 - La charge pèse 2 000 kg. Les 2 élingues font un angle de 30° avec l'horizontale. Quelle force porte chaque élingue ? → 2 000 kg. Avec des élingues verticales, chaque élingue porterait la moitié du poids, soit 1 000 kg. À 30°, cette force double : 1 000 kg multipliés par 2 donnent 2 000 kg. Cet angle est sous 45° : prenez des élingues plus longues.
 - Une élingue a une charge nominale de 2 000 kg en levage vertical. Vous l'utilisez en nœud coulant. Que faites-vous ? → Je lis l'étiquette : en nœud coulant, la valeur est plus basse. En nœud coulant, l'élingue se plie autour de la charge : sa charge nominale baisse. L'étiquette donne la valeur pour chaque type d'élingage : vertical, nœud coulant et panier.
-- Pourquoi arrêter la charge à 10 cm du sol après le décollage ? → Pour vérifier l'équilibre, les élingues et le frein. À 10 cm, un problème d'équilibre, d'élingage ou de frein se voit tôt : la charge reste près du sol. Si la charge penche, déposez-la et corrigez l'élingage.
+- Pourquoi arrêter la charge à quelques centimètres du sol après le décollage ? → Pour vérifier l'équilibre, les élingues et le frein. Près du sol, un problème d'équilibre, d'élingage ou de frein se voit tôt : la charge reste près du sol. Si la charge penche, déposez-la et corrigez l'élingage.
 - Le crochet est à 1 m du centre de la caisse. Que faites-vous avant de lever ? → Je centre le crochet avec le pont ou le chariot. Une levée en biais fait balancer la charge au décollage. La charge peut frapper l'élingueur, et le câble peut sortir des rainures du tambour. Centrez le crochet avec le pont ou le chariot avant de lever.
 - Après un arrêt, la charge se balance vers le nord. Comment arrêter le balancement ? → Un petit mouvement vers le nord. Un petit mouvement dans le sens du balancement replace le crochet au-dessus de la charge. Un mouvement rapide en sens contraire augmente le balancement.
 - Un travailleur est à son poste, sur le trajet de la charge. Que faites-vous ? → Je klaxonne, puis je contourne ou j'attends qu'il parte. Une charge suspendue peut tomber à tout moment, même haute, en vitesse lente ou après le klaxon. Faites passer la charge à côté des personnes.
@@ -333,14 +333,14 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Klaxonnez, puis arrêtez le crochet au-dessus de la cible 1. 
 - Contournez la machine et arrêtez le crochet au-dessus de la cible 2. 
 - Arrêtez le crochet au-dessus de la cible 3, sans balancement. 
-- **Levage d'une caisse** :  Centrer le crochet avant de lever · Faire la levée d'essai à 10 cm · Transporter la charge entre 30 cm et 2 m du sol · Déposer doucement sur les cales
+- **Levage d'une caisse** :  Centrer le crochet avant de lever · Faire la levée d'essai près du sol · Transporter la charge entre 30 cm et 2 m du sol · Déposer doucement sur les cales
 - Klaxonnez, puis amenez le crochet au-dessus de la caisse. Descendez-le jusqu'à ce qu'il touche le dessus de la caisse, puis faites élinguer la charge. Quand le bouton Élinguer devient jaune, appuyez dessus : l'élingueur accroche les élingues au crochet.
-- Montez lentement et arrêtez la caisse à environ 10 cm du sol : c'est la levée d'essai. 
+- Montez lentement et arrêtez la caisse à quelques centimètres du sol : c'est la levée d'essai. 
 - Montez la caisse au-dessus du muret, puis transportez-la vers la zone verte. 
 - Déposez la caisse sur les cales, en vitesse lente. 
 - Faites retirer les élingues, puis montez le crochet au-dessus de la hauteur des têtes. 
 - **Contrôle du balancement** :  Démarrer et arrêter sans à-coup · Garder le balancement sous 4° · Passer sans toucher les machines · Déposer dans la zone verte
-- Faites élinguer le bloc, puis faites la levée d'essai à 10 cm. Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.
+- Faites élinguer le bloc, puis faites la levée d'essai près du sol. Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.
 - Montez le bloc à environ 1 m du sol, puis traversez le couloir sans toucher les machines. 
 - Arrêtez le bloc sans balancement au-dessus de la zone verte, puis déposez-le. 
 - **Bobine : de chevalet à chevalet** :  Prendre et déposer sur un chevalet · Contourner la zone interdite · Contourner l'allée piétonne · Klaxonner et ralentir près des personnes
@@ -371,7 +371,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Passer loin des obstacles** : La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles.
 - **Garder la charge stable** : La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord.
 - **Lever à la verticale** : Au décollage, le crochet était décalé par rapport au centre de gravité de la charge. Centrez le crochet avant de lever.
-- **Faire la levée d'essai à 10 cm** : Arrêtez la charge à environ 10 cm du sol pour vérifier l'équilibre, les élingues et le frein.
+- **Faire la levée d'essai près du sol** : Arrêtez la charge à quelques centimètres du sol pour vérifier l'équilibre, les élingues et le frein.
 - **Garder la charge au-dessus des obstacles** : Gardez au moins 30 cm entre la charge et le sol ou l'obstacle : elle passe sans les accrocher.
 - **Transporter la charge bas** : Déplacez la charge le plus bas possible : environ 50 cm au-dessus de l'obstacle le plus haut du trajet. Sans obstacle, restez à moins de 2 m du sol.
 - **Klaxonner avant de déplacer le pont** : Klaxonnez avant de déplacer le pont quand des personnes travaillent dans la travée.

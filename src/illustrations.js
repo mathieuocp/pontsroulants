@@ -155,7 +155,7 @@ export const THEORY_ILLUS = {
     + `<g class="pr-cg-dot"><circle cx="60" cy="108" r="4" fill="${YEL}" stroke="${INK}" stroke-width="1"/></g>`
     + `<g class="pr-cg-latch"><path d="M55.5 68 l3.5 -4" stroke="${GRN}" stroke-width="1.6"/>${leader(56, 66, 34, 54)}${txt(6, 52, 'Linguet', { size: 5.5 })}</g></g>`
     + trolley(60, 10) + `<path d="M60 30 V140" stroke="${BLU}" stroke-width=".7" ${AXIS}/>` + ground(16, 104, 121, { d: 3, step: 5 })
-    + `<g class="pr-cg-10">${arrow(16, 121, 16, 111, { c: BLU, s: 3.5 })}${txt(19, 116, '10 cm', { size: 5.5, fill: BLU, upper: false })}</g>`
+    + `<g class="pr-cg-10">${arrow(16, 121, 16, 111, { c: BLU, s: 3.5 })}${txt(19, 116, 'Essai', { size: 5.5, fill: BLU, upper: false })}</g>`
     + `<g class="pr-cg-up">${arrow(44, 88, 44, 66, { c: GRN })}</g>`
     + ok(100, 76) + txt(60, 150, 'Crochet centré', { anchor: 'middle', size: 7, weight: 700 }))
     // droite : crochet décalé, la charge bascule

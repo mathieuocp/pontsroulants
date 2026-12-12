@@ -31,6 +31,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
+  Prises de vue (demande 190 du chariot) : vue cinéma par défaut ; `shots: [[t, { pos, look }], [t, null]]` d'une phase
+  donne un gros plan fixe sur le point critique au moment clé (`null` = retour à la vue cinéma), en fondu de 0,9 s.
 - Démarrage en deux temps (comme le chariot) : l'accueil s'affiche, puis la 3D se prépare (`step3D`). Toute fonction
   appelée par programme qui touche `app.world`, `app.sim`, `app.crane` ou `app.renderer` appelle d'abord
   `ensure3D()` ; les tests attendent `app.ready3D`.
@@ -86,6 +88,8 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
 version (`npm run version:bump`), tests, commit, push, pull request vers `main`, fusion, puis vérification du
 déploiement GitHub Pages. Le site n'est à jour qu'après la fusion.
 
+**Homogénéité des quatre formations** (demandes 198 et 199 du chariot) : regrouper les petites corrections et publier une seule fois par série. À la fin de chaque série, faire le tour des demandes marquées « les quatre » ou « toutes » dans le registre du chariot (mathieuocp/chariotelevateur, messagerie/demandes.md ; copie locale /home/user/chariotelevateur) et appliquer ici celles qui ne le sont pas encore.
+
 ## Textes (guide de la signature, partie F)
 
 `npm run textes` écrit `docs/textes-formation.md` (tous les textes, règles d'écriture en tête, mots à surveiller).
@@ -111,6 +115,7 @@ Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/sk
 - Après une erreur : reconnaître l'effort, expliquer calmement, montrer le bon geste. Après une
   réussite : féliciter en une phrase courte. Fin de section : dire ce que le participant sait faire.
 - La chaleur du ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
+- **Chaque fait vient d'une source consultée** (demande 187 du chariot, les quatre formations) : une exigence, une valeur, une fréquence ou un article se vérifie dans docs/sources/ (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
   Détails et exemples : `.claude/skills/ste100-writer/references/francais-quebec.md`.
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - **Personnes : « formateur » et « participant »**, partout (textes, voix, commentaires, consignes). Jamais

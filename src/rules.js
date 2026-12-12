@@ -11,7 +11,7 @@ export const RULES = {
   collide: { label: 'Passer loin des obstacles', pts: 10, th: 'Balancement de la charge', why: "La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles." },
   swing: { advice: true, label: 'Garder la charge stable', pts: 5, th: 'Balancement de la charge', why: "La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord." },
   oblique: { label: 'Lever à la verticale', pts: 10, th: 'Centre de gravité et crochet', why: "Au décollage, le crochet était décalé par rapport au centre de gravité de la charge. Centrez le crochet avant de lever." },
-  no_trial: { label: "Faire la levée d'essai à 10 cm", pts: 10, th: 'Centre de gravité et crochet', why: "Arrêtez la charge à environ 10 cm du sol pour vérifier l'équilibre, les élingues et le frein." },
+  no_trial: { label: "Faire la levée d'essai près du sol", pts: 10, th: 'Centre de gravité et crochet', why: "Arrêtez la charge à quelques centimètres du sol pour vérifier l'équilibre, les élingues et le frein." },
   low: { advice: true, label: 'Garder la charge au-dessus des obstacles', pts: 5, th: 'Zone de levage et personnes', why: "Gardez au moins 30 cm entre la charge et le sol ou l'obstacle : elle passe sans les accrocher." },
   high: { advice: true, label: 'Transporter la charge bas', pts: 5, th: 'Zone de levage et personnes', why: "Déplacez la charge le plus bas possible : environ 50 cm au-dessus de l'obstacle le plus haut du trajet. Sans obstacle, restez à moins de 2 m du sol." },
   no_horn: { advice: true, label: 'Klaxonner avant de déplacer le pont', pts: 5, th: 'Zone de levage et personnes', why: "Klaxonnez avant de déplacer le pont quand des personnes travaillent dans la travée." },
@@ -103,7 +103,7 @@ export class Safety {
       if (!this.trialDone) {
         if (clear > 0.03 && clear < 0.3 && Math.abs(s.vy) < 0.01 && !horiz && s.swingDeg < 2) { this.trialT += dt; if (this.trialT > 1) { this.trialDone = true; this.notify("✔ Levée d'essai faite : équilibre et frein vérifiés.", 'good'); } }
         else if (clear > 0.5 || (horiz && clear > 0.03)) { this.trialDone = true; this.penalty('no_trial'); }
-        else this.warn = clear < 0.3 && s.swingDeg >= 2 ? "Levée d'essai : attendez que la charge soit immobile." : "Levée d'essai : arrêtez la charge à environ 10 cm du sol.";
+        else this.warn = clear < 0.3 && s.swingDeg >= 2 ? "Levée d'essai : attendez que la charge soit immobile." : "Levée d'essai : arrêtez la charge à quelques centimètres du sol.";
       }
       // hauteur pendant le transport
       const moving = horiz && this.trialDone;
