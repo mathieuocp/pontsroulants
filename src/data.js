@@ -73,7 +73,7 @@ export const THEORY = [
       "Si vous ne connaissez pas le poids, **trouvez-le avant de lever**. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.",
       "Certains ponts ont un **limiteur de charge**. Il protège le pont, mais une élingue peut casser avant qu'il bloque la levée. Trouvez le poids avant de lever, même avec un limiteur.",
     ],
-    img: "Pont de 5 t : 4,2 t de charge et 0,1 t d'accessoires restent sous la limite. Une charge de 6 t la dépasse.",
+    img: "Pont de 5 t : 4,2 t de charge et 0,1 t d'accessoires restent sous la limite. La charge de 6 t la dépasse : elle décolle, puis retombe.",
   },
   {
     t: 'Élingage et angle des élingues', h: 'Garder les élingues à 45° ou plus', w: 'Élingage',
@@ -85,7 +85,7 @@ export const THEORY = [
       "Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.",
       "Utilisez une élingue droite, **sans nœud ni torsion** : un nœud réduit beaucoup la résistance de l'élingue. Si elle est abîmée, retirez-la du service.",
     ],
-    img: "La même charge de 2 t pend à des élingues à 60°, à 45° et à 30°. Sous chaque dessin, le chiffre indique par combien la force dans chaque élingue est multipliée.",
+    img: "La même charge de 2 t pend à des élingues à 60°, à 45° et à 30°. Le chiffre du bas multiplie la force dans chaque élingue. Sous 45°, l'élingage ne convient pas.",
   },
   {
     t: 'Centre de gravité et crochet', h: 'Centrer le crochet sur la charge', w: 'Équilibre',
@@ -96,7 +96,7 @@ export const THEORY = [
       "Levez **à la verticale**, sans tirer ni traîner la charge. Une levée en biais fait balancer la charge au décollage.",
       "Accrochez l'élingue **au fond du crochet** : sur la pointe, le crochet porte beaucoup moins. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.",
     ],
-    img: "Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite. Le crochet à côté de ce point fait pencher la charge.",
+    img: "Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai de 10 cm. Le crochet à côté de ce point fait pencher la charge.",
   },
   {
     t: 'Balancement de la charge', h: 'Démarrer et arrêter en douceur', w: 'Balancement',
@@ -108,7 +108,7 @@ export const THEORY = [
       "Attendez que le pont soit **arrêté** avant de changer de direction : un changement de sens brusque fait balancer la charge.",
       "Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.",
     ],
-    img: "Le chariot démarre d'un coup : la charge reste en arrière, puis elle se balance.",
+    img: "Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.",
   },
   {
     t: 'Zone de levage et personnes', h: 'Garder la zone sous la charge libre', w: 'Personnes',
@@ -120,7 +120,7 @@ export const THEORY = [
       "Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée. Déposez-la avant de partir.",
       "Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).",
     ],
-    img: "Le trajet de la charge (pointillé) fait le tour du poste de travail. La zone sous la charge reste libre.",
+    img: "Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.",
   },
   {
     t: 'Communication et signaux', h: 'Suivre les signaux du signaleur', w: 'Signaux',
@@ -143,7 +143,7 @@ export const THEORY = [
       "Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.",
       "Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).",
     ],
-    img: "À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course.",
+    img: "À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course. Un défaut : étiquette « Hors service » sur la boîte.",
   },
   {
     t: "Énergie et cadenassage", h: 'Cadenasser avant l\'entretien', w: 'Énergie',
@@ -155,7 +155,7 @@ export const THEORY = [
       "Si le **courant coupe** pendant que la charge est en l'air, relâchez tous les boutons. Ainsi, le pont reste immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge.",
       "À la fin du quart, **déposez la charge**, montez le crochet plus haut que les têtes et coupez le courant. Le crochet reste ainsi hors de portée, et le pont reste arrêté.",
     ],
-    img: "Sectionneur principal coupé et cadenassé : le pont reste arrêté pendant l'entretien.",
+    img: "Le sectionneur principal passe à Arrêt, puis le cadenas personnel le bloque : le pont reste arrêté pendant l'entretien.",
   },
 ];
 

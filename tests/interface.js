@@ -95,6 +95,7 @@ async function overlaps(p, sels) {
       return `${Math.round(nav.getBoundingClientRect().width)} px, texte ${(parseFloat(getComputedStyle(bt).fontSize) * (bt.currentCSSZoom || 1)).toFixed(2)} px`;
     });
     const scale0 = await p.evaluate(() => { const s = app.settings.scale; app.settings.scale = '1.5'; app.applyLook(); return s; });
+    await p.waitForTimeout(500);   // largeur du menu : transition de 0,16 s, plus lente quand la 3D occupe la page
     const sizes = {};
     for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
