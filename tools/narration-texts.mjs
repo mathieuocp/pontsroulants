@@ -2,7 +2,7 @@
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
 // Doit suivre les appels à speakPage() et narrator.say() de src/main.js et src/explore.js.
 import { STEPS, WELCOME_VOICE, THEORY, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
-import { DEMOS } from '../src/demos.js';
+import { DEMOS, DEMO_VOICE } from '../src/demos.js';
 import { tourTexts } from '../src/tour.js';
 import { missionTexts } from '../src/pilote.js';
 import { partVoice } from '../src/explore.js';
@@ -19,7 +19,7 @@ const texts = [
   ...PARTS.map(partVoice),
   ...tourTexts(),
   ...missionTexts(),
-  ...DEMOS.flatMap((d) => [`Bonne pratique. ${d.title}.`, d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
+  ...DEMOS.flatMap((d) => [DEMO_VOICE.bad(d), ...d.bad.caps.map((c) => c[1]), DEMO_VOICE.replay(d), DEMO_VOICE.good(d), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
 ].filter(Boolean);
 
 const seen = new Map();

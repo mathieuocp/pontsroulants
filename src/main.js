@@ -16,7 +16,7 @@ import { CraneSim, CAPACITY } from './sim.js';
 import { Safety, RULES } from './rules.js';
 import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
-import { DEMOS } from './demos.js';
+import { DEMOS, DEMO_VOICE } from './demos.js';
 import { Explorer, partVoice, partName, EXPLORE_INTRO } from './explore.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
@@ -1260,7 +1260,7 @@ class App {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
       PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(partName(p).length + 2)] }));
     }
-    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [...d.good.caps.map((c) => c[1]), d.predict, ...d.bad.caps.map((c) => c[1]), ...d.lesson] }));
+    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
     if (t === 'ex') EXERCISES.forEach((ex) => sec.push({ h: ex.title, p: [ex.text] }));
     return { title: !st || t === 'home' ? 'Accueil' : st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
@@ -2079,7 +2079,7 @@ class App {
     document.body.classList.add('demo');
     ['#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
     $$('#demo-strip [data-demo]').forEach((b) => b.classList.toggle('on', +b.dataset.demo === DEMOS.indexOf(d)));
-    this.demoRuns = [{ kind: 'good', speed: 1 }, { kind: 'bad', speed: 1 }, { kind: 'replay', speed: 0.4 }];   // signature E1 : le bon geste d'abord
+    this.demoRuns = [{ kind: 'bad', speed: 1 }, { kind: 'replay', speed: 0.4 }, { kind: 'good', speed: 1 }];   // comme le chariot : la situation à risque, le ralenti, puis le bon geste
     this.demoRetenir = false;
     this.buildTimeline();
     this.demoLayoutKey = null;
@@ -2117,8 +2117,8 @@ class App {
     this.capIdx = -1;
     this.demoRetenir = false;
     $$('#demo-tl .dtl-seg').forEach((b, k) => b.classList.toggle('on', k === r));
-    // la situation à risque commence : la voix dit ce qui la prépare
-    if (run.kind === 'bad' && r > 0 && !this.demoPaused && this.settings.narration) this.narrator.say(this.demo.predict, false);
+    // la voix annonce chaque partie : la mise en situation, la reprise au ralenti, puis le bon geste
+    if (!this.demoPaused && this.settings.narration) this.narrator.say(DEMO_VOICE[run.kind](this.demo), false);
     this.sideSync();
   }
   // un pas fixe de démonstration (1/120 s ; le ralenti fait moins de pas par seconde, la physique reste la même)
@@ -2177,7 +2177,7 @@ class App {
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
-    const k = DEMOS.indexOf(d), r0 = this.runIdx || 0, kind = this.demoRuns ? this.demoRuns[r0].kind : 'good';
+    const k = DEMOS.indexOf(d), r0 = this.runIdx || 0, kind = this.demoRuns ? this.demoRuns[r0].kind : 'bad';
     const r = this.demoRetenir ? 3 : r0;   // À retenir : toutes les parties restent écrites
     let badge = 'Pratique à risque', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Reprise au ralenti'; cls = 'key'; }
@@ -2191,9 +2191,9 @@ class App {
     const parts = [];
     if (this.demoArmed) parts.push({ cls: 'key', h: 'Mise en situation', items: d.focus ? [{ t: d.focus }] : [{ t: d.predict }] });
     else {
-      parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, r > 0 ? Infinity : cur) });
-      if (r >= 1) parts.push({ cls: 'bad', h: 'Pratique à risque', items: [{ t: d.predict }, ...upto(d.bad, r > 1 ? Infinity : cur)] });
-      if (r >= 2) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le moment où la situation devient à risque.' }] });
+      parts.push({ cls: 'bad', h: 'Pratique à risque', items: [{ t: d.predict }, ...upto(d.bad, r > 0 ? Infinity : cur)] });
+      if (r >= 1) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le moment où la situation devient à risque.' }] });
+      if (r >= 2) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, r > 2 ? Infinity : cur) });
       if (this.demoRetenir) parts.push({ cls: 'ret', h: 'À retenir', items: d.lesson.map((t) => ({ t })) });
     }
     const active = this.demoArmed ? 'key' : this.demoRetenir ? 'ret' : kind === 'good' ? 'good' : kind === 'replay' ? 'key' : 'bad';
@@ -2304,10 +2304,9 @@ class App {
       // premier lancement depuis la page : la voix de la page s'arrête, la situation commence
       this.demoWaitOff();
       this.narrator.stop();
-      this.startRun(0);
       this.demoPaused = false;
+      this.startRun(0);   // la voix annonce la situation et sa mise en situation
       this.syncDemoPlay();
-      if (this.settings.narration) this.narrator.say(`Bonne pratique. ${this.demo.title}.`, true);
       return;
     }
     this.demoPaused = p;
