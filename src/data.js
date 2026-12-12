@@ -15,7 +15,7 @@ export const STEPS = [
     lead: 'Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.',
     voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente une situation à risque avec une image. Regardez d'abord l'image : elle montre ce qui se passe." },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
-    lead: 'Objectif : nommer les pièces essentielles du pont roulant et savoir à quoi elles servent.',
+    lead: 'Objectif : nommer les pièces clés du pont roulant et savoir à quoi elles servent.',
     voice: "La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
@@ -79,11 +79,11 @@ export const THEORY = [
     t: 'Élingage et angle des élingues', h: 'Garder les élingues à 60° ou plus', w: 'Élingage',
     d: "Plus les élingues sont **à plat**, plus elles forcent. À 30°, chaque élingue porte **tout le poids** de la charge.",
     p: [
-      "Gardez les élingues **bien droites** : leur angle avec le dessus de la charge est d'au moins **60°**. Sous **30°**, prenez des élingues plus longues ou un palonnier.",
+      "Gardez un angle d'au moins **60°** entre chaque élingue et le dessus de la charge. Sous **30°**, prenez des élingues plus longues ou un palonnier.",
       "La force dans chaque élingue est multipliée par **1,15** à 60°, par **1,41** à 45° et par **2** à 30°.",
       "La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. Elle est plus basse en nœud coulant : lisez l'étiquette.",
       "Mettez des **protections** sur les coins coupants de la charge.",
-      "Utilisez l'élingue **sans nœud**. Si elle est abîmée, retirez-la du service.",
+      "Utilisez une élingue droite, **sans nœud ni torsion**. Si elle est abîmée, retirez-la du service.",
     ],
     img: "La même charge est levée avec 2 élingues : plus les élingues sont à plat, plus elles forcent.",
   },
@@ -94,7 +94,7 @@ export const THEORY = [
       "Placez le **crochet juste au-dessus du centre** de la charge.",
       "Montez la charge de **10 cm**, puis arrêtez. Vérifiez qu'elle reste droite et que les élingues tiennent.",
       "Levez **à la verticale**, sans tirer la charge de côté ni la traîner sur le plancher.",
-      "Accrochez l'élingue **au fond du crochet**, puis vérifiez que le **linguet** est fermé. Le linguet est la petite barrière qui ferme le crochet.",
+      "Accrochez l'élingue **au fond du crochet**. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.",
     ],
     img: "Le crochet au-dessus du centre (point jaune) garde la charge droite. Le crochet à côté du centre fait pencher la charge.",
   },
@@ -172,38 +172,38 @@ export const SIGNALS = [
 ];
 
 // ------------------------------------------------------------------ Étape 2 : pièces du pont roulant
-// id : nom de l'objet 3D (src/crane.js) ; g : groupe ; s : pièce essentielle (★) ;
+// id : nom de l'objet 3D (src/crane.js) ; g : groupe ; s : pièce clé (★) ;
 // d : à quoi elle sert ; r : règle de sécurité ; view : angle de caméra.
 export const PART_GROUPS = ['Vue d\'ensemble', 'Structure', 'Chariot et palan', 'Commandes et sécurité', 'Accessoires de levage'];
 export const PARTS = [
-  { id: 'pont', g: 0, s: true, n: 'Pont roulant (vue d\'ensemble)', d: "Le pont roulant lève et déplace des charges dans un bâtiment. Il se déplace sur 2 rails fixés en hauteur. Il fait 3 mouvements : le pont, le chariot et le levage.", r: "Le pont roulant couvre toute la zone de travail : la charge peut passer au-dessus de n'importe quel poste. Planifiez le trajet avant de lever." },
-  { id: 'chemin', g: 0, s: false, n: 'Chemin de roulement', d: "Les 2 poutres fixées aux colonnes du bâtiment portent les rails. Le pont roule sur ces rails, sur toute la longueur de la travée.", r: "Ne rangez rien sur le chemin de roulement. Un objet peut tomber quand le pont passe." },
-  { id: 'poutre', g: 1, s: true, n: 'Poutres principales', d: "Les 2 poutres principales traversent la travée. Elles portent le chariot et la charge. La plaque, sur une poutre, indique la charge nominale.", r: "Restez sous la charge nominale du pont. Une charge trop lourde peut déformer la structure." },
-  { id: 'sommier', g: 1, s: true, n: 'Sommiers', d: "Les sommiers sont aux 2 extrémités des poutres principales. Ils portent les galets qui roulent sur les rails.", r: "Un bruit anormal ou un pont qui se met en travers indique un problème de galet. Arrêtez et avisez." },
-  { id: 'galets', g: 1, s: false, n: 'Galets de roulement', d: "Les galets roulent sur les rails du chemin de roulement. Un moteur et un frein entraînent le pont.", r: "Le pont prend une distance pour s'arrêter. Anticipez l'arrêt, surtout avec une charge lourde." },
-  { id: 'butoirs', g: 1, s: true, n: 'Butoirs et arrêts de fin de voie', d: "Les butoirs amortissent le choc en fin de course. Les arrêts empêchent le pont et le chariot de sortir des rails.", r: "Passez en vitesse lente près des extrémités. Les butoirs servent seulement en dernier recours." },
-  { id: 'marques', g: 1, s: true, n: 'Marques de direction', d: "Les lettres N, S, E et O sur le pont et au sol indiquent le sens des mouvements. Elles correspondent aux boutons de la boîte de commande.", r: "Avant de bouger, vérifiez la marque de direction. Un bouton mal choisi envoie la charge dans le mauvais sens." },
-  { id: 'chariot', g: 2, s: true, n: 'Chariot', d: "Le chariot porte le palan. Il roule sur les poutres principales, d'un côté à l'autre de la travée.", r: "Le mouvement du chariot fait balancer la charge comme le mouvement du pont. Démarrez doucement." },
-  { id: 'palan', g: 2, s: true, n: 'Palan', d: "Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein.", r: "Faites une levée d'essai à 10 cm : le frein du palan doit retenir la charge sans glisser." },
+  { id: 'pont', g: 0, s: true, n: 'Pont roulant (vue d\'ensemble)', d: "Le pont roulant lève et déplace des charges dans un bâtiment. Il roule sur 2 rails fixés en hauteur et fait 3 mouvements : le pont, le chariot et le levage.", r: "Le pont roulant couvre toute la zone de travail : la charge peut passer au-dessus de n'importe quel poste. Planifiez le trajet avant de lever." },
+  { id: 'chemin', g: 0, s: false, n: 'Chemin de roulement', d: "Les 2 poutres fixées aux colonnes du bâtiment portent les rails. Le pont roule sur ces rails, sur toute la longueur de la travée.", r: "Un objet posé sur le chemin de roulement peut tomber au passage du pont. Gardez le chemin de roulement dégagé." },
+  { id: 'poutre', g: 1, s: true, n: 'Poutres principales', d: "Les 2 poutres principales traversent la travée. Elles portent le chariot et la charge. La plaque fixée sur une poutre indique la charge nominale.", r: "Une charge trop lourde peut déformer la structure. Restez sous la charge nominale du pont." },
+  { id: 'sommier', g: 1, s: true, n: 'Sommiers', d: "Les sommiers sont fixés aux 2 extrémités des poutres principales. Ils portent les galets qui roulent sur les rails.", r: "Un bruit anormal ou un pont qui se met en travers signale un problème de galet. Arrêtez le pont et avisez votre superviseur." },
+  { id: 'galets', g: 1, s: false, n: 'Galets de roulement', d: "Les galets roulent sur les rails du chemin de roulement. Un moteur fait tourner les galets, et un frein arrête le pont.", r: "Le pont a besoin d'une certaine distance pour s'arrêter. Anticipez l'arrêt, surtout avec une charge lourde." },
+  { id: 'butoirs', g: 1, s: true, n: 'Butoirs et arrêts de fin de voie', d: "Les butoirs amortissent le choc en fin de course. Les arrêts empêchent le pont et le chariot de sortir des rails.", r: "Les butoirs servent seulement en dernier recours. Passez en vitesse lente près des extrémités." },
+  { id: 'marques', g: 1, s: true, n: 'Marques de direction', d: "Les lettres N, S, E et O marquent le nord, le sud, l'est et l'ouest sur le pont et au sol. Elles correspondent aux boutons de la boîte de commande.", r: "Un bouton mal choisi envoie la charge dans le mauvais sens. Avant chaque mouvement, vérifiez la marque de direction." },
+  { id: 'chariot', g: 2, s: true, n: 'Chariot', d: "Le chariot porte le palan. Il roule sur les poutres principales, d'un côté à l'autre de la travée.", r: "Comme le pont, le chariot fait balancer la charge quand il démarre. Démarrez doucement." },
+  { id: 'palan', g: 2, s: true, n: 'Palan', d: "Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein.", r: "Faites une levée d'essai à 10 cm et vérifiez que le frein du palan retient la charge sans glisser." },
   { id: 'tambour', g: 2, s: true, n: 'Tambour', d: "Le tambour enroule le câble de levage dans des rainures. Il tourne dans un sens pour monter, dans l'autre pour descendre.", r: "Gardez au moins 2 tours de câble sur le tambour quand le crochet est au plus bas." },
-  { id: 'cable', g: 2, s: true, n: 'Câble de levage', d: "Le câble d'acier relie le tambour au bloc-crochet. Il passe dans les poulies plusieurs fois : c'est le mouflage.", r: "Si le câble a des fils cassés, un écrasement, une boucle ou de la rouille, n'utilisez pas le pont." },
+  { id: 'cable', g: 2, s: true, n: 'Câble de levage', d: "Le câble d'acier relie le tambour au bloc-crochet. Il passe plusieurs fois dans les poulies : ce montage s'appelle le mouflage.", r: "Si le câble a des fils cassés, un écrasement, une boucle ou de la rouille, retirez le pont du service et avisez votre superviseur." },
   { id: 'bloc', g: 2, s: true, n: 'Bloc-crochet', d: "Le bloc-crochet porte les poulies et le crochet. Son poids garde le câble tendu à vide.", r: "À vide, le bloc-crochet balance aussi. Déplacez-le lentement, loin des personnes." },
-  { id: 'crochet', g: 2, s: true, n: 'Crochet', d: "Le crochet reçoit les élingues. Il pivote pour orienter la charge.", r: "Un crochet ouvert ou tordu est retiré du service. Placez l'élingue au fond du crochet, pas sur la pointe." },
-  { id: 'linguet', g: 2, s: true, n: 'Linguet de sécurité', d: "Le linguet ferme l'ouverture du crochet. Il empêche les élingues de sortir du crochet.", r: "Si le linguet est absent, bloqué ouvert ou cassé, n'utilisez pas le crochet." },
-  { id: 'fdc', g: 2, s: true, n: 'Fin de course haute', d: "L'interrupteur de fin de course arrête la montée avant que le bloc-crochet touche le tambour.", r: "Faites l'essai au début du quart, à vide et lentement. Pendant le travail, arrêtez la montée vous-même, avant." },
-  { id: 'boite', g: 3, s: true, n: 'Boîte de commande', d: "La boîte de commande suspendue porte les boutons des mouvements, le klaxon et l'arrêt d'urgence. Un premier cran donne la vitesse lente, un deuxième la vitesse rapide.", r: "Si vous relâchez un bouton, le mouvement s'arrête. Gardez chaque bouton libre de revenir." },
-  { id: 'urgence', g: 3, s: true, n: "Bouton d'arrêt d'urgence", d: "Le bouton rouge en forme de champignon coupe tous les mouvements. Tournez-le pour le réarmer.", r: "Faites l'essai au début du quart. En cas de doute, appuyez." },
+  { id: 'crochet', g: 2, s: true, n: 'Crochet', d: "Le crochet reçoit les élingues. Il pivote pour orienter la charge.", r: "Retirez du service un crochet ouvert ou tordu. Placez l'élingue au fond du crochet, loin de la pointe." },
+  { id: 'linguet', g: 2, s: true, n: 'Linguet de sécurité', d: "Le linguet ferme l'ouverture du crochet. Il empêche les élingues de sortir du crochet.", r: "Si le linguet est absent, bloqué ouvert ou cassé, retirez le crochet du service." },
+  { id: 'fdc', g: 2, s: true, n: 'Fin de course haute', d: "L'interrupteur de fin de course arrête la montée avant que le bloc-crochet touche le tambour.", r: "Faites l'essai au début du quart, à vide et lentement. Pendant le travail, arrêtez vous-même la montée avant la fin de course." },
+  { id: 'boite', g: 3, s: true, n: 'Boîte de commande', d: "La boîte de commande suspendue porte les boutons des mouvements, le klaxon et l'arrêt d'urgence. Le premier cran d'un bouton donne la vitesse lente, et le deuxième cran, la vitesse rapide.", r: "Quand vous relâchez un bouton, le mouvement s'arrête. Laissez chaque bouton revenir seul à sa place." },
+  { id: 'urgence', g: 3, s: true, n: "Bouton d'arrêt d'urgence", d: "Le bouton rouge en forme de champignon coupe tous les mouvements. Tournez-le pour le réarmer.", r: "Faites l'essai du bouton au début du quart. En cas de doute pendant le travail, appuyez dessus." },
   { id: 'sectionneur', g: 3, s: true, n: 'Sectionneur principal', d: "Le sectionneur, au mur, coupe l'alimentation électrique du pont roulant.", r: "Pour l'entretien, ouvrez-le et cadenassez-le. Chaque travailleur pose son propre cadenas." },
   { id: 'plaque', g: 3, s: true, n: 'Plaque de charge nominale', d: "La plaque indique la charge maximale que le pont peut lever. Elle est lisible du sol.", r: "Gardez le poids de la charge et des accessoires sous cette valeur." },
   { id: 'klaxon', g: 3, s: false, n: 'Klaxon', d: "Le klaxon avertit les personnes avant et pendant un mouvement.", r: "Klaxonnez avant de déplacer le pont près des travailleurs." },
-  { id: 'gyrophare', g: 3, s: false, n: 'Gyrophare et point lumineux', d: "Le gyrophare tourne pendant les mouvements. Le point lumineux au sol montre où se trouve la charge.", r: "Le point lumineux n'enlève pas l'obligation de regarder la charge pendant tout le trajet." },
-  { id: 'feston', g: 3, s: false, n: 'Feston', d: "Les câbles électriques souples suspendus à des chariots alimentent le palan et la boîte de commande.", r: "Tenez la boîte de commande par la boîte, pas par son câble." },
-  { id: 'collecteur', g: 3, s: false, n: 'Barres collectrices', d: "Les barres le long du chemin de roulement amènent le courant au pont.", r: "Les barres sont sous tension. Ne vous en approchez pas sans cadenassage." },
+  { id: 'gyrophare', g: 3, s: false, n: 'Gyrophare et point lumineux', d: "Le gyrophare tourne pendant les mouvements. Le point lumineux au sol montre où se trouve la charge.", r: "Même avec le point lumineux, regardez la charge pendant tout le trajet." },
+  { id: 'feston', g: 3, s: false, n: 'Feston', d: "Le feston est formé de câbles électriques souples, suspendus à de petits chariots. Ces câbles alimentent le palan et la boîte de commande.", r: "Tenez la boîte de commande par son boîtier, sans tirer sur son câble." },
+  { id: 'collecteur', g: 3, s: false, n: 'Barres collectrices', d: "Les barres le long du chemin de roulement amènent le courant au pont.", r: "Les barres sont sous tension. Approchez-vous des barres seulement après le cadenassage." },
   { id: 'elingue', g: 4, s: true, n: 'Élingue en sangle', d: "La sangle en polyester entoure la charge. Elle ne raye pas les surfaces. Une étiquette indique sa charge nominale.", r: "Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service." },
   { id: 'chaine', g: 4, s: false, n: 'Élingue en chaîne', d: "L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale.", r: "Si un maillon est allongé, tordu ou usé, retirez l'élingue du service." },
   { id: 'manille', g: 4, s: false, n: 'Manille', d: "La manille relie une élingue à un point de levage. Son axe se visse.", r: "Vissez l'axe à fond. Utilisez seulement l'axe d'origine de la manille." },
   { id: 'palonnier', g: 4, s: false, n: 'Palonnier', d: "Le palonnier est une poutre de levage. Il répartit la charge et garde les élingues presque verticales.", r: "Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever." },
-  { id: 'guide', g: 4, s: true, n: 'Câble guide', d: "Le câble guide est attaché à la charge. L'élingueur le tient pour contrôler la rotation et le balancement.", r: "Tenez-vous loin de la charge. Guidez-la avec le câble guide, pas avec les mains." },
+  { id: 'guide', g: 4, s: true, n: 'Câble guide', d: "Le câble guide est attaché à la charge. L'élingueur le tient pour contrôler la rotation et le balancement.", r: "Tenez-vous loin de la charge et guidez-la avec le câble guide, sans y mettre les mains." },
 ];
 
 // ------------------------------------------------------------------ Questionnaires
@@ -261,7 +261,7 @@ export const GOLDEN_RULES = [
 
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
-  { s: 'Je nomme les pièces essentielles du pont roulant et leur fonction.', tab: 'discover' },
+  { s: 'Je nomme les pièces clés du pont roulant et leur fonction.', tab: 'discover' },
   { s: "Je calcule l'effet de l'angle des élingues sur la force.", tab: 'theory' },
   { s: 'Je connais les signaux à bras normalisés.', tab: 'theory' },
   { s: 'Je sais quel geste prévient chaque situation de la section Prévention.', tab: 'demo' },
@@ -272,7 +272,7 @@ export const NEXT_PATH = [
   { t: 'Pratique au simulateur', d: "Vous faites les exercices notés de la section Simulateur." },
   { t: 'Pratique supervisée', d: "Vous utilisez un vrai pont roulant avec votre formateur, d'abord à vide." },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, l'élingage et les manœuvres." },
-  { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur à utiliser les ponts roulants de son milieu de travail." },
+  { t: "Autorisation de l'employeur", d: "L'employeur autorise le pontier à utiliser les ponts roulants de son milieu de travail." },
   { t: 'Mise à jour', d: "Une formation de rappel a lieu selon la politique de l'employeur et à chaque changement d'équipement." },
 ];
 

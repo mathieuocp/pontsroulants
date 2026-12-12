@@ -23,8 +23,8 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 |---|---|---|---|
 | 1 | Accueil, présentation des sections, révision | `data.js` : `WELCOME_VOICE`, `STEPS` (lead, voice), `LEVELS`, `QUIZ_INVITE`, `GOLDEN_RULES`, `READY`, `NEXT_PATH` ; `index.html` : accueil, révision, guide de séance, narration | ✔ réécrit |
 | 2 | Section 1 : fiches de sécurité et signaux | `data.js` : `THEORY` (d, p, img), `SIGNALS` ; `main.js` : calculateur d'élingage | ✔ réécrit |
-| 3 | Section 2 : pièces du pont roulant | `data.js` : `PARTS` (d, r) ; `explore.js` : `EXPLORE_INTRO`, consignes du catalogue | ▶ en cours |
-| 4 | Quiz | `data.js` : `QUIZ` (q, a, e) | à faire |
+| 3 | Section 2 : pièces du pont roulant | `data.js` : `PARTS` (d, r) ; `explore.js` : `EXPLORE_INTRO`, consignes du catalogue | ✔ réécrit |
+| 4 | Quiz | `data.js` : `QUIZ` (q, a, e) | ▶ en cours |
 | 5 | Section 3 : prévention (films) | `demos.js` : `DEMOS` (summary, predict, focus, quiz, lesson, caps) | à faire |
 | 6 | Simulateur : exercices, inspection, règles notées | `exercises.js` : `EXERCISES` ; `data.js` : `INSPECTION` ; `rules.js` : `RULES.why`, avertissements | à faire |
 | 7 | Simulateur : visite guidée, démonstration d'une mission, messages | `tour.js`, `pilote.js`, `main.js` (toast, bilan, accueil des exercices), `index.html` (aide-mémoire, inspection) | à faire |
@@ -39,6 +39,30 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Départ (analyse.py corrigé, typographie OQLF) | 2026-12-12 | 679 | 983 | 8,7 | | | | | | **31,5** | | | | | | | | |
 | Après lot 1 | 2026-12-12 | 679 | 979 | 8,8 | 7,4 | 7,8 | 5,0 | 7,0 | 6,5 | **33,8** | | | | | | | | |
 | Après lot 2 | 2026-12-12 | 679 | 967 | 9,0 | 8,0 | 7,7 | 5,1 | 7,2 | 6,6 | **34,5** | | | | | | | | |
+| Après lot 3 (analyse.py avec filtre « style IA ») | 2026-12-12 | 679 | 964 | 9,1 | 8,0 | 7,5 | 5,1 | 6,8 | 6,7 | **34,0** | | | | | | | | |
+
+## Critique initiale (12 décembre, direction) : 71,4 / 100
+
+A 32,4 ; B1 6, B2 5, B3 7, B4 7, B5 7, B6 7. Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 2.
+
+| # | Défaut | Traitement |
+|---|---|---|
+| 1 | « Aucun klaxon. » (film personne) | lot 5 |
+| 2 | « Démarrage direct en vitesse rapide. » | lot 5 |
+| 3 | « Ralentissement tôt, avant la pile. » | lot 5 |
+| 4 | « Monter. Descendre. » (visite) | lot 7 |
+| 5 | « Ici, la caméra, le son et la pause. » | lot 7 |
+| 6 | « donc » circulaire (zone de levage) | fait, lot 2 : « Une charge suspendue peut tomber : gardez la zone sous la charge libre. » |
+| 7 | « quand même » (limiteur) | fait, lot 2 : « Avec ou sans limiteur, trouvez le poids avant de lever. » |
+| 8 | « Sous 30° » (barrière) | **en attente** : la direction fait vérifier la règle à la CNESST ; valeur inchangée d'ici là. « bien droites » remplacé par « Gardez un angle d'au moins 60° entre chaque élingue et le dessus de la charge. » |
+| 9 | « l'élingue sans nœud » ambigu | fait : « Utilisez une élingue droite, sans nœud ni torsion. » |
+| 10 | parenthèse « (la petite barrière) » | fait : « Vérifiez ensuite que le linguet, la petite barrière du crochet, est fermé. » |
+| 11 | risque en fin de fiche (poutres, butoirs) | fait, lot 3 : risque d'abord, geste à la fin, sur toutes les fiches de pièces |
+| 12 | charge nominale en trois phrases | fait, lot 2 : « Elle est inscrite sur la plaque du pont : restez sous cette valeur. » |
+| 13 | « À vous de jouer. » | lot 7 |
+| 14 | « n'utilisez pas le pont » (câble) | fait, lot 3 : « retirez le pont du service et avisez votre superviseur » |
+| 15 | « Marche, touche E » | lot 7 |
+| B6 | trois facteurs d'angle en fragments | fait, lot 2 : une phrase (« … multipliée par 1,15 à 60°, par 1,41 à 45° et par 2 à 30°. ») |
 
 ## Décisions
 
@@ -52,7 +76,11 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
   (« le crochet transporte des charges seulement »). « Section Conduite » → « section Simulateur » (nom actuel de la section).
 - Guide de séance (texte pour le formateur) : l'infinitif des consignes est gardé (BDL 24216), un seul mode par texte.
 - Lot 2 : signaux à bras décrits avec le signaleur pour sujet (« Le signaleur tend les deux bras… »), comme l'exemple de la grille. « quand même » retiré (limiteur de charge). Calculateur : « la charge n'est jamais répartie de façon égale » → « se répartit toujours de façon inégale » (même sens, formulation positive). « Utilisez les signaux à bras officiels » (adressé à l'opérateur) → « Le signaleur utilise… » : c'est lui qui fait les signaux.
+- Lot 3 : fiches de pièces sur le gabarit « pièce + verbe », puis le risque et le geste à la fin (critique 11). « Pièces essentielles » → « pièces clés » partout (consigne anti-emphase ; mot « essentiel » interdit) : texte, filtre du catalogue, infobulle, progression. « Opérateur » → « pontier » (arbitrage du propriétaire), défini une fois dans la présentation du catalogue (« La personne qui utilise le pont, le pontier, … »). « écrasement » du câble gardé : terme du métier pour un câble aplati (critère de mise au rebut), pas un mot alarmiste. Voix : « ° » et « t » dits « degrés » et « tonnes » (`forVoice`, `src/voice-text.js`) ; les clés d'enregistrement de ces phrases changent, la narration les refait après la fusion.
 
 ## Points ouverts pour le propriétaire
 
-- (aucun pour l'instant)
+- **Angle des élingues** : « Sous 30°, prenez des élingues plus longues » (fiche Élingage) laisse un vide entre 30° et 60°.
+  Valeur gardée en attendant la réponse de la CNESST (demandée par la direction).
+- **« Règles essentielles »** (règles qui arrêtent l'exercice) : le mot « essentiel » est sur la liste anti-emphase, mais ici il
+  nomme une catégorie de règles. Proposition : « règles d'arrêt ». À trancher.

@@ -326,7 +326,7 @@ export const GOLD_ILLUS = {
     + trolley(58, 10) + hook(58, 28, 60) + sling(58, 60, 78, 18) + box(36, 78, 44, 26)
     + sx(98, 148, 0.7, person(98, 148)) + arrow(108, 120, 122, 120, { c: RED, w: 1.2 })
     + `<g class="th-blink">${no(92, 52)}</g>`
-    + txt(64, 158, 'Charge suspendue, opérateur parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
+    + txt(64, 158, 'Charge suspendue, pontier parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
     + `<path d="M130 18 V146" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
     // droite : la charge est posée sur des cales, le crochet est remonté
     + trolley(184, 10) + hook(184, 28, 52)

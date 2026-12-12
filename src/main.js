@@ -572,7 +572,7 @@ class App {
       if (tab === 'synth') return { done: !!p.review || place, text: `réussir le quiz de révision (80 %)${p.review || place ? ' ✔' : ''}` };
     }
     if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
     if (tab === 'ex') return { done: false, text: '' };
