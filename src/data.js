@@ -13,19 +13,19 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.',
-    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Regardez l'image : elle montre ce qui se passe." },
+    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Prenez le temps de regarder l'image : elle montre ce qui se passe." },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du pont roulant et savoir à quoi elles servent.',
-    voice: "Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui va avec." },
+    voice: "Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
     voice: "Section 3 : la prévention. Chaque film reconstitue une situation de travail réelle. Le titre de chaque film nomme le bon geste. Le film montre la pratique à risque, puis la même scène au ralenti, puis la bonne pratique." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.",
-    voice: "Section 4 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai pont roulant, avec votre formateur." },
+    voice: "Section 4 : la révision. Faites le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi si vous êtes prêt pour la suite : la pratique sur un vrai pont roulant, avec votre formateur." },
   { tab: 'ex', n: 5, title: 'Simulateur', head: "Utilisation sécuritaire d'un pont roulant", icon: 'conduite', practice: true, goal: 'Appliquer les règles',
     lead: "Le simulateur exerce votre jugement : voir la situation à risque et choisir le bon geste. Il ne remplace pas la pratique sur un vrai pont roulant.",
-    voice: "Le simulateur. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe les règles de sécurité. Un bilan s'affiche à la fin." },
+    voice: "Le simulateur vous permet de mettre vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres. Un bilan s'affiche à la fin." },
 ];
 // ------------------------------------------------------------------ Niveaux d'expérience (accueil)
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
@@ -46,7 +46,7 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 4;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une attention constante et un élingage bien fait. Cette formation présente les lois et les règlements, les pièces du pont roulant, ainsi que des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous mettez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une attention constante et un élingage bien fait. Cette formation vous accompagne pas à pas : les lois et les règlements, les pièces du pont roulant, puis des mises en situation avec les bonnes pratiques à adopter. Des quiz vous aident à vérifier vos apprentissages. À la fin, vous mettez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; img : légende de l'image.
@@ -242,7 +242,7 @@ export const QUIZ = [
   { s: 'discover', q: "À quoi sert un palonnier ?", a: ["À garder les élingues presque verticales", "À augmenter la charge nominale du pont roulant", "À remplacer les élingues usées", "À amortir le balancement de la charge"], c: 0, e: "Le palonnier répartit la charge et réduit l'angle des élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever." },
 ];
 
-export const QUIZ_INVITE = "Toutes les vignettes de la section sont vues. Faites le quiz de la section pour vérifier ce que vous avez retenu.";
+export const QUIZ_INVITE = "Vous avez vu toutes les vignettes de la section. Faites le quiz pour vérifier ce que vous avez retenu.";
 
 // ------------------------------------------------------------------ Étape 4 : règles d'or
 // art : illustration déjà vue (th = fiche de sécurité, sig = signal, img = carte de démonstration)
