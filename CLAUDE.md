@@ -35,8 +35,9 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Visite guidée de l'écran du simulateur : `src/tour.js` (6 étapes au plus, au premier exercice, revue depuis la Pause ;
   les tests posent `pont-tourSeen`). Aide-mémoire dessiné des commandes : `src/cheatsheet.js` (Réglages, Pause, Simulateur). Démonstration d'une mission
   (pilote automatique, voix) : `src/pilote.js` ; tester en appelant `app.updatePlay(1 / 60)` en boucle (le rendu sans écran est lent).
-- Un seul emplacement de message (`toast()` remplace le message affiché) ; aucun nom de touche sur écran tactile
-  (`key(act)` donne le nom selon l'appareil : clavier, manette ou rien).
+- Un seul emplacement de message (`toast()` remplace le message affiché). **Aucun nom de touche dans un texte
+  affiché** : `toast(texte, niveau, why, ico)` dessine le bouton à presser (pictogramme `ico` de `src/cheatsheet.js`).
+  Seule la voix nomme la touche, selon l'appareil (visite guidée : `tourSteps(dev)` dans `src/tour.js`).
 
 ## Style partagé avec le chariot
 
@@ -92,18 +93,25 @@ le choix des mots, sobre à l'oral (« Bonne réponse. », « Félicitations. »
 
 ## Ton et rédaction (français du Québec)
 
-Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
+Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
 - Ton **bienveillant, encourageant et respectueux** (formateur professionnel qui accompagne), au
   vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Phrases courtes et claires ; on invite plutôt qu'on ordonne (« Pensez à klaxonner avant de
   déplacer le pont : les personnes proches sont prévenues »). Les gestes qui protègent une vie restent
   à l'impératif simple, sans dureté.
 - Après une erreur : reconnaître l'effort, expliquer calmement, montrer le bon geste. Après une
-  réussite : féliciter en une phrase courte. Fin de section : dire ce que l'apprenant sait faire.
+  réussite : féliciter en une phrase courte. Fin de section : dire ce que le participant sait faire.
 - La chaleur du ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
   Détails et exemples : `.claude/skills/ste100-writer/references/francais-quebec.md`.
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
+- **Personnes : « formateur » et « participant »**, partout (textes, voix, commentaires, consignes). Jamais
+  « apprenant », « élève », « étudiant », « instructeur » ni « enseignant » (l'identifiant interne `enseignant`
+  du niveau reste, pour garder les choix déjà enregistrés).
+- **Touches : seulement dans la voix.** Un texte affiché ne nomme pas de touche : il montre le dessin du bouton.
+  Permis à l'écran : les tableaux et les dessins des commandes (aide-mémoire, Réglages) et les infobulles.
 - **Loi 101** : noms de touches en français (Maj, Échap, Entrée, Espace) ; manette : nom français, puis le
   marquage entre parenthèses.
+- **Termes** : un terme pour une chose ; la liste du pont roulant est en tête de `src/data.js` et dans le guide
+  (`francais-quebec.md`). « Chariot » = le chariot porte-palan.
 - Références réglementaires : RSST art. 254.1 (formation), 188.1 à 188.13 (cadenassage), CSA B167.
 
 ## Contraintes de l'environnement cloud
@@ -123,14 +131,14 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
   l'écran (accueil, fiches) s'arrête à la taille du menu ; s'il manque de place, la page défile.
 - Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
   mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
-- Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+- Style du menu : simple, carré, clair, sans effet à la mode (le formateur le veut ainsi).
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` (`app/style.css`) ; `navTextPx()` et `slideZMin()` donnent le plancher
   de `fitHome()` et de l'ajustement des fiches.
 
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+Une image claire vaut mille mots, et c'est un langage universel. Les participants ne lisent pas tous bien
 le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
 enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 

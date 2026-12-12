@@ -332,3 +332,6 @@ body.big-ui:not(.phone-ui) #tab-home .level-pick > .level-path { grid-column: 1 
 body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 1 / -1; justify-self: start; }
 /* Accueil, texte agrandi : le pont en 3D reste plus bas que la fenêtre (sinon home3d ne le dessine pas) */
 body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale, 1)); align-self: center; }
+
+/* message de conduite : le dessin du bouton à presser, devant le texte (aucun nom de touche à l'écran) */
+#toasts .toast .picto { vertical-align: -5px; margin-right: 2px; }

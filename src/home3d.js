@@ -9,7 +9,7 @@ import { fitDistance, orbitDir } from './cadrage.js';
 // poutre vus de face ; puis retour au plan d'ensemble. Cycle d'environ 100 s. Le plan d'ensemble est cadré sur
 // les points réels du pont et de la charge (projection), centré, à 88 % de la largeur ou de la hauteur utile. Transitions de 5 s, départ et arrivée en douceur (cible, distance et hauteur) ; l'angle
 // autour du pont avance toujours dans le même sens, sans à-coup (au plus 7,2°/s).
-// L'apprenant garde la main : glisser tourne la vue, la molette ou le pincement zoome ; la visite s'arrête et
+// Le participant garde la main : glisser tourne la vue, la molette ou le pincement zoome ; la visite s'arrête et
 // reprend en douceur après 15 s sans action. Double-clic : retour à la taille normale et reprise de la visite.
 // Mouvement réduit : orbite très lente seulement. Rendu dans un coin de l'image (calque dédié), copié dans le
 // cadre de l'accueil environ 30 fois par seconde, seulement si l'accueil est affiché et l'onglet visible.
@@ -88,7 +88,7 @@ export class HomeTurntable {
     this.ready = true;
   }
 
-  // la main à l'apprenant : glisser (tourner), molette ou pincement (zoom), double-clic (taille normale)
+  // la main au participant : glisser (tourner), molette ou pincement (zoom), double-clic (taille normale)
   bind() {
     const c = this.el();
     if (!c || this.bound === c) return;
@@ -262,7 +262,7 @@ export class HomeTurntable {
         for (let k = 0; k < 36; k++) d = Math.max(d, this.frame(this.pts.ov, k * Math.PI / 18, OV_PITCH, 0.88).d);
         this.dist = d; this.fitKey = fk;
       }
-      // l'apprenant a la main : la visite attend ; ensuite, zoom et hauteur reviennent en douceur
+      // le participant a la main : la visite attend ; ensuite, zoom et hauteur reviennent en douceur
       let p, spin;
       if (this.userT > 0) {
         this.userT -= step;

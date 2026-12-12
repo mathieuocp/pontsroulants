@@ -26,5 +26,13 @@
  {
   "id": "f1cf1e53d59e",
   "text": "22 heures 50. La question. Voulez-vous que je corrige ces consignes dans CLAUDE.md : participant partout, le nom des touches seulement dans la voix, et la liste de termes du pont roulant dans le guide? Répondez oui ou non. Les points sur la publication et le style du chariot, on pourra en parler ensuite."
+ },
+ {
+  "id": "5a4f98e3b20c",
+  "text": "23 heures 2. Les trois consignes sont corrigées. Premièrement : participant partout. Les consignes, le guide d'écriture, le README et les commentaires du code disent maintenant formateur et participant . Les mots apprenant, élève, étudiant, instructeur et enseignant sont interdits. Deuxièmement : le nom des touches seulement dans la voix. Deux messages de conduite nommaient une touche. Ils montrent maintenant le dessin du bouton : le bouton vert Marche, ou le bouton Élinguer. La voix de la visite guidée nomme encore la touche, selon l'appareil. Les tableaux des commandes et l'aide-mémoire gardent leurs touches. Troisièmement : le guide d'écriture a maintenant la liste de termes du pont roulant. Le chariot y est toujours le chariot porte-palan. Les exemples et la liste des fichiers de textes viennent aussi du pont roulant. Tous les tests réussissent. La publication est en cours."
+ },
+ {
+  "id": "6ffd629a3af0",
+  "text": "23 heures 2. La question. Voulez-vous que je regroupe les petites corrections et que je publie une seule fois par série, plutôt qu'à chaque modification? Répondez oui ou non."
  }
 ]
