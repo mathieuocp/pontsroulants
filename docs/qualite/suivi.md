@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation pont roulant
 
-**Pour reprendre : lire ce fichier, puis le lot marqué ▶ ou, au tour de correction, le premier point `à faire` de « Tour 1 — corrections ».** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+**Pour reprendre : lire ce fichier, puis le lot marqué ▶ ou, au tour de correction, le premier point `à faire` de « Tour 2 — corrections ».** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 `docs/qualite/grille.md`. Ne pas refaire un lot coché.
 
 Branche : `claude/qualite-textes`. Demande 152 du propriétaire (12 décembre 2026).
@@ -163,6 +163,77 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 | 73 | RULES.inspection_false.why : ton | fait |
 | 74 | Caméraman | fait selon D12 : « Caméraman » → « Vue cinéma » (CAM_NAMES, aide-mémoire, test d'orientation) |
 | 75 | main.js:1209 : sans narration | fait |
+
+## Tour 2 — corrections
+
+Critique : `docs/qualite/critiques/tour-2.md` (86,9 / 100, refusé : 2 barrières, B5 7,5, 61 corrections P0 à P3). Fichiers communs
+recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D18, processus avec le balayage, `analyse.py`, `balayage.py`).
+État par point : `à faire` → `fait` ou `refusé (raison)`. **Pour reprendre : premier point `à faire` de ce tableau.**
+
+| # | Point | État |
+|---|---|---|
+| EXT | Extraction complète : `balayage.py` à zéro (phone-ui.js, index.html : guides, aides, libellés, infobulles) ; relecture des textes nouvellement couverts | à faire |
+| BR-A / 1 | « élève » → « participant » (phone-ui.js:194 et partout) | à faire |
+| BR-B / 2 | THEORY[Énergie].p.0 : RSST art. 195 à 207 (D18) | à faire |
+| BR-B / 3 | QUIZ.19.e et CLAUDE.md : RSST art. 195 à 207 | à faire |
+| 4 | Cadre légal p.3 : « (CSA B167, édition en vigueur) » vérifié dans le RSST | à faire |
+| 5 | tests/orientation.js, commentaire d'index.html : opérateur, Caméraman | à faire |
+| 6 | voir critique, section 4 | à faire |
+| 7 | voir critique, section 4 | à faire |
+| 8 | voir critique, section 4 | à faire |
+| 9 | voir critique, section 4 | à faire |
+| 10 | voir critique, section 4 | à faire |
+| 11 | voir critique, section 4 | à faire |
+| 12 | voir critique, section 4 | à faire |
+| 13 | voir critique, section 4 | à faire |
+| 14 | voir critique, section 4 | à faire |
+| 15 | voir critique, section 4 | à faire |
+| 16 | voir critique, section 4 | à faire |
+| 17 | voir critique, section 4 | à faire |
+| 18 | voir critique, section 4 | à faire |
+| 19 | voir critique, section 4 | à faire |
+| 20 | voir critique, section 4 | à faire |
+| 21 | voir critique, section 4 | à faire |
+| 22 | voir critique, section 4 | à faire |
+| 23 | voir critique, section 4 | à faire |
+| 24 | voir critique, section 4 | à faire |
+| 25 | voir critique, section 4 | à faire |
+| 26 | voir critique, section 4 | à faire |
+| 27 | voir critique, section 4 | à faire |
+| 28 | voir critique, section 4 | à faire |
+| 29 | voir critique, section 4 | à faire |
+| 30 | voir critique, section 4 | à faire |
+| 31 | voir critique, section 4 | à faire |
+| 32 | voir critique, section 4 | à faire |
+| 33 | voir critique, section 4 | à faire |
+| 34 | voir critique, section 4 | à faire |
+| 35 | voir critique, section 4 | à faire |
+| 36 | voir critique, section 4 | à faire |
+| 37 | voir critique, section 4 | à faire |
+| 38 | voir critique, section 4 | à faire |
+| 39 | voir critique, section 4 | à faire |
+| 40 | voir critique, section 4 | à faire |
+| 41 | voir critique, section 4 | à faire |
+| 42 | voir critique, section 4 | à faire |
+| 43 | voir critique, section 4 | à faire |
+| 44 | voir critique, section 4 | à faire |
+| 45 | voir critique, section 4 | à faire |
+| 46 | voir critique, section 4 | à faire |
+| 47 | voir critique, section 4 | à faire |
+| 48 | voir critique, section 4 | à faire |
+| 49 | voir critique, section 4 | à faire |
+| 50 | voir critique, section 4 | à faire |
+| 51 | voir critique, section 4 | à faire |
+| 52 | voir critique, section 4 | à faire |
+| 53 | voir critique, section 4 | à faire |
+| 54 | voir critique, section 4 | à faire |
+| 55 | voir critique, section 4 | à faire |
+| 56 | voir critique, section 4 | à faire |
+| 57 | voir critique, section 4 | à faire |
+| 58 | voir critique, section 4 | à faire |
+| 59 | voir critique, section 4 | à faire |
+| 60 | voir critique, section 4 | à faire |
+| 61 | voir critique, section 4 | à faire |
 
 ## Décisions
 
