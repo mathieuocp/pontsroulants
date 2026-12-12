@@ -62,7 +62,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### Garder les élingues à 45° ou plus
 
 - Risque : Plus les élingues sont **à plat**, plus la force dans chaque élingue augmente. À 30°, chaque élingue porte **tout le poids** de la charge.
-- Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou un **palonnier**.
+- Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les angles trop aigus.
 - À 60°, la force dans chaque élingue est multipliée par **1,15**. À 45°, elle est multipliée par **1,41**. À 30°, elle **double**.
 - La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.
 - Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.
@@ -165,7 +165,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Élingue en sangle** : La sangle en polyester entoure la charge. Elle laisse les surfaces intactes. Une étiquette indique sa charge nominale. Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service.
 - **Élingue en chaîne** : L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale. Si un maillon est allongé, tordu ou usé, retirez l'élingue du service.
 - **Manille** : La manille relie une élingue à un point de levage, et son axe se visse. Vissez l'axe à fond : un axe mal vissé peut se dévisser quand la charge bouge. Utilisez seulement l'axe d'origine : il est fait pour la charge nominale de la manille.
-- **Palonnier** : Le palonnier est une poutre de levage. Il répartit la charge et garde les élingues presque verticales. Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever.
+- **Palonnier** : Le palonnier est une poutre de levage. Il répartit la charge également entre les élingues. Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever.
 - **Câble guide** : Le câble guide part de la charge. L'élingueur le tient pour contrôler la rotation et le balancement. Tenez-vous loin de la charge et guidez-la avec le câble guide, sans y mettre les mains.
 
 ## Section 3 : mises en situation (films)
@@ -221,7 +221,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Bonne pratique : Avec des élingues longues, l'angle est de 60°.
 - Bonne pratique : La force dans chaque élingue est multipliée par 1,15 seulement.
 - Bonne pratique : La poutre monte, bien droite.
-- À retenir : Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°. À 30°, chaque élingue porte toute la charge. Sous 45°, prenez des élingues plus longues ou un palonnier.
+- À retenir : Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°. À 30°, chaque élingue porte toute la charge. Sous 45°, prenez des élingues plus longues ou une poutre d'écartement.
 
 ### 5. Essayer la fin de course au début du quart
 
@@ -280,7 +280,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Quelle norme donne les règles pour construire, vérifier et utiliser un pont roulant ? → CSA B167. La norme CSA B167 porte sur les ponts roulants, les portiques et les palans. La norme CSA B335 porte sur les chariots élévateurs.
 - Le pont a une charge nominale de 5 t. La charge pèse 4,9 t et le palonnier 0,3 t. Que faites-vous ? → Je ne lève pas : le total est de 5,2 t. Le poids des accessoires compte : 4,9 t plus 0,3 t donnent 5,2 t. Ce total dépasse la charge nominale de 5 t. La vitesse lente laisse le poids inchangé. Le limiteur protège le pont, mais il ne sert pas à peser la charge.
 - Le pont a un limiteur de charge. Vous ne connaissez pas le poids de la caisse. Que faites-vous ? → Je trouve le poids de la caisse avant de lever. Le limiteur ne sert pas à peser. Une élingue peut casser avant que le limiteur bloque la levée. Cherchez le poids sur le bon de livraison ou sur la pièce.
-- Les 2 élingues font un angle de 30° avec l'horizontale. Que faites-vous ? → Je prends des élingues plus longues. À 30°, la force dans chaque élingue double : chaque élingue porte alors tout le poids de la charge. Lever lentement laisse cette force inchangée. Gardez au moins 45°, et visez 60° : prenez des élingues plus longues ou un palonnier.
+- Les 2 élingues font un angle de 30° avec l'horizontale. Que faites-vous ? → Je prends des élingues plus longues. À 30°, la force dans chaque élingue double : chaque élingue porte alors tout le poids de la charge. Lever lentement laisse cette force inchangée. Gardez au moins 45°, et visez 60° : prenez des élingues plus longues ou une poutre d'écartement.
 - La charge pèse 2 000 kg. Les 2 élingues font un angle de 30° avec l'horizontale. Quelle force porte chaque élingue ? → 2 000 kg. Avec des élingues verticales, chaque élingue porterait la moitié du poids, soit 1 000 kg. À 30°, cette force double : 1 000 kg multipliés par 2 donnent 2 000 kg. Cet angle est sous 45° : prenez des élingues plus longues.
 - Une élingue a une charge nominale de 2 000 kg en levage vertical. Vous l'utilisez en nœud coulant. Que faites-vous ? → Je lis l'étiquette : en nœud coulant, la valeur est plus basse. En nœud coulant, l'élingue se plie autour de la charge : sa charge nominale baisse. L'étiquette donne la valeur pour chaque type d'élingage : vertical, nœud coulant et panier.
 - Pourquoi arrêter la charge à 10 cm du sol après le décollage ? → Pour vérifier l'équilibre, les élingues et le frein. À 10 cm, un problème d'équilibre, d'élingage ou de frein se voit tôt : la charge reste près du sol. Si la charge penche, déposez-la et corrigez l'élingage.
@@ -305,7 +305,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Quand le crochet est au plus bas, combien de tours de câble doivent rester sur le tambour ? → Au moins 2 tours. Les tours qui restent sur le tambour soulagent la fixation du câble. Sans eux, la fixation porte toute la charge et peut céder. Gardez au moins 2 tours sur le tambour.
 - Quel accessoire garde l'élingueur loin de la charge ? → Le câble guide. L'élingueur tient le câble guide à distance. Il contrôle la rotation de la charge sans se placer près d'elle.
 - Quelle pièce coupe l'alimentation du pont pour l'entretien ? → Le sectionneur principal. Une autre personne peut réarmer l'arrêt d'urgence, mais votre cadenas reste en place sur le sectionneur. Pour l'entretien, cadenassez le sectionneur.
-- À quoi sert un palonnier ? → À garder les élingues presque verticales. Le palonnier répartit la charge et réduit l'angle des élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever.
+- À quoi sert un palonnier ? → À répartir la charge également entre les élingues. Le palonnier répartit la charge également entre les élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever.
 
 ## Simulateur
 

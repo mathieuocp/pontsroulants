@@ -858,7 +858,7 @@ class App {
         + `<rect x="36" y="${yb}" width="168" height="18" fill="#e2cfa8" stroke="#23272b"/><path d="M76 ${yb} A26 26 0 0 0 ${50 + 26 * Math.cos(a * Math.PI / 180)} ${yb - 26 * Math.sin(a * Math.PI / 180)}" fill="none" stroke="#23272b"/>`
         + `<text x="82" y="${yb - 6}" font-size="11" font-weight="700" fill="#23272b">${a}°</text><text x="120" y="${yb + 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#23272b">${m.toLocaleString('fr-CA')} kg</text>`;
       $('#c-res').innerHTML = `<div class="calc-key"><span>Facteur d'angle</span><b>× ${fr(f, 2)}</b></div><div class="calc-key"><span>Force dans chaque élingue</span><b class="${ok ? '' : 'bad'}">${Math.round(leg).toLocaleString('fr-CA')} kg</b></div>
-        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 45 ? '✖ Angle sous 45° : prenez des élingues plus longues ou un palonnier.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Angle acceptable : visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
+        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 45 ? '✖ Angle sous 45° : prenez des élingues plus longues ou une poutre d\'écartement.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Angle acceptable : visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
     };
     $('#calc-slot-tools').appendChild(box);
     box.addEventListener('input', upd);

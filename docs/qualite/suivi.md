@@ -235,6 +235,7 @@ recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D1
 | 58 | DEMOS[fdc].lesson.1 | fait |
 | 59 | QUIZ.18.a.0 | fait |
 | 60 | Balancement d / img | fait : « Si le pont ou le chariot démarre… » |
+| D1 (précisé) | Sous 45° : « élingues plus longues ou poutre d'écartement » (et non « palonnier ») | fait : fiche Élingage p.0 (« … une **poutre d'écartement** : elle empêche les angles trop aigus »), `QUIZ.5.e`, film « angle » (réponse, explication, leçon), calculateur (`main.js`) ; palonnier = répartit la charge également entre les élingues : `PARTS[palonnier].d`, quiz « À quoi sert un palonnier ? » (réponse et explication). Source : *Gréage et levage*, p. 99 du .txt (« Poutres d'écartement et palonniers ») |
 | 61 | Nom dit sans parenthèse | fait : `partName()` (`explore.js`) ; « Pont roulant (vue d'ensemble) » se dit « Pont roulant » |
 
 ## Décisions
