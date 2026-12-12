@@ -726,6 +726,13 @@ class App {
     requestAnimationFrame(() => this.fitSlideText());
     // D3 : toucher un point éclaire la partie du dessin dont il parle
     box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.setFigPt(el.matches('li') ? [...el.parentNode.children].indexOf(el) + 1 : 0); }));
+    const fig = box.querySelector('.th-fig:not(.sig-fig)');
+    if (fig) {
+      fig.illusOpen = performance.now();
+      fig.dataset.tap = '1'; fig.title = 'Toucher l\'image pour revoir l\'animation';
+      fig.addEventListener('click', () => this.runIllus(fig, true));
+      this.runIllus(fig);
+    }
     if (this.theoryUser && this.settings.narrSlides) this.speakSlide(s);
     else this.figTour(true);
   }
@@ -733,7 +740,60 @@ class App {
   setFigPt(k) {
     const f = $('#sec-slide .th-fig');
     if (!f) return;
-    if (k >= 0 && f.querySelector(`.hl-${k}`)) f.dataset.pt = String(k); else delete f.dataset.pt;
+    const pt = k >= 0 && f.querySelector(`.hl-${k}`) ? String(k) : null;
+    if ((f.dataset.pt || null) === pt) return;
+    if (pt) f.dataset.pt = pt; else delete f.dataset.pt;
+    // retour au dessin entier (fin du tour) : les animations du dessin au repos ne rejouent pas
+    this.runIllus(f, false, !pt);
+  }
+  // Animations des illustrations (comme le chariot, demandes 162 et 168) : la scène du point lu joue UNE fois (deux au plus),
+  // après un temps d'arrêt (3 s à l'ouverture de la fiche, 0,8 s à un nouveau point), finit son cycle et s'arrête.
+  // Toucher l'image rejoue tout (force). rest : les nouvelles animations vont directement à leur fin (dessin au repos).
+  runIllus(fig, force = false, rest = false) {
+    if (!fig || !fig.getAnimations) return;
+    const known = this.illusIt || (this.illusIt = new WeakMap());
+    requestAnimationFrame(() => {
+      const first = !fig.illusAnims, mine = fig.illusAnims || (fig.illusAnims = new Set());
+      const all = fig.getAnimations({ subtree: true });
+      const an = force ? [...new Set([...all, ...[...mine].filter((a) => a.playState !== 'idle' && a.effect && fig.contains(a.effect.target))])] : all.filter((a) => !known.has(a));
+      all.forEach((a) => mine.add(a));
+      if (rest) {
+        for (const a of an) {
+          if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+          if (known.get(a) === Infinity) a.effect.updateTiming({ iterations: 1 });
+          try { a.finish(); } catch (e) { a.cancel(); }
+        }
+        return;
+      }
+      for (const a of this.illusPend || []) if (a.playState === 'paused' && a.effect && fig.contains(a.effect.target) && !an.includes(a)) an.push(a);
+      if (!an.length) return;
+      this.illusPend = an;
+      clearTimeout(this.illusT); clearTimeout(this.illusGo);
+      const sinceOpen = performance.now() - (fig.illusOpen || 0);
+      const wait = force ? 0 : Math.max(first ? 3000 : 800, 3000 - sinceOpen);
+      let T = 0;
+      for (const a of an) {
+        if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+        const it = known.get(a), t = a.effect.getTiming();
+        a.effect.updateTiming({ iterations: it });
+        a.currentTime = 0;
+        if (wait) a.pause(); else a.play();
+        T = Math.max(T, (t.delay || 0) + (+t.duration || 0) * (it === Infinity ? 1 : it));
+      }
+      const loops = an.some((a) => known.get(a) === Infinity);
+      this.illusEnd = performance.now() + wait + (loops ? Math.max(T, 5000) : T);
+      const go = () => {
+        if (wait) an.forEach((a) => { if (a.playState === 'paused') a.play(); });
+        // boucles : après le temps prévu, chacune termine le cycle en cours et s'arrête
+        this.illusT = setTimeout(() => {
+          for (const a of fig.getAnimations({ subtree: true })) {
+            if (known.get(a) !== Infinity || a.playState !== 'running') continue;
+            a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration || 0) + 1 });
+          }
+        }, Math.max(T, 5000));
+      };
+      if (wait) this.illusGo = setTimeout(go, wait); else go();
+    });
   }
   // sans narration, les parties du dessin s'éclairent à tour de rôle (une fois), comme pendant la lecture
   figTour(on) {
@@ -745,10 +805,11 @@ class App {
     let i = 0;
     const next = () => {
       if (this.narrator.speaking || $('#sec-slide .th-fig') !== f) return;
+      this.illusEnd = 0;
       this.setFigPt(i < ks.length ? ks[i] : -1);
-      if (i++ < ks.length) this.figT = setTimeout(next, 2600);
+      if (i++ < ks.length) this.figT = setTimeout(() => { this.figT = setTimeout(next, Math.max(2450, (this.illusEnd || 0) - performance.now() + 900)); }, 150);
     };
-    this.figT = setTimeout(next, 1200);
+    this.figT = setTimeout(next, 0);
   }
   // Texte de la fiche aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
   // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches (celle de la plus longue)
@@ -958,6 +1019,8 @@ class App {
     $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
+    $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
+    $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', S.stillIllus); save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-drive').value = S.drive; $('#opt-drive').onchange = (e) => this.setDrive(e.target.value);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
@@ -2273,7 +2336,9 @@ class App {
   buildTimeline() {
     const el = $('#demo-tl'), k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Pratique à risque', replay: 'Ralenti', good: 'Bonne pratique' };
+    const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
+    // moments clés : les légendes de la situation à risque, sur la reprise au ralenti (points rouges)
+    const ticks = (run) => run.kind !== 'replay' ? '' : (this.phaseOf(run).caps || []).filter((c) => c[0] > 0).map((c) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, c[0] / this.phaseOf(run).dur)).toFixed(1)}%, calc(100% - 5px))"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="prev" title="Début de la situation" aria-label="Début de la situation">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn" data-tl="back" title="Reculer de 5 s" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
@@ -2281,7 +2346,7 @@ class App {
         <button class="dtl-btn" data-tl="fwd" title="Avancer de 5 s" aria-label="Avancer de 5 secondes">${svg('M13 6v12l8-6zM3 6v12l8-6z')}</button>
         <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Situation suivante' : 'Terminer'}" aria-label="Situation suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
       </div>
-      <div class="dtl-track"><div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${this.demoDur(r).toFixed(2)}" title="${label[run.kind]}"><i></i><span>${label[run.kind]}</span></button>`).join('')}</div>
+      <div class="dtl-track"><div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${this.demoDur(r).toFixed(2)}" title="${r + 1}. ${label[run.kind]}"><i>${ticks(run)}</i><span>${label[run.kind]}</span></button>`).join('')}</div>
         <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans la situation"></div>
       <span id="dtl-time" class="dtl-time">0:00</span><span class="dtl-dn" title="${esc(this.demo.title)}">Situation ${k + 1} / ${n}</span>`;
     const at = (sel, f) => el.querySelector(sel).addEventListener('click', f);

@@ -24,6 +24,10 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   ou de commande : `npm run test:orientation` (assertions, code 1 en cas d'échec ; rapport et captures dans
   `tests/captures/orientation/` : regarder les captures `marque-*` et `piece-boite-boutons`). Tout nouveau texte 3D :
   le créer avec `textTexture` (le test le retrouve et vérifie qu'il se lit de face, non inversé).
+- Illustrations de la Sécurité (comme le chariot, demandes 162 et 168) : chaque point qui se dessine a sa petite scène
+  (`.th-fig[data-pt="N"]`, classes `pr-*` en fin de `app/style.css`), jouée une fois par `runIllus()` (`src/main.js`) après
+  3 s d'arrêt à l'ouverture (0,8 s à un nouveau point) ; aucune boucle sans fin ; toucher l'image rejoue. Au repos, le dessin
+  est complet et immobile (réglage « Figer les animations », `body.still-illus`).
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.

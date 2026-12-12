@@ -164,6 +164,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.16** : Sécurité : chaque illustration suit le point lu. Le dessin reste immobile 3 s à l'ouverture de la fiche
+  (0,8 s à un nouveau point), puis la scène du point joue une fois et s'arrête ; toucher l'image la rejoue. Scènes
+  propres à chaque point (charge de 6 t qui décolle et retombe, multiplicateurs des élingues, levée d'essai de 10 cm,
+  démarrage brusque ou lent, petit mouvement dans le sens de la charge, trajet qui contourne le poste, cônes, crochet qui
+  monte sous la fin de course, étiquette « Hors service », sectionneur à Arrêt puis cadenas). Réglage « Figer les
+  animations des illustrations de Sécurité ». Prévention : une seule ligne du temps (le bon geste en vert, ce qui peut
+  arriver en rouge, les moments clés en points rouges), le curseur glisse sur la même ligne. Accueil : « Révisé et
+  approuvé par un formateur ». Style du chariot synchronisé.
 - **0.8.6** : Quiz de la section 1 : quel organisme fait respecter la LSST et ses règlements (CNESST).
 - **0.8.5** : Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
 - **0.8.4** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
