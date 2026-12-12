@@ -132,12 +132,12 @@ export const DEMOS = [
     },
   },
   {
-    id: 'angle', title: 'Garder les élingues à 60° ou plus', risk: 'rupture d\'une élingue trop à plat', icon: '∠',
+    id: 'angle', title: 'Garder les élingues à 45° ou plus', risk: 'rupture d\'une élingue trop à plat', icon: '∠',
     summary: "Le pontier lève une poutre longue avec des élingues trop courtes, à un angle de 18°.",
     predict: "Les élingues sont courtes : elles font un angle de 18° avec la poutre.",
     focus: 'Observez l\'angle entre les élingues et la poutre.',
     quiz: { q: "Quel geste prévient la rupture d'une élingue trop à plat ?", a: ["Prendre des élingues plus longues ou un palonnier", "Prendre des élingues plus courtes pour lever plus haut", "Lever plus lentement pour réduire la force", "Protéger les coins de la poutre avec des cales"], e: "À 18°, la force dans chaque élingue est multipliée par 3,2. Des élingues plus longues ou un palonnier donnent un angle de 60° ou plus. La vitesse ne change pas cette force." },
-    lesson: ["Gardez un angle d'au moins 60° entre l'élingue et l'horizontale.", 'À 30°, chaque élingue porte toute la charge.', 'Pour une charge longue, utilisez des élingues plus longues ou un palonnier.'],
+    lesson: ["Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°.", 'À 30°, chaque élingue porte toute la charge.', 'Sous 45°, prenez des élingues plus longues ou un palonnier.'],
     cam: { pos: [3, 2.8, 8], look: [0, 2, 0] },
     bad: {
       dur: 12,

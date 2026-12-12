@@ -46,6 +46,7 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Après lot 5 | 2026-12-12 | 679 | 963 | 9,2 | 8,0 | 7,4 | 5,1 | 6,9 | 7,0 | **34,4** | | | | | | | | |
 | Après lot 6 | 2026-12-12 | 679 | 950 | 9,4 | 8,0 | 7,4 | 4,8 | 6,9 | 7,0 | **34,1** | | | | | | | | |
 | Après lot 7 et repasse (titre–corps, phrases longues) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 4,7 | 7,2 | 7,1 | **34,7** | | | | | | | | |
+| Tour 1, groupe 1 (barrières, D1 ; analyse.py recalibré D15) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 5,9 | 7,2 | 7,1 | **36,0** | | | | | | | | |
 
 ## Critique initiale (12 décembre, direction) : 71,4 / 100
 
@@ -78,17 +79,17 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 
 | # | Point | État |
 |---|---|---|
-| BR-1 | Zone de levage : repères H([…]) décalés (trajet vert éclairé pendant « Restez au poste ») | à faire |
-| BR-2 | Balancement p.0 : flèche « Démarrage brusque » éclairée pendant « avancez lentement » | à faire |
-| BR-3 | `PARTS[feston].d` « petits chariots » → porte-câbles | à faire |
-| BR-* | Vérifier les repères H([…]) de toutes les autres fiches | à faire |
-| D1 | Angle des élingues : au moins 45°, idéal 60° (fiche, démo, quiz 216-217, simulateur) | à faire |
+| BR-1 | Zone de levage : repères H([…]) décalés (trajet vert éclairé pendant « Restez au poste ») | fait : poste H([0, 1]), trajet vert H([1, 3]) ; « Restez au poste » (hl-4) n'éclaire plus rien |
+| BR-2 | Balancement p.0 : flèche « Démarrage brusque » éclairée pendant « avancez lentement » | fait : point 1 « Démarrez en vitesse lente… » ; flèche H([0, 1]), pendule H([0, 2, 4]) |
+| BR-3 | `PARTS[feston].d` « petits chariots » → porte-câbles | fait : « porte-câbles qui roulent sur un rail » |
+| BR-* | Vérifier les repères H([…]) de toutes les autres fiches | fait : les 9 fiches relues point par point (hl-0 = risque, hl-k = point k) ; Cadre légal, Charge nominale, Centre de gravité, Signaux (dessin remplacé par la grille des signaux), Inspection, Cadenassage justes ; Élingage : 45° ajouté au point 1 |
+| D1 | Angle des élingues : au moins 45°, idéal 60° (fiche, démo, quiz 216-217, simulateur) | fait : titre « Garder les élingues à 45° ou plus », point 1, règle d'or 3, quiz 5 et 6, démo (titre, leçon), calculateur : refus sous 45°, avertissement de 45° à 59°, conforme à 60° et plus |
 | D16 | « règles essentielles » → « règles d'arrêt » partout | à faire |
 | D8 | « pièces clés » partout | à faire |
-| 1 | Zone de levage : repères | à faire |
-| 2 | Balancement p.0 : démarrez en vitesse lente, ralentissez tôt | à faire |
-| 3 | Feston : porte-câbles | à faire |
-| 4 | Élingage p.0 : cible d'angle dans le corps | à faire |
+| 1 | Zone de levage : repères | fait (BR-1) |
+| 2 | Balancement p.0 : démarrez en vitesse lente, ralentissez tôt | fait (BR-2) |
+| 3 | Feston : porte-câbles | fait (BR-3) |
+| 4 | Élingage p.0 : cible d'angle dans le corps | fait, selon D1 (et non la proposition « Sous 30° ») : « Gardez au moins 45° … et visez 60°. Sous 45°, … palonnier. » |
 | 5 | index.html 157, 525 : Opérateur → Pontier | à faire |
 | 6 | Charge nominale p.1 : palonnier expliqué | à faire |
 | 7 | Centre de gravité p.0 : terme défini | à faire |
@@ -121,7 +122,7 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 | 34 | Signaux p.0 : faites-vous guider | à faire |
 | 35 | Signaux p.1 + READY.3 : normalisés | à faire |
 | 36 | Un seul verbe : faites répéter le signal | à faire |
-| 37 | Balancement h, img : démarrer | à faire |
+| 37 | Balancement h, img : démarrer | fait : titre « Démarrer et arrêter en douceur », légende « Le chariot démarre d'un coup » |
 | 38 | Vigilance : élingue qui casse avant le limiteur | à faire |
 | 39 | Vigilance : le klaxon avertit, le trajet protège | à faire |
 | 40 | Vigilance : fin de course = sécurité de secours | à faire |
@@ -136,14 +137,14 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 | 49 | PARTS[chemin].d | à faire |
 | 50 | QUIZ.8.e : « encore » | à faire |
 | 51 | main.js : règles d'arrêt (D16) | à faire |
-| 52 | QUIZ.5.e | à faire |
+| 52 | QUIZ.5.e | fait, selon D1 : « Gardez au moins 45°, et visez 60° : prenez des élingues plus longues ou un palonnier. » |
 | 53 | DEMOS[biais].quiz.e | à faire |
 | 54 | RULES.oblique.why | à faire |
 | 55 | « ne balance plus » → immobile | à faire |
 | 56 | PARTS[elingue].d | à faire |
 | 57 | INSPECTION[boite].bad | à faire |
 | 58 | INSPECTION[crochet].bad | à faire |
-| 59 | QUIZ.6.e : × en mots | à faire |
+| 59 | QUIZ.6.e : × en mots | fait : « 1 000 kg multipliés par 2 donnent 2 000 kg. Cet angle est sous 45° : … » |
 | 60 | QUIZ.29.e | à faire |
 | 61 | RULES.bumper.why : pléonasme | à faire |
 | 62 | rules.js:115 : pléonasme | à faire |

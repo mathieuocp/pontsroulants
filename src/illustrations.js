@@ -123,7 +123,7 @@ export const THEORY_ILLUS = {
   ),
 
   'Élingage et angle des élingues': svg(
-    [[40, 60, '1,15', GRN, [1, 2]], [120, 45, '1,41', '#b07800', [2]], [200, 30, '2', RED, [0, 2]]].map(([cx, ang, f, col, ks]) => {
+    [[40, 60, '1,15', GRN, [1, 2]], [120, 45, '1,41', '#b07800', [1, 2]], [200, 30, '2', RED, [0, 2]]].map(([cx, ang, f, col, ks]) => {
       const yb = 118;
       const h = Math.tan(ang * Math.PI / 180) * 26;   // hauteur du crochet au-dessus des points d'attache
       const yh = yb - h;
@@ -156,10 +156,10 @@ export const THEORY_ILLUS = {
 
   'Balancement de la charge': svg(
     girder(6, 234, 12)
-    + H([0, 2], `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
+    + H([0, 2, 4], `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
     + `<path d="M80 96 L64 112 M80 96 L96 112" stroke="${INK}" stroke-width="1.1"/><rect x="56" y="112" width="48" height="20" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/></g></g>`)
     + H([1], `<rect x="196" y="58" width="12" height="82" fill="${CONC}" stroke="${INK}" stroke-width="1"/>` + txt(202, 54, 'Colonne', { anchor: 'middle', size: 5.5 }))
-    + H([0, 1, 4], arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false }))
+    + H([0, 1], arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false }))
     + `<path d="M80 30 V140" stroke="${BLU}" stroke-width=".6" ${AXIS}/>`
     + ground(4, 236, 140, { d: 3, step: 5 }).replace('M4 140 H236', 'M4 140 H236')
   ),
@@ -168,12 +168,12 @@ export const THEORY_ILLUS = {
     // vue en plan : travée, poste de travail, trajet
     `<rect x="10" y="16" width="220" height="124" fill="${CONC}" stroke="${INK}" stroke-width="1.2"/>`
     + txt(14, 12, 'Vue de dessus', { size: 6 })
-    + H([0, 2], `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
+    + H([0, 1], `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
     + `<circle cx="120" cy="78" r="7" fill="${VEST}" stroke="${INK}" stroke-width="1"/><circle cx="120" cy="78" r="3.4" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>`)
     // trajet interdit (en ligne droite au-dessus de la personne)
     + H([0], `<path d="M30 78 H210" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>` + `<g class="th-blink">${no(120, 110, 0.8)}</g>`)
     // trajet sécuritaire (contourne le poste)
-    + H([1, 4], `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8))
+    + H([1, 3], `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8))
     + `<rect x="22" y="70" width="16" height="16" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>` + txt(30, 98, 'Départ', { anchor: 'middle', size: 5.5 })
     + `<rect x="202" y="88" width="16" height="16" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/>` + txt(210, 114, 'Dépose', { anchor: 'middle', size: 5.5 })
     + txt(120, 152, 'Jamais de charge au-dessus d\'une personne', { anchor: 'middle', size: 7, upper: false, weight: 700 })

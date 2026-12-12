@@ -851,14 +851,14 @@ class App {
       const m = +$('#c-m').value, a = +$('#c-a').value, wll = +$('#c-wll').value;
       const f = 1 / Math.sin(a * Math.PI / 180), leg = (m / 2) * f;
       $('#c-m-t').textContent = `${m.toLocaleString('fr-CA')} kg`; $('#c-a-t').textContent = `${a}°`;
-      const ok = leg <= wll && a >= 30, warn = a < 60;
+      const ok = leg <= wll && a >= 45, warn = a < 60;   // D1 : au moins 45°, idéal 60°
       const h = Math.tan(a * Math.PI / 180) * 70, yb = 128, yh = Math.max(10, yb - Math.min(h, 110));
       const col = !ok ? '#c62828' : warn ? '#b07800' : '#2e7d32';
       $('#c-svg').innerHTML = `<path d="M120 0 V${yh}" stroke="#4a4f55" stroke-width="2"/><path d="M120 ${yh} L50 ${yb} M120 ${yh} L190 ${yb}" stroke="${col}" stroke-width="3"/>`
         + `<rect x="36" y="${yb}" width="168" height="18" fill="#e2cfa8" stroke="#23272b"/><path d="M76 ${yb} A26 26 0 0 0 ${50 + 26 * Math.cos(a * Math.PI / 180)} ${yb - 26 * Math.sin(a * Math.PI / 180)}" fill="none" stroke="#23272b"/>`
         + `<text x="82" y="${yb - 6}" font-size="11" font-weight="700" fill="#23272b">${a}°</text><text x="120" y="${yb + 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#23272b">${m.toLocaleString('fr-CA')} kg</text>`;
       $('#c-res').innerHTML = `<div class="calc-key"><span>Facteur d'angle</span><b>× ${fr(f, 2)}</b></div><div class="calc-key"><span>Force dans chaque élingue</span><b class="${ok ? '' : 'bad'}">${Math.round(leg).toLocaleString('fr-CA')} kg</b></div>
-        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 30 ? '✖ Angle sous 30° : ne levez pas.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Acceptable, mais visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
+        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 45 ? '✖ Angle sous 45° : prenez des élingues plus longues ou un palonnier.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Angle acceptable : visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
     };
     $('#calc-slot-tools').appendChild(box);
     box.addEventListener('input', upd);
