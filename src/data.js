@@ -53,7 +53,7 @@ export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation séc
 export const THEORY = [
   {
     t: 'Cadre légal (Québec)', h: 'Se former avant d\'utiliser le pont', w: 'Loi',
-    d: "La loi exige une **formation** avant d'utiliser un pont roulant. Cette formation vous apprend à reconnaître les **situations à risque**.",
+    d: "Le règlement exige une **formation** avant d'utiliser un pont roulant (RSST, art. 254.1). Cette formation vous apprend à reconnaître les **situations à risque**.",
     p: [
       "Au Québec, la **CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST). La CNESST est la Commission des normes, de l'équité, de la santé et de la sécurité du travail. Ses inspecteurs peuvent **arrêter des travaux** à risque (LSST, art. 186).",
       "Un formateur vous donne une formation **théorique et pratique** (RSST, art. 254.1).",
@@ -79,7 +79,7 @@ export const THEORY = [
     t: 'Élingage et angle des élingues', h: 'Garder les élingues à 45° ou plus', w: 'Élingage',
     d: "Plus les élingues sont **à plat**, plus la force dans chaque élingue augmente. À 30°, chaque élingue porte **tout le poids** de la charge.",
     p: [
-      "Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les angles trop aigus.",
+      "Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les élingues d'être trop à plat.",
       "À 60°, la force dans chaque élingue est multipliée par **1,15**. À 45°, elle est multipliée par **1,41**. À 30°, elle **double**.",
       "La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.",
       "Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.",
@@ -106,7 +106,7 @@ export const THEORY = [
       "Pour arrêter le balancement, attendez que la charge arrive au bout de sa course. Faites alors un **petit mouvement** dans le **même sens** qu'elle.",
       "L'**élingueur**, la personne qui attache la charge, guide une charge longue à distance avec un **câble guide**. Gardez vos mains loin de la charge : elle peut les coincer contre un obstacle.",
       "Attendez que le pont soit **arrêté** avant de changer de direction : un changement de sens brusque fait balancer la charge.",
-      "Quand vous déplacez la charge avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.",
+      "Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.",
     ],
     img: "Le chariot démarre d'un coup : la charge reste en arrière, puis elle se balance.",
   },
@@ -114,11 +114,11 @@ export const THEORY = [
     t: 'Zone de levage et personnes', h: 'Garder la zone sous la charge libre', w: 'Personnes',
     d: "Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.",
     p: [
-      "**Klaxonnez** avant de déplacer le pont : le klaxon avertit, mais seul le trajet protège. Faites passer la charge **à côté des personnes**.",
+      "**Klaxonnez** avant de déplacer le pont. Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge **à côté des personnes**.",
       "Mettez des **cônes, des balises ou un ruban** autour de la zone de levage : les passants voient sa limite.",
       "Transportez la charge **le plus bas possible**, juste au-dessus des obstacles : elle balance moins et tombe de moins haut.",
-      "Restez au poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée. Déposez-la avant de partir.",
-      "Le crochet transporte **des charges seulement** : restez au sol pendant le levage.",
+      "Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée. Déposez-la avant de partir.",
+      "Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).",
     ],
     img: "Le trajet de la charge (pointillé) fait le tour du poste de travail. La zone sous la charge reste libre.",
   },
@@ -139,7 +139,7 @@ export const THEORY = [
     p: [
       "Au début du quart, inspectez le **câble**, le **crochet** et son linguet, puis les **élingues** et les autres accessoires.",
       "À vide, essayez l'**arrêt d'urgence**, le **frein** et le **klaxon** : un défaut se voit alors sans charge suspendue. Essayez ensuite la **fin de course haute** en vitesse lente.",
-      "La **fin de course haute** arrête le crochet avant qu'il atteigne le haut du pont. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.",
+      "La **fin de course haute** arrête la montée avant que le bloc-crochet touche le tambour. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.",
       "Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.",
       "Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).",
     ],
@@ -176,7 +176,7 @@ export const SIGNALS = [
 export const PART_GROUPS = ['Vue d\'ensemble', 'Structure', 'Chariot et palan', 'Commandes et sécurité', 'Accessoires de levage'];
 export const PARTS = [
   { id: 'pont', g: 0, s: true, n: 'Pont roulant (vue d\'ensemble)', d: "Le pont roulant lève et déplace des charges dans un bâtiment. Il roule sur 2 rails fixés en hauteur. Le pont roule, le chariot traverse et le palan lève : ce sont ses 3 mouvements.", r: "Le pont roulant couvre toute la zone de travail : la charge peut passer au-dessus de n'importe quel poste. Planifiez le trajet avant de lever." },
-  { id: 'chemin', g: 0, s: false, n: 'Chemin de roulement', d: "Le chemin de roulement compte 2 poutres fixées aux colonnes du bâtiment. Elles portent les rails sur lesquels le pont roule, d'un bout à l'autre de la travée.", r: "Un objet posé sur le chemin de roulement peut tomber au passage du pont. Gardez le chemin de roulement dégagé." },
+  { id: 'chemin', g: 0, s: false, n: 'Chemin de roulement', d: "Le chemin de roulement compte 2 poutres fixées aux colonnes du bâtiment. Elles portent les rails du pont d'un bout à l'autre de la travée, l'espace que le pont couvre.", r: "Un objet posé sur le chemin de roulement peut tomber au passage du pont. Gardez le chemin de roulement dégagé." },
   { id: 'poutre', g: 1, s: true, n: 'Poutres principales', d: "Les 2 poutres principales traversent la travée. Elles portent le chariot et la charge. La plaque fixée sur une poutre indique la charge nominale.", r: "Une charge trop lourde peut déformer la structure. Restez sous la charge nominale du pont." },
   { id: 'sommier', g: 1, s: true, n: 'Sommiers', d: "Les sommiers soutiennent les 2 extrémités des poutres principales. Ils portent les galets qui roulent sur les rails.", r: "Un bruit anormal ou un pont qui se met en travers signale un problème de galet. Arrêtez le pont et avisez votre superviseur." },
   { id: 'galets', g: 1, s: false, n: 'Galets de roulement', d: "Les galets roulent sur les rails du chemin de roulement. Un moteur fait tourner les galets, et un frein arrête le pont.", r: "Le pont roule sur une certaine distance avant de s'arrêter. Ralentissez tôt, surtout avec une charge lourde." },
@@ -196,13 +196,13 @@ export const PARTS = [
   { id: 'plaque', g: 3, s: true, n: 'Plaque de charge nominale', d: "La plaque indique la charge nominale, le poids maximal que le pont peut lever. Elle se lit du sol.", r: "Gardez le poids de la charge et des accessoires sous cette valeur." },
   { id: 'klaxon', g: 3, s: false, n: 'Klaxon', d: "Le klaxon avertit les personnes avant et pendant un mouvement.", r: "Klaxonnez avant de déplacer le pont près des travailleurs." },
   { id: 'gyrophare', g: 3, s: false, n: 'Gyrophare et point lumineux', d: "Le gyrophare tourne pendant les mouvements. Le point lumineux au sol montre où se trouve la charge.", r: "Même avec le point lumineux, regardez la charge pendant tout le trajet." },
-  { id: 'feston', g: 3, s: false, n: 'Feston', d: "Le feston est formé de câbles électriques souples, suspendus à des porte-câbles qui roulent sur un rail. Ces câbles alimentent le palan et la boîte de commande.", r: "Tenez la boîte de commande par son boîtier, sans tirer sur son câble : ce câble électrique alimente la boîte." },
+  { id: 'feston', g: 3, s: false, n: 'Feston', d: "Le feston est formé de câbles électriques souples, suspendus à des porte-câbles qui roulent sur un rail. Ces câbles alimentent le palan et la boîte de commande.", r: "Tenez la boîte de commande par son boîtier, sans tirer sur son câble. Au début du quart, vérifiez que ce câble n'a ni entaille ni usure." },
   { id: 'collecteur', g: 3, s: false, n: 'Barres collectrices', d: "Les barres collectrices longent le chemin de roulement et amènent le courant au pont.", r: "Les barres sont sous tension : les toucher cause une électrisation. Approchez-vous des barres seulement après le cadenassage." },
   { id: 'elingue', g: 4, s: true, n: 'Élingue en sangle', d: "La sangle en polyester entoure la charge. Elle laisse les surfaces intactes. Une étiquette indique sa charge nominale.", r: "Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service." },
   { id: 'chaine', g: 4, s: false, n: 'Élingue en chaîne', d: "L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale.", r: "Si un maillon est allongé, tordu ou usé, retirez l'élingue du service." },
   { id: 'manille', g: 4, s: false, n: 'Manille', d: "La manille relie une élingue à un point de levage, et son axe se visse.", r: "Vissez l'axe à fond : un axe mal vissé peut se dévisser quand la charge bouge. Utilisez seulement l'axe d'origine : il est fait pour la charge nominale de la manille." },
   { id: 'palonnier', g: 4, s: false, n: 'Palonnier', d: "Le palonnier est une poutre de levage. Il répartit la charge également entre les élingues.", r: "Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever." },
-  { id: 'guide', g: 4, s: true, n: 'Câble guide', d: "Le câble guide part de la charge. L'élingueur le tient pour contrôler la rotation et le balancement.", r: "Tenez-vous loin de la charge et guidez-la avec le câble guide, sans y mettre les mains." },
+  { id: 'guide', g: 4, s: true, n: 'Câble guide', d: "Le câble guide part de la charge. L'élingueur le tient pour contrôler la rotation et le balancement.", r: "Tenez-vous loin de la charge et guidez-la avec le câble guide. Gardez vos mains loin de la charge : elle peut les coincer contre un obstacle." },
 ];
 
 // ------------------------------------------------------------------ Questionnaires
@@ -227,7 +227,7 @@ export const QUIZ = [
   { s: 'theory', r: 'Communication et signaux', q: "Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ?", a: ["J'arrête et je fais répéter le signal", "Je fais le mouvement le plus probable, lentement", "Je continue le mouvement en cours", "Je klaxonne et je continue le mouvement"], c: 0, e: "Un signal mal compris peut amener la charge sur l'élingueur. Devant un signal flou, arrêtez et faites répéter le signal." },
   { s: 'theory', r: 'Inspection et fin de course', q: "À quoi sert la fin de course haute ?", a: ["À couper la montée si le bloc-crochet s'approche du tambour", "À arrêter la montée à la bonne hauteur pendant chaque levage", "À réduire la vitesse de montée près du plafond", "À bloquer la montée si la charge est trop lourde"], c: 0, e: "La fin de course haute est une sécurité, pas une commande. Faites-en l'essai au début du quart, à vide et lentement. Ensuite, arrêtez toujours la montée vous-même." },
   { s: 'theory', r: 'Inspection et fin de course', q: "Pendant l'inspection, vous trouvez des fils cassés sur le câble de levage. Que faites-vous ?", a: ["J'étiquette le pont hors service et j'avise mon superviseur", "J'utilise le pont seulement pour des charges légères", "Je coupe les fils qui dépassent et je continue", "Je note le défaut et je fais la levée prévue"], c: 0, e: "Un câble endommagé peut casser sans avertir, même avec une charge légère. Le pont reste hors service jusqu'à la réparation." },
-  { s: 'theory', r: 'Énergie et cadenassage', q: "Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faites-vous avant qu'il monte ?", a: ["Ouvrir le sectionneur principal et le cadenasser", "Appuyer sur l'arrêt d'urgence de la boîte de commande", "Monter le crochet au plus haut, hors du passage", "Dire au pontier de ne pas toucher aux boutons"], c: 0, e: "Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207)." },
+  { s: 'theory', r: 'Énergie et cadenassage', q: "Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faut-il faire avant qu'il monte ?", a: ["Ouvrir le sectionneur principal et le cadenasser", "Appuyer sur l'arrêt d'urgence de la boîte de commande", "Monter le crochet au plus haut, hors du passage", "Dire au pontier de ne pas toucher aux boutons"], c: 0, e: "Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207)." },
   { s: 'theory', r: 'Énergie et cadenassage', q: "Le courant coupe pendant que la charge est en l'air. Que faites-vous ?", a: ["Je relâche les boutons et je reste à mon poste", "Je pars chercher le mécanicien, puis je reviens près de la charge", "J'appuie plusieurs fois sur Monter pour relancer", "Je demande à l'élingueur de soutenir la charge"], c: 0, e: "Relâchez les boutons : au retour du courant, le pont reste immobile. Restez à votre poste et faites dégager la zone sous la charge jusqu'à la dépose." },
   { s: 'theory', r: 'Zone de levage et personnes', q: "La charge est en l'air et vous devez quitter le poste. Que faites-vous ?", a: ["Je dépose la charge avant de partir", "Je monte la charge au-dessus des têtes et je pars", "Je coupe le courant au sectionneur et je pars", "J'appuie sur l'arrêt d'urgence et je pars"], c: 0, e: "Une charge suspendue peut tomber ou être heurtée. Déposez-la avant de quitter le poste." },
   { s: 'theory', r: 'Balancement de la charge', q: "Une poutre de 6 m tourne pendant le transport. Comment l'élingueur la contrôle-t-il ?", a: ["Avec un câble guide, loin de la charge", "Avec les mains, du côté opposé à la colonne", "Devant la poutre, pour la freiner", "Avec une barre, en poussant le bout"], c: 0, e: "Près de la charge, l'élingueur peut être coincé entre la charge et un obstacle. Avec le câble guide, il reste à distance." },
@@ -251,7 +251,7 @@ export const GOLDEN_RULES = [
   { r: 'Gardez les élingues à 45° ou plus, idéalement à 60°', art: { th: 'Élingage et angle des élingues' } },
   { r: "Centrez le crochet sur la charge et faites une levée d'essai à 10 cm", art: { th: 'Centre de gravité et crochet' } },
   { r: "Faites passer la charge à côté des personnes", art: { gold: 4 } },
-  { r: 'Restez au sol : le crochet transporte des charges seulement', art: { gold: 5 } },
+  { r: 'Ne montez jamais sur le crochet ni sur la charge', art: { gold: 5 } },
   { r: 'Démarrez et arrêtez doucement', art: { th: 'Balancement de la charge' } },
   { r: 'Klaxonnez avant de déplacer le pont', art: { gold: 7 } },
   { r: 'Si un signal est flou, arrêtez et faites-le répéter', art: { th: 'Communication et signaux' } },

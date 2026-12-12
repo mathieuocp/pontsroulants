@@ -105,7 +105,7 @@ export const EXERCISES = [
   {
     id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
     text: "L'élingueur attend pour accrocher une poutre de 6 m et de 1 200 kg avec 2 sangles. Il la contrôle ensuite à distance avec un câble guide. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : faites passer la charge à côté de l'allée.",
-    goals: ['Bouger lentement et progressivement', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'élingueur", 'Déposer sur les cales'],
+    goals: ['Déplacer la poutre lentement', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'allée et de l'élingueur", 'Déposer sur les cales'],
     pose: { x: -12, z: -5, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -134,7 +134,7 @@ export const EXERCISES = [
   {
     id: 'capacite', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
     text: "Trois charges attendent, et la plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et ajoutez le poids des accessoires, comme le palonnier. Déposez ensuite dans la zone verte la seule charge que le pont peut lever. Si vous levez une charge trop lourde, l'exercice s'arrête.",
-    goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge admissible', 'La déposer dans la zone verte'],
+    goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge que le pont peut lever', 'La déposer dans la zone verte'],
     pose: { x: -8, z: 0, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -144,7 +144,7 @@ export const EXERCISES = [
       this.zone = w.zone(10, 2, 2.4, 2.4);
     },
     steps: [
-      { text: 'Choisissez la charge admissible, puis faites-la élinguer.', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load, target: null },
+      { text: 'Choisissez la charge que le pont peut lever, puis faites-la élinguer.', hint: 'Descendez le crochet sur le dessus de la charge. Quand le bouton Élinguer devient jaune, appuyez dessus.', check: (a) => a.sim.load === a.ex.load, target: null },
       { text: "Faites la levée d'essai, puis transportez la charge vers la zone verte.", check: (a) => a.sim.load === a.ex.load && a.ex.load.lifted && near(a.ex.load, a.ex.zone, 1.6), target: (a) => a.ex.zone },
       { text: 'Déposez la charge sur les cales.', check: (a) => !a.ex.load.lifted && inZone(a.ex.load, a.ex.zone), target: (a) => a.ex.zone },
     ],

@@ -844,7 +844,7 @@ class App {
         <label>Poids de la charge et des accessoires <span><input type="range" id="c-m" min="200" max="5000" step="100" value="2000"> <b id="c-m-t"></b></span></label>
         <label>Angle des élingues avec l'horizontale <span><input type="range" id="c-a" min="20" max="90" step="5" value="60"> <b id="c-a-t"></b></span></label>
         <label>Charge nominale de chaque élingue (levage vertical) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
-        <p class="note">Le calcul vaut pour 2 brins porteurs. Avec 3 ou 4 brins, comptez seulement 2 brins, car la charge se répartit toujours de façon inégale.</p>
+        <p class="note">Le calcul vaut pour 2 brins porteurs. Avec 3 ou 4 brins sur une charge rigide, comptez seulement 2 brins. La charge peut se répartir de façon inégale.</p>
         <p class="note">Cette valeur vaut pour un <b>levage vertical</b>. En nœud coulant, la charge nominale de l'élingue est plus basse : lisez l'étiquette.</p>
       </div><div class="sc-out"><svg id="c-svg" viewBox="0 0 240 150"></svg><div id="c-res"></div></div>`;
     const upd = () => {
@@ -1770,7 +1770,7 @@ class App {
       <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
       ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres sont sécuritaires.</b></p>'}`;
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }

@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation pont roulant
 
-**Pour reprendre : lire ce fichier, puis le lot marqué ▶ ou, au tour de correction, le premier point `à faire` de « Tour 2 — corrections ».** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+**Pour reprendre : lire ce fichier, puis le lot marqué ▶ ou, au tour de correction, le premier point `à faire` du dernier tableau « Tour n — corrections ».** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 `docs/qualite/grille.md`. Ne pas refaire un lot coché.
 
 Branche : `claude/qualite-textes`. Demande 152 du propriétaire (12 décembre 2026).
@@ -23,13 +23,13 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 
 | Lot | Section | Fichiers et clés | État |
 |---|---|---|---|
-| 1 | Accueil, présentation des sections, révision | `data.js` : `WELCOME_VOICE`, `STEPS` (lead, voice), `LEVELS`, `QUIZ_INVITE`, `GOLDEN_RULES`, `READY`, `NEXT_PATH` ; `index.html` : accueil, révision, guide de séance, narration | ✔ réécrit |
-| 2 | Section 1 : fiches de sécurité et signaux | `data.js` : `THEORY` (d, p, img), `SIGNALS` ; `main.js` : calculateur d'élingage | ✔ réécrit |
-| 3 | Section 2 : pièces du pont roulant | `data.js` : `PARTS` (d, r) ; `explore.js` : `EXPLORE_INTRO`, consignes du catalogue | ✔ réécrit |
-| 4 | Quiz | `data.js` : `QUIZ` (q, a, e) | ✔ réécrit |
-| 5 | Section 3 : prévention (films) | `demos.js` : `DEMOS` (summary, predict, focus, quiz, lesson, caps) | ✔ réécrit |
-| 6 | Simulateur : exercices, inspection, règles notées | `exercises.js` : `EXERCISES` ; `data.js` : `INSPECTION` ; `rules.js` : `RULES.why`, avertissements | ✔ réécrit |
-| 7 | Simulateur : visite guidée, démonstration d'une mission, messages | `tour.js`, `pilote.js`, `main.js` (toast, bilan, accueil des exercices), `index.html` (aide-mémoire, inspection) | ✔ réécrit |
+| 1 | Accueil, présentation des sections, révision | `data.js` : `WELCOME_VOICE`, `STEPS` (lead, voice), `LEVELS`, `QUIZ_INVITE`, `GOLDEN_RULES`, `READY`, `NEXT_PATH` ; `index.html` : accueil, révision, guide de séance, narration | ✔ validé (tour 3 : 90,3) |
+| 2 | Section 1 : fiches de sécurité et signaux | `data.js` : `THEORY` (d, p, img), `SIGNALS` ; `main.js` : calculateur d'élingage | ✔ validé (tour 3 : 90,3) |
+| 3 | Section 2 : pièces du pont roulant | `data.js` : `PARTS` (d, r) ; `explore.js` : `EXPLORE_INTRO`, consignes du catalogue | ✔ validé (tour 3 : 90,3) |
+| 4 | Quiz | `data.js` : `QUIZ` (q, a, e) | ✔ validé (tour 3 : 90,3) |
+| 5 | Section 3 : prévention (films) | `demos.js` : `DEMOS` (summary, predict, focus, quiz, lesson, caps) | ✔ validé (tour 3 : 90,3) |
+| 6 | Simulateur : exercices, inspection, règles notées | `exercises.js` : `EXERCISES` ; `data.js` : `INSPECTION` ; `rules.js` : `RULES.why`, avertissements | ✔ validé (tour 3 : 90,3) |
+| 7 | Simulateur : visite guidée, démonstration d'une mission, messages | `tour.js`, `pilote.js`, `main.js` (toast, bilan, accueil des exercices), `index.html` (aide-mémoire, inspection) | ✔ validé (tour 3 : 90,3) |
 
 États : `à faire` → `▶ en cours` → `réécrit` → `critiqué (note)` → `corrigé` → `validé`.
 
@@ -50,6 +50,8 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Tour 1, corrections faites (P0 à P3, D6, D8, D11, D16) | 2026-12-12 | 682 | 957 | 9,6 | 8,0 | 7,9 | 6,2 | 7,7 | 7,2 | **36,9** | | | | | | | | |
 | Critique du tour 2 | 2026-12-12 | 682 | 957 | 9,6 | 8,0 | 7,9 | 6,2 | 7,7 | 7,2 | **36,9** | 8,5 | 8,5 | 9 | 8,5 | 7,5 | 8 | 50 | **86,9** |
 | Tour 2, extraction complète (831 textes, titres, libellés, infobulles) et corrections P0 à P3 | 2026-12-12 | 832 | 1140 | 9,2 | 8,0 | 8,0 | 6,2 | 7,8 | 6,9 | **36,8** | | | | | | | | |
+| Critique du tour 3 (deux lecteurs simulés) | 2026-12-12 | 831 | 1140 | 9,2 | 8,0 | 8,0 | 6,2 | 7,8 | 6,9 | **36,8** | 9 | 9 | 9 | 9 | 8,5 | 9 | 53,5 | **90,3** |
+| Tour 3, corrections R1 à R6 et M1 à M11 | 2026-12-12 | 831 | | | 8,0 | 8,0 | 6,2 | 7,8 | 6,8 | **36,8** | | | | | | | | |
 
 ## Critique initiale (12 décembre, direction) : 71,4 / 100
 
@@ -238,6 +240,33 @@ recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D1
 | D1 (précisé) | Sous 45° : « élingues plus longues ou poutre d'écartement » (et non « palonnier ») | fait : fiche Élingage p.0 (« … une **poutre d'écartement** : elle empêche les angles trop aigus »), `QUIZ.5.e`, film « angle » (réponse, explication, leçon), calculateur (`main.js`) ; palonnier = répartit la charge également entre les élingues : `PARTS[palonnier].d`, quiz « À quoi sert un palonnier ? » (réponse et explication). Source : *Gréage et levage*, p. 99 du .txt (« Poutres d'écartement et palonniers ») |
 | 61 | Nom dit sans parenthèse | fait : `partName()` (`explore.js`) ; « Pont roulant (vue d'ensemble) » se dit « Pont roulant » |
 
+## Tour 3 — corrections
+
+Critique : `docs/qualite/critiques/tour-3.md` (90,3 / 100, **cible atteinte** : aucune barrière, aucun critère B sous 8).
+R1 et R2 corrigés avant la publication (demande 154), puis les finitions. Partie A après corrections : 36,8 (A5 6,8) ;
+balayage : 2 exclusions justifiées ; `node tools/narration-texts.mjs` sans erreur. Tous les points sont traités.
+
+| # | Point | État |
+|---|---|---|
+| R1 | Zone de levage p.4 et règle d'or 6 : geste interdit, raison, référence | fait : « Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°). » ; règle d'or 6 : « Ne montez jamais sur le crochet ni sur la charge », comme le dessin (« Sur la charge : non », « Sur le crochet : non »). Source vérifiée : `RSST-S-2.1-r13.txt` l. 1488 (art. 255, 7° : « il est interdit à toute personne de se tenir sur une charge, sur un crochet ou sur une élingue suspendus ») |
+| R2 | DEMOS[mains].lesson.1 : place de la personne | fait : « Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer. » (fait du film et de `DEMOS[mains].quiz.e` ; Carrefour SST, *Le pont roulant*, p. 9 : « dangers de coincement » ; *Appareils de levage*, p. 10 : « Heurter / coincer une personne ») |
+| R3 | Zone p.0 et DEMOS[personne].quiz.e : « seul le trajet protège » | fait : « Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge à côté… » (*Gréage et levage*, l. 4991 : « Ne pas faire passer de charge au-dessus d'autres travailleurs ») ; point 1 du dessin inchangé (repères justes) |
+| R4 | PARTS[guide].r : pronom « y » | fait : « … guidez-la avec le câble guide. Gardez vos mains loin de la charge : elle peut les coincer contre un obstacle. » (*Gréage et levage*, l. 641 : « Tenir les mains à l'écart des endroits où elles risquent d'être coincées ») |
+| R5 | Élingage p.0 : « angles trop aigus » | fait : « elle empêche les élingues d'être trop à plat » (*Gréage et levage*, l. 4359 ; « à plat » = mot de la fiche et du film) |
+| R6 | Calculateur : « toujours » | fait : « Avec 3 ou 4 brins sur une charge rigide, comptez seulement 2 brins. La charge peut se répartir de façon inégale. » (*Gréage et levage*, l. 544, 2393) ; deux phrases (21 mots sinon) |
+| M1 | PARTS[feston].r : raison | fait : « … sans tirer sur son câble. Au début du quart, vérifiez que ce câble n'a ni entaille ni usure. » (*Gréage et levage*, l. 4970). « sans tirer » garde le geste ; aucune source ne donne l'effet d'une traction : aucune raison inventée |
+| M2 | Exercice capacité : « admissible » | fait : étape « Choisissez la charge que le pont peut lever, puis faites-la élinguer. » et objectif « Choisir la charge que le pont peut lever » |
+| M3 | Cadre légal d : « La loi » | fait : « Le règlement exige une **formation** … (RSST, art. 254.1). » (`RSST-S-2.1-r13.txt` l. 1470) |
+| M4 | Zone p.3 : « Restez au poste » | fait : « Restez à votre poste… » (une seule forme) |
+| M5 | Objectifs de l'exercice poutre | fait : « Déplacer la poutre lentement » ; « Faire passer la poutre à côté de l'allée et de l'élingueur » (reprend le texte de l'exercice ; aucune règle notée ne dépend du libellé) |
+| M6 | « niveau » à deux sens | fait : guide de séance « … faire les exercices, des plus simples (Débutant) aux plus difficiles (Avancé). » ; « niveau Initiation / Normal » gardé (réglage du simulateur, nommé ainsi partout) |
+| M7 | PARTS[chemin].d : « travée » | fait : « Elles portent les rails du pont d'un bout à l'autre de la travée, l'espace que le pont couvre. » (18 mots) |
+| M8 | QUIZ.19 : réponses à l'infinitif | fait par la question : « Que faut-il faire avant qu'il monte ? » (réponses gardées : le cadenassage est fait par chaque personne, RSST art. 197 ; « Je… » aurait désigné qui cadenasse) |
+| M9 | Balancement p.4 : « la charge » deux fois | fait : « Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. » |
+| M10 | Bilan : « Félicitations » | fait : « Vos manœuvres respectent toutes les règles. » |
+| M11 | Fin de course : deux descriptions | fait : fiche Inspection p.2 « … arrête la montée avant que le bloc-crochet touche le tambour. » (comme `PARTS[fdc].d`) |
+| — | Signaleur et élingueur formés (RSST, art. 254.1, dernier alinéa) | point ouvert pour le formateur (proposition du critique, pas une correction) |
+
 ## Décisions
 
 - Extracteur : seuil de 3 mots pour écarter les libellés. Tour 2 : les tableaux des commandes (`·`) sont repris, et une passe
@@ -282,5 +311,6 @@ recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D1
   (CSA B167-16) par la LSST, art. 51, 7°. Ajouter cette nuance ? (décision du formateur ou de la direction)
 - **Autorisation pour monter sur le pont** (tour 2, n° 17) : « l'autorisation de votre superviseur » remplace « une permission » ;
   à confirmer selon la procédure de l'établissement.
+- **Formation du signaleur et de l'élingueur** (tour 3) : le RSST, art. 254.1, dernier alinéa, l'exige aussi. Ajouter la mention à la fiche Cadre légal ?
 - Réglés par la direction (décisions communes) : angle des élingues (D1), « règles d'arrêt » (D16), « pièces clés » (D8),
   « Vue cinéma » (D12), signal d'arrêt d'urgence d'un seul bras (D6).

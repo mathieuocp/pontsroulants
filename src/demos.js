@@ -20,7 +20,7 @@ export const DEMOS = [
     summary: "Le pontier déplace la charge en ligne droite au-dessus d'un travailleur.",
     predict: "Un travailleur est à son poste, sur le trajet de la charge.",
     focus: 'Observez le trajet de la charge et la position du travailleur.',
-    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes, mais seul le trajet les protège : faites passer la charge à côté d'elles." },
+    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge à côté d'elles." },
     lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que les personnes s\'éloignent.'],
     cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
     bad: {
@@ -208,7 +208,7 @@ export const DEMOS = [
     predict: "Un travailleur tient la poutre avec les mains, près d'une colonne.",
     focus: 'Observez l\'espace entre la poutre, le travailleur et la colonne.',
     quiz: { q: "Quel geste garde le travailleur loin de la charge près d'une colonne ?", a: ["Guider la charge avec un câble guide, à distance", "Guider la charge avec des gants, à deux mains", "Se placer entre la charge et la colonne pour la freiner", "Pousser la charge avec le pied quand elle approche"], e: "La charge balance et peut coincer une personne contre un obstacle. Le câble guide garde la personne loin de la charge." },
-    lesson: ['Gardez vos mains loin de la charge.', 'Tenez-vous à côté de la charge, loin des obstacles.', 'Guidez la charge avec un câble guide, à distance.'],
+    lesson: ['Gardez vos mains loin de la charge.', 'Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer.', 'Guidez la charge avec un câble guide, à distance.'],
     cam: { pos: [5, 3, 0.5], look: [-3, 1.3, 8] },
     bad: {
       dur: 12,
