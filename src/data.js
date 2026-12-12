@@ -200,7 +200,7 @@ export const PARTS = [
   { id: 'collecteur', g: 3, s: false, n: 'Barres collectrices', d: "Les barres le long du chemin de roulement amènent le courant au pont.", r: "Les barres sont sous tension. Approchez-vous des barres seulement après le cadenassage." },
   { id: 'elingue', g: 4, s: true, n: 'Élingue en sangle', d: "La sangle en polyester entoure la charge. Elle ne raye pas les surfaces. Une étiquette indique sa charge nominale.", r: "Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service." },
   { id: 'chaine', g: 4, s: false, n: 'Élingue en chaîne', d: "L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale.", r: "Si un maillon est allongé, tordu ou usé, retirez l'élingue du service." },
-  { id: 'manille', g: 4, s: false, n: 'Manille', d: "La manille relie une élingue à un point de levage. Son axe se visse.", r: "Vissez l'axe à fond. Utilisez seulement l'axe d'origine de la manille." },
+  { id: 'manille', g: 4, s: false, n: 'Manille', d: "La manille relie une élingue à un point de levage, et son axe se visse.", r: "Vissez l'axe à fond. Utilisez seulement l'axe d'origine de la manille." },
   { id: 'palonnier', g: 4, s: false, n: 'Palonnier', d: "Le palonnier est une poutre de levage. Il répartit la charge et garde les élingues presque verticales.", r: "Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever." },
   { id: 'guide', g: 4, s: true, n: 'Câble guide', d: "Le câble guide est attaché à la charge. L'élingueur le tient pour contrôler la rotation et le balancement.", r: "Tenez-vous loin de la charge et guidez-la avec le câble guide, sans y mettre les mains." },
 ];

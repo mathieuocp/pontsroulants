@@ -164,7 +164,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Barres collectrices** : Les barres le long du chemin de roulement amènent le courant au pont. Les barres sont sous tension. Approchez-vous des barres seulement après le cadenassage.
 - **Élingue en sangle** : La sangle en polyester entoure la charge. Elle ne raye pas les surfaces. Une étiquette indique sa charge nominale. Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service.
 - **Élingue en chaîne** : L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale. Si un maillon est allongé, tordu ou usé, retirez l'élingue du service.
-- **Manille** : La manille relie une élingue à un point de levage. Son axe se visse. Vissez l'axe à fond. Utilisez seulement l'axe d'origine de la manille.
+- **Manille** : La manille relie une élingue à un point de levage, et son axe se visse. Vissez l'axe à fond. Utilisez seulement l'axe d'origine de la manille.
 - **Palonnier** : Le palonnier est une poutre de levage. Il répartit la charge et garde les élingues presque verticales. Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever.
 - **Câble guide** : Le câble guide est attaché à la charge. L'élingueur le tient pour contrôler la rotation et le balancement. Tenez-vous loin de la charge et guidez-la avec le câble guide, sans y mettre les mains.
 
