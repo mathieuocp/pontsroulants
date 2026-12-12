@@ -249,8 +249,9 @@ body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: re
 #tab-ex .ex-welcome .exw-b .crit { grid-row: 1 / span 2; margin-top: 0; } #tab-ex .ex-welcome .exw-b > p:not(.crit) { grid-row: 3 / span 2; }
 @media (max-width: 1000px) { #tab-ex .ex-welcome .exw-b { display: block; } #tab-ex .ex-welcome .exw-a { grid-row: auto; } }
 #tab-ex .ex-welcome h3 { font-size: 1.25em; }
-/* Prévention, liste des situations (écran étroit, iPad en paysage) : 4 cartes par ligne si la largeur le permet */
-@media (min-width: 901px) { body:not(.phone-ui) #demo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Prévention, liste des situations : 4 cartes par ligne au plus ; moins si la place manque (texte agrandi A+,
+   portable à 150 %) : une carte garde au moins 200 px, sinon son texte déborde */
+body:not(.phone-ui) #demo-list { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 42px) / 4)), 1fr)); }
 
 /* Accueil (0.7.0) : le pont est long et bas ; le cadre de la visite 3D prend un peu plus de la moitié de la largeur
    pour que le pont soit bien gros (le texte garde sa colonne à gauche). */

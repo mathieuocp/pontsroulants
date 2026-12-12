@@ -1620,6 +1620,13 @@ class App {
       if (tl.style.top) ['top', 'left', 'width'].forEach((k) => tl.style.removeProperty(k));
       return;
     }
+    // écran bas (portable 1366 × 768 à 150 %) : la consigne s'arrête au-dessus de la boîte de commande et défile
+    // (comme la liste du chariot : le texte n'est jamais réduit)
+    st.style.removeProperty('max-height'); st.style.removeProperty('overflow-y');
+    if (pd && pd.offsetParent !== null) {
+      const a0 = st.getBoundingClientRect(), z0 = a0.width / (st.offsetWidth || 1) || 1, room = pd.getBoundingClientRect().top - a0.left - a0.top;
+      if (a0.height > room) { st.style.setProperty('max-height', `${Math.round(Math.max(90 * z0, room) / z0)}px`, 'important'); st.style.setProperty('overflow-y', 'auto', 'important'); }
+    }
     // les panneaux du HUD sont agrandis par zoom : positions en pixels d'écran ÷ zoom
     const a = st.getBoundingClientRect(), z = a.width / (st.offsetWidth || 1) || 1, gap = a.left;
     const top = a.bottom + gap;
