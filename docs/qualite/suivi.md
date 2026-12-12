@@ -25,8 +25,8 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | 2 | Section 1 : fiches de sécurité et signaux | `data.js` : `THEORY` (d, p, img), `SIGNALS` ; `main.js` : calculateur d'élingage | ✔ réécrit |
 | 3 | Section 2 : pièces du pont roulant | `data.js` : `PARTS` (d, r) ; `explore.js` : `EXPLORE_INTRO`, consignes du catalogue | ✔ réécrit |
 | 4 | Quiz | `data.js` : `QUIZ` (q, a, e) | ✔ réécrit |
-| 5 | Section 3 : prévention (films) | `demos.js` : `DEMOS` (summary, predict, focus, quiz, lesson, caps) | ▶ en cours |
-| 6 | Simulateur : exercices, inspection, règles notées | `exercises.js` : `EXERCISES` ; `data.js` : `INSPECTION` ; `rules.js` : `RULES.why`, avertissements | à faire |
+| 5 | Section 3 : prévention (films) | `demos.js` : `DEMOS` (summary, predict, focus, quiz, lesson, caps) | ✔ réécrit |
+| 6 | Simulateur : exercices, inspection, règles notées | `exercises.js` : `EXERCISES` ; `data.js` : `INSPECTION` ; `rules.js` : `RULES.why`, avertissements | ▶ en cours |
 | 7 | Simulateur : visite guidée, démonstration d'une mission, messages | `tour.js`, `pilote.js`, `main.js` (toast, bilan, accueil des exercices), `index.html` (aide-mémoire, inspection) | à faire |
 
 États : `à faire` → `▶ en cours` → `réécrit` → `critiqué (note)` → `corrigé` → `validé`.
@@ -41,6 +41,7 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Après lot 2 | 2026-12-12 | 679 | 967 | 9,0 | 8,0 | 7,7 | 5,1 | 7,2 | 6,6 | **34,5** | | | | | | | | |
 | Après lot 3 (analyse.py avec filtre « style IA ») | 2026-12-12 | 679 | 964 | 9,1 | 8,0 | 7,5 | 5,1 | 6,8 | 6,7 | **34,0** | | | | | | | | |
 | Après lot 4 | 2026-12-12 | 679 | 966 | 9,1 | 8,0 | 7,4 | 5,1 | 6,9 | 6,9 | **34,3** | | | | | | | | |
+| Après lot 5 | 2026-12-12 | 679 | 963 | 9,2 | 8,0 | 7,4 | 5,1 | 6,9 | 7,0 | **34,4** | | | | | | | | |
 
 ## Critique initiale (12 décembre, direction) : 71,4 / 100
 
@@ -48,9 +49,9 @@ A 32,4 ; B1 6, B2 5, B3 7, B4 7, B5 7, B6 7. Source : `chariotelevateur/docs/qua
 
 | # | Défaut | Traitement |
 |---|---|---|
-| 1 | « Aucun klaxon. » (film personne) | lot 5 |
-| 2 | « Démarrage direct en vitesse rapide. » | lot 5 |
-| 3 | « Ralentissement tôt, avant la pile. » | lot 5 |
+| 1 | « Aucun klaxon. » (film personne) | fait, lot 5 : « Le pont part en vitesse rapide sans avertissement sonore, en ligne droite. » |
+| 2 | « Démarrage direct en vitesse rapide. » | fait, lot 5 : « Le pont démarre tout de suite en vitesse rapide. » |
+| 3 | « Ralentissement tôt, avant la pile. » | fait, lot 5 : « Le pontier ralentit tôt, avant la pile. » |
 | 4 | « Monter. Descendre. » (visite) | lot 7 |
 | 5 | « Ici, la caméra, le son et la pause. » | lot 7 |
 | 6 | « donc » circulaire (zone de levage) | fait, lot 2 : « Une charge suspendue peut tomber : gardez la zone sous la charge libre. » |
@@ -79,6 +80,7 @@ A 32,4 ; B1 6, B2 5, B3 7, B4 7, B5 7, B6 7. Source : `chariotelevateur/docs/qua
 - Lot 2 : signaux à bras décrits avec le signaleur pour sujet (« Le signaleur tend les deux bras… »), comme l'exemple de la grille. « quand même » retiré (limiteur de charge). Calculateur : « la charge n'est jamais répartie de façon égale » → « se répartit toujours de façon inégale » (même sens, formulation positive). « Utilisez les signaux à bras officiels » (adressé à l'opérateur) → « Le signaleur utilise… » : c'est lui qui fait les signaux.
 - Lot 3 : fiches de pièces sur le gabarit « pièce + verbe », puis le risque et le geste à la fin (critique 11). « Pièces essentielles » → « pièces clés » partout (consigne anti-emphase ; mot « essentiel » interdit) : texte, filtre du catalogue, infobulle, progression. « Opérateur » → « pontier » (arbitrage du propriétaire), défini une fois dans la présentation du catalogue (« La personne qui utilise le pont, le pontier, … »). « écrasement » du câble gardé : terme du métier pour un câble aplati (critère de mise au rebut), pas un mot alarmiste. Voix : « ° » et « t » dits « degrés » et « tonnes » (`forVoice`, `src/voice-text.js`) ; les clés d'enregistrement de ces phrases changent, la narration les refait après la fusion.
 - Lot 4 : explications du quiz terminées par le geste quand elles finissaient sur le risque (levée en biais, câble guide, tambour, sectionneur). « peut tuer » retiré (mot alarmiste) : « Une personne sur le crochet peut chuter au moindre mouvement imprévu. » Question 2 en épicène (« Une personne nouvellement embauchée »). Réponses fausses gardées telles quelles (elles doivent rester plausibles), sauf « opérateur » → « pontier ». « 4,9 t + 0,3 t = 5,2 t » écrit en mots (« plus », « donnent ») : la voix lit l'explication.
+- Lot 5 : toutes les légendes des films en phrases complètes au présent, sujet visible (le pont, le pontier, la sangle), troisième personne (gabarit « Film »). Critique 1, 2 et 3 faites. « Personne ne se trouve sous la charge » → « La zone sous la charge reste libre » (formulation positive). Légendes un peu plus longues : la voix les met en file (`narrator.say(…, false)`), aucune n'est coupée.
 
 ## Points ouverts pour le propriétaire
 
