@@ -1748,10 +1748,11 @@ class App {
     // un panneau replié faute de place se rouvre seulement avec 24 px de marge (pas de va-et-vient)
     const spare = (e, open) => (open && auto(e) ? 24 : 0);
     const fits = (t, p) => stMin + g + (t ? tlFull + spare(tl, t) : tlFold) + g + (p ? pdMin + spare(pd, p) : pdFold) <= room;
-    const tries = this.deskPref === 'tl' ? [[tCan, pCan], [tCan, false], [false, pCan], [false, false]] : [[tCan, pCan], [false, pCan], [tCan, false], [false, false]];
-    let pick = tries.find(([t, p]) => fits(t, p));
-    // rien ne tient : le panneau que la personne a déplié reste ouvert, la consigne rapetisse et défile
-    if (!pick) pick = [this.deskPref === 'tl' && tCan, this.deskPref === 'pd' && pCan];
+    // le panneau que la personne a déplié reste ouvert (l'autre se replie ; s'il le faut, la consigne rapetisse
+    // et défile) ; sinon : la boîte de commande d'abord, État du pont ensuite
+    const pref = this.deskPref === 'tl' ? [tCan, false] : this.deskPref === 'pd' ? [false, pCan] : null;
+    const tries = pref ? [[tCan, pCan], pref] : [[tCan, pCan], [false, pCan], [tCan, false], [false, false]];
+    const pick = tries.find(([t, p]) => fits(t, p)) || pref || [false, false];
     const fold = (e, open, can) => {
       if (!can) return;
       const was = e.classList.contains('collapsed');
