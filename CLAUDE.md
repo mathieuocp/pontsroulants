@@ -86,11 +86,21 @@ Relancer après tout changement de texte. Fiches : `t` = clé (illustrations, qu
 Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
 `tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()` et `narrator.say()`.
 `forVoice` ne lit pas les références entre parenthèses (RSST, CSA…).
+La voix est synthétique : le texte narré est en **français correct, registre écrit courant**, sans langage
+parlé (pas d'interjections, d'expressions familières ni de tournures de conversation). Ton chaleureux par
+le choix des mots, sobre à l'oral (« Bonne réponse. », « Félicitations. »).
 
 ## Ton et rédaction (français du Québec)
 
 Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
-- Professionnel, bref ; s'adresse à l'apprenant (« Klaxonnez avant de déplacer le pont »).
+- Ton **bienveillant, encourageant et respectueux** (formateur professionnel qui accompagne), au
+  vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Phrases courtes et claires ; on invite plutôt qu'on ordonne (« Pensez à klaxonner avant de
+  déplacer le pont : les personnes proches sont prévenues »). Les gestes qui protègent une vie restent
+  à l'impératif simple, sans dureté.
+- Après une erreur : reconnaître l'effort, expliquer calmement, montrer le bon geste. Après une
+  réussite : féliciter en une phrase courte. Fin de section : dire ce que l'apprenant sait faire.
+- La chaleur du ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
+  Détails et exemples : `.claude/skills/ste100-writer/references/francais-quebec.md`.
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - **Loi 101** : noms de touches en français (Maj, Échap, Entrée, Espace) ; manette : nom français, puis le
   marquage entre parenthèses.

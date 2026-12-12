@@ -37,9 +37,32 @@ anglais ; ils servent seulement d'indication sur l'esprit (mot simple et concret
 
 ## Contraintes propres au cours (toujours en vigueur)
 
-- **Ton** : neutre, informatif, orienté prévention (*prévention*, *bonne pratique*, *pratique à
-  risque*, plutôt que *accident*, *faute*). Pas de ton d'animateur : pas de « vous allez voir »,
-  « voici », « on va », « voyons », « vient maintenant », « petit quiz », « bravo ».
+- **Ton** : bienveillant, encourageant et respectueux, comme un formateur professionnel qui accompagne
+  l'apprenant. **Vouvoiement** toujours. **Jamais familier** : pas d'expressions populaires ni de
+  complicité forcée (« bien joué », « allez », « on y va », « super »).
+  Les phrases restent courtes et claires, mais elles invitent plutôt que d'ordonner. Orienté
+  prévention (*prévention*, *bonne pratique*, *pratique à risque*, plutôt que *accident*, *faute*).
+  - **Consignes** : donner la raison d'abord, puis l'action, avec un verbe d'invitation quand la
+    sécurité le permet (« Pensez à klaxonner : les personnes proches sont prévenues. »). Les gestes
+    qui protègent une vie restent à l'impératif simple, sans dureté (« Arrêtez le pont : une
+    personne est sous la charge. »). Jamais de ton de reproche ni de menace.
+  - **Après une erreur** (quiz, exercice, bilan) : reconnaître l'effort, expliquer calmement, puis
+    montrer le bon geste (« Ce n'est pas la bonne réponse. Ce geste est plus sûr pour cette raison. »). Le mot
+    *erreur* est permis ; *faute* est évité devant l'apprenant.
+  - **Après une réussite** : féliciter en une phrase courte, sincère et correcte (« Bonne réponse. »,
+    « Félicitations : vous avez repéré le risque. »). À la fin d'une section : souligner ce que
+    l'apprenant sait faire maintenant.
+  - **Accueil et transitions** : un mot d'accueil simple est permis (« Bienvenue »,
+    « Passez à la section suivante lorsque vous êtes prêt. »). Pas de ton d'animateur exagéré : pas de blagues, pas de points
+    d'exclamation en série.
+  - **Narration (voix synthétique)** : français **correct et soigné**, registre écrit courant. Pas de
+    langage parlé : pas d'interjections (« ah », « hein », « bon »), pas d'expressions familières, pas de
+    contractions orales, pas de phrases qui imitent la conversation. La voix ne doit pas jouer
+    l'humain. Le ton chaleureux passe par le choix des mots (« Pensez à… », « Vous savez maintenant… »),
+    jamais par l'oralité. Les exclamations et les félicitations enthousiastes restent à l'écran
+    (écrit) ; la voix dit une version sobre (« Bonne réponse. »).
+  - **Mises en garde** : la gravité du risque reste claire et factuelle. La chaleur du ton ne doit
+    jamais atténuer un danger ni changer une donnée de sécurité.
 - **Le pourquoi, puis l'action** : une phrase descriptive (la cause), puis la consigne.
 - **Français du Québec** : *quart de travail*, *stationnement*, *klaxon*, *palettier*, *courriel*.
   Typographie française : « » avec espaces, espace avant « : » et « ; », espace insécable dans
@@ -60,6 +83,8 @@ anglais ; ils servent seulement d'indication sur l'esprit (mot simple et concret
 | « Vous allez observer des situations réelles, rejouées. » | « Cette étape montre des situations de travail réelles. Chaque situation est reconstituée en trois temps. » |
 | « Avant de procéder à l'engagement des fourches, assurez-vous de bien vérifier l'alignement. » | « Alignez le chariot avec la palette. Ensuite, engagez les fourches à fond. » |
 | « Une charge haute, combinée à un virage rapide, peut entraîner le renversement de l'engin. » | « Une charge haute élève le centre de gravité. Dans un virage rapide, le chariot peut se renverser. Ralentissez avant le virage. » |
+| « Réponse incorrecte. Klaxonnez avant de déplacer le pont. » | « Ce n'est pas la bonne réponse. Le klaxon prévient les personnes autour : pensez à klaxonner avant de déplacer le pont. » |
+| « Section terminée. » | « Félicitations, vous avez terminé la section Sécurité. Vous savez maintenant repérer les risques de levage. » |
 
 ## Où sont les textes
 
