@@ -1325,7 +1325,7 @@ class App {
       const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${place ? (ok ? 'Test réussi. Toutes les sections et la conduite sont ouvertes. Revoyez les sections où vous avez manqué des questions.' : 'Lisez les sections de la formation. Ensuite, refaites le test.') : ok ? (this.quizKind === 'signals' ? 'Objectif atteint.' : 'Objectif atteint. Passez à la section suivante.') : 'Revoyez ensemble les points ci-dessous. Ensuite, refaites le quiz.'}</p>
+        <p>${place ? (ok ? 'Félicitations, le test est réussi. Toutes les sections et la conduite sont ouvertes. Pensez à revoir les sections où vous avez manqué des questions.' : 'Prenez le temps de lire les sections de la formation. Vous pourrez ensuite refaire le test.') : ok ? (this.quizKind === 'signals' ? 'Félicitations, objectif atteint.' : 'Félicitations, objectif atteint. Vous pouvez passer à la section suivante.') : 'Il reste quelques notions à consolider. Elles sont présentées ci-dessous. Vous pourrez ensuite refaire le quiz.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ▶</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => this.backToMenu(nextSt.tab);
@@ -1347,7 +1347,7 @@ class App {
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       body.querySelector('.quiz-a').classList.add('answered');
-      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(q.e)}</div>`;
+      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Ce n\'est pas la bonne réponse.</b> '}${esc(q.e)}</div>`;
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
@@ -1775,10 +1775,10 @@ class App {
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées : voici son bilan. Faites maintenant l\'exercice vous-même.</p>' : ''}
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Règle essentielle à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu.' : pass ? '✔ Exercice réussi.' : `↺ Seuil de réussite non atteint (${this.settings.pass}).`}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle essentielle est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) n'est pas encore atteint. Un nouvel essai est possible.`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
-      ${offer ? '<div class="drive-offer"><b>Bravo : 2 exercices où les règles essentielles sont respectées.</b> Passez au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Aucune faute : manœuvres sécuritaires.</b></p>'}`;
+      ${offer ? '<div class="drive-offer"><b>Félicitations : 2 exercices où les règles essentielles sont respectées.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres sont sécuritaires.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
