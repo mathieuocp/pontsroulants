@@ -1347,7 +1347,7 @@ class App {
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       body.querySelector('.quiz-a').classList.add('answered');
-      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Ce n'est pas la bonne réponse.</b>'}${esc(q.e)}</div>`;
+      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Ce n\'est pas la bonne réponse.</b> '}${esc(q.e)}</div>`;
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
