@@ -46,6 +46,7 @@ const DT = 1 / 120;   // pas fixe de la simulation
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3();   // vecteurs réutilisés (caméra) : pas d'allocation par image
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // paliers des boutons A− / A+ (comme le chariot : 150 % au plus)
+const COL_MAX = 342, COL_PCT = 0.27;   // conduite sur ordinateur : largeur des deux colonnes (comme le chariot, demande 121)
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses de la narration (bouton 1×)
 
@@ -1609,39 +1610,178 @@ class App {
     this.updateHud();
   }
 
-  // Colonne de gauche (comme le chariot) : « À faire maintenant » en haut, « État du pont » dessous,
-  // boîte de commande en bas. L'état suit la hauteur de la consigne ; sans place, il passe à droite de la consigne.
-  placeStateCard() {
-    const tl = $('#hud-tl'), st = $('#hud-steps'), pd = $('#pendant');
-    if (!tl || !st) return;
-    // tablette et téléphone : disposition du chariot pour l'écran tactile (pas de colonne de gauche)
+  // Conduite sur ordinateur (comme layoutDesk du chariot) : deux colonnes de même largeur (342 px au plus, 27 % de
+  // l'écran) et le tableau du crochet en bas, au centre ; rien l'un sur l'autre.
+  //  - gauche : « À faire maintenant » (#hud-steps) en haut, État du pont (#hud-tl) dessous, boîte de commande
+  //    (#pendant) ancrée en bas ;
+  //  - droite : Évaluation (#hud-tr) en haut, le plan (#map-panel) dessous s'il a la place (sinon il se retire) ;
+  //  - bas : tableau du crochet (#crane-dash) entre les colonnes ; sur deux lignes s'il le faut ; sinon sous la
+  //    colonne de droite, qui s'arrête au-dessus de lui.
+  // À gauche, s'il manque de hauteur : la consigne rapetisse (elle défile), puis la boîte de commande défile (texte
+  // jamais réduit), puis les panneaux se replient d'eux-mêmes (bouton +), État du pont d'abord. Le panneau que la
+  // personne déplie reste ouvert, l'autre se replie (deskPref).
+  // Tablette et téléphone : disposition tactile du chariot (pas de colonnes).
+  deskOn() {
     const B = document.body.classList;
-    if (st.offsetParent === null || B.contains('mobile') || B.contains('touch') || B.contains('demo')) {
-      if (tl.style.top) ['top', 'left', 'width'].forEach((k) => tl.style.removeProperty(k));
-      return;
+    return !B.contains('mobile') && !B.contains('touch') && !B.contains('demo') && (this.mode === 'play' || this.mode === 'pause');
+  }
+  deskSet(e, k, v) {
+    if (!e || e.style.getPropertyValue(k) === v) return;
+    e.style.setProperty(k, v, 'important');
+    (this.deskTouched = this.deskTouched || new Set()).add(e);
+  }
+  clearDesk() {
+    for (const e of this.deskTouched || []) {
+      ['top', 'left', 'right', 'bottom', 'width', 'height', 'max-height', 'max-width', 'overflow-y', 'display', 'flex-wrap', 'transform'].forEach((k) => e.style.removeProperty(k));
+      e.classList.remove('auto-fold');
+      if (e.id === 'hud-tl' || e.id === 'pendant') e.classList.remove('collapsed');
     }
-    // écran bas (portable 1366 × 768 à 150 %) : la consigne s'arrête au-dessus de la boîte de commande et défile
-    // (comme la liste du chariot : le texte n'est jamais réduit)
-    st.style.removeProperty('max-height'); st.style.removeProperty('overflow-y');
-    if (pd && pd.offsetParent !== null) {
-      const a0 = st.getBoundingClientRect(), z0 = a0.width / (st.offsetWidth || 1) || 1, room = pd.getBoundingClientRect().top - a0.left - a0.top;
-      if (a0.height > room) { st.style.setProperty('max-height', `${Math.round(Math.max(90 * z0, room) / z0)}px`, 'important'); st.style.setProperty('overflow-y', 'auto', 'important'); }
+    this.deskTouched = new Set();
+    this.deskKey = null;
+  }
+  // boutons − / + au bout du titre de l'État du pont et de la boîte de commande (repli mémorisé)
+  deskDrawers() {
+    if (this.drawersOn) return;
+    this.drawersOn = true;
+    const saved = store.get('drawers', {});
+    for (const id of ['hud-tl', 'pendant']) {
+      const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
+      if (!title) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'drawer-btn';
+      btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="db-v" d="M6 2v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
+      const toggle = () => {
+        panel.classList.remove('auto-fold');
+        panel.classList.toggle('collapsed');
+        const open = !panel.classList.contains('collapsed');
+        if (open) this.deskPref = id === 'pendant' ? 'pd' : 'tl';
+        const d = store.get('drawers', {}); d[id] = !open; store.set('drawers', d);
+        sync();
+        this.deskKey = null;
+        if (this.deskOn()) this.layoutDesk();
+      };
+      (this.drawerSync = this.drawerSync || {})[id] = sync;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      title.addEventListener('click', (e) => { if (!e.target.closest('button') && this.deskOn()) toggle(); });
+      title.classList.add('drawer-head');
+      title.appendChild(btn);
+      panel.classList.toggle('collapsed', !!saved[id]);
+      sync();
     }
-    // les panneaux du HUD sont agrandis par zoom : positions en pixels d'écran ÷ zoom
-    const a = st.getBoundingClientRect(), z = a.width / (st.offsetWidth || 1) || 1, gap = a.left;
-    const top = a.bottom + gap;
-    const bottom = pd && pd.offsetParent !== null ? pd.getBoundingClientRect().top - gap : innerHeight - gap;
-    const fits = top + tl.getBoundingClientRect().height <= bottom;
-    // consigne longue : l'état passe à droite de la consigne, en haut
-    tl.style.setProperty('top', `${Math.round((fits ? top : gap) / z)}px`, 'important');
-    tl.style.setProperty('left', `${Math.round((fits ? gap : a.right + gap) / z)}px`, 'important');
-    tl.style.setProperty('width', `${fits ? st.offsetWidth : 220}px`, 'important');
+  }
+  // la visite guidée ouvre le panneau qu'elle présente (l'autre se replie au besoin)
+  deskFocus(sels) {
+    const id = (sels || []).join(' ').includes('#pendant') ? 'pendant' : (sels || []).join(' ').includes('#hud-tl') ? 'hud-tl' : null;
+    if (!id || !this.deskOn()) return;
+    const e = $('#' + id);
+    if (e.classList.contains('collapsed')) { e.classList.remove('collapsed', 'auto-fold'); if (this.drawerSync && this.drawerSync[id]) this.drawerSync[id](); }
+    this.deskPref = id === 'pendant' ? 'pd' : 'tl';
+    this.deskKey = null;
+    this.layoutDesk();
+  }
+  layoutDesk() {
+    this.deskDrawers();
+    if (!this.deskOn()) { if (this.deskTouched && this.deskTouched.size) this.clearDesk(); return; }
+    const st = $('#hud-steps'), tl = $('#hud-tl'), pd = $('#pendant'), tr = $('#hud-tr'), map = $('#map-panel'), dash = $('#crane-dash');
+    if (!st || !tl || !pd || !tr || !dash || st.offsetParent === null) return;
+    const hudR = $('#hud').getBoundingClientRect(), H = innerHeight, g = 12, m = 12;
+    const z = st.currentCSSZoom || parseFloat(getComputedStyle(st).zoom) || 1;   // panneaux du HUD : même zoom
+    const key = [innerWidth, H, z, hudR.left, $('#step-text').textContent, $('#step-hint').textContent, $('#ex-title').textContent,
+      tl.className, pd.className, this.deskPref || ''].join('|');
+    if (key === this.deskKey) return;
+    const set = (e, k, v) => this.deskSet(e, k, v);
+    const px = (v) => `${Math.round(v)}px`;
+    const col = Math.round(Math.min(COL_MAX * z, innerWidth * COL_PCT) / z), cw = col * z;   // largeur en unités du panneau, à l'écran
+    const left0 = hudR.left + m, right0 = hudR.right - m, top0 = hudR.top + m;
+    const colR = left0 + cw, colL = right0 - cw;
+    [st, tl, pd, tr, map].forEach((e) => { if (e) { set(e, 'width', px(col)); set(e, 'right', 'auto'); set(e, 'bottom', 'auto'); set(e, 'transform', 'none'); } });
+
+    // ---- tableau du crochet : une ligne entre les colonnes, sinon deux lignes, sinon sous la colonne de droite
+    set(dash, 'display', 'flex'); set(dash, 'transform', 'none'); set(dash, 'right', 'auto'); set(dash, 'top', 'auto'); set(dash, 'bottom', px(m / z));
+    const Lc = colR + g, Rc = colL - g;
+    set(dash, 'flex-wrap', 'nowrap'); set(dash, 'max-width', 'none'); set(dash, 'width', 'max-content');
+    const w1 = dash.offsetWidth * z;
+    let dx, under = false;
+    if (w1 <= Rc - Lc) dx = Math.max(Lc, hudR.left + hudR.width / 2 - w1 / 2), dx = Math.min(dx, Rc - w1);
+    else {
+      set(dash, 'flex-wrap', 'wrap'); set(dash, 'width', px((Rc - Lc) / z));
+      const fits2 = Rc - Lc > 0 && [...dash.children].every((c) => c.offsetWidth * z <= Rc - Lc) && dash.offsetHeight * z <= 0.34 * H;
+      if (fits2) dx = Lc;
+      else { set(dash, 'width', px(col)); dx = colL; under = true; }
+    }
+    set(dash, 'left', px((dx - hudR.left) / z));
+    const dR = dash.getBoundingClientRect();
+    const botL = H - m, botR = under ? dR.top - g : H - m;
+
+    // ---- colonne de droite : Évaluation, puis le plan s'il a la place
+    set(tr, 'top', px((top0 - hudR.top) / z)); set(tr, 'left', px((colL - hudR.left) / z));
+    const trB = tr.getBoundingClientRect().bottom;
+    if (map) {
+      set(map, 'display', 'block');
+      const mh = map.offsetHeight * z;
+      if (trB + g + mh <= botR) { set(map, 'top', px((trB + g - hudR.top) / z)); set(map, 'left', px((colL - hudR.left) / z)); }
+      else set(map, 'display', 'none');
+    }
+
+    // ---- colonne de gauche : consigne, État du pont, boîte de commande
+    const room = botL - top0;
+    set(st, 'top', px((top0 - hudR.top) / z)); set(st, 'left', px((left0 - hudR.left) / z));
+    ['height', 'max-height', 'overflow-y'].forEach((k) => st.style.removeProperty(k));
+    ['height', 'max-height', 'overflow-y'].forEach((k) => pd.style.removeProperty(k));
+    const stNat = st.offsetHeight * z;
+    const ttl = st.querySelector('.ptitle'), txt = $('#step-text');
+    const stMin = Math.min(stNat, ((ttl ? ttl.offsetHeight : 30) + txt.offsetHeight + 30) * z);
+    // hauteurs ouvertes et repliées (mesurées en repliant un instant)
+    const heights = (e) => {
+      const was = e.classList.contains('collapsed');
+      e.classList.remove('collapsed'); const full = e.offsetHeight * z;
+      e.classList.add('collapsed'); const fold = e.offsetHeight * z;
+      e.classList.toggle('collapsed', was);
+      return [full, fold];
+    };
+    const [tlFull, tlFold] = heights(tl), [pdFull, pdFold] = heights(pd);
+    const pdMin = Math.min(pdFull, Math.max(140 * z, pdFull * 0.6));   // la boîte défile, au plus 40 % caché
+    const auto = (e) => e.classList.contains('auto-fold');
+    const tCan = !(tl.classList.contains('collapsed') && !auto(tl)), pCan = !(pd.classList.contains('collapsed') && !auto(pd));
+    // un panneau replié faute de place se rouvre seulement avec 24 px de marge (pas de va-et-vient)
+    const spare = (e, open) => (open && auto(e) ? 24 : 0);
+    const fits = (t, p) => stMin + g + (t ? tlFull + spare(tl, t) : tlFold) + g + (p ? pdMin + spare(pd, p) : pdFold) <= room;
+    const tries = this.deskPref === 'tl' ? [[tCan, pCan], [tCan, false], [false, pCan], [false, false]] : [[tCan, pCan], [false, pCan], [tCan, false], [false, false]];
+    let pick = tries.find(([t, p]) => fits(t, p));
+    // rien ne tient : le panneau que la personne a déplié reste ouvert, la consigne rapetisse et défile
+    if (!pick) pick = [this.deskPref === 'tl' && tCan, this.deskPref === 'pd' && pCan];
+    const fold = (e, open, can) => {
+      if (!can) return;
+      const was = e.classList.contains('collapsed');
+      if (open && was) e.classList.remove('collapsed', 'auto-fold');
+      else if (!open && !was) e.classList.add('collapsed', 'auto-fold');
+      else return;
+      this.deskTouched.add(e);
+      if (this.drawerSync && this.drawerSync[e.id]) this.drawerSync[e.id]();
+    };
+    fold(tl, pick[0], tCan); fold(pd, pick[1], pCan);
+    const tlH = tl.classList.contains('collapsed') ? tlFold : tlFull;
+    let pdH = pd.classList.contains('collapsed') ? pdFold : pdFull;
+    let over = stNat + g + tlH + g + pdH - room;
+    // d'abord la consigne (jusqu'à sa partie utile), puis la boîte de commande (elle défile)
+    let stH = stNat;
+    if (over > 0) { const d = Math.min(over, stNat - stMin); stH -= d; over -= d; }
+    if (over > 0 && !pd.classList.contains('collapsed')) { const d = Math.min(over, pdFull - pdMin); pdH -= d; over -= d; }
+    if (over > 0) stH = Math.max(60 * z, stH - over);
+    if (stH < stNat - 1) { set(st, 'height', px(stH / z)); set(st, 'max-height', px(stH / z)); set(st, 'overflow-y', 'auto'); }
+    set(tl, 'top', px((top0 + stH + g - hudR.top) / z)); set(tl, 'left', px((left0 - hudR.left) / z));
+    set(pd, 'top', px((botL - pdH - hudR.top) / z)); set(pd, 'left', px((left0 - hudR.left) / z));
+    if (pdH < pdFull - 1) { set(pd, 'height', px(pdH / z)); set(pd, 'max-height', px(pdH / z)); set(pd, 'overflow-y', 'auto'); }
+    this.deskKey = [innerWidth, H, z, hudR.left, $('#step-text').textContent, $('#step-hint').textContent, $('#ex-title').textContent,
+      tl.className, pd.className, this.deskPref || ''].join('|');
   }
   updateHud() {
     const s = this.sim, now = performance.now();
     if (now - (this.lastHud || 0) < 80) return;
     this.lastHud = now;
-    this.placeStateCard();
+    this.layoutDesk();
     $('#score').textContent = this.safety.score;
     const t = Math.floor(this.elapsed);
     $('#timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -1854,6 +1994,7 @@ class App {
     this.ensure3D();
     this.narrator.stop();
     if (this.mode === 'explore') this.explorer.exit(null);
+    this.clearDesk();   // conduite sur ordinateur : positions des colonnes retirées
     this.demo = d;
     this.mode = 'demo';
     this.showScreen(null);

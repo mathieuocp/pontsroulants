@@ -338,3 +338,11 @@ body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale
 /* Prévention, bande des situations : le pont garde sa carte Quiz au bout de la ligne (le chariot l'a retirée,
    demande 127 du chariot, et passe à 6 colonnes) : 6 situations + une colonne plus étroite pour le quiz */
 #demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
+
+/* Conduite sur ordinateur (layoutDesk) : boutons − / + de l'État du pont et de la boîte de commande.
+   Tablette, téléphone et démonstrations : pas de repli (disposition tactile du chariot). */
+body.mobile #hud .drawer-btn, body.touch #hud .drawer-btn, body.demo #hud .drawer-btn { display: none; }
+#hud #hud-tl > .ptitle, #hud #pendant > .ptitle { display: flex; align-items: center; }
+body #hud #hud-tl.collapsed > :not(.ptitle), body #hud #pendant.collapsed > :not(.ptitle) { display: none !important; }
+/* colonne étroite (portable à 150 %) : le libellé de la vue passe sur deux lignes au lieu d'être coupé */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { white-space: normal; height: auto; text-align: center; overflow-wrap: normal; }

@@ -155,6 +155,34 @@ async function overlaps(p, sels) {
     if (errs.length) fail(`${tag} : erreurs de la page :\n  ${errs.join('\n  ')}`);
     await p.close();
   }
+  // Conduite sur ordinateur (layoutDesk, comme le chariot) : portable 1366 × 768 à 150 % (911 × 512) et grand écran,
+  // à 100 % et 150 % (A+), dans les trois apparences : aucun panneau de conduite sur un autre ni hors de l'écran
+  const PANELS = ['#hud-tl', '#hud-steps', '#hud-tr', '#pendant', '#crane-dash', '#map-panel'];
+  for (const [W, H, dsf] of [[911, 512, 1.5], [1920, 1080, 1]]) {
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dsf });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('pont-tourSeen', 'true'));
+    await p.goto(URL);
+    await p.waitForFunction(() => window.app && window.app.ready3D, null, { timeout: 90000 });
+    let n = 0;
+    for (const look of ['nuit', 'classique', 'clair']) for (const scale of ['1', '1.5']) {
+      await p.evaluate(([look, scale]) => { app.settings.look = look; app.settings.lookChosen = true; app.settings.scale = scale; app.applyLook(); app.selectTab('ex'); }, [look, scale]);
+      for (const i of [0, await p.evaluate(() => app.EXERCISES.length - 1)]) {
+        await p.evaluate((i) => { app.ex = app.EXERCISES[i]; app.pendingFaults = []; app.startPlay(); }, i);
+        await p.waitForTimeout(300);
+        const tag = `${W}×${H} ${look} ${Math.round(scale * 100)} % exercice ${i}`;
+        const ov = await overlaps(p, PANELS);
+        if (ov.length) fail(`${tag} : panneaux de conduite superposés : ${ov.join(', ')}`);
+        const out = await p.evaluate((S) => S.filter((s) => { const e = document.querySelector(s); if (!e || e.offsetParent === null || getComputedStyle(e).display === 'none') return false;
+          const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }), PANELS);
+        if (out.length) fail(`${tag} : panneaux hors de l'écran : ${out.join(', ')}`);
+        n++;
+        await p.evaluate(() => app.backToMenu('ex'));
+      }
+    }
+    ok(`${W}×${H} : conduite sans panneau superposé (${n} cas : 3 apparences, 100 % et 150 %)`);
+    await ctx.close();
+  }
   await b.close();
   if (fails) { console.error(`${fails} problème(s).`); process.exit(1); }
   console.log('Interface conforme.');
