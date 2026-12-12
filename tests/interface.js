@@ -176,11 +176,37 @@ async function overlaps(p, sels) {
         const out = await p.evaluate((S) => S.filter((s) => { const e = document.querySelector(s); if (!e || e.offsetParent === null || getComputedStyle(e).display === 'none') return false;
           const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }), PANELS);
         if (out.length) fail(`${tag} : panneaux hors de l'écran : ${out.join(', ')}`);
+        // deux colonnes de même largeur (consigne, État du pont, boîte de commande, Évaluation)
+        const ws = await p.evaluate(() => ['#hud-steps', '#hud-tl', '#pendant', '#hud-tr'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().width)));
+        if (Math.max(...ws) - Math.min(...ws) > 1) fail(`${tag} : colonnes de largeurs inégales : ${ws.join(', ')} px`);
         n++;
         await p.evaluate(() => app.backToMenu('ex'));
       }
     }
     ok(`${W}×${H} : conduite sans panneau superposé (${n} cas : 3 apparences, 100 % et 150 %)`);
+    await ctx.close();
+  }
+  // Fiche de départ d'un exercice : le bouton Commencer se voit sans défiler (portable à 150 %, grand écran, iPhone
+  // paysage ; 100 % et 150 %) ; la liste du clavier garde une commande par ligne
+  const { devices } = require('playwright');
+  for (const [name, opt] of [['911×512', { viewport: { width: 911, height: 512 }, deviceScaleFactor: 1.5 }], ['1920×1080', { viewport: { width: 1920, height: 1080 } }], ['iPhone paysage', { ...devices['iPhone 13 landscape'] }]]) {
+    const ctx = await b.newContext(opt);
+    const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('pont-tourSeen', 'true'));
+    await p.goto(URL);
+    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 90000 });
+    for (const scale of ['1', '1.5']) {
+      const r = await p.evaluate(async (scale) => {
+        app.settings.scale = scale; app.applyLook(); app.selectTab('ex'); app.ex = app.EXERCISES[0]; app.showBrief();
+        await new Promise((res) => setTimeout(res, 400));
+        const g = document.querySelector('#brief-go').getBoundingClientRect();
+        const kb = [...document.querySelectorAll('#brief-keys ul.kb li')].filter((li) => li.getClientRects().length > 1 || li.getBoundingClientRect().height > 2.6 * parseFloat(getComputedStyle(li).lineHeight) * (li.currentCSSZoom || 1)).length;
+        return { vis: g.height > 10 && g.top >= 0 && g.bottom <= innerHeight + 1 && g.left >= 0 && g.right <= innerWidth + 1, y: Math.round(g.top), kb };
+      }, scale);
+      const tag = `${name} ${Math.round(scale * 100)} %`;
+      if (!r.vis) fail(`${tag} : bouton Commencer de la fiche de départ hors de l'écran (y = ${r.y})`); else ok(`${tag} : bouton Commencer visible sans défiler`);
+      if (r.kb) fail(`${tag} : liste du clavier coupée mot par mot (${r.kb} lignes)`);
+    }
     await ctx.close();
   }
   await b.close();

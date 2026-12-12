@@ -1486,7 +1486,10 @@ class App {
     const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
     if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu pour aller lentement.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
     if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
-    return `<h4>Clavier</h4><ul><li><kbd>↑</kbd> <kbd>↓</kbd> : pont (nord, sud) · <kbd>←</kbd> <kbd>→</kbd> : chariot (ouest, est)</li><li><kbd>R</kbd> <kbd>F</kbd> : monter, descendre · <kbd>Maj</kbd> (maintenir) : vitesse 2</li><li><kbd>H</kbd> : klaxon · <kbd>Entrée</kbd> : élinguer · <kbd>Espace</kbd> : arrêt d'urgence · <kbd>Échap</kbd> : pause</li>${aim}</ul>`;
+    // une commande par case (grille) : la liste se lit aussi dans une colonne étroite
+    const K = [['<kbd>↑</kbd> <kbd>↓</kbd>', 'pont (nord, sud)'], ['<kbd>←</kbd> <kbd>→</kbd>', 'chariot (ouest, est)'], ['<kbd>R</kbd> <kbd>F</kbd>', 'monter, descendre'],
+      ['<kbd>Maj</kbd>', 'vitesse 2 (maintenir)'], ['<kbd>H</kbd>', 'klaxon'], ['<kbd>Entrée</kbd>', 'élinguer'], ['<kbd>Espace</kbd>', "arrêt d'urgence"], ['<kbd>Échap</kbd>', 'pause']];
+    return `<h4>Clavier</h4><ul class="kb">${K.map(([k, t]) => `<li><span class="kb-k">${k}</span> ${t}</li>`).join('')}</ul><ul>${aim}</ul>`;
   }
   startPlay() {
     this.ensure3D();
@@ -1632,8 +1635,9 @@ class App {
   }
   clearDesk() {
     for (const e of this.deskTouched || []) {
-      ['top', 'left', 'right', 'bottom', 'width', 'height', 'max-height', 'max-width', 'overflow-y', 'display', 'flex-wrap', 'transform'].forEach((k) => e.style.removeProperty(k));
+      ['top', 'left', 'right', 'bottom', 'width', 'min-width', 'height', 'max-height', 'max-width', 'overflow-y', 'display', 'flex-wrap', 'transform'].forEach((k) => e.style.removeProperty(k));
       e.classList.remove('auto-fold');
+      delete e.dataset.more;
       if (e.id === 'hud-tl' || e.id === 'pendant') e.classList.remove('collapsed');
     }
     this.deskTouched = new Set();
@@ -1696,7 +1700,7 @@ class App {
     const col = Math.round(Math.min(COL_MAX * z, innerWidth * COL_PCT) / z), cw = col * z;   // largeur en unités du panneau, à l'écran
     const left0 = hudR.left + m, right0 = hudR.right - m, top0 = hudR.top + m;
     const colR = left0 + cw, colL = right0 - cw;
-    [st, tl, pd, tr, map].forEach((e) => { if (e) { set(e, 'width', px(col)); set(e, 'right', 'auto'); set(e, 'bottom', 'auto'); set(e, 'transform', 'none'); } });
+    [st, tl, pd, tr, map].forEach((e) => { if (e) { set(e, 'width', px(col)); set(e, 'min-width', '0'); set(e, 'max-width', 'none'); set(e, 'right', 'auto'); set(e, 'bottom', 'auto'); set(e, 'transform', 'none'); } });
 
     // ---- tableau du crochet : une ligne entre les colonnes, sinon deux lignes, sinon sous la colonne de droite
     set(dash, 'display', 'flex'); set(dash, 'transform', 'none'); set(dash, 'right', 'auto'); set(dash, 'top', 'auto'); set(dash, 'bottom', px(m / z));
@@ -1731,8 +1735,8 @@ class App {
     ['height', 'max-height', 'overflow-y'].forEach((k) => st.style.removeProperty(k));
     ['height', 'max-height', 'overflow-y'].forEach((k) => pd.style.removeProperty(k));
     const stNat = st.offsetHeight * z;
-    const ttl = st.querySelector('.ptitle'), txt = $('#step-text');
-    const stMin = Math.min(stNat, ((ttl ? ttl.offsetHeight : 30) + txt.offsetHeight + 30) * z);
+    // la consigne en cours reste entière (titre, consigne, aide et barre), comme au chariot
+    const stMin = stNat;
     // hauteurs ouvertes et repliées (mesurées en repliant un instant)
     const heights = (e) => {
       const was = e.classList.contains('collapsed');
@@ -1742,7 +1746,8 @@ class App {
       return [full, fold];
     };
     const [tlFull, tlFold] = heights(tl), [pdFull, pdFold] = heights(pd);
-    const pdMin = Math.min(pdFull, Math.max(140 * z, pdFull * 0.6));   // la boîte défile, au plus 40 % caché
+    // la boîte défile (ombre en bas) : au moins son titre et la rangée Arrêt / Marche
+    const pdMin = Math.min(pdFull, 100 * z);
     const auto = (e) => e.classList.contains('auto-fold');
     const tCan = !(tl.classList.contains('collapsed') && !auto(tl)), pCan = !(pd.classList.contains('collapsed') && !auto(pd));
     // un panneau replié faute de place se rouvre seulement avec 24 px de marge (pas de va-et-vient)
@@ -1775,8 +1780,15 @@ class App {
     set(tl, 'top', px((top0 + stH + g - hudR.top) / z)); set(tl, 'left', px((left0 - hudR.left) / z));
     set(pd, 'top', px((botL - pdH - hudR.top) / z)); set(pd, 'left', px((left0 - hudR.left) / z));
     if (pdH < pdFull - 1) { set(pd, 'height', px(pdH / z)); set(pd, 'max-height', px(pdH / z)); set(pd, 'overflow-y', 'auto'); }
+    this.deskMore(st); this.deskMore(pd);
     this.deskKey = [innerWidth, H, z, hudR.left, $('#step-text').textContent, $('#step-hint').textContent, $('#ex-title').textContent,
       tl.className, pd.className, this.deskPref || ''].join('|');
+  }
+  // panneau qui défile : une ombre en bas indique la suite tant que la fin n'est pas visible
+  deskMore(e) {
+    if (!e.deskMoreOn) { e.deskMoreOn = true; e.addEventListener('scroll', () => this.deskMore(e), { passive: true }); }
+    const more = e.scrollHeight > e.clientHeight + e.scrollTop + 2;
+    if ((e.dataset.more === '1') !== more) { if (more) e.dataset.more = '1'; else delete e.dataset.more; }
   }
   updateHud() {
     const s = this.sim, now = performance.now();

@@ -30,10 +30,10 @@ export const STEPS = [
 // ------------------------------------------------------------------ Niveaux d'expérience (accueil)
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: "Je découvre le pont roulant, une section à la fois.",
+  { id: 'decouvre', t: 'Je découvre', d: "Les sections s'ouvrent une à la fois, dans l'ordre.",
     path: "Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: "J'utilise déjà", d: "J'utilise déjà un pont roulant.",
+  { id: 'experimente', t: "J'utilise déjà", d: "Un test de 25 questions indique les notions à revoir.",
     path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.",
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.", start: 'Débuter le test' },

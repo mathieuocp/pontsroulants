@@ -346,3 +346,21 @@ body.mobile #hud .drawer-btn, body.touch #hud .drawer-btn, body.demo #hud .drawe
 body #hud #hud-tl.collapsed > :not(.ptitle), body #hud #pendant.collapsed > :not(.ptitle) { display: none !important; }
 /* colonne étroite (portable à 150 %) : le libellé de la vue passe sur deux lignes au lieu d'être coupé */
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { white-space: normal; height: auto; text-align: center; overflow-wrap: normal; }
+/* panneau de conduite qui défile (consigne, boîte de commande) : ombre en bas tant que la suite est cachée */
+body #hud #pendant[data-more="1"], body #hud #hud-steps[data-more="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); }
+
+/* Fiche de départ d'un exercice : la fiche défile, le pied (Menu, Commencer) reste visible en bas ;
+   niveau de conduite et commandes sur toute la largeur (le pont n'a pas de zone « situation ») */
+@media (min-width: 1000px) { body:not(.mobile) #brief .brief-extra { grid-area: s; } }
+#brief .modal { overflow: auto; max-height: 100%; }
+#brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#brief .modal { padding-bottom: 0; }
+.brief-keys ul.kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: 3px 18px; margin: 4px 0; padding: 0; list-style: none; }
+.brief-keys ul.kb li { margin: 0; }
+.brief-keys ul.kb .kb-k { display: inline-block; min-width: 4.6em; }
+/* titres de la fiche (Objectifs, Niveau de conduite, Clavier) : jamais plus petits que le texte qu'ils coiffent */
+body:not(.phone-ui) #brief .modal h4 { font-size: calc(var(--read, 18px) * 1.15); }
+/* téléphone et tablette : le pont n'a que trois boutons (Vue, son, pause) : une seule rangée, la vue plus large
+   (son libellé passe sur deux lignes au besoin) */
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child { white-space: normal; height: auto; text-align: center; }
