@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.13">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.14">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.13">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.13">
-<link rel="stylesheet" href="app/style.css?v=0.9.13">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.14">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.14">
+<link rel="stylesheet" href="app/style.css?v=0.9.14">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -154,7 +154,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
-      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Opérateur</span></button>
+      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Pontier</span></button>
       <button class="icon-btn" data-act="mute" title="Son" id="mute-btn">🔊</button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
     </div>
@@ -182,7 +182,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <button data-pd="up" class="pd-up" title="Monter (R)">▲<small>Monter</small></button>
       <button data-pd="down" class="pd-down" title="Descendre (F)">▼<small>Descendre</small></button>
     </div>
-    <!-- croix : même sens qu'à l'écran (l'opérateur regarde vers le nord : N en haut, E à droite) -->
+    <!-- croix : même sens qu'à l'écran (le pontier regarde vers le nord : N en haut, E à droite) -->
     <div class="pd-cross">
       <button data-pd="n" class="pd-n" title="Pont vers le nord, devant vous (↑ ou W)">N<small>Pont</small></button>
       <button data-pd="o" class="pd-o" title="Chariot vers l'ouest, à gauche (← ou A)">O<small>Chariot</small></button>
@@ -198,7 +198,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 
   <div id="map-panel" class="panel">
-    <div class="ptitle"><span>Plan</span><span class="map-n" title="Le nord est en haut du plan, comme devant l'opérateur">N ▲</span></div>
+    <div class="ptitle"><span>Plan</span><span class="map-n" title="Le nord est en haut du plan et devant le pontier">N ▲</span></div>
     <canvas id="minimap" width="300" height="640"></canvas>
   </div>
   <div id="warn" class="hidden"></div>
@@ -274,7 +274,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Utilisation sécuritaire du pont roulant</h2>
-          <p class="lead">Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une <b>attention constante</b> et un <b>élingage</b> bien fait. Cette formation présente les <b>lois et les règlements</b>, les <b>pièces du pont roulant</b>, ainsi que des <b>mises en situation</b> : des situations à risque et les bonnes pratiques à adopter. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettez le tout en pratique au <b>simulateur</b>.</p>
+          <p class="lead">Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une <b>attention constante</b> et un <b>élingage</b> bien fait, c'est-à-dire une charge bien attachée. Cette formation présente les <b>lois et les règlements</b>, puis les <b>pièces du pont roulant</b>. Des <b>mises en situation</b> montrent ensuite les risques et les bonnes pratiques. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettrez le tout en pratique au <b>simulateur</b>.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -286,7 +286,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
-      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 254.1 du RSST. Le contenu s'appuie sur le RSST, la norme CSA B167 et les publications de la CNESST. Validez-le selon les règles de votre&nbsp;établissement.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/pontsroulants" target="_blank" rel="noopener">Code source</a></p></div>
+      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage complète la formation théorique et la pratique supervisée exigées par l'article 254.1 du RSST. Le contenu s'appuie sur le RSST, la norme CSA B167 et les publications de la CNESST. Validez-le selon les règles de votre&nbsp;établissement.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/pontsroulants" target="_blank" rel="noopener">Code source</a></p></div>
     </section>
     <section id="tab-theory" class="tab">
       <header class="sec-head"></header>
@@ -307,7 +307,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="review-row">
         <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
           <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
-        <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+        <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. Le quiz n'enregistre ni nom ni résultat.</p>
       </div>
       <h3 class="synth-h">Les 10 règles d'or</h3>
       <div class="gold-grid" id="gold-grid"></div>
@@ -322,18 +322,18 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <details class="fold set-sec" open><summary>Séance</summary>
 <div class="set-body">
 <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <span><b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</span></label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <span><b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</span></label>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <span><b>En classe</b> : le formateur présente les sections dans l'ordre de son choix. Toutes les sections sont ouvertes.</span></label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <span><b>Individuel</b> : le participant progresse seul, et chaque section s'ouvre quand la précédente est terminée.</span></label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
 <details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras debout. Quand toutes les vignettes sont vues, le quiz de sécurité s'affiche.</td></tr>
-          <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire le titre : il nomme le bon geste. Après le film, demander : « quel geste assure la sécurité ? ».</td></tr>
-          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Ensuite, présenter les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main. Ensuite, faire les exercices du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois et faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras, debout. Le quiz de sécurité s'affiche quand toutes les vignettes sont vues.</td></tr>
+          <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée, en insistant sur les pièces clés ★. Terminer par le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire le titre : il nomme le bon geste. Après le film, demander aux participants quel geste assure la sécurité.</td></tr>
+          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : chaque participant répond seul, le groupe discute, puis la réponse s'affiche. L'objectif est de 80 %. Présenter ensuite les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main, puis faire les exercices, des plus simples (Débutant) aux plus difficiles (Avancé). Commenter le bilan de chaque exercice.</td></tr>
         </table>
       </details>
 </div></details>
@@ -381,9 +381,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>Entrée</kbd></td><td>Faire élinguer la charge, ou retirer les élingues</td></tr>
             <tr><td><kbd>Espace</kbd> · <kbd>E</kbd></td><td>Arrêt d'urgence · Marche (réarmer)</td></tr>
-            <tr><td><kbd>C</kbd></td><td>Caméra : Caméraman (suit la charge et montre la cible), opérateur, crochet, vue d'ensemble, dessus</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Caméra : vue cinéma (suit la charge et montre la cible), pontier, crochet, vue d'ensemble, dessus</td></tr>
             <tr><td><kbd>Échap</kbd></td><td>Pause</td></tr>
-            <tr><td>Souris (glisser), un doigt</td><td>Tourner la vue (Caméraman, crochet, vue d'ensemble) · molette = zoom ; Caméraman et crochet reviennent seuls à leur plan après 4 s</td></tr>
+            <tr><td>Souris (glisser), un doigt</td><td>Tourner la vue (vue cinéma, crochet, vue d'ensemble) · molette = zoom. Après 4 s, la vue cinéma et la vue du crochet reviennent à leur plan.</td></tr>
           </table></details>
 <details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
@@ -399,7 +399,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           </table></details>
 <details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
           <table class="keys">
-            <tr><td>Boîte de commande</td><td>Maintenez un bouton : le pont bouge tant que le doigt reste sur le bouton. Relâchez : le pont s'arrête.</td></tr>
+            <tr><td>Boîte de commande</td><td>Maintenez un bouton : le pont bouge tant que le doigt reste sur le bouton. Relâchez-le : le pont s'arrête.</td></tr>
             <tr><td>Bouton rouge</td><td>Arrêt d'urgence. Bouton Marche : réarmer.</td></tr>
             <tr><td>Glisser un doigt sur la vue</td><td>Tourner la vue · pincer = zoom</td></tr>
             <tr><td>En haut à droite</td><td>Caméra, son, Pause</td></tr>
@@ -419,7 +419,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="inspection" class="screen hidden">
   <div class="modal wide insp-modal">
     <h2>🔍 Inspection avant utilisation</h2>
-    <p class="meta">Pour chaque point, lisez le constat. Choisissez <b>Conforme</b> ou <b>Défectueux</b>. Un pont défectueux ne doit pas être utilisé.</p>
+    <p class="meta">Pour chaque point, lisez le constat, puis choisissez <b>Conforme</b> ou <b>Défectueux</b>. Mettez un pont défectueux hors service.</p>
     <div id="insp-list"></div>
     <div id="insp-result" class="hidden"></div>
     <div class="modal-actions">
@@ -522,7 +522,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
-      <button data-view="proche" title="Gros plan : la pièce vue de près, comme une personne la regarde">Gros plan</button><button data-view="iso" title="Vue isométrique : en hauteur, du coin sud-est">Isométrique</button><button data-view="face" title="Vue de face : du sud, comme l'opérateur. Le nord est devant, l'est est à droite.">Face</button><button data-view="cote" title="Vue de côté : de l'est. Le nord est à droite.">Côté</button><button data-view="dessous" title="Vue de dessous : du plancher, vers le haut">Dessous</button>
+      <button data-view="proche" title="Gros plan : la pièce vue de près, comme une personne la regarde">Gros plan</button><button data-view="iso" title="Vue isométrique : en hauteur, du coin sud-est">Isométrique</button><button data-view="face" title="Vue de face : du sud, comme le pontier. Le nord est devant, l'est est à droite.">Face</button><button data-view="cote" title="Vue de côté : de l'est. Le nord est à droite.">Côté</button><button data-view="dessous" title="Vue de dessous : du plancher, vers le haut">Dessous</button>
     </div>
     <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
   </div>
@@ -545,7 +545,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
       <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
     </header>
-    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <p class="ns-note">Cette page affiche tout le texte de la narration de la page à l'écran. Si vous préférez lire, lisez ce texte à votre rythme.</p>
     <div class="ns-body" id="ns-body"></div>
   </div>
 </div>
@@ -555,6 +555,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.13"></script>
+<script src="app/pont-roulant.js?v=0.9.14"></script>
 </body>
 </html>

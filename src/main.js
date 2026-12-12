@@ -17,7 +17,7 @@ import { Safety, RULES } from './rules.js';
 import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS } from './demos.js';
-import { Explorer, partVoice, EXPLORE_INTRO } from './explore.js';
+import { Explorer, partVoice, partName, EXPLORE_INTRO } from './explore.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
@@ -167,7 +167,7 @@ class Input {
     this.zone.forEach((ks) => ks.forEach((x) => P.add(x)));
     const has = (...a) => a.some((x) => K.has(x));
     let bridge = (has('ArrowUp', 'w') || P.has('n') ? 1 : 0) - (has('ArrowDown', 's') || P.has('s') ? 1 : 0);
-    // nord = +x, est = +z : l'opérateur regarde vers le nord, → déplace le chariot vers l'est (à droite)
+    // nord = +x, est = +z : le pontier regarde vers le nord, → déplace le chariot vers l'est (à droite)
     let trolley = (has('ArrowRight', 'd') || P.has('e') ? 1 : 0) - (has('ArrowLeft', 'a') || P.has('o') ? 1 : 0);
     let hoist = (has('r') || P.has('up') ? 1 : 0) - (has('f') || P.has('down') ? 1 : 0);
     let fast = K.has('Shift') || P.has('fast') || P.has('fastz') || P.has('fasth');
@@ -224,7 +224,7 @@ class App {
     this.input.bindPendant($('#pendant'), (a) => this.action(a));
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);   // accueil : le pont en 3D qui tourne
-    // vue d'ensemble : derrière l'opérateur, du sud un peu à l'est (nord au fond, est à droite, comme le plan)
+    // vue d'ensemble : derrière le pontier, du sud un peu à l'est (nord au fond, est à droite, comme le plan)
     this.overview = { yaw: 0.4, pitch: 0.5, dist: 30 };
     this.bindUI();
     this.applyLook();
@@ -275,7 +275,7 @@ class App {
       console.error(e);
       steps.length = 0;
       const l = $('#loading');
-      l.textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+      l.textContent = 'Erreur : la formation ne démarre pas. Elle a besoin de WebGL, l\'affichage 3D du navigateur. ' + e.message;
       l.classList.remove('hidden');
     } finally { this.busy3D = false; }
     if (!steps.length) {
@@ -429,7 +429,7 @@ class App {
     const focus = V1.set(h.x, ld ? ld.y + 0.4 : clamp(h.y * 0.7, 1, 4.5), h.z);
     let pos;
     if (this.mode === 'demo' && this.demo) {
-      // démonstration : le Caméraman suit la charge et cadre aussi le point important de la scène
+      // démonstration : la vue cinéma suit la charge et cadre aussi le point important de la scène
       if (this.camSnap) { this.cams.reset(); this.camSnap = false; }
       this.cams.poi = V2.set(...this.demo.cam.look).clone();
       this.cams.update(dt, 3);
@@ -437,7 +437,7 @@ class App {
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
-    // opérateur : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
+    // pontier : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
     pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
     this.opPos = this.opPos || pos.clone();
     this.opPos.lerp(pos, Math.min(1, dt * 1.2));
@@ -451,7 +451,7 @@ class App {
       cam.position.set(h.x - Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist, 1 + Math.sin(o.pitch) * o.dist, h.z + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist);
       cam.lookAt(h.x, 2.5, h.z);
     } else {
-      // dessus : nord (+x) en haut de l'écran, est (+z) à droite, comme devant l'opérateur et sur le plan
+      // dessus : nord (+x) en haut de l'écran, est (+z) à droite, comme devant le pontier et sur le plan
       cam.position.set(s.x - 0.01, 22, s.z);
       cam.up.set(1, 0, 0);
       cam.lookAt(s.x, 0, s.z);
@@ -463,7 +463,7 @@ class App {
     this.cams.update(dt, -1, true);
   }
 
-  // opérateur au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
+  // pontier au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
   placeOperator(show, focus) {
     if (!this.operatorFig) {
       const w = this.operatorFig = new Worker(this.scene, 0, 0, { helmet: 0xffffff });
@@ -572,7 +572,7 @@ class App {
       if (tab === 'synth') return { done: !!p.review || place, text: `réussir le quiz de révision (80 %)${p.review || place ? ' ✔' : ''}` };
     }
     if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
     if (tab === 'ex') return { done: false, text: '' };
@@ -844,21 +844,21 @@ class App {
         <label>Poids de la charge et des accessoires <span><input type="range" id="c-m" min="200" max="5000" step="100" value="2000"> <b id="c-m-t"></b></span></label>
         <label>Angle des élingues avec l'horizontale <span><input type="range" id="c-a" min="20" max="90" step="5" value="60"> <b id="c-a-t"></b></span></label>
         <label>Charge nominale de chaque élingue (levage vertical) <span><select id="c-wll"><option value="1000">1 000 kg</option><option value="1600">1 600 kg</option><option value="2000" selected>2 000 kg</option><option value="3200">3 200 kg</option></select></span></label>
-        <p class="note">Calcul pour 2 brins porteurs. Pour 3 ou 4 brins, comptez seulement 2 brins : la charge n'est jamais répartie de façon égale.</p>
-        <p class="note">Valeur pour un <b>levage vertical</b>. En nœud coulant, la charge nominale de l'élingue est plus basse : lisez l'étiquette.</p>
+        <p class="note">Le calcul vaut pour 2 brins porteurs. Avec 3 ou 4 brins sur une charge rigide, comptez seulement 2 brins. La charge peut se répartir de façon inégale.</p>
+        <p class="note">Cette valeur vaut pour un <b>levage vertical</b>. En nœud coulant, la charge nominale de l'élingue est plus basse : lisez l'étiquette.</p>
       </div><div class="sc-out"><svg id="c-svg" viewBox="0 0 240 150"></svg><div id="c-res"></div></div>`;
     const upd = () => {
       const m = +$('#c-m').value, a = +$('#c-a').value, wll = +$('#c-wll').value;
       const f = 1 / Math.sin(a * Math.PI / 180), leg = (m / 2) * f;
       $('#c-m-t').textContent = `${m.toLocaleString('fr-CA')} kg`; $('#c-a-t').textContent = `${a}°`;
-      const ok = leg <= wll && a >= 30, warn = a < 60;
+      const ok = leg <= wll && a >= 45, warn = a < 60;   // D1 : au moins 45°, idéal 60°
       const h = Math.tan(a * Math.PI / 180) * 70, yb = 128, yh = Math.max(10, yb - Math.min(h, 110));
       const col = !ok ? '#c62828' : warn ? '#b07800' : '#2e7d32';
       $('#c-svg').innerHTML = `<path d="M120 0 V${yh}" stroke="#4a4f55" stroke-width="2"/><path d="M120 ${yh} L50 ${yb} M120 ${yh} L190 ${yb}" stroke="${col}" stroke-width="3"/>`
         + `<rect x="36" y="${yb}" width="168" height="18" fill="#e2cfa8" stroke="#23272b"/><path d="M76 ${yb} A26 26 0 0 0 ${50 + 26 * Math.cos(a * Math.PI / 180)} ${yb - 26 * Math.sin(a * Math.PI / 180)}" fill="none" stroke="#23272b"/>`
         + `<text x="82" y="${yb - 6}" font-size="11" font-weight="700" fill="#23272b">${a}°</text><text x="120" y="${yb + 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#23272b">${m.toLocaleString('fr-CA')} kg</text>`;
       $('#c-res').innerHTML = `<div class="calc-key"><span>Facteur d'angle</span><b>× ${fr(f, 2)}</b></div><div class="calc-key"><span>Force dans chaque élingue</span><b class="${ok ? '' : 'bad'}">${Math.round(leg).toLocaleString('fr-CA')} kg</b></div>
-        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 30 ? '✖ Angle sous 30° : ne levez pas.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Acceptable, mais visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
+        <p class="${ok ? (warn ? 'warn-t' : 'good') : 'bad'}"><b>${!ok ? (a < 45 ? '✖ Angle sous 45° : prenez des élingues plus longues ou une poutre d\'écartement.' : '✖ Élingues trop faibles : la force dépasse leur charge nominale.') : warn ? '⚠ Angle acceptable : visez 60° ou plus.' : '✔ Élingage conforme.'}</b></p>`;
     };
     $('#calc-slot-tools').appendChild(box);
     box.addEventListener('input', upd);
@@ -891,13 +891,13 @@ class App {
     const order = EXERCISES.map((ex, i) => [ex, i]).sort((x, y) => (x[1] === 0 ? -1 : y[1] === 0 ? 1 : ((LV[x[0].level] || 9) - (LV[y[0].level] || 9)) || x[1] - y[1]));
     $('#ex-free').innerHTML = '';
     $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
-      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres et présente un bilan. Chaque exercice est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où les règles essentielles sont respectées, passez au niveau <b>Normal</b>.</p></div>
-      <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
+      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres, puis présente un bilan noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
+      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau <b>Normal</b>.</p></div>
+      <div class="exw-b"><details class="fold"><summary>Les écarts qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
-      <p class="crit"><b>⚠ Règles essentielles :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Si une règle essentielle n'est pas respectée, l'exercice s'arrête, comme lors d'une vraie évaluation.</p>
+      <p class="crit"><b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.</p>
       <details class="fold"><summary>Aide-mémoire des commandes</summary><div class="cheat-slot">${cheatSheetHTML()}</div></details></div>`;
     const autoCard = `<button class="card vcard ex-card auto-card" data-act="auto-start" title="Le pilote automatique fait l'exercice « Levage d'une caisse ». La voix explique chaque geste.">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-1.jpg" alt="" loading="lazy"><i class="ex-reco">Regarder d'abord</i></span>
@@ -966,7 +966,7 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases enregistrées par une voix québécoise. La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements de la voix québécoise se font à la publication.";
     this.syncMode();
     this.setNarrRate(S.narrRate || 1);
     // fenêtres
@@ -1194,7 +1194,7 @@ class App {
     }
     if (t === 'discover') {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
-      PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(p.n.length + 2)] }));
+      PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(partName(p).length + 2)] }));
     }
     if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [...d.good.caps.map((c) => c[1]), d.predict, ...d.bad.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
@@ -1206,7 +1206,7 @@ class App {
     const fmt = (x) => esc(String(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     $('#ns-sub').textContent = title;
     const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${fmt(x)}</p>`).join('')}</section>`).join('')
-      : "<p>Cette page n'a pas de narration.</p>";
+      : "<p>Cette page est sans narration.</p>";
     const body = $('#ns-body');
     const len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
     const grid = wide && sections.length > 2;
@@ -1381,7 +1381,7 @@ class App {
     if (!T || !T[key]) return;
     delete T[key];
     store.set('progress', this.progress);
-    if (['experimente', 'connais'].includes(this.settings.level) && this.progress.placement && !this.todoList().length) this.toast('Tout est revu. Le simulateur est ouvert.', 'good');
+    if (['experimente', 'connais'].includes(this.settings.level) && this.progress.placement && !this.todoList().length) this.toast('Vous avez revu toutes les notions : le simulateur est maintenant ouvert.', 'good');
     this.syncTodo();
     this.syncSteps();
   }
@@ -1452,7 +1452,7 @@ class App {
     const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
     $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
     let html;
-    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point(s) signalé(s) à tort.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
+    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point${falsePos > 1 ? 's' : ''} signalé${falsePos > 1 ? 's' : ''} sans défectuosité.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
     else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Le pont est étiqueté et retiré du service. Votre superviseur vous assigne un pont conforme pour l'exercice.`;
     else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad)} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
     res.innerHTML = html;
@@ -1482,8 +1482,8 @@ class App {
   // aide des commandes pour l'appareil utilisé (clavier, manette ou écran tactile)
   controlsHelp() {
     const dev = this.input.padWas ? 'pad' : this.input.device;
-    const aim = "<li>La <b>tache bleue</b> au sol montre l'aplomb du crochet : visez avec elle.</li>";
-    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu = lent.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
+    const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
+    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu pour aller lentement.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
     if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
     return `<h4>Clavier</h4><ul><li><kbd>↑</kbd> <kbd>↓</kbd> : pont (nord, sud) · <kbd>←</kbd> <kbd>→</kbd> : chariot (ouest, est)</li><li><kbd>R</kbd> <kbd>F</kbd> : monter, descendre · <kbd>Maj</kbd> (maintenir) : vitesse 2</li><li><kbd>H</kbd> : klaxon · <kbd>Entrée</kbd> : élinguer · <kbd>Espace</kbd> : arrêt d'urgence · <kbd>Échap</kbd> : pause</li>${aim}</ul>`;
   }
@@ -1501,7 +1501,7 @@ class App {
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.opPos = null;
-    this.setCam(3, true);   // Caméraman au départ
+    this.setCam(3, true);   // Vue cinéma au départ
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1545,14 +1545,14 @@ class App {
     if (this.mode !== 'play') return;
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
-    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche pour réarmer.`, 'warn', '', 'on'); }
-    if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Pont réarmé.', 'info'); } }
+    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements s'arrêtent. Appuyez sur Marche pour réarmer le pont.`, 'warn', '', 'on'); }
+    if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Le pont est réarmé.', 'info'); } }
     if (a === 'rig') {
       if (s.load) {
         const l = s.load;
-        if (s.detach()) { this.justDetached = { load: l, y: s.hookY }; this.toast("Élingues retirées par l'élingueur.", 'info'); }
+        if (s.detach()) { this.justDetached = { load: l, y: s.hookY }; this.toast("L'élingueur a retiré les élingues.", 'info'); }
         else this.toast('Déposez la charge et donnez du mou au câble avant de retirer les élingues.', 'warn');
-      } else if (s.attach()) { this.justDetached = null; this.toast('Charge élinguée. Montez lentement pour tendre les élingues.', 'info'); }
+      } else if (s.attach()) { this.justDetached = null; this.toast('La charge est élinguée : montez lentement pour tendre les élingues.', 'info'); }
       else this.toast(this.rigAdvice(), 'warn');
     }
   }
@@ -1560,12 +1560,12 @@ class App {
   // crochet pas en place : dire de quel côté le déplacer (charge la plus proche)
   rigAdvice() {
     const s = this.sim, l = s.nearestLoad(2.5), h = s.hookPos;
-    if (!l) return "Le crochet n'est pas en place. Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'au dessus de la charge.";
+    if (!l) return "Arrêtez le crochet au-dessus de la charge, puis descendez-le jusqu'à ce qu'il touche la charge.";
     const dx = l.x - h.x, dz = l.z - h.z, parts = [];
     if (Math.abs(dx) > 0.15) parts.push(`${fr(Math.abs(dx))} m vers le ${dx > 0 ? 'nord' : 'sud'}`);
     if (Math.abs(dz) > 0.15) parts.push(`${fr(Math.abs(dz))} m vers l'${dz > 0 ? 'est' : 'ouest'}`);
     if (parts.length) return `Centrez le crochet au-dessus de la charge : ${parts.join(' et ')}.`;
-    return 'Descendez le crochet jusqu\'au dessus de la charge, puis faites élinguer.';
+    return 'Descendez le crochet jusqu\'à ce qu\'il touche la charge, puis faites élinguer.';
   }
   // manette, hors conduite : bouton du bas (A) = bouton principal de la fenêtre affichée
   padPrimary() {
@@ -1664,8 +1664,8 @@ class App {
     // la charge qu'on vient de déposer : pas d'invitation à l'élinguer tant que le crochet n'est pas remonté de 0,5 m
     const jd = this.justDetached;
     if (jd && (s.load || s.hookY > jd.y + 0.5 || target !== jd.load)) this.justDetached = null;
-    // crochet en place : l'opérateur doit le savoir tout de suite
-    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Crochet en place. Appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
+    // crochet en place : le pontier doit le savoir tout de suite
+    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Le crochet est en place : appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
     if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
     const busy = $('#toasts').children.length > 0;
@@ -1676,7 +1676,7 @@ class App {
   drawMap() {
     const cv = $('#minimap'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     const k = Math.min(W / (2 * SPAN + 3), H / (2 * RUNWAY + 4));
-    // nord (+x) en haut, est (+z) à droite : même orientation que la vue de l'opérateur (au sud, face au nord)
+    // nord (+x) en haut, est (+z) à droite : même orientation que la vue du pontier (au sud, face au nord)
     const P = (x, z) => [W / 2 + z * k, H / 2 - x * k];
     const rect = (x1, z1, x2, z2) => { const [a, b] = P(x1, z1), [c, d] = P(x2, z2); return [Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)]; };
     g.clearRect(0, 0, W, H);
@@ -1765,12 +1765,12 @@ class App {
     else if (failed) this.settings.cleanRuns = 0;
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
-    $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées : voici son bilan. Faites maintenant l\'exercice vous-même.</p>' : ''}
+    $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle essentielle est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) n'est pas encore atteint. Un nouvel essai est possible.`}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
-      ${offer ? '<div class="drive-offer"><b>Félicitations : 2 exercices où les règles essentielles sont respectées.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres sont sécuritaires.</b></p>'}`;
+      ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
@@ -1780,18 +1780,18 @@ class App {
     if (this.mode === 'play') this.safety.onEvent(type, d);
     // charge déposée hors de la zone verte : le dire tout de suite (sinon le participant attend sans savoir quoi faire)
     if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && !inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
-      this.toast('Charge hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
+      this.toast('La charge est hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
     }
     if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
       const e = Math.hypot(d.load.x - this.ex.zone.x, d.load.z - this.ex.zone.z);
-      this.toast(`✔ Charge déposée à ${Math.round(e * 100)} cm du centre de la zone.`, 'good');
+      this.toast(`✔ La charge est déposée à ${Math.round(e * 100)} cm du centre de la zone.`, 'good');
     }
     if (type === 'horn' && this.mode === 'demo') this.sfx.horn();
     if (type === 'impact') { this.sfx.thud(Math.min(1, (d.speed || 3) / 6)); this.shake = 0.6; }
     if (type === 'collide') {
       this.sfx.thud(0.4);
       // ce qu'il faut faire : après le message de la faute
-      if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('Charge bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
+      if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('La charge est bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
     }
     if (type === 'drop' || type === 'twoblock') this.sfx.snap();
     if (type === 'hit_person' && d.worker) d.worker.fall(d.load && d.load.x > d.worker.x ? -1 : 1);
@@ -2188,7 +2188,7 @@ addEventListener('DOMContentLoaded', () => {
     startTypo();
   } catch (e) {
     console.error(e);
-    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+    document.getElementById('loading').textContent = 'Erreur : la formation ne démarre pas. Elle a besoin de WebGL, l\'affichage 3D du navigateur. ' + e.message;
   }
 });
 

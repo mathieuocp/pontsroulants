@@ -6,23 +6,23 @@
 export const RULES = {
   over_person: { label: "Contourner les personnes", critical: true, th: 'Zone de levage et personnes', why: "Une charge suspendue peut tomber à tout moment. Contournez les personnes, ou attendez qu'elles s'éloignent." },
   hit_person: { label: 'Garder la zone de levage libre', critical: true, th: 'Zone de levage et personnes', why: "La charge ou le bloc-crochet a frappé une personne. Gardez la zone de levage libre et déplacez la charge lentement." },
-  overload: { label: 'Respecter la charge nominale', critical: true, th: 'Charge nominale', why: "Le limiteur a bloqué la levée. Pensez à lire la plaque et l'étiquette de la charge avant de lever." },
-  drop: { label: 'Garder la charge dans ses élingues', critical: true, th: 'Élingage et angle des élingues', why: "La charge est tombée. Pensez à vérifier l'élingage, l'angle des élingues et la levée d'essai." },
+  overload: { label: 'Respecter la charge nominale', critical: true, th: 'Charge nominale', why: "Le limiteur a bloqué la levée. Avant de lever, lisez la plaque du pont et l'étiquette de la charge." },
+  drop: { label: 'Garder la charge dans ses élingues', critical: true, th: 'Élingage et angle des élingues', why: "La charge est tombée. Vérifiez l'élingage et l'angle des élingues, puis faites la levée d'essai." },
   collide: { label: 'Passer loin des obstacles', pts: 10, th: 'Balancement de la charge', why: "La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles." },
   swing: { advice: true, label: 'Garder la charge stable', pts: 5, th: 'Balancement de la charge', why: "La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord." },
-  oblique: { label: 'Lever à la verticale', pts: 10, th: 'Centre de gravité et crochet', why: "Le crochet n'était pas à la verticale de la charge au décollage. Centrez le crochet avant de lever." },
+  oblique: { label: 'Lever à la verticale', pts: 10, th: 'Centre de gravité et crochet', why: "Au décollage, le crochet était décalé par rapport au centre de gravité de la charge. Centrez le crochet avant de lever." },
   no_trial: { label: "Faire la levée d'essai à 10 cm", pts: 10, th: 'Centre de gravité et crochet', why: "Arrêtez la charge à environ 10 cm du sol pour vérifier l'équilibre, les élingues et le frein." },
-  low: { advice: true, label: 'Garder la charge au-dessus des obstacles', pts: 5, th: 'Zone de levage et personnes', why: "Pendant le déplacement, gardez la charge à au moins 30 cm au-dessus du sol ou de l'obstacle qu'elle survole." },
+  low: { advice: true, label: 'Garder la charge au-dessus des obstacles', pts: 5, th: 'Zone de levage et personnes', why: "Gardez au moins 30 cm entre la charge et le sol ou l'obstacle : elle passe sans les accrocher." },
   high: { advice: true, label: 'Transporter la charge bas', pts: 5, th: 'Zone de levage et personnes', why: "Déplacez la charge le plus bas possible : environ 50 cm au-dessus de l'obstacle le plus haut du trajet. Sans obstacle, restez à moins de 2 m du sol." },
   no_horn: { advice: true, label: 'Klaxonner avant de déplacer le pont', pts: 5, th: 'Zone de levage et personnes', why: "Klaxonnez avant de déplacer le pont quand des personnes travaillent dans la travée." },
-  fast_near: { advice: true, label: 'Vitesse lente près des obstacles et des personnes', pts: 5, th: 'Balancement de la charge', why: "Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose." },
-  reversal: { advice: true, label: 'Arrêter avant d\'inverser le mouvement', pts: 5, th: 'Balancement de la charge', why: "Arrêtez complètement avant d'inverser le sens : l'inversion brusque fait balancer la charge." },
-  fdc: { label: 'Arrêter la montée avant la fin de course', pts: 10, th: 'Inspection et fin de course', why: "La fin de course haute est un dispositif de sécurité. Arrêtez la montée avant." },
-  hard_set: { advice: true, label: 'Déposer en douceur', pts: 5, th: 'Balancement de la charge', why: "Déposez la charge en vitesse lente, sans balancement." },
-  bumper: { advice: true, label: 'Ralentir près des butoirs', pts: 5, th: 'Inspection et fin de course', why: "Ralentissez en vitesse lente près des extrémités du pont et du chariot." },
+  fast_near: { advice: true, label: 'Vitesse lente près des obstacles et des personnes', pts: 5, th: 'Balancement de la charge', why: "Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose. En vitesse lente, le pont s'arrête plus court et la charge balance moins." },
+  reversal: { advice: true, label: 'Arrêter avant d\'inverser le mouvement', pts: 5, th: 'Balancement de la charge', why: "Un changement de sens brusque fait balancer la charge. Arrêtez complètement avant d'inverser le mouvement." },
+  fdc: { label: 'Arrêter la montée avant la fin de course', pts: 10, th: 'Inspection et fin de course', why: "La fin de course haute sert seulement de sécurité de secours. Arrêtez vous-même la montée avant de l'atteindre." },
+  hard_set: { advice: true, label: 'Déposer en douceur', pts: 5, th: 'Balancement de la charge', why: "Déposez la charge en vitesse lente, sans balancement : une charge qui balance peut frapper une personne ou un objet." },
+  bumper: { advice: true, label: 'Ralentir près des butoirs', pts: 5, th: 'Inspection et fin de course', why: "Passez en vitesse lente près des extrémités du pont et du chariot : les butoirs servent seulement en dernier recours." },
   forbidden: { label: 'Contourner les zones interdites et les allées', pts: 10, th: 'Zone de levage et personnes', why: "La zone hachurée et l'allée piétonne restent libres. Faites passer la charge autour." },
-  inspection: { label: 'Repérer chaque défectuosité', pts: 25, th: 'Inspection et fin de course', why: "Un point de l'inspection était défectueux. Mettez un pont défectueux hors service." },
-  inspection_false: { advice: true, label: 'Signaler seulement les vraies défectuosités', pts: 5, th: 'Inspection et fin de course', why: "Regardez chaque point avec attention : un faux signalement arrête la production sans raison." },
+  inspection: { label: 'Repérer chaque défectuosité', pts: 25, th: 'Inspection et fin de course', why: "Un point de l'inspection était défectueux. Signalez chaque défaut et mettez le pont hors service." },
+  inspection_false: { advice: true, label: 'Signaler seulement les vraies défectuosités', pts: 5, th: 'Inspection et fin de course', why: "Regardez chaque point avec attention : un pont conforme reste en service." },
 };
 
 // Surveille la conduite : appelée à chaque image (check) et à chaque événement du simulateur (onEvent).
@@ -103,7 +103,7 @@ export class Safety {
       if (!this.trialDone) {
         if (clear > 0.03 && clear < 0.3 && Math.abs(s.vy) < 0.01 && !horiz && s.swingDeg < 2) { this.trialT += dt; if (this.trialT > 1) { this.trialDone = true; this.notify("✔ Levée d'essai faite : équilibre et frein vérifiés.", 'good'); } }
         else if (clear > 0.5 || (horiz && clear > 0.03)) { this.trialDone = true; this.penalty('no_trial'); }
-        else this.warn = clear < 0.3 && s.swingDeg >= 2 ? "Levée d'essai : attendez que la charge ne balance plus." : "Levée d'essai : arrêtez la charge à environ 10 cm du sol.";
+        else this.warn = clear < 0.3 && s.swingDeg >= 2 ? "Levée d'essai : attendez que la charge soit immobile." : "Levée d'essai : arrêtez la charge à environ 10 cm du sol.";
       }
       // hauteur pendant le transport
       const moving = horiz && this.trialDone;
@@ -112,19 +112,19 @@ export class Safety {
       this.episode('high', moving && clear > 2.2 && ld.g.position.y > this.obstacleTop(ld.x, ld.z, 8) + 1.2, dt);
       // balancement : compte une fois par épisode ; l'épisode finit quand l'angle redescend sous 3°
       this.episode('swing', s.swingDeg > 6 || (this.on.swing && s.swingDeg > 3), dt, 1);
-      if (s.swingDeg > 4 && s.swingDeg <= 6) this.warn = `Balancement : ${s.swingDeg.toFixed(1).replace('.', ',')}°. Ralentissez doucement.`;
+      if (s.swingDeg > 4 && s.swingDeg <= 6) this.warn = `Balancement : ${s.swingDeg.toFixed(1).replace('.', ',')}°. Ralentissez progressivement.`;
       // au-dessus d'une personne
       for (const wk of w.workers) {
         if (wk.fallen || wk.tagHolder) continue;
         const dx = Math.max(0, Math.abs(ld.x - wk.x) - ld.size[0] / 2), dz = Math.max(0, Math.abs(ld.z - wk.z) - ld.size[2] / 2);
         const d = Math.hypot(dx, dz);
         if (d < 0.2) this.penalty('over_person');
-        else if (d < 2) this.warn = 'Personne près du trajet de la charge : contournez-la.';
+        else if (d < 2) this.warn = 'Une personne est près du trajet de la charge : contournez-la.';
       }
       // zone interdite ou allée piétonne sous la charge
       const fz = w.forbidAt ? w.forbidAt(ld) : null;
       this.episode('forbidden', !!fz && horiz, dt);
-      if (!fz && w.forbids && w.forbids.some((f) => Math.abs(ld.x - f.x) < f.w / 2 + ld.size[0] / 2 + 1.2 && Math.abs(ld.z - f.z) < f.d / 2 + ld.size[2] / 2 + 1.2)) this.warn = this.warn || (w.forbids.length ? 'Zone interdite ou allée piétonne proche : contournez-la.' : '');
+      if (!fz && w.forbids && w.forbids.some((f) => Math.abs(ld.x - f.x) < f.w / 2 + ld.size[0] / 2 + 1.2 && Math.abs(ld.z - f.z) < f.d / 2 + ld.size[2] / 2 + 1.2)) this.warn = this.warn || (w.forbids.length ? 'Une zone interdite ou une allée piétonne est proche : contournez-la.' : '');
       // vitesse rapide près d'un obstacle ou d'une personne
       this.episode('fast_near', !!s.cmd.fast && horiz && (this.nearObstacle(ld.x, ld.z, 3) || w.workers.some((k) => !k.tagHolder && Math.hypot(k.x - ld.x, k.z - ld.z) < 3 + ld.radius)), dt);
     } else {

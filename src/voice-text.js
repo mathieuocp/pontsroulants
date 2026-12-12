@@ -17,6 +17,8 @@ export function forVoice(t) {
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
+    // degrés et tonnes dits en toutes lettres (singulier sous 2 : « 0,1 tonne », « 1 degré »)
+    .replace(/(\d+(?:,\d+)?)\s*(°|t)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${u === '°' ? 'degré' : 'tonne'}${parseFloat(d.replace(',', '.')) >= 2 ? 's' : ''}`)
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|CSA|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
     .replace(/…/g, '.');

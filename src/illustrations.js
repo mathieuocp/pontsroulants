@@ -74,8 +74,10 @@ export const SIGNAL_BODY = {
     + `<circle cx="${CX + 36}" cy="${SH + 5}" r="3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/><path d="M${CX + 38} ${SH + 3} l6 0" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` + arrow(CX + 48, SH + 3, CX + 66, SH + 3, { c: GRN }),
   arret: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 12} ${SH + 22}"/>`)
     + arrow(CX + 30, SH - 10, CX + 52, SH - 10, { c: RED, both: true }),
-  urgence: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 40} ${SH}"/>`)
-    + arrow(CX + 28, SH - 10, CX + 52, SH - 10, { c: RED, both: true }) + arrow(CX - 52, SH - 10, CX - 28, SH - 10, { c: RED, both: true }),
+  // D6 (ASME B30.2) : même position que l'arrêt, un seul bras, la main va vite de gauche à droite
+  urgence: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 12} ${SH + 22}"/>`)
+    + arrow(CX + 30, SH - 18, CX + 52, SH - 18, { c: RED, both: true }) + arrow(CX + 30, SH - 12, CX + 52, SH - 12, { c: RED, both: true }) + arrow(CX + 30, SH - 6, CX + 52, SH - 6, { c: RED, both: true })
+    + txt(CX + 41, SH + 12, 'Vite', { size: 7, fill: RED, anchor: 'middle' }),
   lentement: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 20} ${SH + 12} L${CX + 20} ${SH - 12}"/><path d="M${CX - 7} ${SH} L${CX + 4} ${SH + 6} L${CX + 18} ${SH - 2}"/>`)
     + `<path d="M${CX + 20} ${SH - 12} v-7" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` + txt(CX + 36, SH - 2, 'Lent', { size: 7, fill: BLU }),
 };
@@ -123,7 +125,7 @@ export const THEORY_ILLUS = {
   ),
 
   'Élingage et angle des élingues': svg(
-    [[40, 60, '1,15', GRN, [1, 2]], [120, 45, '1,41', '#b07800', [2]], [200, 30, '2', RED, [0, 2]]].map(([cx, ang, f, col, ks]) => {
+    [[40, 60, '1,15', GRN, [1, 2]], [120, 45, '1,41', '#b07800', [1, 2]], [200, 30, '2', RED, [0, 2]]].map(([cx, ang, f, col, ks]) => {
       const yb = 118;
       const h = Math.tan(ang * Math.PI / 180) * 26;   // hauteur du crochet au-dessus des points d'attache
       const yh = yb - h;
@@ -156,10 +158,10 @@ export const THEORY_ILLUS = {
 
   'Balancement de la charge': svg(
     girder(6, 234, 12)
-    + H([0, 2], `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
+    + H([0, 2, 4], `<g class="pr-trolley">${trolley(80, 12)}<g class="pr-pend" style="transform-origin:80px 30px">${hook(80, 30, 96)}`
     + `<path d="M80 96 L64 112 M80 96 L96 112" stroke="${INK}" stroke-width="1.1"/><rect x="56" y="112" width="48" height="20" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/></g></g>`)
     + H([1], `<rect x="196" y="58" width="12" height="82" fill="${CONC}" stroke="${INK}" stroke-width="1"/>` + txt(202, 54, 'Colonne', { anchor: 'middle', size: 5.5 }))
-    + H([0, 1, 4], arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false }))
+    + H([0, 1], arrow(30, 150, 90, 150, { c: BLU }) + txt(96, 152, 'Démarrage brusque', { size: 6.5, upper: false }))
     + `<path d="M80 30 V140" stroke="${BLU}" stroke-width=".6" ${AXIS}/>`
     + ground(4, 236, 140, { d: 3, step: 5 }).replace('M4 140 H236', 'M4 140 H236')
   ),
@@ -168,12 +170,12 @@ export const THEORY_ILLUS = {
     // vue en plan : travée, poste de travail, trajet
     `<rect x="10" y="16" width="220" height="124" fill="${CONC}" stroke="${INK}" stroke-width="1.2"/>`
     + txt(14, 12, 'Vue de dessus', { size: 6 })
-    + H([0, 2], `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
+    + H([0, 1], `<rect x="92" y="56" width="56" height="44" fill="#fff" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 2"/>` + txt(120, 53, 'Poste de travail', { anchor: 'middle', size: 5.5, fill: RED })
     + `<circle cx="120" cy="78" r="7" fill="${VEST}" stroke="${INK}" stroke-width="1"/><circle cx="120" cy="78" r="3.4" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>`)
     // trajet interdit (en ligne droite au-dessus de la personne)
     + H([0], `<path d="M30 78 H210" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>` + `<g class="th-blink">${no(120, 110, 0.8)}</g>`)
     // trajet sécuritaire (contourne le poste)
-    + H([1, 4], `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8))
+    + H([1, 3], `<path d="M30 78 V30 H210 V78" stroke="${GRN}" stroke-width="2" stroke-dasharray="5 3"/>` + head(210, 80, 0, 1, GRN, 6) + ok(120, 30, 0.8))
     + `<rect x="22" y="70" width="16" height="16" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>` + txt(30, 98, 'Départ', { anchor: 'middle', size: 5.5 })
     + `<rect x="202" y="88" width="16" height="16" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/>` + txt(210, 114, 'Dépose', { anchor: 'middle', size: 5.5 })
     + txt(120, 152, 'Jamais de charge au-dessus d\'une personne', { anchor: 'middle', size: 7, upper: false, weight: 700 })
@@ -209,7 +211,7 @@ export const THEORY_ILLUS = {
     + txt(80, 32, 'Sectionneur', { anchor: 'middle', size: 7, weight: 700 }) + txt(80, 41, 'principal', { anchor: 'middle', size: 6 })
     + `<rect x="114" y="66" width="18" height="10" fill="${GRY}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M128 71 L148 96" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`
-    + txt(108, 60, 'ON', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'OFF', { size: 5.5, anchor: 'end', weight: 800 }))
+    + txt(108, 60, 'Marche', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'Arrêt', { size: 5.5, anchor: 'end', weight: 800 }))
     // cadenas et étiquette
     + H([1, 2], `<path d="M150 100 v-8 a6 6 0 0 1 12 0 v8" stroke="${INK}" stroke-width="2" fill="none"/><rect x="146" y="100" width="20" height="16" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M156 116 v8" stroke="${INK}" stroke-width=".8"/><rect x="146" y="124" width="22" height="28" fill="#fff" stroke="${INK}" stroke-width="1"/>`
@@ -312,7 +314,7 @@ export const GOLD_ILLUS = {
     + `<rect x="96" y="22" width="12" height="9" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>` + waves(110, 26)
     + num(8, 26, 1) + txt(22, 34, 'Klaxon', { size: 7 })
     + arrow(150, 40, 214, 40, { c: BLU, w: 1.6 }) + num(150, 46, 3) + txt(164, 54, 'Le pont part', { size: 7 })
-    // boîte de commande tenue par l'opérateur, bouton du klaxon allumé
+    // boîte de commande tenue par le pontier, bouton du klaxon allumé
     + `<rect x="30" y="80" width="16" height="36" rx="2" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`
     + `<circle cx="38" cy="87" r="3" fill="${RED}" stroke="${INK}" stroke-width=".6"/><rect class="th-blink" x="34" y="94" width="8" height="5" fill="${BLU}" stroke="${INK}" stroke-width=".6"/>`
     + `<path d="M38 80 V66" stroke="${GRY}" stroke-width=".8"/>` + sx(54, 150, 0.75, person(54, 150))
@@ -321,12 +323,12 @@ export const GOLD_ILLUS = {
     + num(150, 84, 2) + txt(164, 92, "Les personnes s'éloignent", { size: 6.5, upper: false })
     + ground(6, 234, 150, { d: 3, step: 5 })),
 
-  // 10. Ne laissez jamais une charge suspendue sans surveillance : opérateur qui part (non), charge déposée (oui)
+  // 10. Ne laissez jamais une charge suspendue sans surveillance : pontier qui part (non), charge déposée (oui)
   9: svg(girder(8, 232, 10)
     + trolley(58, 10) + hook(58, 28, 60) + sling(58, 60, 78, 18) + box(36, 78, 44, 26)
     + sx(98, 148, 0.7, person(98, 148)) + arrow(108, 120, 122, 120, { c: RED, w: 1.2 })
     + `<g class="th-blink">${no(92, 52)}</g>`
-    + txt(64, 158, 'Charge suspendue, opérateur parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
+    + txt(64, 158, 'Charge suspendue, pontier parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
     + `<path d="M130 18 V146" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
     // droite : la charge est posée sur des cales, le crochet est remonté
     + trolley(184, 10) + hook(184, 28, 52)
