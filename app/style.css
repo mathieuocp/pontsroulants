@@ -334,3 +334,7 @@ body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale
 
 /* message de conduite : le dessin du bouton à presser, devant le texte (aucun nom de touche à l'écran) */
 #toasts .toast .picto { vertical-align: -5px; margin-right: 2px; }
+
+/* Prévention, bande des situations : le pont garde sa carte Quiz au bout de la ligne (le chariot l'a retirée,
+   demande 127 du chariot, et passe à 6 colonnes) : 6 situations + une colonne plus étroite pour le quiz */
+#demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
