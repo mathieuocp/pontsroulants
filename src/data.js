@@ -13,32 +13,32 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.',
-    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Prenez le temps de regarder l'image : elle montre ce qui se passe." },
+    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente une situation à risque avec une image. Regardez d'abord l'image : elle montre ce qui se passe." },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du pont roulant et savoir à quoi elles servent.',
-    voice: "Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
+    voice: "La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: "Section 3 : la prévention. Chaque film reconstitue une situation de travail réelle. Le titre de chaque film nomme le bon geste. Le film montre la pratique à risque, puis la même scène au ralenti, puis la bonne pratique." },
+    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque, puis la même scène au ralenti. Il se termine par la bonne pratique." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
-    lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.",
-    voice: "Section 4 : la révision. Faites le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi si vous êtes prêt pour la suite : la pratique sur un vrai pont roulant, avec votre formateur." },
+    lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Le seuil de réussite est de 80 %.",
+    voice: "La section 4 sert à la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi si vous êtes prêt pour la suite : la pratique sur un vrai pont roulant, avec votre formateur." },
   { tab: 'ex', n: 5, title: 'Simulateur', head: "Utilisation sécuritaire d'un pont roulant", icon: 'conduite', practice: true, goal: 'Appliquer les règles',
-    lead: "Le simulateur exerce votre jugement : voir la situation à risque et choisir le bon geste. Il ne remplace pas la pratique sur un vrai pont roulant.",
-    voice: "Le simulateur vous permet de mettre vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres. Un bilan s'affiche à la fin." },
+    lead: "Le simulateur exerce votre jugement : vous repérez la situation à risque et vous choisissez le bon geste. La pratique sur un vrai pont roulant reste nécessaire.",
+    voice: "Au simulateur, vous mettrez vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres, puis il affiche un bilan à la fin." },
 ];
 // ------------------------------------------------------------------ Niveaux d'expérience (accueil)
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: "Je découvre le pont roulant, une section à la fois.",
-    path: "Les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
+    path: "Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: 'Débuter la section 1' },
   { id: 'experimente', t: "J'utilise déjà", d: "J'utilise déjà un pont roulant.",
-    path: "Un test sur toute la matière : 25 questions, puis les pièces du pont roulant. Ensuite, seulement les notions à revoir.",
+    path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.",
     start: 'Débuter le test' },
-  { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: "Un test sur toute la matière : 25 questions, puis les pièces du pont roulant. Ensuite, seulement les notions à revoir.", start: 'Débuter le test' },
+  { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.", start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: "J'anime la formation en classe.",
-    path: "Toutes les sections sont ouvertes. Les outils du formateur sont dans les réglages.",
+    path: "Toutes les sections sont ouvertes, et les outils du formateur se trouvent dans les réglages.",
     start: 'Débuter la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
@@ -46,7 +46,7 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 4;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une attention constante et un élingage bien fait. Cette formation vous accompagne pas à pas : les lois et les règlements, les pièces du pont roulant, puis des mises en situation avec les bonnes pratiques à adopter. Des quiz vous aident à vérifier vos apprentissages. À la fin, vous mettez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Il demande une attention constante et un élingage bien fait. Vous verrez d'abord les lois et les règlements, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; img : légende de l'image.
@@ -252,10 +252,10 @@ export const GOLDEN_RULES = [
   { r: 'Gardez un angle des élingues de 60° ou plus', art: { th: 'Élingage et angle des élingues' } },
   { r: "Centrez le crochet sur la charge et faites une levée d'essai à 10 cm", art: { th: 'Centre de gravité et crochet' } },
   { r: "Faites passer la charge à côté des personnes", art: { gold: 4 } },
-  { r: 'Restez au sol : le crochet ne transporte personne', art: { gold: 5 } },
+  { r: 'Restez au sol : le crochet transporte des charges seulement', art: { gold: 5 } },
   { r: 'Démarrez et arrêtez doucement', art: { th: 'Balancement de la charge' } },
   { r: 'Klaxonnez avant de déplacer le pont', art: { gold: 7 } },
-  { r: 'Arrêtez et faites répéter un signal flou', art: { th: 'Communication et signaux' } },
+  { r: 'Si un signal est flou, arrêtez et faites-le répéter', art: { th: 'Communication et signaux' } },
   { r: 'Déposez la charge avant de quitter le poste', art: { gold: 9 } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
@@ -265,15 +265,15 @@ export const READY = [
   { s: "Je calcule l'effet de l'angle des élingues sur la force.", tab: 'theory' },
   { s: 'Je connais les signaux à bras normalisés.', tab: 'theory' },
   { s: 'Je sais quel geste prévient chaque situation de la section Prévention.', tab: 'demo' },
-  { s: "Je fais l'inspection avant utilisation sans oublier de point.", tab: 'ex' },
+  { s: "Je vérifie chaque point de l'inspection avant utilisation.", tab: 'ex' },
 ];
 
 export const NEXT_PATH = [
-  { t: 'Pratique au simulateur', d: "Les exercices notés de la section Conduite." },
-  { t: 'Pratique supervisée', d: "Sur un vrai pont roulant, avec votre formateur, d'abord à vide." },
+  { t: 'Pratique au simulateur', d: "Vous faites les exercices notés de la section Simulateur." },
+  { t: 'Pratique supervisée', d: "Vous utilisez un vrai pont roulant avec votre formateur, d'abord à vide." },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, l'élingage et les manœuvres." },
-  { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur pour les ponts de son milieu." },
-  { t: 'Mise à jour', d: "Formation de rappel selon la politique de l'employeur et les changements d'équipement." },
+  { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur à utiliser les ponts roulants de son milieu de travail." },
+  { t: 'Mise à jour', d: "Une formation de rappel a lieu selon la politique de l'employeur et à chaque changement d'équipement." },
 ];
 
 // ------------------------------------------------------------------ Inspection avant utilisation
