@@ -223,8 +223,6 @@ body.mobile .xp-whole span { font-size: 13px; }
    ils sont vérifiés par npm run test:vues. */
 body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); }
 body.xp-catalog #xp-view .xv-views { display: flex !important; }
-/* Fin de situation (écran « À retenir ») : le menu de gauche garde la taille des autres pages */
-body.demo.with-nav #side-nav { --ui-scale: var(--page-scale, 1); }
 
 /* Conduite (comme le chariot) : pleine largeur, présentation en haut (trois colonnes), puis les 8 exercices,
    4 par ligne à la taille des cartes du chariot, du plus simple au plus difficile (niveau en étiquette de couleur).
@@ -265,7 +263,7 @@ body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 
 /* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
    puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
-body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav, body.demo.with-nav #side-nav { --ui-scale: var(--nav-scale, 1); }
 body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
 
 /* logo du SAE : ramène à la page des formations */

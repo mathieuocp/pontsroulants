@@ -1042,7 +1042,7 @@ class App {
     const R = document.documentElement.style;
     R.setProperty('--ui-scale', k);
     R.setProperty('--hud-scale', Math.min(k, 1.15));   // conduite et démonstrations : tableau de bord plafonné à 115 %
-    R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page, même en démonstration
+    R.setProperty('--page-scale', k);                  // texte de la page Prévention (mode démonstration) ; le menu suit --nav-scale
     // menu de gauche : 100 % jusqu'à 115 % (plus petit si l'écran l'exige), puis une seule taille à 130 % et 150 %
     this.navScale = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
     R.setProperty('--nav-scale', this.navScale);
