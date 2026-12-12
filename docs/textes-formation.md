@@ -18,22 +18,22 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une attention constante et un élingage bien fait. Cette formation présente les lois et les règlements, les pièces du pont roulant, ainsi que des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous mettez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
+- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Son utilisation demande une attention constante et un élingage bien fait. Cette formation vous accompagne pas à pas : les lois et les règlements, les pièces du pont roulant, puis des mises en situation avec les bonnes pratiques à adopter. Des quiz vous aident à vérifier vos apprentissages. À la fin, vous mettez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
 - **Je découvre** : Je découvre le pont roulant, une section à la fois. Les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
 - **J'utilise déjà** : J'utilise déjà un pont roulant. Un test sur toute la matière : 25 questions, puis les pièces du pont roulant. Ensuite, seulement les notions à revoir.
 
 ## Sections
 
 - **Sécurité** : Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.
-- Voix : Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Regardez l'image : elle montre ce qui se passe.
+- Voix : Section 1 : la sécurité. Objectif : reconnaître les situations à risque du levage, et appliquer les règles de prévention. Chaque vignette présente un risque, avec une image. Prenez le temps de regarder l'image : elle montre ce qui se passe.
 - **Le pont roulant** : Objectif : nommer les pièces essentielles du pont roulant et savoir à quoi elles servent.
-- Voix : Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui va avec.
+- Voix : Section 2 : le pont roulant. Objectif : nommer les pièces du pont roulant, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.
 - Voix : Section 3 : la prévention. Chaque film reconstitue une situation de travail réelle. Le titre de chaque film nomme le bon geste. Le film montre la pratique à risque, puis la même scène au ralenti, puis la bonne pratique.
 - **Révision** : Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.
-- Voix : Section 4 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai pont roulant, avec votre formateur.
+- Voix : Section 4 : la révision. Faites le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi si vous êtes prêt pour la suite : la pratique sur un vrai pont roulant, avec votre formateur.
 - **Utilisation sécuritaire d'un pont roulant** : Le simulateur exerce votre jugement : voir la situation à risque et choisir le bon geste. Il ne remplace pas la pratique sur un vrai pont roulant.
-- Voix : Le simulateur. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe les règles de sécurité. Un bilan s'affiche à la fin.
+- Voix : Le simulateur vous permet de mettre vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres. Un bilan s'affiche à la fin.
 
 ## Section 1 : fiches de sécurité
 
@@ -364,10 +364,10 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ### Règles notées
 
-- **Contourner les personnes** : Une charge suspendue peut tomber à tout moment. Contournez les personnes ou attendez qu'elles s'éloignent.
+- **Contourner les personnes** : Une charge suspendue peut tomber à tout moment. Contournez les personnes, ou attendez qu'elles s'éloignent.
 - **Garder la zone de levage libre** : La charge ou le bloc-crochet a frappé une personne. Gardez la zone de levage libre et déplacez la charge lentement.
-- **Respecter la charge nominale** : Le limiteur a bloqué la levée. Lisez la plaque et l'étiquette de la charge avant de lever.
-- **Garder la charge dans ses élingues** : La charge est tombée. Vérifiez l'élingage, l'angle des élingues et la levée d'essai.
+- **Respecter la charge nominale** : Le limiteur a bloqué la levée. Pensez à lire la plaque et l'étiquette de la charge avant de lever.
+- **Garder la charge dans ses élingues** : La charge est tombée. Pensez à vérifier l'élingage, l'angle des élingues et la levée d'essai.
 - **Passer loin des obstacles** : La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles.
 - **Garder la charge stable** : La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord.
 - **Lever à la verticale** : Le crochet n'était pas à la verticale de la charge au décollage. Centrez le crochet avant de lever.

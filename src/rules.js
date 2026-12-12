@@ -4,8 +4,8 @@
 // Les autres fautes (pts) retirent des points.
 // th : fiche de la section Sécurité à revoir (bilan → remédiation).
 export const RULES = {
-  over_person: { label: "Contourner les personnes", critical: true, th: 'Zone de levage et personnes', why: "Une charge suspendue peut tomber à tout moment. Pensez à contourner les personnes ou à attendre qu'elles s'éloignent." },
-  hit_person: { label: 'Garder la zone de levage libre', critical: true, th: 'Zone de levage et personnes', why: "La charge ou le bloc-crochet a frappé une personne. Pensez à garder la zone de levage libre et à déplacer la charge lentement." },
+  over_person: { label: "Contourner les personnes", critical: true, th: 'Zone de levage et personnes', why: "Une charge suspendue peut tomber à tout moment. Contournez les personnes, ou attendez qu'elles s'éloignent." },
+  hit_person: { label: 'Garder la zone de levage libre', critical: true, th: 'Zone de levage et personnes', why: "La charge ou le bloc-crochet a frappé une personne. Gardez la zone de levage libre et déplacez la charge lentement." },
   overload: { label: 'Respecter la charge nominale', critical: true, th: 'Charge nominale', why: "Le limiteur a bloqué la levée. Pensez à lire la plaque et l'étiquette de la charge avant de lever." },
   drop: { label: 'Garder la charge dans ses élingues', critical: true, th: 'Élingage et angle des élingues', why: "La charge est tombée. Pensez à vérifier l'élingage, l'angle des élingues et la levée d'essai." },
   collide: { label: 'Passer loin des obstacles', pts: 10, th: 'Balancement de la charge', why: "La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles." },
