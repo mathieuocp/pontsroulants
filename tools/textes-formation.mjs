@@ -20,7 +20,8 @@ out.push('# Textes de la formation « Utilisation sécuritaire du pont roulant �
   '- Formulation positive : dire quoi faire ; éviter « jamais » et « ne… pas » quand une consigne d\'action dit la même chose.',
   '- Titres = le bon geste ; le risque en sous-titre (« Risque : … »).',
   '- Une idée par phrase (environ 9 mots) ; le geste à la fin, à l\'impératif.',
-  '- Le chiffre reste attaché à la grandeur qu\'il mesure ; pas d\'abréviation dans une phrase dite.');
+  '- Le chiffre reste attaché à la grandeur qu\'il mesure ; pas d\'abréviation dans une phrase dite.',
+  '- Touches : seulement dans la voix. Un texte affiché montre le dessin du bouton, jamais le nom de la touche.');
 
 h(2, 'Accueil');
 li(WELCOME_VOICE);

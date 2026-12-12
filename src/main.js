@@ -4,7 +4,7 @@
 // Même interface que la formation chariot élévateur (app/style-chariot.css, copie synchronisée).
 import * as THREE from 'three';
 import { installPhoneUI } from './phone-ui.js';
-import { cheatSheetHTML } from './cheatsheet.js';
+import { cheatSheetHTML, picto } from './cheatsheet.js';
 import { GuidedTour } from './tour.js';
 import { AutoPilot, MISSION_END } from './pilote.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -1244,7 +1244,7 @@ class App {
         break;
       }
       case 'reset-all':
-        // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
+        // bouton à côté d'Accueil : le formateur (nouveau groupe) ou le participant recommence la formation au début
         if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.resetProgress();
           store.set('ready', {});
@@ -1545,7 +1545,7 @@ class App {
     if (this.mode !== 'play') return;
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
-    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche${this.key('on')} pour réarmer.`, 'warn'); }
+    if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements sont coupés. Appuyez sur Marche pour réarmer.`, 'warn', '', 'on'); }
     if (a === 'on') { if (s.estop) { s.setEstop(false); this.toast('Pont réarmé.', 'info'); } }
     if (a === 'rig') {
       if (s.load) {
@@ -1557,14 +1557,6 @@ class App {
     }
   }
   // nom de la commande selon l'appareil utilisé (aucun nom de touche sur écran tactile)
-  key(act) {
-    const dev = this.input.device;
-    const K = {
-      kbd: { rig: 'touche Entrée', on: 'touche E', horn: 'touche H', estop: 'touche Espace', fast: 'touche Maj', pause: 'touche Échap', camera: 'touche C' },
-      pad: { rig: 'bouton de gauche (X)', on: 'bouton Affichage ⧉', horn: 'bouton du bas (A)', estop: 'bouton de droite (B)', fast: 'gâchette droite (RT)', pause: 'bouton Menu ☰', camera: 'bouton du haut (Y)' },
-    }[dev];
-    return K && K[act] ? ` (${K[act]})` : '';
-  }
   // crochet pas en place : dire de quel côté le déplacer (charge la plus proche)
   rigAdvice() {
     const s = this.sim, l = s.nearestLoad(2.5), h = s.hookPos;
@@ -1673,7 +1665,7 @@ class App {
     const jd = this.justDetached;
     if (jd && (s.load || s.hookY > jd.y + 0.5 || target !== jd.load)) this.justDetached = null;
     // crochet en place : l'opérateur doit le savoir tout de suite
-    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast(`✔ Crochet en place. Appuyez sur Élinguer${this.key('rig')}.`, 'good'); this.sfx.ding(); }
+    if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Crochet en place. Appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
     if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
     const busy = $('#toasts').children.length > 0;
@@ -1786,7 +1778,7 @@ class App {
   // ------------------------------------------------------------- événements du simulateur
   onSimEvent(type, d) {
     if (this.mode === 'play') this.safety.onEvent(type, d);
-    // charge déposée hors de la zone verte : le dire tout de suite (sinon l'apprenant attend sans savoir quoi faire)
+    // charge déposée hors de la zone verte : le dire tout de suite (sinon le participant attend sans savoir quoi faire)
     if (type === 'setdown' && this.mode === 'play' && this.ex && this.ex.zone && d.load === this.ex.load && !inZone(d.load, this.ex.zone, this.ex.zoneTol)) {
       this.toast('Charge hors de la zone verte. Remontez-la un peu, centrez-la au-dessus de la zone, puis déposez-la.', 'warn');
     }
@@ -1810,7 +1802,8 @@ class App {
   // Un seul message à la fois, court. Un message plus important remplace le message affiché ; un message moins
   // important est ignoré si le message affiché est récent. L'explication (why) n'apparaît que pour une faute grave,
   // sur grand écran ; le bilan garde toutes les explications.
-  toast(text, lvl = 'info', why = '') {
+  // ico : pictogramme du bouton à presser (src/cheatsheet.js), dessiné devant le texte (aucun nom de touche à l'écran)
+  toast(text, lvl = 'info', why = '', ico = '') {
     const box = $('#toasts'), now = performance.now();
     const rank = { info: 0, good: 1, warn: 2, bad: 3 }[lvl] ?? 0;
     const cur = this.msg;
@@ -1822,7 +1815,7 @@ class App {
     const el = document.createElement('div');
     el.className = `toast ${lvl}`;
     const phone = document.body.classList.contains('mobile') || innerHeight < 500;
-    el.innerHTML = esc(text) + (why && lvl === 'bad' && !phone ? `<small>${esc(why)}</small>` : '');
+    el.innerHTML = (ico ? picto(ico, 22) + ' ' : '') + esc(text) + (why && lvl === 'bad' && !phone ? `<small>${esc(why)}</small>` : '');
     box.appendChild(el);
     this.msg = { el, text, rank, t: now };
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, lvl === 'bad' ? 6000 : 3500);

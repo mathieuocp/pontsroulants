@@ -23,9 +23,9 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 
 Durée totale : environ 2 h à 2 h 35 de théorie, puis 45 à 60 min de conduite.
 
-À l'accueil, le pont roulant tourne en 3D. L'apprenant choisit **son expérience** (Je découvre, Je connais déjà,
-Je suis expérimenté, Je suis enseignant) : le contenu reste le même, le chemin change (étapes dans l'ordre, quiz
-d'abord, test de positionnement de 15 questions, ou toutes les étapes ouvertes).
+À l'accueil, le pont roulant tourne en 3D. Le participant choisit **son expérience** (Je découvre, J'utilise déjà) :
+le contenu reste le même, le chemin change (sections dans l'ordre, ou un test sur toute la matière, puis seulement les
+notions à revoir). Le formateur ouvre toutes les sections depuis les réglages (mode En classe).
 La barre du haut, comme celle du chariot, donne le mode (En classe ou Individuel), la **taille du texte** (A−, %, A+),
 la narration, le **texte de la narration** (à lire à son rythme), le plein écran et les outils.
 

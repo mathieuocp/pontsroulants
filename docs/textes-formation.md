@@ -11,6 +11,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Titres = le bon geste ; le risque en sous-titre (« Risque : … »).
 - Une idée par phrase (environ 9 mots) ; le geste à la fin, à l'impératif.
 - Le chiffre reste attaché à la grandeur qu'il mesure ; pas d'abréviation dans une phrase dite.
+- Touches : seulement dans la voix. Un texte affiché montre le dessin du bouton, jamais le nom de la touche.
 
 ## Mots à surveiller
 
