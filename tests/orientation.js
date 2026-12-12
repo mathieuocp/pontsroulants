@@ -187,7 +187,7 @@ const check = (name, ok, detail = '') => {
     for (let i = 0; i < 5; i++) { app.action('camera'); for (let k = 0; k < 40; k++) app.updateCamera(0.05); seen.push(document.querySelector('#cam-label').textContent); const c = app.camera.position; pos.push([c.x, c.y, c.z]); }
     return { seen, pos };
   });
-  check(`Touche C : 5 caméras (${cyc.seen.join(' → ')})`, cyc.seen[0] === 'Caméraman' && new Set(cyc.seen).size === 5 && cyc.seen[5] === 'Caméraman');
+  check(`Touche C : 5 caméras (${cyc.seen.join(' → ')})`, cyc.seen[0] === 'Vue cinéma' && new Set(cyc.seen).size === 5 && cyc.seen[5] === 'Vue cinéma');
   check('Caméraman, opérateur et crochet : dans l\'atelier, au-dessus du plancher', [0, 1, 4].map((i) => cyc.pos[i]).every(([x, y, z]) => Math.abs(x) < 25 && Math.abs(z) < 12 && y > 0.5), JSON.stringify(cyc.pos.map((v) => v.map((n) => +n.toFixed(1)))));
   // lettres au sol vues par l'opérateur (N au fond, E à droite)
   await p.evaluate(() => { app.ex = app.EXERCISES[6]; app.pendingFaults = []; app.startPlay(); app.camIdx = 0; app.opPos = null; app.sim.x = 8; app.sim.z = 0; app.sim.hookY = 6; });

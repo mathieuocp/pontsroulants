@@ -16,7 +16,7 @@ const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--
 export const EXPLORE_INTRO = [
   "Un pont roulant est un appareil de levage. Il lève et déplace des charges lourdes dans un bâtiment, au-dessus du plancher.",
   "Le pont de la formation est un **pont bipoutre de 5 t**. Il roule sur un chemin de roulement fixé aux colonnes. Le chariot porte le palan et roule sur les poutres.",
-  "Le pont fait **3 mouvements** : le pont (nord et sud), le chariot (est et ouest) et le levage (monter et descendre). La personne qui utilise le pont, le **pontier**, commande les mouvements avec la **boîte de commande**.",
+  "Le pont roulant fait **3 mouvements**. Le pont roule vers le nord ou le sud, et le chariot vers l'est ou l'ouest. Le palan monte ou descend la charge. La personne qui utilise le pont, le **pontier**, commande les mouvements avec la **boîte de commande**.",
   "Chaque mouvement a 2 vitesses. Le premier cran du bouton donne la vitesse lente, et le deuxième, la vitesse rapide.",
 ];
 // Vues « à hauteur d'humain » de chaque pièce. Le pont roulant n'a pas de cabine : l'opérateur est debout au
@@ -136,7 +136,7 @@ export class Explorer {
     const nKey = PARTS.filter((p) => p.s).length;
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
-    // option « toutes les pièces » (par défaut : les essentielles) : en bas à gauche, dans le bandeau du bas
+    // option « toutes les pièces » (par défaut : les pièces clés) : en bas à gauche, dans le bandeau du bas
     const side = document.createElement('div');
     side.className = 'xt-side';
     side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} clés)</small></label>`;

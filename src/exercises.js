@@ -37,13 +37,13 @@ export const EXERCISES = [
     // l'essai de la fin de course se fait en vitesse lente : une montée en vitesse 2 est à refaire
     tick(app) {
       const c = app.sim.cmd;
-      if (app.stepIdx === 0 && c.hoist > 0 && c.fast && !app.sim.assist && !this.fastClimb) { this.fastClimb = true; app.toast("L'essai de la fin de course se fait en vitesse 1. Descendez un peu le crochet, puis refaites l'essai.", 'warn'); }
+      if (app.stepIdx === 0 && c.hoist > 0 && c.fast && !app.sim.assist && !this.fastClimb) { this.fastClimb = true; app.toast("Faites l'essai de la fin de course en vitesse 1. Descendez un peu le crochet, puis refaites l'essai.", 'warn'); }
       if (c.hoist < 0) this.fastClimb = false;
     },
   },
   {
     id: 'caisse', level: 'Débutant', title: "Levage d'une caisse", img: 1,
-    text: "Une caisse de 800 kg est élinguée avec 4 sangles. Centrez le crochet au-dessus de la caisse et faites une levée d'essai à 10 cm. Passez ensuite par-dessus le muret de caisses et déposez la caisse sur les cales de la zone verte.",
+    text: "L'élingueur attend pour accrocher une caisse de 800 kg avec 4 sangles. Centrez le crochet au-dessus de la caisse et faites une levée d'essai à 10 cm. Passez ensuite par-dessus le muret de caisses et déposez la caisse sur les cales de la zone verte.",
     goals: ['Centrer le crochet avant de lever', "Faire la levée d'essai à 10 cm", 'Transporter la charge entre 30 cm et 2 m du sol', 'Déposer doucement sur les cales'],
     pose: { x: -10, z: -3, hookY: 5 },
     setup(app) {
@@ -84,7 +84,7 @@ export const EXERCISES = [
   {
     id: 'personnes', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
     text: "Une bobine d'acier de 2 500 kg repose sur un chevalet : déposez-la sur le chevalet du nord. Un électricien travaille dans une zone interdite, sur le trajet direct. Un piéton marche aussi dans l'allée de l'est. Contournez la zone interdite par l'est, entre la zone et l'allée.",
-    goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Contourner l'allée piétonne", 'Klaxonner, vitesse lente près des personnes'],
+    goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Contourner l'allée piétonne", 'Klaxonner et ralentir près des personnes'],
     pose: { x: -16, z: -3, hookY: 4.5 },
     setup(app) {
       const w = app.world;
@@ -104,8 +104,8 @@ export const EXERCISES = [
   },
   {
     id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
-    text: "Une poutre de 6 m et de 1 200 kg est élinguée avec 2 sangles. Un élingueur la contrôle à distance avec un câble guide. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : faites passer la charge à côté de l'allée.",
-    goals: ['Mouvements lents et progressifs', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'élingueur", 'Déposer sur les cales'],
+    text: "L'élingueur attend pour accrocher une poutre de 6 m et de 1 200 kg avec 2 sangles. Il la contrôle ensuite à distance avec un câble guide. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : faites passer la charge à côté de l'allée.",
+    goals: ['Bouger lentement et progressivement', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'élingueur", 'Déposer sur les cales'],
     pose: { x: -12, z: -5, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -152,7 +152,7 @@ export const EXERCISES = [
   {
     id: 'libre', level: 'Libre', title: 'Conduite libre', img: 6, free: true,
     text: "Déplacez librement les charges de l'atelier : le simulateur vérifie toutes les règles. Pour voir le bilan, ouvrez la pause, puis choisissez Voir le bilan.",
-    goals: ['Appliquer toutes les règles', "Inspection, levée d'essai, trajet, dépose"],
+    goals: ['Appliquer toutes les règles', "Faire l'inspection, la levée d'essai, le trajet et la dépose"],
     pose: { x: 0, z: 0, hookY: 5 },
     setup(app) {
       const w = app.world;
@@ -171,7 +171,7 @@ export const EXERCISES = [
   {
     id: 'arret', level: 'Débutant', title: 'Arrêter le balancement', img: 2,
     text: "Le bloc de 1 000 kg est suspendu à 1 m du sol et il balance. Arrêtez le balancement : quand la charge arrive au bout de sa course, faites un petit mouvement dans le même sens. Ensuite, déposez le bloc dans la zone verte.",
-    goals: ['Lire le balancement sur le cadran', 'Suivre la charge par de petits mouvements en vitesse lente', 'Balancement sous 1,5°', 'Déposer dans la zone verte'],
+    goals: ['Lire le balancement sur le cadran', 'Suivre la charge par de petits mouvements en vitesse lente', 'Garder le balancement sous 1,5°', 'Déposer dans la zone verte'],
     pose: { x: -6, z: 0, hookY: 5 },
     setup(app) {
       const w = app.world;

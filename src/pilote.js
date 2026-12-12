@@ -45,7 +45,7 @@ export function missionPhases(ex) {
     { say: 'La charge reste droite : montez-la au-dessus du muret.', go: (a) => { const s = a.sim, c = clearOf(L()); if (c > 1.55) { off(a); return !s.moving; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: c > 0.3 && c < 1.3 }); return false; } },
     { say: 'Klaxonnez, puis transportez la charge en vitesse lente : le muret et la zone sont proches.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } if (p.t < 1) return false; return goTo(a, Z().x, Z().z, false); }, until: (a) => Math.abs(Z().x - a.sim.x) < 2.5 },
     { say: 'Arrêtez doucement la charge au-dessus de la zone verte.', go: (a) => goTo(a, Z().x, Z().z, false) },
-    { say: 'Attendez que la charge ne balance plus.', go: (a, p) => { off(a); return settled(a, p); } },
+    { say: 'Attendez que la charge soit immobile.', go: (a, p) => { off(a); return settled(a, p); } },
     { say: 'Descendez la caisse en vitesse lente et posez-la sur les cales.', go: (a) => {
       const s = a.sim, l = L();
       if (!l.lifted && s.canDetach()) { off(a); return true; }

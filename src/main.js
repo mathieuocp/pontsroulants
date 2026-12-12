@@ -892,12 +892,12 @@ class App {
     $('#ex-free').innerHTML = '';
     $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
       <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres, puis présente un bilan noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où les règles essentielles sont respectées, passez au niveau <b>Normal</b>.</p></div>
+      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau <b>Normal</b>.</p></div>
       <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
-      <p class="crit"><b>⚠ Règles essentielles :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Si une règle essentielle n'est pas respectée, l'exercice s'arrête, comme lors d'une vraie évaluation.</p>
+      <p class="crit"><b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.</p>
       <details class="fold"><summary>Aide-mémoire des commandes</summary><div class="cheat-slot">${cheatSheetHTML()}</div></details></div>`;
     const autoCard = `<button class="card vcard ex-card auto-card" data-act="auto-start" title="Le pilote automatique fait l'exercice « Levage d'une caisse ». La voix explique chaque geste.">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-1.jpg" alt="" loading="lazy"><i class="ex-reco">Regarder d'abord</i></span>
@@ -1206,7 +1206,7 @@ class App {
     const fmt = (x) => esc(String(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     $('#ns-sub').textContent = title;
     const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${fmt(x)}</p>`).join('')}</section>`).join('')
-      : "<p>Cette page n'a pas de narration.</p>";
+      : "<p>Cette page est sans narration.</p>";
     const body = $('#ns-body');
     const len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
     const grid = wide && sections.length > 2;
@@ -1767,9 +1767,9 @@ class App {
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
       <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle essentielle est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
-      ${offer ? '<div class="drive-offer"><b>Félicitations : 2 exercices où les règles essentielles sont respectées.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
+      ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
       ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres sont sécuritaires.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);

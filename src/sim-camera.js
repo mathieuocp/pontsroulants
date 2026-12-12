@@ -1,6 +1,6 @@
 // Caméras de conduite du pont roulant (adaptées du simulateur de chariot élévateur et du chargeur sur roues).
 //
-// Indices (app.camIdx) : 0 Opérateur (au sol, au sud, avec la télécommande), 1 Vue d'ensemble, 2 Dessus,
+// Indices (app.camIdx) : 0 Pontier (au sol, au sud, avec la télécommande), 1 Vue d'ensemble, 2 Dessus,
 // 3 Caméraman, 4 Crochet. La touche C passe de l'une à l'autre dans l'ordre CYCLE (Caméraman d'abord).
 //
 // - Caméraman : caméra automatique, comme un cinéaste. Elle reste du côté sud (l'est reste à droite de
@@ -14,7 +14,7 @@
 // (amortissement critique) ; passage d'une vue à l'autre en fondu de 0,9 s.
 import * as THREE from 'three';
 
-export const CAM_NAMES = ['Pontier', "Vue d'ensemble", 'Dessus', 'Caméraman', 'Crochet'];
+export const CAM_NAMES = ['Pontier', "Vue d'ensemble", 'Dessus', 'Vue cinéma', 'Crochet'];
 export const CYCLE = [3, 0, 4, 1, 2];
 const IDLE_RETURN = 4;
 const BLEND = 0.9;

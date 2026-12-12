@@ -25,7 +25,7 @@ export function tourSteps(dev) {
     { title: 'Boîte de commande', img: row('pontN', 'chE', 'up'), text: '', sel: ['#pendant'], segs: [
       S(null, "Sur la boîte de commande, le pont bouge tant que vous maintenez un bouton. Il s'arrête dès que vous relâchez le bouton."),
       S('#pendant .pd-cross', kb ? 'Les flèches du clavier déplacent le pont et le chariot.' : pad ? 'Le manche gauche déplace le pont et le chariot.' : 'La croix déplace le pont et le chariot.'),
-      S('#pendant .pd-grid', kb ? 'Ces boutons montent le crochet, touche R, et le descendent, touche F.' : 'Ces boutons montent et descendent le crochet.'),
+      S('#pendant .pd-grid', kb ? 'Le bouton Monter, touche R, monte le crochet. Le bouton Descendre, touche F, le descend.' : 'Ces boutons montent et descendent le crochet.'),
       S('#pendant .pd-rig', kb ? "Le bouton Élinguer, touche Entrée, fait accrocher la charge par l'élingueur." : "Le bouton Élinguer fait accrocher la charge par l'élingueur."),
     ] },
     { title: 'Crochet et balancement', img: null, text: 'Balancement : moins de 6°.', sel: ['#crane-dash'], segs: [

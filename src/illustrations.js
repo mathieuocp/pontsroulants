@@ -74,8 +74,10 @@ export const SIGNAL_BODY = {
     + `<circle cx="${CX + 36}" cy="${SH + 5}" r="3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/><path d="M${CX + 38} ${SH + 3} l6 0" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` + arrow(CX + 48, SH + 3, CX + 66, SH + 3, { c: GRN }),
   arret: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 12} ${SH + 22}"/>`)
     + arrow(CX + 30, SH - 10, CX + 52, SH - 10, { c: RED, both: true }),
-  urgence: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 40} ${SH}"/>`)
-    + arrow(CX + 28, SH - 10, CX + 52, SH - 10, { c: RED, both: true }) + arrow(CX - 52, SH - 10, CX - 28, SH - 10, { c: RED, both: true }),
+  // D6 (ASME B30.2) : même position que l'arrêt, un seul bras, la main va vite de gauche à droite
+  urgence: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 40} ${SH}"/><path d="M${CX - 7} ${SH} L${CX - 12} ${SH + 22}"/>`)
+    + arrow(CX + 30, SH - 18, CX + 52, SH - 18, { c: RED, both: true }) + arrow(CX + 30, SH - 12, CX + 52, SH - 12, { c: RED, both: true }) + arrow(CX + 30, SH - 6, CX + 52, SH - 6, { c: RED, both: true })
+    + txt(CX + 41, SH + 12, 'Vite', { size: 7, fill: RED, anchor: 'middle' }),
   lentement: () => person(CX, BASE, `<path d="M${CX + 7} ${SH} L${CX + 20} ${SH + 12} L${CX + 20} ${SH - 12}"/><path d="M${CX - 7} ${SH} L${CX + 4} ${SH + 6} L${CX + 18} ${SH - 2}"/>`)
     + `<path d="M${CX + 20} ${SH - 12} v-7" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` + txt(CX + 36, SH - 2, 'Lent', { size: 7, fill: BLU }),
 };

@@ -97,7 +97,7 @@ export const DEMOS = [
     summary: "Le pontier lève la charge sans centrer le crochet au-dessus d'elle.",
     predict: "Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
-    quiz: { q: "Quel geste prévient le départ en balancier de la charge au décollage ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet n'est pas au-dessus du centre, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
+    quiz: { q: "Quel geste prévient le départ en balancier de la charge au décollage ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
     lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
     cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },
     bad: {

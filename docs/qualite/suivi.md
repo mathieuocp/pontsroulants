@@ -47,6 +47,7 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Après lot 6 | 2026-12-12 | 679 | 950 | 9,4 | 8,0 | 7,4 | 4,8 | 6,9 | 7,0 | **34,1** | | | | | | | | |
 | Après lot 7 et repasse (titre–corps, phrases longues) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 4,7 | 7,2 | 7,1 | **34,7** | | | | | | | | |
 | Tour 1, groupe 1 (barrières, D1 ; analyse.py recalibré D15) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 5,9 | 7,2 | 7,1 | **36,0** | | | | | | | | |
+| Tour 1, corrections faites (P0 à P3, D6, D8, D11, D16) | 2026-12-12 | 682 | 957 | 9,6 | 8,0 | 7,9 | 6,2 | 7,7 | 7,2 | **36,9** | | | | | | | | |
 
 ## Critique initiale (12 décembre, direction) : 71,4 / 100
 
@@ -84,83 +85,84 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 | BR-3 | `PARTS[feston].d` « petits chariots » → porte-câbles | fait : « porte-câbles qui roulent sur un rail » |
 | BR-* | Vérifier les repères H([…]) de toutes les autres fiches | fait : les 9 fiches relues point par point (hl-0 = risque, hl-k = point k) ; Cadre légal, Charge nominale, Centre de gravité, Signaux (dessin remplacé par la grille des signaux), Inspection, Cadenassage justes ; Élingage : 45° ajouté au point 1 |
 | D1 | Angle des élingues : au moins 45°, idéal 60° (fiche, démo, quiz 216-217, simulateur) | fait : titre « Garder les élingues à 45° ou plus », point 1, règle d'or 3, quiz 5 et 6, démo (titre, leçon), calculateur : refus sous 45°, avertissement de 45° à 59°, conforme à 60° et plus |
-| D16 | « règles essentielles » → « règles d'arrêt » partout | à faire |
-| D8 | « pièces clés » partout | à faire |
+| D16 | « règles essentielles » → « règles d'arrêt » partout | fait : main.js (consigne, bandeau, bilan, offre du niveau Normal) ; aucune autre occurrence |
+| D8 | « pièces clés » partout | fait : déjà en place au lot 3 ; dernier commentaire « essentielles » (explore.js) corrigé |
+| D6 | Signal d'arrêt d'urgence (demande de la direction, barrière) : UN bras tendu, paume vers le bas, la main va vite de gauche à droite ; arrêt = même position, mouvement lent ; texte, dessin, quiz des signaux | fait : arrêt et arrêt d'urgence d'un seul bras ; « lentement » pour l'arrêt, « vite » pour l'urgence ; dessin de l'urgence redessiné (un bras, trois flèches, « Vite ») ; le quiz des signaux reprend ces descriptions ; la visite n'en parle pas |
 | 1 | Zone de levage : repères | fait (BR-1) |
 | 2 | Balancement p.0 : démarrez en vitesse lente, ralentissez tôt | fait (BR-2) |
 | 3 | Feston : porte-câbles | fait (BR-3) |
 | 4 | Élingage p.0 : cible d'angle dans le corps | fait, selon D1 (et non la proposition « Sous 30° ») : « Gardez au moins 45° … et visez 60°. Sous 45°, … palonnier. » |
-| 5 | index.html 157, 525 : Opérateur → Pontier | à faire |
-| 6 | Charge nominale p.1 : palonnier expliqué | à faire |
-| 7 | Centre de gravité p.0 : terme défini | à faire |
-| 8 | Centre de gravité d : même terme | à faire |
-| 9 | Centre de gravité p.1 : levée d'essai nommée | à faire |
-| 10 | Balancement p.2 : élingueur expliqué | à faire |
-| 11 | Cadenassage d : barres collectrices expliquées | à faire |
-| 12 | Cadenassage p.3 : rester au poste | à faire |
-| 13 | QUIZ.20.e : rester au poste | à faire |
-| 14 | QUIZ.20.a.0 : rester à mon poste | à faire |
-| 15 | Élingage p.2 : pronom « elle » | à faire |
-| 16 | Élingage d : force dans chaque élingue | à faire |
-| 17 | Élingage img : doublon | à faire |
-| 18 | QUIZ.22.e : « le câble guide le garde » | à faire |
-| 19 | SIGNALS[lentement].d | à faire |
-| 20 | PARTS[sectionneur].r : ouvrir = couper le courant | à faire |
-| 21 | PARTS[galets].r : anticipez | à faire |
-| 22 | QUIZ.13.q : luminaire | à faire |
-| 23 | QUIZ.18.a.0 : avise mon superviseur | à faire |
-| 24 | QUIZ.11.e : « lente » | à faire |
-| 25 | QUIZ.27.q : question complète | à faire |
-| 26 | Charge nominale p.2 : retirez l'élingue du service | à faire |
-| 27 | QUIZ.23.e : retirez le crochet du service | à faire |
-| 28 | Inspection p.3 : étiquette « Hors service », avisez | à faire |
-| 29 | Inspection p.0 : « aussi » sans antécédent | à faire |
-| 30 | Inspection p.1 : à vide / fin de course en vitesse lente | à faire |
-| 31 | Balancement p.4 : boîte de commande | à faire |
-| 32 | Balancement p.1 : au bout de sa course | à faire |
-| 33 | Zone de levage p.4 : doublon | à faire |
-| 34 | Signaux p.0 : faites-vous guider | à faire |
-| 35 | Signaux p.1 + READY.3 : normalisés | à faire |
-| 36 | Un seul verbe : faites répéter le signal | à faire |
+| 5 | index.html 157, 525 : Opérateur → Pontier | fait : bouton caméra « Pontier », infobulle « comme le pontier » |
+| 6 | Charge nominale p.1 : palonnier expliqué | fait, reformulé : « … ses accessoires. Ce sont les élingues, les manilles qui les fixent à la charge et le palonnier, une poutre de levage. » (manilles expliquées aussi) |
+| 7 | Centre de gravité p.0 : terme défini | fait |
+| 8 | Centre de gravité d : même terme | fait (et légende de l'image : « centre de gravité ») |
+| 9 | Centre de gravité p.1 : levée d'essai nommée | fait |
+| 10 | Balancement p.2 : élingueur expliqué | fait, reformulé : « L'élingueur, la personne qui attache la charge, guide une charge longue de loin avec un câble guide. » |
+| 11 | Cadenassage d : barres collectrices expliquées | fait en partie : « qui amènent le courant au pont » ajouté ; « sont aussi sous tension » gardé, car « restent sous tension » ajoute un fait technique sans source |
+| 12 | Cadenassage p.3 : rester au poste | fait |
+| 13 | QUIZ.20.e : rester au poste | fait |
+| 14 | QUIZ.20.a.0 : rester à mon poste | fait |
+| 15 | Élingage p.2 : pronom « elle » | fait |
+| 16 | Élingage d : force dans chaque élingue | fait |
+| 17 | Élingage img : doublon | fait, reformulé : « La même charge de 2 t pend à 60°, à 45° et à 30°. Le chiffre sous chaque dessin multiplie la force dans chaque élingue. » |
+| 18 | QUIZ.22.e : « le câble guide le garde » | fait : « Avec le câble guide, il reste à distance. » |
+| 19 | SIGNALS[lentement].d | fait |
+| 20 | PARTS[sectionneur].r : ouvrir = couper le courant | fait |
+| 21 | PARTS[galets].r : anticipez | fait : « Le pont roule sur une certaine distance avant de s'arrêter. Ralentissez tôt… » (« glisse » écarté : les galets roulent) |
+| 22 | QUIZ.13.q : luminaire | fait |
+| 23 | QUIZ.18.a.0 : avise mon superviseur | fait |
+| 24 | QUIZ.11.e : « lente » | fait |
+| 25 | QUIZ.27.q : question complète | fait |
+| 26 | Charge nominale p.2 : retirez l'élingue du service | fait |
+| 27 | QUIZ.23.e : retirez le crochet du service | fait |
+| 28 | Inspection p.3 : étiquette « Hors service », avisez | fait |
+| 29 | Inspection p.0 : « aussi » sans antécédent | fait, reformulé sans « aussi » : « Au début du quart, inspectez le câble, le crochet et son linguet, puis les élingues et les autres accessoires. » (point 1 éclaire câble, crochet, linguet et élingues) |
+| 30 | Inspection p.1 : à vide / fin de course en vitesse lente | fait |
+| 31 | Balancement p.4 : boîte de commande | fait |
+| 32 | Balancement p.1 : au bout de sa course | fait, en deux phrases (23 mots sinon) : « … attendez que la charge arrive au bout de sa course. Faites alors un petit mouvement dans le même sens qu'elle. » |
+| 33 | Zone de levage p.4 : doublon | fait |
+| 34 | Signaux p.0 : faites-vous guider | fait |
+| 35 | Signaux p.1 + READY.3 : normalisés | fait |
+| 36 | Un seul verbe : faites répéter le signal | fait : fiche, quiz 16 (réponse et explication) ; règle d'or 9 déjà juste |
 | 37 | Balancement h, img : démarrer | fait : titre « Démarrer et arrêter en douceur », légende « Le chariot démarre d'un coup » |
-| 38 | Vigilance : élingue qui casse avant le limiteur | à faire |
-| 39 | Vigilance : le klaxon avertit, le trajet protège | à faire |
-| 40 | Vigilance : fin de course = sécurité de secours | à faire |
-| 41 | EXERCISES[caisse].text | à faire |
-| 42 | EXERCISES[poutre].text | à faire |
-| 43 | Charge nominale p.0 : passif | à faire |
-| 44 | Charge nominale img : passif | à faire |
-| 45 | exercises.js:40 : passif | à faire |
-| 46 | PARTS[plaque].d | à faire |
-| 47 | PARTS[guide].d | à faire |
-| 48 | PARTS[sommier].d | à faire |
-| 49 | PARTS[chemin].d | à faire |
-| 50 | QUIZ.8.e : « encore » | à faire |
-| 51 | main.js : règles d'arrêt (D16) | à faire |
+| 38 | Vigilance : élingue qui casse avant le limiteur | fait : « Il protège le pont, mais une élingue peut casser avant qu'il bloque la levée. » (fait du quiz 4) |
+| 39 | Vigilance : le klaxon avertit, le trajet protège | fait (fait du film « personne ») |
+| 40 | Vigilance : fin de course = sécurité de secours | fait : « … pas une commande » (fait du quiz 17) |
+| 41 | EXERCISES[caisse].text | fait |
+| 42 | EXERCISES[poutre].text | fait : « L'élingueur attend pour accrocher une poutre… Il la contrôle ensuite à distance avec un câble guide. » |
+| 43 | Charge nominale p.0 : passif | fait |
+| 44 | Charge nominale img : passif | fait |
+| 45 | exercises.js:40 : passif | fait |
+| 46 | PARTS[plaque].d | fait |
+| 47 | PARTS[guide].d | fait |
+| 48 | PARTS[sommier].d | fait |
+| 49 | PARTS[chemin].d | fait : « … Elles portent les rails sur lesquels le pont roule, d'un bout à l'autre de la travée. » |
+| 50 | QUIZ.8.e : « encore » | fait |
+| 51 | main.js : règles d'arrêt (D16) | fait (D16 tranche) : « Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation. » |
 | 52 | QUIZ.5.e | fait, selon D1 : « Gardez au moins 45°, et visez 60° : prenez des élingues plus longues ou un palonnier. » |
-| 53 | DEMOS[biais].quiz.e | à faire |
-| 54 | RULES.oblique.why | à faire |
-| 55 | « ne balance plus » → immobile | à faire |
-| 56 | PARTS[elingue].d | à faire |
-| 57 | INSPECTION[boite].bad | à faire |
-| 58 | INSPECTION[crochet].bad | à faire |
+| 53 | DEMOS[biais].quiz.e | fait |
+| 54 | RULES.oblique.why | fait (« centre de gravité ») |
+| 55 | « ne balance plus » → immobile | fait (pilote et règle notée) |
+| 56 | PARTS[elingue].d | fait |
+| 57 | INSPECTION[boite].bad | fait |
+| 58 | INSPECTION[crochet].bad | fait |
 | 59 | QUIZ.6.e : × en mots | fait : « 1 000 kg multipliés par 2 donnent 2 000 kg. Cet angle est sous 45° : … » |
-| 60 | QUIZ.29.e | à faire |
-| 61 | RULES.bumper.why : pléonasme | à faire |
-| 62 | rules.js:115 : pléonasme | à faire |
-| 63 | WELCOME_VOICE : sujet concret | à faire |
-| 64 | STEPS[synth].voice : épicène | à faire |
-| 65 | index.html p@199 : épicène | à faire |
-| 66 | STEPS[theory].voice : répétition | à faire |
-| 67 | EXPLORE_INTRO.2 : 3 mouvements | à faire |
-| 68 | tour.js segs.2 : touches | à faire |
-| 69 | Zone de levage d : virgule | à faire |
-| 70 | Élingage p.3 : arêtes vives | à faire |
-| 71 | Objectifs des exercices à l'infinitif | à faire |
-| 72 | PARTS[urgence].d : déverrouiller | à faire |
-| 73 | RULES.inspection_false.why : ton | à faire |
-| 74 | Caméraman | à faire |
-| 75 | main.js:1209 : sans narration | à faire |
+| 60 | QUIZ.29.e | fait |
+| 61 | RULES.bumper.why : pléonasme | fait |
+| 62 | rules.js:115 : pléonasme | fait |
+| 63 | WELCOME_VOICE : sujet concret | fait, avec « élingage » expliqué : « …, c'est-à-dire une charge bien attachée » (voix et page d'accueil) |
+| 64 | STEPS[synth].voice : épicène | fait, en deux phrases : « Vous saurez ainsi ce qu'il reste à revoir. Ensuite vient la pratique… » |
+| 65 | index.html p@199 : épicène | fait |
+| 66 | STEPS[theory].voice : répétition | fait |
+| 67 | EXPLORE_INTRO.2 : 3 mouvements | fait, en trois phrases (29 mots sinon) |
+| 68 | tour.js segs.2 : touches | fait |
+| 69 | Zone de levage d : virgule | fait |
+| 70 | Élingage p.3 : arêtes vives | fait |
+| 71 | Objectifs des exercices à l'infinitif | fait (4 objectifs) |
+| 72 | PARTS[urgence].d : déverrouiller | fait (même geste que le simulateur) ; à confirmer par le formateur : point ouvert |
+| 73 | RULES.inspection_false.why : ton | fait |
+| 74 | Caméraman | fait selon D12 : « Caméraman » → « Vue cinéma » (CAM_NAMES, aide-mémoire, test d'orientation) |
+| 75 | main.js:1209 : sans narration | fait |
 
 ## Décisions
 
@@ -180,15 +182,20 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 - Lot 6 : constats de l'inspection en phrases complètes (« La plaque se lit du sol : 5 t. ») ; A3 baisse un peu, car l'outil compte « est dégagée », « est relâché » comme passifs : ce sont des attributs qui décrivent un état visible, gardés. « Personne près du trajet » (lu « aucune personne ») → « Une personne est près du trajet de la charge ». « on » retiré des constats. Consignes des exercices liées par « puis » au lieu de suites d'impératifs isolés (« Amenez… Contournez… Arrêtez. »). Valeurs inchangées (5 t, 800 kg, 10 cm, 4°, 2,3 m…).
 - Lot 7 : visite guidée en phrases complètes (« Ces boutons montent et descendent le crochet. », « Ces boutons règlent la caméra, le son et la pause. ») ; au clavier, la touche est nommée en incise (« Le bouton Marche, touche E, remet le pont en service. »). « Voici » retiré. Fin de démonstration : « La démonstration est terminée. Faites maintenant l'exercice vous-même. » Messages du simulateur avec un verbe (« La charge est bloquée. », « L'élingueur a retiré les élingues. »). Vue de caméra « Opérateur » → « Pontier » (`CAM_NAMES`, aide-mémoire). Test d'interface : conforme (1920×1080, 1366×768, 1024×768).
 - Repasse des lots 1 à 7 (consignes SST du propriétaire) : aucune ouverture de fiche qui répète le titre (zone de levage, élingues, crochet, balancement, inspection) ; chaque fiche de sécurité a 4 ou 5 points (la fiche Zone de levage passe de 6 à 5 : klaxon et trajet réunis) ; phrases de plus de 20 mots coupées (0 %). Le signalement « passif » restant (A3) vise surtout des attributs d'état (« La plaque est absente », « le crochet est ouvert ») : gardés, ils décrivent ce que l'image montre. Le signalement « nominalisation » vise des noms du métier (balancement, mouvement, inspection) : gardés.
+- Tour 1 (corrections) : D1 appliqué partout (45° au moins, 60° idéal ; calculateur : refus sous 45°, avertissement de 45° à 59°,
+  conforme à 60° et plus) ; la proposition de la critique (« Visez 60° ; sous 30° ») est remplacée par D1. Toute réécriture d'un point
+  de fiche relit les repères `H([…])` du dessin (hl-0 = risque, hl-k = point k). Phrases que les corrections portaient au-delà de 20 mots
+  coupées en deux (corrections 32, 64, 67). « restez près de la charge » → « restez à votre poste » (une seule consigne avec `PARTS[guide]`).
+  Un défaut d'équipement → « retirez … du service » partout. « Avisez » partout. « Faites répéter le signal » partout.
 
 ## Points ouverts pour le propriétaire
 
-- **Points de vigilance terrain** (consigne SST : angles morts dus à l'habitude) : aucun n'a été ajouté, pour ne pas créer
-  de règle de sécurité sans source (barrière 1). Exemples à valider par le formateur avant de les écrire : monter jusqu'à la
-  fin de course par habitude ; passer « une seule fois » au-dessus d'un poste ; juger l'angle des élingues à l'œil.
-- **« Pièces clés »** remplace « pièces essentielles » (anti-emphase). À confirmer.
-
-- **Angle des élingues** : « Sous 30°, prenez des élingues plus longues » (fiche Élingage) laisse un vide entre 30° et 60°.
-  Valeur gardée en attendant la réponse de la CNESST (demandée par la direction).
-- **« Règles essentielles »** (règles qui arrêtent l'exercice) : le mot « essentiel » est sur la liste anti-emphase, mais ici il
-  nomme une catégorie de règles. Proposition : « règles d'arrêt ». À trancher.
+- **Points de vigilance terrain** : trois ajoutés au tour 1, tirés de faits déjà dans la formation (limiteur et élingue, klaxon
+  et trajet, fin de course = sécurité de secours). D'autres restent à valider par le formateur avant de les écrire : monter jusqu'à
+  la fin de course par habitude ; passer « une seule fois » au-dessus d'un poste ; juger l'angle des élingues à l'œil.
+- **Bouton d'arrêt d'urgence** (`PARTS[urgence].d`, correction 72) : « Tournez-le pour le déverrouiller, puis appuyez sur Marche »
+  suit le simulateur ; à confirmer par le formateur selon les boîtes de commande de l'atelier.
+- **Barres collectrices** (correction 11) : « sont aussi sous tension » gardé ; dire qu'elles « restent » sous tension après le
+  cadenassage du pont serait un fait technique à faire valider.
+- Réglés par la direction (décisions communes) : angle des élingues (D1), « règles d'arrêt » (D16), « pièces clés » (D8),
+  « Vue cinéma » (D12), signal d'arrêt d'urgence d'un seul bras (D6).
