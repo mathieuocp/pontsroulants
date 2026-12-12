@@ -13,6 +13,14 @@ function hang(a, load, clear) {
   a.safety.trialDone = true;
 }
 
+// Voix du film, au début de chaque partie (comme le chariot) : la situation à risque, la reprise au ralenti, puis le bon geste
+const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+export const DEMO_VOICE = {
+  bad: (d) => `Situation ${DEMOS.indexOf(d) + 1} : ${d.title}. ${d.predict}`,
+  replay: (d) => `La scène reprend au ralenti. ${d.focus}`,
+  good: (d) => `La scène reprend, cette fois avec le bon geste : ${lowerFirst(d.title)}.`,
+};
+
 // quiz : question « Quel geste prévient… ? » du quiz de prévention (la bonne réponse est la première).
 export const DEMOS = [
   {
