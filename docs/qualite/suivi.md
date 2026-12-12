@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation pont roulant
 
-**Pour reprendre : lire ce fichier, puis le lot marqué ▶.** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+**Pour reprendre : lire ce fichier, puis le lot marqué ▶ ou, au tour de correction, le premier point `à faire` de « Tour 1 — corrections ».** Lire avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 `docs/qualite/grille.md`. Ne pas refaire un lot coché.
 
 Branche : `claude/qualite-textes`. Demande 152 du propriétaire (12 décembre 2026).
@@ -69,6 +69,97 @@ A 32,4 ; B1 6, B2 5, B3 7, B4 7, B5 7, B6 7. Source : `chariotelevateur/docs/qua
 | 14 | « n'utilisez pas le pont » (câble) | fait, lot 3 : « retirez le pont du service et avisez votre superviseur » |
 | 15 | « Marche, touche E » | fait, lot 7 : « Le bouton Marche, touche E, remet le pont en service. » |
 | B6 | trois facteurs d'angle en fragments | fait, lot 2 : une phrase (« … multipliée par 1,15 à 60°, par 1,41 à 45° et par 2 à 30°. ») |
+
+## Tour 1 — corrections
+
+Critique : `docs/qualite/critiques/tour-1.md` (82,7 / 100, refusé : 3 barrières, 75 corrections). Fichiers communs recopiés
+de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse.py` recalibré D15). État par point :
+`à faire` → `fait` ou `refusé (raison)`. **Pour reprendre : premier point `à faire` de ce tableau.**
+
+| # | Point | État |
+|---|---|---|
+| BR-1 | Zone de levage : repères H([…]) décalés (trajet vert éclairé pendant « Restez au poste ») | à faire |
+| BR-2 | Balancement p.0 : flèche « Démarrage brusque » éclairée pendant « avancez lentement » | à faire |
+| BR-3 | `PARTS[feston].d` « petits chariots » → porte-câbles | à faire |
+| BR-* | Vérifier les repères H([…]) de toutes les autres fiches | à faire |
+| D1 | Angle des élingues : au moins 45°, idéal 60° (fiche, démo, quiz 216-217, simulateur) | à faire |
+| D16 | « règles essentielles » → « règles d'arrêt » partout | à faire |
+| D8 | « pièces clés » partout | à faire |
+| 1 | Zone de levage : repères | à faire |
+| 2 | Balancement p.0 : démarrez en vitesse lente, ralentissez tôt | à faire |
+| 3 | Feston : porte-câbles | à faire |
+| 4 | Élingage p.0 : cible d'angle dans le corps | à faire |
+| 5 | index.html 157, 525 : Opérateur → Pontier | à faire |
+| 6 | Charge nominale p.1 : palonnier expliqué | à faire |
+| 7 | Centre de gravité p.0 : terme défini | à faire |
+| 8 | Centre de gravité d : même terme | à faire |
+| 9 | Centre de gravité p.1 : levée d'essai nommée | à faire |
+| 10 | Balancement p.2 : élingueur expliqué | à faire |
+| 11 | Cadenassage d : barres collectrices expliquées | à faire |
+| 12 | Cadenassage p.3 : rester au poste | à faire |
+| 13 | QUIZ.20.e : rester au poste | à faire |
+| 14 | QUIZ.20.a.0 : rester à mon poste | à faire |
+| 15 | Élingage p.2 : pronom « elle » | à faire |
+| 16 | Élingage d : force dans chaque élingue | à faire |
+| 17 | Élingage img : doublon | à faire |
+| 18 | QUIZ.22.e : « le câble guide le garde » | à faire |
+| 19 | SIGNALS[lentement].d | à faire |
+| 20 | PARTS[sectionneur].r : ouvrir = couper le courant | à faire |
+| 21 | PARTS[galets].r : anticipez | à faire |
+| 22 | QUIZ.13.q : luminaire | à faire |
+| 23 | QUIZ.18.a.0 : avise mon superviseur | à faire |
+| 24 | QUIZ.11.e : « lente » | à faire |
+| 25 | QUIZ.27.q : question complète | à faire |
+| 26 | Charge nominale p.2 : retirez l'élingue du service | à faire |
+| 27 | QUIZ.23.e : retirez le crochet du service | à faire |
+| 28 | Inspection p.3 : étiquette « Hors service », avisez | à faire |
+| 29 | Inspection p.0 : « aussi » sans antécédent | à faire |
+| 30 | Inspection p.1 : à vide / fin de course en vitesse lente | à faire |
+| 31 | Balancement p.4 : boîte de commande | à faire |
+| 32 | Balancement p.1 : au bout de sa course | à faire |
+| 33 | Zone de levage p.4 : doublon | à faire |
+| 34 | Signaux p.0 : faites-vous guider | à faire |
+| 35 | Signaux p.1 + READY.3 : normalisés | à faire |
+| 36 | Un seul verbe : faites répéter le signal | à faire |
+| 37 | Balancement h, img : démarrer | à faire |
+| 38 | Vigilance : élingue qui casse avant le limiteur | à faire |
+| 39 | Vigilance : le klaxon avertit, le trajet protège | à faire |
+| 40 | Vigilance : fin de course = sécurité de secours | à faire |
+| 41 | EXERCISES[caisse].text | à faire |
+| 42 | EXERCISES[poutre].text | à faire |
+| 43 | Charge nominale p.0 : passif | à faire |
+| 44 | Charge nominale img : passif | à faire |
+| 45 | exercises.js:40 : passif | à faire |
+| 46 | PARTS[plaque].d | à faire |
+| 47 | PARTS[guide].d | à faire |
+| 48 | PARTS[sommier].d | à faire |
+| 49 | PARTS[chemin].d | à faire |
+| 50 | QUIZ.8.e : « encore » | à faire |
+| 51 | main.js : règles d'arrêt (D16) | à faire |
+| 52 | QUIZ.5.e | à faire |
+| 53 | DEMOS[biais].quiz.e | à faire |
+| 54 | RULES.oblique.why | à faire |
+| 55 | « ne balance plus » → immobile | à faire |
+| 56 | PARTS[elingue].d | à faire |
+| 57 | INSPECTION[boite].bad | à faire |
+| 58 | INSPECTION[crochet].bad | à faire |
+| 59 | QUIZ.6.e : × en mots | à faire |
+| 60 | QUIZ.29.e | à faire |
+| 61 | RULES.bumper.why : pléonasme | à faire |
+| 62 | rules.js:115 : pléonasme | à faire |
+| 63 | WELCOME_VOICE : sujet concret | à faire |
+| 64 | STEPS[synth].voice : épicène | à faire |
+| 65 | index.html p@199 : épicène | à faire |
+| 66 | STEPS[theory].voice : répétition | à faire |
+| 67 | EXPLORE_INTRO.2 : 3 mouvements | à faire |
+| 68 | tour.js segs.2 : touches | à faire |
+| 69 | Zone de levage d : virgule | à faire |
+| 70 | Élingage p.3 : arêtes vives | à faire |
+| 71 | Objectifs des exercices à l'infinitif | à faire |
+| 72 | PARTS[urgence].d : déverrouiller | à faire |
+| 73 | RULES.inspection_false.why : ton | à faire |
+| 74 | Caméraman | à faire |
+| 75 | main.js:1209 : sans narration | à faire |
 
 ## Décisions
 
