@@ -16,10 +16,10 @@ export function tourSteps(dev) {
     { title: 'À faire maintenant', img: null, text: "L'action en cours.", sel: ['#hud-steps'], segs: [
       S(null, 'La visite présente les panneaux du simulateur.'),
       S('#step-text', "En haut à gauche, le panneau indique l'action à faire maintenant."),
-      S('.progress', 'La barre montre votre avance dans l\'exercice.'),
+      S('.progress', 'La barre montre où vous en êtes dans l\'exercice.'),
     ] },
     { title: 'État du pont', img: null, text: 'Charge nominale : 5 000 kg.', sel: ['#hud-tl'], segs: [
-      S('#hud-tl .status', "Dessous, l'état du pont indique la marche, l'arrêt d'urgence et la vitesse."),
+      S('#hud-tl .status', "Sous ce panneau, l'état du pont montre la marche, l'arrêt d'urgence et la vitesse choisie."),
       S('#hud-tl .plate', 'La plaque donne la charge nominale et le poids de la charge.'),
     ] },
     { title: 'Boîte de commande', img: row('pontN', 'chE', 'up'), text: '', sel: ['#pendant'], segs: [
@@ -34,11 +34,11 @@ export function tourSteps(dev) {
     ] },
     { title: 'Évaluation et plan', img: null, text: '100 points au départ.', sel: ['#hud-tr', '#map-panel'], segs: [
       S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
-      S('#minimap', 'Sur le plan, le nord est en haut, comme devant vous.'),
-      S('#hud-tr .btn-row', kb ? 'Ces boutons règlent la caméra, touche C, le son et la pause, touche Échap.' : 'Ces boutons règlent la caméra, le son et la pause.'),
+      S('#minimap', 'Sur le plan, le nord est en haut. Dans la vue du pontier, le nord est devant vous.'),
+      S('#hud-tr .btn-row', kb ? 'Ces boutons règlent la caméra, le son et la pause. La touche C change la caméra, et la touche Échap ouvre la pause.' : 'Ces boutons règlent la caméra, le son et la pause.'),
     ] },
     { title: "Arrêt d'urgence", img: row('estop', 'on'), text: '', sel: ['#pendant .pd-top'], segs: [
-      S('#pendant .pd-estop', `En cas de doute, appuyez sur Arrêt${key('Espace')} : tous les mouvements s'arrêtent.`),
+      S('#pendant .pd-estop', `En cas de doute, appuyez sur l'arrêt d'urgence${key('Espace')} : tous les mouvements s'arrêtent.`),
       S('#pendant .pd-on', kb ? 'Le bouton Marche, touche E, remet le pont en service.' : 'Le bouton Marche remet le pont en service.'),
       S(null, "Choisissez Commencer pour démarrer l'exercice."),
     ] },

@@ -2,9 +2,10 @@
 // Sortie JSON : [{ "id": "fichier:clé lisible", "texte": "…" }]. L'id dit où corriger.
 // Usage : node tools/qualite/extraire.mjs > /tmp/textes.json
 //         python3 tools/qualite/analyse.py /tmp/textes.json
-// Les titres, libellés de bouton et étiquettes (moins de 3 mots) sont laissés de côté : la grille ne
-// note pas leur construction (docs/qualite/grille.md, partie B1).
-import { readFileSync } from 'node:fs';
+// Les libellés de 1 ou 2 mots sont laissés de côté : la grille ne note pas leur construction (grille.md, B1).
+// Dernière passe (« balayage ») : toute autre chaîne rédigée de src/*.js et tout texte ou infobulle d'index.html
+// sont ajoutés avec l'id fichier:ligne, pour que tools/qualite/balayage.py ne trouve plus rien hors extraction.
+import { readFileSync, readdirSync } from 'node:fs';
 import { STEPS, LEVELS, WELCOME_VOICE, THEORY, SIGNALS, PARTS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION } from '../../src/data.js';
 import { DEMOS } from '../../src/demos.js';
 import { EXERCISES } from '../../src/exercises.js';
@@ -21,8 +22,6 @@ const add = (id, t) => {
   if (s.split(' ').length < 3) return;
   // reste d'un gabarit mal découpé (code, attributs) : ignoré
   if (/[`{}<>]|' [?:]|"\s*[?:]|class=|^X\.?$/.test(s)) return;
-  // liste de libellés (tableaux des commandes) : pas une phrase rédigée
-  if (id.startsWith('index.html') && / · /.test(s)) return;
   const k = id + '|' + s;
   if (vus.has(k)) return;
   vus.add(k);
@@ -35,6 +34,7 @@ STEPS.forEach((s) => { add(`data.js:STEPS[${s.tab}].lead`, s.lead); add(`data.js
 LEVELS.filter((l) => !l.hidden).forEach((l) => { add(`data.js:LEVELS[${l.id}].d`, l.d); add(`data.js:LEVELS[${l.id}].path`, l.path); });
 THEORY.forEach((s) => {
   const k = `data.js:THEORY[${s.t}]`;
+  add(`${k}.h`, s.h);
   add(`${k}.d`, s.d);
   s.p.forEach((p, i) => add(`${k}.p.${i}`, p));
   add(`${k}.img`, s.img);
@@ -59,6 +59,8 @@ EXPLORE_INTRO.forEach((t, i) => add(`explore.js:EXPLORE_INTRO.${i}`, t));
 // ------------------------------------------------------------------ src/demos.js
 DEMOS.forEach((d) => {
   const k = `demos.js:DEMOS[${d.id}]`;
+  add(`${k}.title`, d.title);
+  add(`${k}.risk`, d.risk);
   add(`${k}.summary`, d.summary);
   add(`${k}.predict`, d.predict);
   add(`${k}.focus`, d.focus);
@@ -79,7 +81,7 @@ EXERCISES.forEach((e) => {
 });
 
 // ------------------------------------------------------------------ src/rules.js
-Object.entries(RULES).forEach(([id, r]) => add(`rules.js:RULES.${id}.why`, r.why));
+Object.entries(RULES).forEach(([id, r]) => { add(`rules.js:RULES.${id}.label`, r.label); add(`rules.js:RULES.${id}.why`, r.why); });
 
 // ------------------------------------------------------------------ src/tour.js (tous les appareils)
 ['kbd', 'pad', 'touch'].forEach((dev) => tourSteps(dev).forEach((st, i) => {
@@ -112,7 +114,7 @@ function source(file) {
     }
   });
 }
-['main.js', 'explore.js', 'rules.js', 'exercises.js'].forEach(source);
+['main.js', 'explore.js', 'rules.js', 'exercises.js', 'phone-ui.js'].forEach(source);
 
 // ------------------------------------------------------------------ index.html (texte visible)
 {
@@ -129,6 +131,42 @@ function source(file) {
     ids.push([idm ? `index.html:#${idm[1]}` : `index.html:${m[1]}@${line}`, t]);
   }
   ids.forEach(([id, t]) => add(id, t));
+}
+
+// ------------------------------------------------------------------ balayage : tout le reste
+// Même lecture que tools/qualite/balayage.py : chaînes de src/*.js (commentaires sautés), texte et infobulles
+// (title, aria-label, placeholder, alt) d'index.html. Exclus : src/voice-text.js (expressions de prononciation, du code).
+{
+  const norm = (t) => t.replace(/<[^>]+>|\*\*|\$\{[^}]*\}|\{[A-Za-z0-9_]+\}/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .toLowerCase().replace(/[^\wÀ-ÿ' ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const corpus = () => out.map((o) => norm(o.texte)).join(' | ');
+  let have = corpus();
+  const CODE = /^[\w.#[\]=:>~ -]*$|function|=>|\bvar\b|\bconst\b|px\b|rgba?\(|querySelector|\.js\b|https?:\/\/|^[a-z-]+( [a-z-]+)*$/;
+  const ART = /(^|[ '])(le|la|les|un|une|des|de|du|vous|est|et|à|au|en|pour|sur|avec)( |$)/;
+  const take = (id, raw) => {
+    const t = raw.replace(/\\(['"`])/g, '$1').replace(/\\n/g, ' ').trim();
+    const n = norm(t);
+    if (n.split(' ').length < 4 || !/[a-zà-ÿ]/.test(t) || CODE.test(t) || !ART.test(n) || have.includes(n)) return;
+    add(id, t.replace(/&nbsp;/g, ' '));
+    have += ' | ' + n;
+  };
+  const dir = new URL('../../src/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'voice-text.js').sort()) {
+    const src = readFileSync(new URL(f, dir), 'utf8');
+    for (const m of src.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g)) {
+      if (m[4] !== undefined) continue;
+      const s = m[1] ?? m[2] ?? m[3];
+      if (s.length < 12) continue;
+      const line = src.slice(0, m.index).split('\n').length;
+      for (const piece of s.split(/<[^>]+>|\$\{[^}]*\}/)) take(`${f}:${line}`, piece);
+    }
+  }
+  let h = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  h = h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, (x) => '\n'.repeat(x.split('\n').length - 1));
+  for (const m of h.matchAll(/>([^<>]{12,})<|(?:title|aria-label|placeholder|alt)="([^"]{12,})"/g)) {
+    const line = h.slice(0, m.index).split('\n').length;
+    take(`index.html:${m[2] ? 'infobulle' : 'texte'}@${line}`, (m[1] || m[2]).replace(/\s+/g, ' '));
+  }
 }
 
 process.stdout.write(JSON.stringify(out, null, 1) + '\n');

@@ -1,6 +1,6 @@
 // Démonstration d'une mission par pilote automatique (guide de la signature, C5).
 // L'exercice « Levage d'une caisse » se joue seul, dans l'écran du simulateur : le pilote commande le pont
-// comme un opérateur (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
+// comme un pontier (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
 // dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et le temps de la phrase.
 // vitesses de src/sim.js (SPEEDS) : copiées ici, car tools/narration-texts.mjs lit ce fichier sous Node,
 // et sim.js mène à crane.js, qui charge des images (.webp) que Node ne sait pas lire
@@ -32,7 +32,7 @@ export function missionPhases(ex) {
   return [
     { say: 'Klaxonnez avant de déplacer le pont.', go: (a, p) => { if (!p.horn) { p.horn = true; a.action('horn'); } return p.t > 1; } },
     { say: 'Amenez le crochet au-dessus du centre de la caisse.', go: (a) => goTo(a, L().x, L().z, true) },
-    { say: 'Descendez le crochet jusqu\'au dessus de la caisse.', go: (a) => { const s = a.sim; const taut = L().hookYWhenTaut();
+    { say: 'Descendez le crochet jusqu\'à ce qu\'il touche la caisse.', go: (a) => { const s = a.sim; const taut = L().hookYWhenTaut();
       // crochet posé sur la caisse (ou sous la tension des élingues) : elles restent molles à l'accrochage
       if ((s.hookY <= taut - 0.15 || s.hookY <= Math.max(0.35, s.hookFloor()) + 0.02) && s.canAttach() === L()) { off(a); return !s.moving; }
       Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: -1, fast: s.hookY > taut + 0.6 }); return false; } },

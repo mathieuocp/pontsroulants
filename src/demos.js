@@ -21,7 +21,7 @@ export const DEMOS = [
     predict: "Un travailleur est à son poste, sur le trajet de la charge.",
     focus: 'Observez le trajet de la charge et la position du travailleur.',
     quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes, mais seul le trajet les protège : faites passer la charge à côté d'elles." },
-    lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que la personne s\'éloigne.'],
+    lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que les personnes s\'éloignent.'],
     cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
     bad: {
       dur: 14,
@@ -97,7 +97,7 @@ export const DEMOS = [
     summary: "Le pontier lève la charge sans centrer le crochet au-dessus d'elle.",
     predict: "Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
-    quiz: { q: "Quel geste prévient le départ en balancier de la charge au décollage ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
+    quiz: { q: "Quel geste empêche la charge de partir en balancier quand elle décolle ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai à 10 cm et tenez-vous loin de la charge." },
     lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à 10 cm du sol.", 'Tenez-vous loin de la charge au décollage.'],
     cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },
     bad: {
@@ -172,8 +172,8 @@ export const DEMOS = [
     summary: "Le pontier monte la charge sans la regarder, et la fin de course est défectueuse.",
     predict: "La fin de course haute est défectueuse. Le pontier monte la charge et regarde ailleurs.",
     focus: 'Observez la distance entre le bloc-crochet et le tambour.',
-    quiz: { q: "Quel geste prévient le choc du bloc-crochet contre le tambour ?", a: ["Essayer la fin de course à vide, au début du quart", "Monter jusqu'à la fin de course à chaque levage", "Monter en vitesse rapide pour finir la levée plus tôt", "Regarder la charge seulement au début de la montée"], e: "L'essai à vide trouve une fin de course défectueuse avant le levage. Ensuite, regardez le crochet et arrêtez toujours la montée vous-même." },
-    lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si elle reste sans effet, retirez le pont du service.', 'Arrêtez la montée vous-même, avant la fin de course.'],
+    quiz: { q: "Quel geste prévient le choc du bloc-crochet contre le tambour ?", a: ["Essayer la fin de course à vide, au début du quart", "Monter jusqu'à la fin de course à chaque levage", "Monter en vitesse rapide pour finir la levée plus tôt", "Regarder la charge seulement au début de la montée"], e: "Avec l'essai à vide, vous trouvez une fin de course défectueuse avant le levage. Ensuite, regardez le crochet et arrêtez toujours la montée vous-même." },
+    lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si la fin de course reste sans effet, retirez le pont du service.', 'Arrêtez la montée vous-même, avant la fin de course.'],
     cam: { pos: [5, 3, 7], look: [0, 4.5, 0] },
     bad: {
       dur: 16,

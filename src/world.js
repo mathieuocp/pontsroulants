@@ -129,7 +129,7 @@ export class Load {
       pl.position.set(0, size[1] * 0.55, (kind === 'rouleau' ? size[2] / 2 : size[2] / 2) + 0.012);
       g.add(pl);
       const pl2 = pl.clone(); pl2.rotation.y = Math.PI; pl2.position.z = -pl.position.z; g.add(pl2);
-      // faces sud et nord : l'opérateur, au sud, regarde vers le nord ; l'étiquette se lit de face
+      // faces sud et nord : le pontier, au sud, regarde vers le nord ; l'étiquette se lit de face
       if (size[2] >= 0.8) for (const sx of [-1, 1]) {
         const p3 = pl.clone(); p3.rotation.y = sx * Math.PI / 2; p3.position.set(sx * (size[0] / 2 + 0.012), pl.position.y, 0); g.add(p3);
       }
@@ -223,7 +223,7 @@ export class World {
     };
     line(-RUNWAY - 2, SPAN - 0.4, RUNWAY + 2, SPAN - 0.4); line(-RUNWAY - 2, SPAN + 1.2, RUNWAY + 2, SPAN + 1.2);
     // lettres de direction au sol (correspondent aux boutons de la boîte de commande)
-    // la lettre se lit dans le bon sens pour l'opérateur, au sud, qui regarde vers le nord (et en vue de dessus)
+    // la lettre se lit dans le bon sens pour le pontier, au sud, qui regarde vers le nord (et en vue de dessus)
     const letter = (t, x, z, ry) => {
       const tex = textTexture([t], { w: 256, h: 256, bg: 'rgba(0,0,0,0)', fg: '#1d1f22', border: null, sizes: [210] });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -452,7 +452,7 @@ export class World {
       }
     }
     const tex = textTexture([label], { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#1f7a45', border: null, sizes: [56] });
-    // texte au sol, du côté sud de la zone : il se lit depuis le poste de l'opérateur (au sud, face au nord)
+    // texte au sol, du côté sud de la zone : il se lit depuis le poste du pontier (au sud, face au nord)
     const tw = Math.max(d, 2.2);
     const t = new THREE.Mesh(new THREE.PlaneGeometry(tw, tw * 96 / 512), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.set(-(w / 2 + 0.3), 0.016, 0); g.add(t);

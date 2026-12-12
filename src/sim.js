@@ -72,7 +72,7 @@ export class CraneSim {
     }
     return best;
   }
-  // charge la plus proche du crochet (pour guider l'opérateur quand le crochet n'est pas centré)
+  // charge la plus proche du crochet (pour guider le pontier quand le crochet n'est pas centré)
   nearestLoad(r = 2) {
     const h = this.hookPos;
     let best = null, bd = r;
@@ -209,7 +209,7 @@ export class CraneSim {
         const sp = Math.hypot(this.wx, this.wz) * this.pendLen;
         this.wx *= -0.3; this.wz *= -0.3;
         // la charge ne traverse pas l'obstacle : le pont et le chariot s'arrêtent à la position d'avant le contact,
-        // et la descente s'arrête (l'opérateur doit reculer ou monter la charge)
+        // et la descente s'arrête (le pontier doit reculer ou monter la charge)
         this.x = x0; this.z = z0; this.vx = 0; this.vz = 0;
         if (this.vy < 0) { this.vy = 0; this.hookY = y0; }
         this.placeLoad(ld);

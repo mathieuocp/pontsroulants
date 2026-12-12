@@ -211,7 +211,7 @@ export const THEORY_ILLUS = {
     + txt(80, 32, 'Sectionneur', { anchor: 'middle', size: 7, weight: 700 }) + txt(80, 41, 'principal', { anchor: 'middle', size: 6 })
     + `<rect x="114" y="66" width="18" height="10" fill="${GRY}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M128 71 L148 96" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>`
-    + txt(108, 60, 'ON', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'OFF', { size: 5.5, anchor: 'end', weight: 800 }))
+    + txt(108, 60, 'Marche', { size: 5.5, anchor: 'end' }) + txt(108, 98, 'Arrêt', { size: 5.5, anchor: 'end', weight: 800 }))
     // cadenas et étiquette
     + H([1, 2], `<path d="M150 100 v-8 a6 6 0 0 1 12 0 v8" stroke="${INK}" stroke-width="2" fill="none"/><rect x="146" y="100" width="20" height="16" rx="2" fill="${RED}" stroke="${INK}" stroke-width="1"/>`
     + `<path d="M156 116 v8" stroke="${INK}" stroke-width=".8"/><rect x="146" y="124" width="22" height="28" fill="#fff" stroke="${INK}" stroke-width="1"/>`
@@ -314,7 +314,7 @@ export const GOLD_ILLUS = {
     + `<rect x="96" y="22" width="12" height="9" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>` + waves(110, 26)
     + num(8, 26, 1) + txt(22, 34, 'Klaxon', { size: 7 })
     + arrow(150, 40, 214, 40, { c: BLU, w: 1.6 }) + num(150, 46, 3) + txt(164, 54, 'Le pont part', { size: 7 })
-    // boîte de commande tenue par l'opérateur, bouton du klaxon allumé
+    // boîte de commande tenue par le pontier, bouton du klaxon allumé
     + `<rect x="30" y="80" width="16" height="36" rx="2" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`
     + `<circle cx="38" cy="87" r="3" fill="${RED}" stroke="${INK}" stroke-width=".6"/><rect class="th-blink" x="34" y="94" width="8" height="5" fill="${BLU}" stroke="${INK}" stroke-width=".6"/>`
     + `<path d="M38 80 V66" stroke="${GRY}" stroke-width=".8"/>` + sx(54, 150, 0.75, person(54, 150))
@@ -323,7 +323,7 @@ export const GOLD_ILLUS = {
     + num(150, 84, 2) + txt(164, 92, "Les personnes s'éloignent", { size: 6.5, upper: false })
     + ground(6, 234, 150, { d: 3, step: 5 })),
 
-  // 10. Ne laissez jamais une charge suspendue sans surveillance : opérateur qui part (non), charge déposée (oui)
+  // 10. Ne laissez jamais une charge suspendue sans surveillance : pontier qui part (non), charge déposée (oui)
   9: svg(girder(8, 232, 10)
     + trolley(58, 10) + hook(58, 28, 60) + sling(58, 60, 78, 18) + box(36, 78, 44, 26)
     + sx(98, 148, 0.7, person(98, 148)) + arrow(108, 120, 122, 120, { c: RED, w: 1.2 })

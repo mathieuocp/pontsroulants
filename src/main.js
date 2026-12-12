@@ -17,7 +17,7 @@ import { Safety, RULES } from './rules.js';
 import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS } from './demos.js';
-import { Explorer, partVoice, EXPLORE_INTRO } from './explore.js';
+import { Explorer, partVoice, partName, EXPLORE_INTRO } from './explore.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
@@ -167,7 +167,7 @@ class Input {
     this.zone.forEach((ks) => ks.forEach((x) => P.add(x)));
     const has = (...a) => a.some((x) => K.has(x));
     let bridge = (has('ArrowUp', 'w') || P.has('n') ? 1 : 0) - (has('ArrowDown', 's') || P.has('s') ? 1 : 0);
-    // nord = +x, est = +z : l'opérateur regarde vers le nord, → déplace le chariot vers l'est (à droite)
+    // nord = +x, est = +z : le pontier regarde vers le nord, → déplace le chariot vers l'est (à droite)
     let trolley = (has('ArrowRight', 'd') || P.has('e') ? 1 : 0) - (has('ArrowLeft', 'a') || P.has('o') ? 1 : 0);
     let hoist = (has('r') || P.has('up') ? 1 : 0) - (has('f') || P.has('down') ? 1 : 0);
     let fast = K.has('Shift') || P.has('fast') || P.has('fastz') || P.has('fasth');
@@ -224,7 +224,7 @@ class App {
     this.input.bindPendant($('#pendant'), (a) => this.action(a));
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);   // accueil : le pont en 3D qui tourne
-    // vue d'ensemble : derrière l'opérateur, du sud un peu à l'est (nord au fond, est à droite, comme le plan)
+    // vue d'ensemble : derrière le pontier, du sud un peu à l'est (nord au fond, est à droite, comme le plan)
     this.overview = { yaw: 0.4, pitch: 0.5, dist: 30 };
     this.bindUI();
     this.applyLook();
@@ -275,7 +275,7 @@ class App {
       console.error(e);
       steps.length = 0;
       const l = $('#loading');
-      l.textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+      l.textContent = 'Erreur : la formation ne démarre pas. Elle a besoin de WebGL, l\'affichage 3D du navigateur. ' + e.message;
       l.classList.remove('hidden');
     } finally { this.busy3D = false; }
     if (!steps.length) {
@@ -429,7 +429,7 @@ class App {
     const focus = V1.set(h.x, ld ? ld.y + 0.4 : clamp(h.y * 0.7, 1, 4.5), h.z);
     let pos;
     if (this.mode === 'demo' && this.demo) {
-      // démonstration : le Caméraman suit la charge et cadre aussi le point important de la scène
+      // démonstration : la vue cinéma suit la charge et cadre aussi le point important de la scène
       if (this.camSnap) { this.cams.reset(); this.camSnap = false; }
       this.cams.poi = V2.set(...this.demo.cam.look).clone();
       this.cams.update(dt, 3);
@@ -437,7 +437,7 @@ class App {
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
-    // opérateur : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
+    // pontier : au sol, au sud de la charge, à distance sécuritaire ; regarde vers le nord
     pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
     this.opPos = this.opPos || pos.clone();
     this.opPos.lerp(pos, Math.min(1, dt * 1.2));
@@ -451,7 +451,7 @@ class App {
       cam.position.set(h.x - Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist, 1 + Math.sin(o.pitch) * o.dist, h.z + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist);
       cam.lookAt(h.x, 2.5, h.z);
     } else {
-      // dessus : nord (+x) en haut de l'écran, est (+z) à droite, comme devant l'opérateur et sur le plan
+      // dessus : nord (+x) en haut de l'écran, est (+z) à droite, comme devant le pontier et sur le plan
       cam.position.set(s.x - 0.01, 22, s.z);
       cam.up.set(1, 0, 0);
       cam.lookAt(s.x, 0, s.z);
@@ -463,7 +463,7 @@ class App {
     this.cams.update(dt, -1, true);
   }
 
-  // opérateur au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
+  // pontier au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
   placeOperator(show, focus) {
     if (!this.operatorFig) {
       const w = this.operatorFig = new Worker(this.scene, 0, 0, { helmet: 0xffffff });
@@ -893,7 +893,7 @@ class App {
     $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
       <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres, puis présente un bilan noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
       <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau <b>Normal</b>.</p></div>
-      <div class="exw-b"><details class="fold"><summary>Les fautes qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
+      <div class="exw-b"><details class="fold"><summary>Les écarts qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
       <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
       <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
@@ -966,7 +966,7 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases enregistrées par une voix québécoise. La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements de la voix québécoise se font à la publication.";
     this.syncMode();
     this.setNarrRate(S.narrRate || 1);
     // fenêtres
@@ -1194,7 +1194,7 @@ class App {
     }
     if (t === 'discover') {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
-      PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(p.n.length + 2)] }));
+      PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(partName(p).length + 2)] }));
     }
     if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [...d.good.caps.map((c) => c[1]), d.predict, ...d.bad.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
@@ -1452,7 +1452,7 @@ class App {
     const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
     $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
     let html;
-    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point(s) signalé(s) à tort.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
+    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point${falsePos > 1 ? 's' : ''} signalé${falsePos > 1 ? 's' : ''} sans défectuosité.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
     else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Le pont est étiqueté et retiré du service. Votre superviseur vous assigne un pont conforme pour l'exercice.`;
     else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad)} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
     res.innerHTML = html;
@@ -1482,7 +1482,7 @@ class App {
   // aide des commandes pour l'appareil utilisé (clavier, manette ou écran tactile)
   controlsHelp() {
     const dev = this.input.padWas ? 'pad' : this.input.device;
-    const aim = "<li>La <b>tache bleue</b> au sol montre l'aplomb du crochet : visez avec elle.</li>";
+    const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
     if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu pour aller lentement.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
     if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
     return `<h4>Clavier</h4><ul><li><kbd>↑</kbd> <kbd>↓</kbd> : pont (nord, sud) · <kbd>←</kbd> <kbd>→</kbd> : chariot (ouest, est)</li><li><kbd>R</kbd> <kbd>F</kbd> : monter, descendre · <kbd>Maj</kbd> (maintenir) : vitesse 2</li><li><kbd>H</kbd> : klaxon · <kbd>Entrée</kbd> : élinguer · <kbd>Espace</kbd> : arrêt d'urgence · <kbd>Échap</kbd> : pause</li>${aim}</ul>`;
@@ -1501,7 +1501,7 @@ class App {
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.opPos = null;
-    this.setCam(3, true);   // Caméraman au départ
+    this.setCam(3, true);   // Vue cinéma au départ
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1565,7 +1565,7 @@ class App {
     if (Math.abs(dx) > 0.15) parts.push(`${fr(Math.abs(dx))} m vers le ${dx > 0 ? 'nord' : 'sud'}`);
     if (Math.abs(dz) > 0.15) parts.push(`${fr(Math.abs(dz))} m vers l'${dz > 0 ? 'est' : 'ouest'}`);
     if (parts.length) return `Centrez le crochet au-dessus de la charge : ${parts.join(' et ')}.`;
-    return 'Descendez le crochet jusqu\'au dessus de la charge, puis faites élinguer.';
+    return 'Descendez le crochet jusqu\'à ce qu\'il touche la charge, puis faites élinguer.';
   }
   // manette, hors conduite : bouton du bas (A) = bouton principal de la fenêtre affichée
   padPrimary() {
@@ -1664,7 +1664,7 @@ class App {
     // la charge qu'on vient de déposer : pas d'invitation à l'élinguer tant que le crochet n'est pas remonté de 0,5 m
     const jd = this.justDetached;
     if (jd && (s.load || s.hookY > jd.y + 0.5 || target !== jd.load)) this.justDetached = null;
-    // crochet en place : l'opérateur doit le savoir tout de suite
+    // crochet en place : le pontier doit le savoir tout de suite
     if (!s.load && rigReady && !this.justDetached && !this.rigTold && now - (this.rigToldT || 0) > 8000) { this.rigTold = true; this.rigToldT = now; this.toast('✔ Le crochet est en place : appuyez sur Élinguer.', 'good', '', 'rig'); this.sfx.ding(); }
     if (s.load || !rigReady) this.rigTold = false;
     const w = $('#warn');
@@ -1676,7 +1676,7 @@ class App {
   drawMap() {
     const cv = $('#minimap'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     const k = Math.min(W / (2 * SPAN + 3), H / (2 * RUNWAY + 4));
-    // nord (+x) en haut, est (+z) à droite : même orientation que la vue de l'opérateur (au sud, face au nord)
+    // nord (+x) en haut, est (+z) à droite : même orientation que la vue du pontier (au sud, face au nord)
     const P = (x, z) => [W / 2 + z * k, H / 2 - x * k];
     const rect = (x1, z1, x2, z2) => { const [a, b] = P(x1, z1), [c, d] = P(x2, z2); return [Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b)]; };
     g.clearRect(0, 0, W, H);
@@ -2188,7 +2188,7 @@ addEventListener('DOMContentLoaded', () => {
     startTypo();
   } catch (e) {
     console.error(e);
-    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+    document.getElementById('loading').textContent = 'Erreur : la formation ne démarre pas. Elle a besoin de WebGL, l\'affichage 3D du navigateur. ' + e.message;
   }
 });
 

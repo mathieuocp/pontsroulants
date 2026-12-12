@@ -48,6 +48,8 @@ les numéros de ligne du fichier (ils bougent quand le fichier change).
 | Après lot 7 et repasse (titre–corps, phrases longues) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 4,7 | 7,2 | 7,1 | **34,7** | | | | | | | | |
 | Tour 1, groupe 1 (barrières, D1 ; analyse.py recalibré D15) | 2026-12-12 | 682 | 947 | 9,5 | 8,0 | 7,8 | 5,9 | 7,2 | 7,1 | **36,0** | | | | | | | | |
 | Tour 1, corrections faites (P0 à P3, D6, D8, D11, D16) | 2026-12-12 | 682 | 957 | 9,6 | 8,0 | 7,9 | 6,2 | 7,7 | 7,2 | **36,9** | | | | | | | | |
+| Critique du tour 2 | 2026-12-12 | 682 | 957 | 9,6 | 8,0 | 7,9 | 6,2 | 7,7 | 7,2 | **36,9** | 8,5 | 8,5 | 9 | 8,5 | 7,5 | 8 | 50 | **86,9** |
+| Tour 2, extraction complète (831 textes, titres, libellés, infobulles) et corrections P0 à P3 | 2026-12-12 | 832 | 1140 | 9,2 | 8,0 | 8,0 | 6,2 | 7,8 | 6,9 | **36,8** | | | | | | | | |
 
 ## Critique initiale (12 décembre, direction) : 71,4 / 100
 
@@ -168,76 +170,82 @@ de `chariotelevateur` (grille, décisions D1 à D16, références OQLF, `analyse
 
 Critique : `docs/qualite/critiques/tour-2.md` (86,9 / 100, refusé : 2 barrières, B5 7,5, 61 corrections P0 à P3). Fichiers communs
 recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D18, processus avec le balayage, `analyse.py`, `balayage.py`).
-État par point : `à faire` → `fait` ou `refusé (raison)`. **Pour reprendre : premier point `à faire` de ce tableau.**
+État par point : `à faire` → `fait` ou `refusé (raison)`. **Pour reprendre : premier point `à faire` de ce tableau.** Tous les points sont traités (fait ou refusé avec raison).
 
 | # | Point | État |
 |---|---|---|
-| EXT | Extraction complète : `balayage.py` à zéro (phone-ui.js, index.html : guides, aides, libellés, infobulles) ; relecture des textes nouvellement couverts | à faire |
-| BR-A / 1 | « élève » → « participant » (phone-ui.js:194 et partout) | à faire |
-| BR-B / 2 | THEORY[Énergie].p.0 : RSST art. 195 à 207 (D18) | à faire |
-| BR-B / 3 | QUIZ.19.e et CLAUDE.md : RSST art. 195 à 207 | à faire |
-| 4 | Cadre légal p.3 : « (CSA B167, édition en vigueur) » vérifié dans le RSST | à faire |
-| 5 | tests/orientation.js, commentaire d'index.html : opérateur, Caméraman | à faire |
-| 6 | voir critique, section 4 | à faire |
-| 7 | voir critique, section 4 | à faire |
-| 8 | voir critique, section 4 | à faire |
-| 9 | voir critique, section 4 | à faire |
-| 10 | voir critique, section 4 | à faire |
-| 11 | voir critique, section 4 | à faire |
-| 12 | voir critique, section 4 | à faire |
-| 13 | voir critique, section 4 | à faire |
-| 14 | voir critique, section 4 | à faire |
-| 15 | voir critique, section 4 | à faire |
-| 16 | voir critique, section 4 | à faire |
-| 17 | voir critique, section 4 | à faire |
-| 18 | voir critique, section 4 | à faire |
-| 19 | voir critique, section 4 | à faire |
-| 20 | voir critique, section 4 | à faire |
-| 21 | voir critique, section 4 | à faire |
-| 22 | voir critique, section 4 | à faire |
-| 23 | voir critique, section 4 | à faire |
-| 24 | voir critique, section 4 | à faire |
-| 25 | voir critique, section 4 | à faire |
-| 26 | voir critique, section 4 | à faire |
-| 27 | voir critique, section 4 | à faire |
-| 28 | voir critique, section 4 | à faire |
-| 29 | voir critique, section 4 | à faire |
-| 30 | voir critique, section 4 | à faire |
-| 31 | voir critique, section 4 | à faire |
-| 32 | voir critique, section 4 | à faire |
-| 33 | voir critique, section 4 | à faire |
-| 34 | voir critique, section 4 | à faire |
-| 35 | voir critique, section 4 | à faire |
-| 36 | voir critique, section 4 | à faire |
-| 37 | voir critique, section 4 | à faire |
-| 38 | voir critique, section 4 | à faire |
-| 39 | voir critique, section 4 | à faire |
-| 40 | voir critique, section 4 | à faire |
-| 41 | voir critique, section 4 | à faire |
-| 42 | voir critique, section 4 | à faire |
-| 43 | voir critique, section 4 | à faire |
-| 44 | voir critique, section 4 | à faire |
-| 45 | voir critique, section 4 | à faire |
-| 46 | voir critique, section 4 | à faire |
-| 47 | voir critique, section 4 | à faire |
-| 48 | voir critique, section 4 | à faire |
-| 49 | voir critique, section 4 | à faire |
-| 50 | voir critique, section 4 | à faire |
-| 51 | voir critique, section 4 | à faire |
-| 52 | voir critique, section 4 | à faire |
-| 53 | voir critique, section 4 | à faire |
-| 54 | voir critique, section 4 | à faire |
-| 55 | voir critique, section 4 | à faire |
-| 56 | voir critique, section 4 | à faire |
-| 57 | voir critique, section 4 | à faire |
-| 58 | voir critique, section 4 | à faire |
-| 59 | voir critique, section 4 | à faire |
-| 60 | voir critique, section 4 | à faire |
-| 61 | voir critique, section 4 | à faire |
+| EXT | Extraction complète, balayage à zéro | fait : `balayage.py` corrigé (lecture des chaînes dans l'ordre, commentaires sautés, `\'` et `\n` décodés : 147 faux et vrais manques → 83 vrais) ; `extraire.mjs` complété : titres `THEORY.h`, `DEMOS.title` / `.risk`, `RULES.label`, `phone-ui.js`, tableaux d'aide (`·` repris), puis passe « balayage » (chaînes de `src/*.js`, texte et infobulles `title`, `aria-label`, `alt` d'`index.html`) : 682 → 831 textes ; **83 → 0** hors extraction, 2 exclusions notées (Décisions). 150 textes nouveaux relus selon la grille ; corrigés : « élève » (phone-ui), WebGL, « fautes » → « écarts » (bilan, sans reproche), voix « fr-CA » → « voix québécoise », « point(s) signalé(s) à tort », avertissement de l'accueil en formulation positive (« complète la formation… »), infobulle du plan, aide-mémoire (souris, 22 mots coupés), « À quoi ça sert » → « Rôle » |
+| BR-A / 1 | « élève » → « participant » | fait : `phone-ui.js:194` « Le participant ouvre les sections dans l'ordre. » ; aucune autre occurrence dans `src/`, `index.html`, tests |
+| BR-B / 2 | THEORY[Énergie].p.0 : RSST art. 195 à 207 | fait (D18 ; vérifié : RSST l. 1272-1334, § 4 « Cadenassage et autres méthodes de contrôle des énergies ») |
+| BR-B / 3 | QUIZ.19.e et CLAUDE.md | fait : `QUIZ.19.e` et `CLAUDE.md` (références réglementaires) |
+| 4 | Cadre légal p.3 « (CSA B167, édition en vigueur) » | fait : le RSST, art. 254, cite « ACNOR B167-1964 » (`RSST-S-2.1-r13.txt` l. 1468 ; même édition au CSTC 2.15.7.5) → « (RSST, art. 254 : norme ACNOR B167-1964) ». « Édition en vigueur » retiré. Note : *Le pont roulant et ses accessoires* (Carrefour SST, p. 25-27) dit que l'inspecteur s'appuie aussi sur la version en vigueur (CSA B167-16) par la LSST, art. 51, 7° : point ouvert pour le formateur |
+| 5 | opérateur / Caméraman (tests, commentaires) | fait : `tests/orientation.js` (pontier, vue cinéma), commentaire d'`index.html`, commentaires de `src/` (crane, explore, illustrations, main, pilote, sim, sim-camera, world) et `CLAUDE.md` du dépôt ; `npm run test:orientation` : 261 / 261 |
+| 6 | Élingage p.3 : arêtes vives | fait : « … : une arête vive peut couper ou user l'élingue. » (*Gréage et levage*, p. 57 du .txt : « rupture ou la détérioration du câble en frottant contre les arêtes vives » ; Carrefour SST p. 20) |
+| 7 | Élingage p.4 : nœud | fait : « … : un nœud réduit beaucoup la résistance de l'élingue. » (*Gréage et levage*, p. 39 : « Les nœuds… réduisent considérablement la résistance ») |
+| 8 | Centre de gravité p.2 : verticale | fait : « Levez à la verticale, sans tirer ni traîner la charge. Une levée en biais fait balancer la charge au décollage. » (fait de `QUIZ.9.e` ; RSST art. 255, 2°) |
+| 9 | Centre de gravité p.3 : fond du crochet | fait, raison selon la source (et non « le crochet peut s'ouvrir ») : « … : sur la pointe, le crochet porte beaucoup moins. » (*Gréage et levage*, p. 89 : « à la pointe du crochet, la charge pratique de sécurité en sera réduite considérablement ») |
+| 10 | Balancement p.3 : changer de direction | fait (fait de `RULES.reversal`) |
+| 11 | Zone p.1 : cônes | fait, reformulé : « … : les passants voient sa limite. » (raison tirée du geste ; *Grutier*, p. 22 : « Délimiter les zones de travail ») |
+| 12 | Zone p.2 : charge basse | fait (fait de `QUIZ.12.e`) |
+| 13 | Zone p.3 : rester au poste | fait (fait de `QUIZ.21.e` ; RSST art. 255, 5°) |
+| 14 | Charge nominale p.4 : geste à la fin | fait : « Trouvez le poids avant de lever, même avec un limiteur. » |
+| 15 | Énergie d : électrisation | fait : « Les barres collectrices amènent le courant au pont. Elles sont sous tension : les toucher cause une électrisation. » (CNESST, *Tolérance zéro, danger d'électrisation*, p. 1) |
+| 16 | Énergie p.1 : cadenas personnel | fait : « … : vous seul pouvez alors remettre le courant. » (RSST art. 197 et 205 : cadenassage par chaque personne, cadenas à cléage unique) |
+| 17 | Énergie p.2 : permission de qui | fait : « … avec l'autorisation de votre superviseur. Restez loin des barres collectrices : elles sont sous tension. » |
+| 18 | Énergie p.4 : fin du quart | fait, en formulation positive : « Le crochet reste ainsi hors de portée, et le pont reste arrêté. » |
+| 19 | Inspection p.1 : essai à vide | fait (même raison que `QUIZ.8.e` : un défaut se voit tôt) |
+| 20 | PARTS[crochet].r | fait, même raison que n° 9 |
+| 21 | PARTS[manille].r | fait : « … : un axe mal vissé peut se dévisser quand la charge bouge. Utilisez seulement l'axe d'origine : il est fait pour la charge nominale de la manille. » (*Gréage et levage*, p. 92 : « Les manillons sont conçus en fonction de la capacité de la manille » ; « risque de se dévisser sous l'effet du déplacement de la charge ») |
+| 22 | PARTS[feston].r | fait, autre raison : « … sans tirer sur son câble : ce câble électrique alimente la boîte. » (fait de `PARTS[feston].d`) ; « tirer abîme les fils » écarté : aucune source |
+| 23 | PARTS[tambour].r | fait (fait de `QUIZ.27.e`) |
+| 24 | RULES low, fast_near, bumper, hard_set | fait : « à au » retiré ; fast_near : « En vitesse lente, le pont s'arrête plus court et la charge balance moins. » (faits de `PARTS[galets].r` et de la fiche Balancement) ; bumper : raison de `PARTS[butoirs].r` ; hard_set : « une charge qui balance peut frapper une personne ou un objet » (fiche Balancement, d) au lieu de « glisser hors des élingues » (sans source pour la dépose) |
+| 25 | Cadre légal p.4 | fait |
+| 26 | Centre de gravité p.1 : pronom | fait |
+| 27 | Balancement p.4 : pronom | fait |
+| 28 | Énergie p.3 : panne | fait, avec la raison de `QUIZ.20.e` : « Si le courant coupe … relâchez tous les boutons. Ainsi, le pont reste immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge. » |
+| 29 | « jusqu'au dessus » | fait : `pilote.js` et `main.js` (rigAdvice) « jusqu'à ce qu'il touche la caisse / la charge » (le code pose le crochet sur la charge) |
+| 30 | PARTS[butoirs].d | fait |
+| 31 | Élingage p.1 : chiffres | fait : « À 60°, … 1,15. À 45°, elle est multipliée par 1,41. À 30°, elle double. » (repères inchangés) |
+| 32 | Élingage img | fait |
+| 33 | tour : touches C et Échap | fait |
+| 34 | tour : arrêt d'urgence | fait (« appuyez sur l'arrêt d'urgence », touche seulement au clavier) |
+| 35 | tour : « Dessous » | fait : « Sous ce panneau, l'état du pont montre la marche, l'arrêt d'urgence et la vitesse choisie. » |
+| 36 | tour : plan | fait |
+| 37 | tour : « avance » | fait |
+| 38 | PARTS[marques].d | fait |
+| 39 | PARTS[pont].d | fait : « … Il roule sur 2 rails fixés en hauteur. Le pont roule, le chariot traverse et le palan lève : ce sont ses 3 mouvements. » |
+| 40 | DEMOS[fdc].quiz.e | fait |
+| 41 | DEMOS[biais].quiz.q | fait |
+| 42 | explore.js : rôle | fait (et titre « À quoi ça sert » → « Rôle ») |
+| 43 | s'éclaire → s'allume | fait |
+| 44 | PARTS[plaque].d | fait |
+| 45 | PARTS[collecteur].d | fait (et `.r` : électrisation) |
+| 46 | vitesse 1 → vitesse lente | fait (indice et avertissement de l'exercice ; les tableaux gardent « vitesse 1 (lente) ») |
+| 47 | 5 m du sol | fait |
+| 48 | chevalet B | fait : « le chevalet B, au nord », puis « le chevalet B » |
+| 49 | admissible | fait dans le texte de l'exercice ; gardé dans l'objectif et l'étape (« Choisir la charge admissible ») : terme court, expliqué par le texte |
+| 50 | tache bleue | fait |
+| 51 | LSST, CNESST au long | fait : question au long ; CNESST nommée en entier dans `THEORY[Cadre légal].p.0` |
+| 52 | QUIZ.6.e : facteur d'angle | fait : « Avec des élingues verticales, chaque élingue porterait la moitié du poids, soit 1 000 kg. À 30°, cette force double… » |
+| 53 | ON / OFF | fait : « Marche » / « Arrêt » (dessin vérifié) |
+| 54 | index.html p@166 | fait |
+| 55 | QUIZ.26.e | fait |
+| 56 | Balancement p.2 | fait (raison : fait de `QUIZ.22.e`) |
+| 57 | DEMOS[personne].lesson.2 | fait |
+| 58 | DEMOS[fdc].lesson.1 | fait |
+| 59 | QUIZ.18.a.0 | fait |
+| 60 | Balancement d / img | fait : « Si le pont ou le chariot démarre… » |
+| 61 | Nom dit sans parenthèse | fait : `partName()` (`explore.js`) ; « Pont roulant (vue d'ensemble) » se dit « Pont roulant » |
 
 ## Décisions
 
-- Extracteur : seuil de 3 mots pour écarter les libellés ; tableaux des commandes de `index.html` écartés (listes de libellés).
+- Extracteur : seuil de 3 mots pour écarter les libellés. Tour 2 : les tableaux des commandes (`·`) sont repris, et une passe
+  « balayage » ajoute toute autre chaîne rédigée (id `fichier:ligne`). **Exclusions justifiées** (balayage) : `src/voice-text.js:17`
+  (expression de prononciation, du code) ; `src/main.js:1470` (ligne d'état d'un exercice construite dans le code : niveau · étapes ·
+  « noté sur 100 » · meilleur résultat ; libellés seulement). La note A du tour 2 porte sur 831 textes au lieu de 682 : elle compte
+  maintenant les titres, libellés, tableaux et infobulles (symboles = et flèches des tableaux d'aide : A5 baisse un peu).
+- `balayage.py` (commun) corrigé ici : il lisait une fausse chaîne entre une apostrophe et la suivante (« , d: "Le signaleur lève l »),
+  lisait les commentaires et ne décodait pas `\'` ni `\n`. **À propager** aux autres dépôts par la direction.
 
 - `references-oqlf.md` ajouté ; `analyse.py` recopié (typographie : espace insécable avant « : » seulement). La note de départ
   remesurée avec cet outil est 31,5 : c'est la référence avant / après.
@@ -267,6 +275,11 @@ recopiés de `chariotelevateur` (grille avec la demande 157, décisions D1 à D1
 - **Bouton d'arrêt d'urgence** (`PARTS[urgence].d`, correction 72) : « Tournez-le pour le déverrouiller, puis appuyez sur Marche »
   suit le simulateur ; à confirmer par le formateur selon les boîtes de commande de l'atelier.
 - **Barres collectrices** (correction 11) : « sont aussi sous tension » gardé ; dire qu'elles « restent » sous tension après le
-  cadenassage du pont serait un fait technique à faire valider.
+  cadenassage du pont serait un fait technique à faire valider. Tour 2 : le risque est nommé (« électrisation »).
+- **Norme CSA B167** (tour 2, n° 4) : la fiche cite maintenant ce que dit le RSST (art. 254 : ACNOR B167-1964). Le document
+  *Le pont roulant et ses accessoires* (Carrefour SST, p. 25-27) indique que l'inspecteur peut aussi exiger la version en vigueur
+  (CSA B167-16) par la LSST, art. 51, 7°. Ajouter cette nuance ? (décision du formateur ou de la direction)
+- **Autorisation pour monter sur le pont** (tour 2, n° 17) : « l'autorisation de votre superviseur » remplace « une permission » ;
+  à confirmer selon la procédure de l'établissement.
 - Réglés par la direction (décisions communes) : angle des élingues (D1), « règles d'arrêt » (D16), « pièces clés » (D8),
   « Vue cinéma » (D12), signal d'arrêt d'urgence d'un seul bras (D6).

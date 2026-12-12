@@ -1,10 +1,10 @@
 // Caméras de conduite du pont roulant (adaptées du simulateur de chariot élévateur et du chargeur sur roues).
 //
 // Indices (app.camIdx) : 0 Pontier (au sol, au sud, avec la télécommande), 1 Vue d'ensemble, 2 Dessus,
-// 3 Caméraman, 4 Crochet. La touche C passe de l'une à l'autre dans l'ordre CYCLE (Caméraman d'abord).
+// 3 Vue cinéma, 4 Crochet. La touche C passe de l'une à l'autre dans l'ordre CYCLE (Vue cinéma d'abord).
 //
-// - Caméraman : caméra automatique, comme un cinéaste. Elle reste du côté sud (l'est reste à droite de
-//   l'écran, comme pour l'opérateur et sur le plan), suit le crochet ou la charge en douceur et cadre aussi
+// - Vue cinéma : caméra automatique, comme un cinéaste. Elle reste du côté sud (l'est reste à droite de
+//   l'écran, comme pour le pontier et sur le plan), suit le crochet ou la charge en douceur et cadre aussi
 //   le prochain point d'intérêt : la cible ou la zone de dépose de l'étape, un travailleur proche.
 //   En déplacement : plus loin et un peu en avant dans le sens du mouvement. Près du sol (prise ou dépose) :
 //   plus près et plus bas, de trois quarts, pour voir le contact. Charge haute : la caméra monte un peu.
@@ -65,7 +65,7 @@ export class CraneCams {
     return { S, h, L, c, size, tg, ped, v: Math.hypot(S.vx || 0, S.vz || 0), vx: S.vx || 0, vz: S.vz || 0 };
   }
 
-  // idx 3 : Caméraman, 4 : Crochet ; blendOnly : vue calculée ailleurs (opérateur, ensemble, dessus), fondu seulement
+  // idx 3 : Vue cinéma, 4 : Crochet ; blendOnly : vue calculée ailleurs (pontier, ensemble, dessus), fondu seulement
   update(dt, idx, blendOnly = false) {
     const cam = this.app.camera, u = this.u;
     if (blendOnly) { if (cam.fov !== 55) { cam.fov = 55; cam.near = 0.05; cam.updateProjectionMatrix(); } this.finish(cam, dt); return; }

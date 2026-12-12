@@ -18,8 +18,15 @@ CODE = re.compile(r'^[\w.#\[\]=:>~ -]*$|function|=>|\bvar\b|\bconst\b|px\b|rgba?
 
 def chaines(chemin):
     src = open(chemin, encoding='utf-8', errors='replace').read()
-    for m in re.finditer(r'"((?:[^"\\\n]|\\.){12,})"|\'((?:[^\'\\\n]|\\.){12,})\'|`((?:[^`\\]|\\.){12,})`', src):
+    # Lecture dans l'ordre de toutes les chaînes (même courtes) et des commentaires : une apostrophe dans une
+    # chaîne entre guillemets n'ouvre plus une fausse chaîne ; les commentaires (jamais affichés) sont sautés.
+    for m in re.finditer(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'|`((?:[^`\\]|\\.)*)`|(//[^\n]*|/\*[\s\S]*?\*/)', src):
+        if m.group(4) is not None:
+            continue
         s = next(g for g in m.groups() if g is not None)
+        if len(s) < 12:
+            continue
+        s = re.sub(r"\\(['\"`])", r'\1', s).replace('\\n', ' ')  # \' → ' ; \n → espace
         ligne = src.count('\n', 0, m.start()) + 1
         for morceau in re.split(r'<[^>]+>|\$\{[^}]*\}', s):
             yield ligne, morceau

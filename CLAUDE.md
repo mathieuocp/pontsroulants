@@ -16,10 +16,10 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (textes), `src/illustrations.js` (SVG), `src/crane.js` (modèle 3D, pièces nommées),
   `src/world.js` (atelier, charges, travailleurs), `src/sim.js` (physique), `src/rules.js` (règles notées),
   `src/exercises.js`, `src/demos.js`, `src/explore.js` (catalogue 3D), `src/main.js` (application).
-- Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra de l'opérateur regarde vers le
+- Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra du pontier regarde vers le
   nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus ont la même orientation : **nord en haut,
-  est à droite**. Vue 3D des pièces : Face = du sud (comme l'opérateur), Côté = de l'est, Isométrique = du sud-est.
-  Vue d'ensemble (conduite) : du sud, un peu à l'est, derrière l'opérateur.
+  est à droite**. Vue 3D des pièces : Face = du sud (comme le pontier), Côté = de l'est, Isométrique = du sud-est.
+  Vue d'ensemble (conduite) : du sud, un peu à l'est, derrière le pontier.
   Tout texte 3D (lettres au sol, étiquettes) doit se lire depuis le sud. Après un changement de caméra, de modèle
   ou de commande : `npm run test:orientation` (assertions, code 1 en cas d'échec ; rapport et captures dans
   `tests/captures/orientation/` : regarder les captures `marque-*` et `piece-boite-boutons`). Tout nouveau texte 3D :
@@ -112,7 +112,7 @@ Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/sk
   marquage entre parenthèses.
 - **Termes** : un terme pour une chose ; la liste du pont roulant est en tête de `src/data.js` et dans le guide
   (`francais-quebec.md`). « Chariot » = le chariot porte-palan.
-- Références réglementaires : RSST art. 254.1 (formation), 188.1 à 188.13 (cadenassage), CSA B167.
+- Références réglementaires : RSST art. 254.1 (formation), 195 à 207 (cadenassage, D18), 254 (pont roulant : norme ACNOR B167-1964, citée par le RSST), CSA B167.
 
 ## Contraintes de l'environnement cloud
 

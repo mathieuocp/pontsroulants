@@ -28,8 +28,8 @@ export const EXERCISES = [
       w.obstacle(0, -2, 2.4, 1.4, 1.6, { label: 'machine' });
     },
     steps: [
-      { text: "Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique.", hint: 'Appuyez sur Monter, en vitesse 1 : la montée s\'arrête seule.', fdc: true, check(a) { return a.sim.fdcHit && !this.fastClimb; }, target: null },
-      { text: 'Descendez le crochet à environ 5 m.', check: (a) => a.sim.hookY < 5.5 && a.sim.hookY > 2, target: null },
+      { text: "Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique.", hint: 'Appuyez sur Monter, en vitesse lente : la montée s\'arrête seule.', fdc: true, check(a) { return a.sim.fdcHit && !this.fastClimb; }, target: null },
+      { text: 'Descendez le crochet à environ 5 m du sol.', check: (a) => a.sim.hookY < 5.5 && a.sim.hookY > 2, target: null },
       { text: 'Klaxonnez, puis arrêtez le crochet au-dessus de la cible 1.', check(a) { return near(a.sim.hookPos, a.ex.t[0], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[0] },
       { text: 'Contournez la machine et arrêtez le crochet au-dessus de la cible 2.', check(a) { return near(a.sim.hookPos, a.ex.t[1], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[1] },
       { text: 'Arrêtez le crochet au-dessus de la cible 3, sans balancement.', check(a) { return near(a.sim.hookPos, a.ex.t[2], 0.6) && stopped(a.sim) && a.sim.swingDeg < 2; }, target: (a) => a.ex.t[2] },
@@ -37,7 +37,7 @@ export const EXERCISES = [
     // l'essai de la fin de course se fait en vitesse lente : une montée en vitesse 2 est à refaire
     tick(app) {
       const c = app.sim.cmd;
-      if (app.stepIdx === 0 && c.hoist > 0 && c.fast && !app.sim.assist && !this.fastClimb) { this.fastClimb = true; app.toast("Faites l'essai de la fin de course en vitesse 1. Descendez un peu le crochet, puis refaites l'essai.", 'warn'); }
+      if (app.stepIdx === 0 && c.hoist > 0 && c.fast && !app.sim.assist && !this.fastClimb) { this.fastClimb = true; app.toast("Faites l'essai de la fin de course en vitesse lente. Descendez un peu le crochet, puis refaites l'essai.", 'warn'); }
       if (c.hoist < 0) this.fastClimb = false;
     },
   },
@@ -83,7 +83,7 @@ export const EXERCISES = [
   },
   {
     id: 'personnes', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
-    text: "Une bobine d'acier de 2 500 kg repose sur un chevalet : déposez-la sur le chevalet du nord. Un électricien travaille dans une zone interdite, sur le trajet direct. Un piéton marche aussi dans l'allée de l'est. Contournez la zone interdite par l'est, entre la zone et l'allée.",
+    text: "Une bobine d'acier de 2 500 kg repose sur un chevalet : déposez-la sur le chevalet B, au nord. Un électricien travaille dans une zone interdite, sur le trajet direct. Un piéton marche aussi dans l'allée de l'est. Contournez la zone interdite par l'est, entre la zone et l'allée.",
     goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Contourner l'allée piétonne", 'Klaxonner et ralentir près des personnes'],
     pose: { x: -16, z: -3, hookY: 4.5 },
     setup(app) {
@@ -133,7 +133,7 @@ export const EXERCISES = [
   },
   {
     id: 'capacite', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
-    text: "Trois charges attendent, et la plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et ajoutez le poids des accessoires, comme le palonnier. Déposez ensuite dans la zone verte la seule charge admissible. Si vous levez une charge trop lourde, l'exercice s'arrête.",
+    text: "Trois charges attendent, et la plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et ajoutez le poids des accessoires, comme le palonnier. Déposez ensuite dans la zone verte la seule charge que le pont peut lever. Si vous levez une charge trop lourde, l'exercice s'arrête.",
     goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge admissible', 'La déposer dans la zone verte'],
     pose: { x: -8, z: 0, hookY: 5 },
     setup(app) {
