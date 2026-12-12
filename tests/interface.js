@@ -87,6 +87,31 @@ async function overlaps(p, sels) {
     const xv = await p.evaluate(() => { const v = document.querySelector('#xp-view'), b = document.querySelector('#xp-view .xv-views'); if (!v || v.offsetParent === null) return true; const A = v.getBoundingClientRect(), B = b.getBoundingClientRect(); return B.left >= A.left - 1 && B.right <= A.right + 1; });
     if (!xv) fail(`${tag} : boutons d'angle de vue hors du cadre`);
     ok(`${tag} : sections affichées`);
+    // A+ à 150 % : la largeur du menu et la taille réelle de son texte (taille × zoom) sont identiques sur toutes
+    // les sections, y compris Prévention (mode démonstration), un film et l'écran « À retenir »
+    const navSize = () => p.evaluate(() => {
+      const nav = document.querySelector('#side-nav'), bt = [...document.querySelectorAll('#side-nav .tabs button[data-tab]')].find((x) => x.offsetParent !== null);
+      if (!nav || !bt || getComputedStyle(nav).display === 'none') return null;
+      return `${Math.round(nav.getBoundingClientRect().width)} px, texte ${(parseFloat(getComputedStyle(bt).fontSize) * (bt.currentCSSZoom || 1)).toFixed(2)} px`;
+    });
+    const scale0 = await p.evaluate(() => { const s = app.settings.scale; app.settings.scale = '1.5'; app.applyLook(); return s; });
+    const sizes = {};
+    for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
+      await p.evaluate((t) => app.selectTab(t), t);
+      await p.waitForTimeout(t === 'discover' ? 600 : 250);
+      sizes[t] = await navSize();
+    }
+    await p.evaluate(() => { app.narrator.setEnabled(false); app.startDemo(app.DEMOS[0]); app.setDemoPaused(true); });
+    await p.waitForTimeout(250);
+    sizes.film = await navSize();
+    await p.evaluate(() => app.endDemo());
+    await p.waitForTimeout(250);
+    sizes['à retenir'] = await navSize();
+    await p.evaluate(() => app.quitDemo(true));
+    await p.evaluate((s) => { app.settings.scale = s; app.applyLook(); }, scale0);
+    const seen = Object.entries(sizes).filter(([, v]) => v);
+    if (new Set(seen.map(([, v]) => v)).size > 1) fail(`${tag} : à 150 %, le menu change de taille selon la page : ${seen.map(([t, v]) => `${t} ${v}`).join(' ; ')}`);
+    else ok(`${tag} : à 150 %, menu identique sur ${seen.length} pages (${seen.length ? seen[0][1] : '—'})`);
     // exercices : chaque exercice démarre ; le HUD ne se chevauche pas
     const nEx = await p.evaluate(() => app.EXERCISES.length);
     await p.evaluate(() => app.selectTab('ex'));   // comme l'apprenant : quitter la vue des pièces avant de conduire
