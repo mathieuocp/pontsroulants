@@ -1,6 +1,7 @@
 // Aide-mémoire des commandes (guide de la signature, C2) : chaque appareil est dessiné,
 // chaque bouton porte le dessin de sa fonction. Noms de touches en français (loi 101) ;
 // manette : marquage Xbox · PlayStation entre parenthèses.
+import { padIconsSVG, padCardHTML } from './manette.js';
 
 // Pictogrammes des fonctions (grille 24, trait)
 const P = {
@@ -11,7 +12,8 @@ const P = {
   up: '<path d="M14 11v5.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 8V2M11 5l3-3 3 3"/>',
   down: '<path d="M14 2v14.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M20 10v8M17 15l3 3 3-3"/>',
   fast: '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
-  horn: '<path d="M3 10v4h3l7 5V5L6 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  // klaxon : un cornet (jamais un haut-parleur)
+  horn: '<path d="M2.5 10.2h4.5v3.6H2.5zM7 10.2c5 0 9.5-2.2 13.5-6v15.6c-4-3.8-8.5-6-13.5-6z" fill="currentColor" stroke="none"/>',
   rig: '<path d="M12 2v4"/><circle cx="12" cy="7.5" r="1.6"/><path d="M11 9 5 17M13 9l6 8"/><rect x="3" y="17" width="18" height="5" rx="1"/>',
   estop: '<circle cx="12" cy="12" r="9" fill="#d23" stroke="#8a1010"/><path d="M8 12h8" stroke="#fff" stroke-width="2.6"/>',
   on: '<circle cx="12" cy="12" r="9" fill="#2a8a3e" stroke="#155c25"/><path d="M10 8v8l6-4z" fill="#fff" stroke="none"/>',
@@ -38,24 +40,8 @@ function keyboard() {
   ];
   return `<svg class="cs-svg" viewBox="0 0 710 306" role="img" aria-label="Clavier">${k.join('')}</svg>`;
 }
-// manette : fonctions autour de chaque commande
-function gamepad() {
-  const btn = (x, y, c, m, f, lx, ly) => `<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#0006"/><text x="${x}" y="${y + 5}" class="cs-pm">${m}</text><line x1="${x}" y1="${y}" x2="${lx + 14}" y2="${ly + 14}" class="cs-lead"/><g class="cs-tag">${pic(f, lx, ly, 28)}</g>`;
-  return `<svg class="cs-svg" viewBox="0 0 700 340" role="img" aria-label="Manette">
-  <path class="cs-body" d="M210 80h280c60 0 90 40 110 110l22 80c10 40-30 60-60 30l-50-50H188l-50 50c-30 30-70 10-60-30l22-80c20-70 50-110 110-110z"/>
-  <rect class="cs-trig" x="470" y="46" width="70" height="28" rx="10"/><text x="505" y="66" class="cs-pm cs-dark">RT</text><line x1="540" y1="60" x2="600" y2="30" class="cs-lead"/>${pic('fast', 600, 14, 28)}
-  <circle class="cs-stick" cx="230" cy="150" r="30"/><circle class="cs-stick-in" cx="230" cy="150" r="17"/>
-  ${pic('pontN', 216, 74, 28)}${pic('pontS', 216, 196, 28)}${pic('chO', 152, 136, 28)}${pic('chE', 278, 136, 28)}
-  <circle class="cs-stick" cx="420" cy="230" r="30"/><circle class="cs-stick-in" cx="420" cy="230" r="17"/>
-  ${pic('up', 406, 160, 28)}${pic('down', 406, 270, 28)}
-  ${btn(520, 175, '#2a8a3e', 'A', 'horn', 560, 250)}
-  ${btn(555, 140, '#c62828', 'B', 'estop', 630, 150)}
-  ${btn(485, 140, '#1e5fbf', 'X', 'rig', 410, 92)}
-  ${btn(520, 105, '#e0b000', 'Y', 'cam', 580, 62)}
-  <rect class="cs-small" x="305" y="120" width="26" height="16" rx="8"/><line x1="318" y1="128" x2="300" y2="70" class="cs-lead"/>${pic('on', 286, 40, 28)}
-  <rect class="cs-small" x="370" y="120" width="26" height="16" rx="8"/><line x1="383" y1="128" x2="395" y2="70" class="cs-lead"/>${pic('pause', 381, 40, 28)}
-</svg>`;
-}
+// manette : dessin du chariot élévateur, chaque bouton porte la fonction du pont (src/manette.js)
+function gamepad() { return padIconsSVG() + padCardHTML(); }
 // boîte de commande (comme celle de l'atelier et celle de l'écran)
 function pendant() {
   const b = (x, y, f, w = 64) => `<rect class="cs-pb" x="${x}" y="${y}" width="${w}" height="54" rx="8"/>${pic(f, x + w / 2 - 15, y + 12, 30)}`;

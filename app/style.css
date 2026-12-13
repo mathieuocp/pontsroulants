@@ -469,3 +469,8 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 /* figé : chaque partie montrée reste visible, à sa place finale */
 body.still-illus .th-fig .th-svg * { animation: none !important; }
 body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate(0, -10px); }
+
+/* Manette dessinée (demande 224, modèle du chariot) : aide-mémoire et consignes de l'exercice */
+.cs-card .pad-icons { max-width: 620px; margin: 0 auto 6px; }
+.brief-keys .pad-icons { max-width: 380px; margin: 4px 0 6px; }
+.brief-keys .padcard, .cs-card .padcard { margin-top: 4px; }
