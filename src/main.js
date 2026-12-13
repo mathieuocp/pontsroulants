@@ -2036,7 +2036,11 @@ class App {
       if (this.mode === 'play' && d.what !== 'personne') setTimeout(() => { if (this.mode === 'play') this.toast('La charge est bloquée. Arrêtez, reculez, puis montez la charge au-dessus de l\'obstacle.', 'warn'); }, 1600);
     }
     if (type === 'drop' || type === 'twoblock') this.sfx.snap();
-    if (type === 'hit_person' && d.worker) d.worker.fall(d.load && d.load.x > d.worker.x ? -1 : 1);
+    if (type === 'hit_person' && d.worker) {
+      const v = d.v || { x: 0, z: 0 };
+      const away = d.load ? { x: d.worker.x - d.load.x, z: d.worker.z - d.load.z } : { x: 1, z: 0 };
+      d.worker.fall(Math.hypot(v.x, v.z) > 0.05 ? v : away);
+    }
     if (type === 'overload' && this.mode === 'play') this.sfx.buzz();
     if (type === 'fdc') this.sfx.tone(600, 0.15, 'square', 0.12);
   }

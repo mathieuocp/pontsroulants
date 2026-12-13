@@ -237,7 +237,7 @@ export const DEMOS = [
       script: [
         { t: 0.5, do: (a) => cmd(a, { trolley: 1, fast: true }) },
         { t: 3.2, do: (a) => cmd(a, {}) },
-        { when(a) { return a.sim.load && a.sim.load.z > 8.1; }, do(a) { DEMOS[5].bad.wk.fall(-1); } },
+        { when(a) { return a.sim.load && a.sim.load.z > 8.1; }, do(a) { DEMOS[5].bad.wk.fall({ x: 1, z: 0 }); } },
       ],
       tick(a) {
         // le travailleur reste collé à la poutre, du côté de la colonne
