@@ -1091,8 +1091,8 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-drive').value = S.drive; $('#opt-drive').onchange = (e) => this.setDrive(e.target.value);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
-    // voix du narrateur (demande 243, comme le chariot) : enregistrements du dépôt ou voix de l'appareil
-    $('#opt-voix').value = S.voix === 'appareil' ? 'appareil' : 'enregistree';
+    // voix du narrateur (demande 243, comme le chariot) : femme, homme, neutre (enregistrements du dépôt) ou voix de l'ordinateur
+    $('#opt-voix').value = this.narrator.kind;
     $('#opt-voix').onchange = (e) => { S.voix = e.target.value; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
     $('#opt-voix-test').onclick = () => this.narrator.say(VOICE_ESSAI, true);
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
@@ -1114,7 +1114,7 @@ class App {
   }
   syncVoiceInfo() {
     const n = this.narrator;
-    $('#voice-info').textContent = n.kind === 'appareil' ? "La voix de l'appareil lit toutes les phrases."
+    $('#voice-info').textContent = n.kind === 'appareil' ? "La voix de l'ordinateur lit toutes les phrases."
       : n.recordedCount ? `${n.recordedCount} phrases enregistrées par une voix québécoise. La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements de la voix québécoise se font à la publication.";
   }
   setNarrRate(r) {
