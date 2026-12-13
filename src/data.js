@@ -30,10 +30,10 @@ export const STEPS = [
 // ------------------------------------------------------------------ Niveaux d'expérience (accueil)
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: "Les sections s'ouvrent une à la fois, dans l'ordre.",
+  { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.',
     path: "Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: "J'utilise déjà", d: "Un test de 25 questions indique les notions à revoir.",
+  { id: 'experimente', t: "J'utilise déjà", d: 'Commencez par le test de classement.',
     path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.",
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: "Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.", start: 'Débuter le test' },
@@ -46,7 +46,10 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 4;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les lois et les règlements, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
+const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les lois et les règlements, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
+export const WELCOME_VOICE = WELCOME_BASE + " Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
+// mode classe (demande 238) : les deux choix sont désactivés ; la voix le dit
+export const WELCOME_VOICE_CLASSE = WELCOME_BASE + " Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l'activer, touchez le bouton En classe, dans le menu.";
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; img : légende de l'image.

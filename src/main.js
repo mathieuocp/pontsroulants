@@ -24,7 +24,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -571,7 +571,7 @@ class App {
     this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
     if (st && st.n) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
     this.syncSteps();
-    if (st) this.speakPage(t === 'home' ? WELCOME_VOICE : st.voice);
+    if (st) this.speakPage(t === 'home' ? this.welcomeVoice() : st.voice);
   }
   setNavOpen(on) {
     document.body.classList.toggle('nav-open', on);
@@ -679,7 +679,7 @@ class App {
   speakCurrent() {
     const t = this.currentTab || 'home', st = stepOf(t);
     if (this.mode === 'menu' && t === 'theory' && this.theoryIdx !== undefined) { this.speakSlide(THEORY[this.theoryIdx]); return; }
-    this.speakPage(t === 'home' ? WELCOME_VOICE : st && st.voice);
+    this.speakPage(t === 'home' ? this.welcomeVoice() : st && st.voice);
   }
 
   // ------------------------------------------------------------- construction du menu
@@ -1242,12 +1242,19 @@ class App {
     const lv = this.settings.level || (this.settings.student ? '' : 'enseignant'), l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
+    // mode classe (demande 238) : les deux choix sont désactivés ; une mention dit comment passer au mode individuel
+    const cls = !this.settings.student;
+    $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
+    $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
+    if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
+    else if (p) p.textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
     if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
+  // narration de l'accueil : en mode classe, la fin dit que les sections sont ouvertes (demande 238)
+  welcomeVoice() { return this.settings.student ? WELCOME_VOICE : WELCOME_VOICE_CLASSE; }
   resumeStep() {
     if (!this.settings.student) return null;
     const p = this.progress || {};
@@ -1269,7 +1276,7 @@ class App {
   narrSheet() {
     const t = this.mode === 'explore' ? 'discover' : (this.currentTab || 'home'), st = stepOf(t);
     const sec = [];
-    if (t === 'home') sec.push({ h: 'Bienvenue', p: [WELCOME_VOICE] });
+    if (t === 'home') sec.push({ h: 'Bienvenue', p: [this.welcomeVoice()] });
     else if (st && st.voice) sec.push({ h: st.title, p: [st.voice] });
     if (t === 'theory') {
       THEORY.forEach((s) => sec.push({ h: s.h || s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
@@ -1317,7 +1324,7 @@ class App {
       case 'quiz-review': this.startQuiz('review', el.dataset.from); break;
       case 'quiz-signals': this.startQuiz('signals', el.dataset.from); break;
       case 'calc': this.selectTab('help'); requestAnimationFrame(() => { const d = $('#calc-slot-tools').closest('details'); d.open = true; d.scrollIntoView({ block: 'start' }); }); break;
-      case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
+      case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? this.welcomeVoice() : st && st.voice); } break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'tools': this.selectTab('help'); break;
       case 'help-back': {

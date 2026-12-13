@@ -1,7 +1,7 @@
 // Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
 // Doit suivre les appels à speakPage() et narrator.say() de src/main.js et src/explore.js.
-import { STEPS, WELCOME_VOICE, THEORY, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
+import { STEPS, WELCOME_VOICE, WELCOME_VOICE_CLASSE, THEORY, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
 import { DEMOS, DEMO_VOICE } from '../src/demos.js';
 import { tourTexts } from '../src/tour.js';
 import { missionTexts } from '../src/pilote.js';
@@ -10,6 +10,7 @@ import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
 const texts = [
   WELCOME_VOICE,
+  WELCOME_VOICE_CLASSE,
   ...STEPS.map((s) => s.voice),
   // fiches : une partie par point (src/main.js, slideVoice), puis la fin de page dite
   ...THEORY.flatMap((s) => [`${s.h || s.t}. ${s.d}`, ...s.p]), 'Appuyez sur Suivant pour continuer.',
