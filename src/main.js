@@ -1924,8 +1924,7 @@ class App {
     this.lastHud = now;
     this.layoutDesk();
     $('#score').textContent = this.safety.score;
-    const t = Math.floor(this.elapsed);
-    $('#timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    // pas de chronomètre pendant la conduite (demande 244) : le temps reste au bilan
     $('#st-power').classList.toggle('on', s.powered && !s.estop);
     $('#st-estop').classList.toggle('bad', s.estop);
     const v2 = !!s.cmd.fast && !s.assist;

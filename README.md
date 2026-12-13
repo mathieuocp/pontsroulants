@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.31** : Conduite : plus de chronomètre dans le panneau Évaluation, seulement le score, comme au chariot (demande 244) ; le temps reste dans le bilan.
 - **0.9.30** : Écran de conduite sans doublon (demande 237) : la vitesse 1 ou 2 n'est plus répétée dans « Mouvement » (elle reste dans État du pont), le « N ▲ » du titre du plan est retiré (le plan affiche déjà N, S, E, O), l'aide de l'essai de fin de course ne répète plus la consigne. Les messages et l'alerte ne couvrent plus le plan : sous le plan s'il reste de la place, sinon en haut, entre les colonnes.
 - **0.9.29** : Tests automatiques portés du chariot (demande 237) : débordements des pages et des fenêtres (`npm run test:debordements`) et place de la commande de la narration (`npm run test:narration`), ajoutés à `npm test` et au flux « Tests ». Le bouton Son de la conduite existait déjà.
 - **0.9.28** : Accueil, mode classe (demande 238) : les choix « Je découvre » et « J'utilise déjà » sont désactivés, avec la mention « Mode classe activé » et le lien « Passer au mode individuel » ; la narration de l'accueil suit le mode. En mode individuel : « Je découvre » commence par la section 1, « J'utilise déjà » par le test de classement (cartes texte, sans dessin : demande 239). Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur (demande 241).
