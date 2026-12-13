@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { baliseQC } from './signalisation-qc.js';
 import { RAIL_Y, SPAN, RUNWAY, textTexture } from './crane.js';
+import { Personnage } from './personnage.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0.05, map: o.map || null });
 
@@ -37,24 +38,17 @@ function floorTexture() {
   return t;
 }
 
-// Travailleur : bottes, pantalon, veste haute visibilité, casque
+// Travailleur : personnage commun des formations (src/personnage.js) : bottes, pantalon, veste haute
+// visibilité, casque de sécurité. Interface inchangée : g, legs, arms, walkTo, fall({x, z}), update, reset.
 export class Worker {
   constructor(scene, x, z, { ry = 0, helmet = 0xf2b705, label = '' } = {}) {
-    const g = this.g = new THREE.Group();
-    const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
-    const add = (geo, mat, x2, y2, z2) => { const o = new THREE.Mesh(geo, mat); o.position.set(x2, y2, z2); o.castShadow = true; g.add(o); return o; };
-    this.legs = [-0.11, 0.11].map((s) => add(new THREE.BoxGeometry(0.16, 0.85, 0.2), m(0x2d3a4f), s, 0.43, 0));
-    add(new THREE.BoxGeometry(0.46, 0.62, 0.28), m(0xff7a1a), 0, 1.17, 0);
-    add(new THREE.BoxGeometry(0.47, 0.05, 0.29), m(0xe8e8e0), 0, 1.06, 0);
-    add(new THREE.BoxGeometry(0.47, 0.05, 0.29), m(0xe8e8e0), 0, 1.24, 0);
-    this.arms = [-0.3, 0.3].map((s) => { const a = add(new THREE.BoxGeometry(0.12, 0.58, 0.14), m(0xff7a1a), s, 1.16, 0); return a; });
-    add(new THREE.SphereGeometry(0.13, 16, 12), m(0xe0b48c), 0, 1.62, 0);
-    const h = add(new THREE.SphereGeometry(0.155, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m(helmet), 0, 1.66, 0);
-    h.scale.set(1, 0.8, 1.1);
+    const fig = this.fig = new Personnage({ role: 'travailleur', casque: helmet });
+    const g = this.g = fig.g;
+    this.legs = fig.legs;
+    this.arms = fig.arms;
     g.position.set(x, 0, z); g.rotation.y = ry;
     scene.add(g);
     this.scene = scene;
-    this.fallen = 0;
     this.walkT = 0;
     this.path = null;
     this.label = label;
@@ -62,39 +56,28 @@ export class Worker {
   }
   get x() { return this.g.position.x; }
   get z() { return this.g.position.z; }
+  get fallen() { return this.fig.fallen; }
+  set fallen(v) { this.fig.fallen = v; }
   // marche vers un point (démonstrations)
   walkTo(x, z, speed = 1.1) { this.path = { x, z, speed }; }
   // dir : sens de la poussée dans le monde, {x, z} (un nombre = ancien sens, le long de z)
-  fall(dir = 1) {
-    if (this.fallen) return;
-    const v = typeof dir === 'number' ? { x: 0, z: dir } : dir;
-    const n = Math.hypot(v.x, v.z) || 1;
-    this.fallVec = { x: v.x / n, z: v.z / n };
-    this.fallAxis = new THREE.Vector3(this.fallVec.z, 0, -this.fallVec.x);   // haut × sens : le corps bascule vers le sens
-    this.yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.g.rotation.y);
-    this.fallen = 0.0001;
-  }
+  fall(dir = 1) { this.fig.tomber(dir); }
   update(dt) {
     if (this.path && !this.fallen) {
       const dx = this.path.x - this.x, dz = this.path.z - this.z, d = Math.hypot(dx, dz);
-      if (d < 0.05) { this.path = null; this.legs.forEach((l) => { l.rotation.x = 0; }); }
+      if (d < 0.05) { this.path = null; this.fig.marche(0, 0); }
       else {
         const s = Math.min(d, this.path.speed * dt);
         this.g.position.x += dx / d * s; this.g.position.z += dz / d * s;
         this.g.rotation.y = Math.atan2(dx, dz);
         this.walkT += dt * 7;
-        this.legs[0].rotation.x = Math.sin(this.walkT) * 0.45; this.legs[1].rotation.x = -Math.sin(this.walkT) * 0.45;
+        this.fig.marche(this.walkT, 1);
       }
     }
-    if (this.fallen && this.fallen < 1) {
-      this.fallen = Math.min(1, this.fallen + dt * 1.6);
-      // chute accélérée (bascule autour des pieds), puis le corps se couche dans le sens de la poussée
-      const k = this.fallen * this.fallen;
-      this.g.quaternion.setFromAxisAngle(this.fallAxis, k * Math.PI / 2 * 0.97).multiply(this.yawQ);
-      this.g.position.y = 0.12 * k;
-    }
+    // chute accélérée (bascule autour des pieds), puis le corps se couche dans le sens de la poussée
+    this.fig.majChute(dt);
   }
-  reset() { const ry = this.yawQ ? new THREE.Euler().setFromQuaternion(this.yawQ).y : this.g.rotation.y; this.fallen = 0; this.g.rotation.set(0, ry, 0); this.g.position.y = 0; }
+  reset() { this.fig.relever(); }
   dispose() { this.scene.remove(this.g); }
 }
 

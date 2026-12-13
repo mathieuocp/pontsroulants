@@ -486,7 +486,7 @@ class App {
       box.position.set(0, 1.05, 0.3); w.g.add(box);
       const btn = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0xc62828 }));
       btn.position.set(0, 1.13, 0.345); w.g.add(btn);
-      w.arms.forEach((a, i) => { a.rotation.x = -0.9; a.position.z = 0.14; a.position.x = i ? 0.17 : -0.17; });
+      w.fig.pose('telecommande');   // boîtier tenu des deux mains
     }
     const w = this.operatorFig;
     w.g.visible = show && !!this.opPos;
