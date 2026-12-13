@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.22** : Bas de l'accueil plus compact : plus de ligne vide sous la licence, une seule taille de texte, pictogrammes plus discrets (demande 218 du chariot).
 - **0.9.21** : Films de Prévention plus crédibles : une personne heurtée tombe dans le sens où va la charge, et une charge qui se détache garde sa lancée (demande 212 du chariot).
 - **0.9.20** : Consignes : ton des guides de la CNESST, chaque consigne suivie de sa raison technique (demande 157 du chariot) ; site inchangé.
 - **0.9.19** : Homogénéité avec le chariot (1.99.54). Inspection avant utilisation en **8 points** au lieu de 12 (boîte de commande et directions ; arrêt d'urgence et klaxon ; crochet et linguet ; frein et fin de course haute), d'après *Gréage et levage*, p. 108 (demande 186). Ligne de licence au bas de l'accueil et section « Sources et licence » des Réglages, avec la note de l'auteur (demandes 174, 176, 202). Zoom à deux doigts sur les pages, pas en conduite ; vue 3D nommée pour les lecteurs d'écran (demande 196). Règle 200 au CLAUDE.md. Aucune distance chiffrée après un contact électrique : rien à changer ici (demande 172).
