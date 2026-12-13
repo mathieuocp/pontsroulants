@@ -17,7 +17,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 |---|---|---|---|
 | 1 | **Sécurité** | 45–60 min | 9 vignettes illustrées : cadre légal, charge nominale (limiteur de charge), élingage et angle des élingues (types d'élingage, lien vers le calculateur), centre de gravité, balancement (position de l'opérateur), zone de levage (personne ne monte sur la charge), signaux (7 signaux à bras), inspection et fin de course (inspection périodique, registre), cadenassage et panne de courant. Quiz de l'étape : 8 questions de sécurité et 2 signaux à bras. |
 | 2 | **Le pont roulant** | 20–30 min | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce ». |
-| 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une reprise au ralenti, puis le bon geste. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
+| 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une courte reprise des moments clés avec arrêts sur image (2 films), puis le bon geste. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
 | 4 | **Révision** | 25–35 min | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
 | Pratique | **Conduite** | 45–60 min | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
 
@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.22** : Prévention : plus de ralenti sur toute la scène (demande 213 du chariot). Quatre films n'ont plus de reprise : la scène à risque, avec ses légendes dites, montre déjà tout. « Ralentir tôt avant la dépose » et « Centrer le crochet avant de lever » reprennent seulement les moments clés, à vitesse réelle (environ 3 s), avec deux arrêts sur image commentés. Ligne du temps, durée, voix et description suivent. Environ 2 min 55 s de moins pour les 6 films (verdict de chaque film : `docs/qualite/ralenti-films.md` du chariot).
 - **0.9.21** : Films de Prévention plus crédibles : une personne heurtée tombe dans le sens où va la charge, et une charge qui se détache garde sa lancée (demande 212 du chariot).
 - **0.9.20** : Consignes : ton des guides de la CNESST, chaque consigne suivie de sa raison technique (demande 157 du chariot) ; site inchangé.
 - **0.9.19** : Homogénéité avec le chariot (1.99.54). Inspection avant utilisation en **8 points** au lieu de 12 (boîte de commande et directions ; arrêt d'urgence et klaxon ; crochet et linguet ; frein et fin de course haute), d'après *Gréage et levage*, p. 108 (demande 186). Ligne de licence au bas de l'accueil et section « Sources et licence » des Réglages, avec la note de l'auteur (demandes 174, 176, 202). Zoom à deux doigts sur les pages, pas en conduite ; vue 3D nommée pour les lecteurs d'écran (demande 196). Règle 200 au CLAUDE.md. Aucune distance chiffrée après un contact électrique : rien à changer ici (demande 172).

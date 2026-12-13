@@ -19,7 +19,7 @@ const texts = [
   ...PARTS.map(partVoice),
   ...tourTexts(),
   ...missionTexts(),
-  ...DEMOS.flatMap((d) => [DEMO_VOICE.bad(d), ...d.bad.caps.map((c) => c[1]), DEMO_VOICE.replay(d), DEMO_VOICE.good(d), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
+  ...DEMOS.flatMap((d) => [DEMO_VOICE.bad(d), ...d.bad.caps.map((c) => c[1]), d.reprise && DEMO_VOICE.replay(d), ...(d.reprise ? d.reprise.arrets || [] : []).map((a) => a.say), DEMO_VOICE.good(d), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),
 ].filter(Boolean);
 
 const seen = new Map();

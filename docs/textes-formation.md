@@ -30,7 +30,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Le pont roulant** : Objectif : nommer les pièces clés du pont roulant et savoir à quoi elles servent.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.
-- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque, puis la même scène au ralenti. Il se termine par la bonne pratique.
+- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
 - **Révision** : Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Le seuil de réussite est de 80 %.
 - Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi ce qu'il reste à revoir. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
 - **Utilisation sécuritaire d'un pont roulant** : Le simulateur exerce votre jugement : vous repérez la situation à risque et vous choisissez le bon geste. La pratique sur un vrai pont roulant reste nécessaire.
@@ -188,10 +188,12 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - Risque : balancement de la charge à l'arrêt
 - Mise en situation : Le bloc d'acier doit s'arrêter devant une pile de caisses.
-- À observer : Observez la vitesse du pont au départ et à l'arrêt.
+- À observer : Observez la vitesse du pont, puis la charge à l'arrêt.
 - Pratique à risque : Le pont démarre tout de suite en vitesse rapide.
 - Pratique à risque : Le pont s'arrête d'un coup, près de la pile.
 - Pratique à risque : La charge continue sur sa lancée et frappe la pile.
+- Moment clé (arrêt sur image) : Le pont est arrêté, mais la charge continue sur sa lancée.
+- Moment clé (arrêt sur image) : La charge part loin devant le crochet, vers la pile.
 - Bonne pratique : Le pont démarre en vitesse lente, puis accélère.
 - Bonne pratique : Le pontier ralentit tôt, avant la pile.
 - Bonne pratique : Un petit mouvement dans le sens de la charge arrête le balancement.
@@ -205,6 +207,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Pratique à risque : Le crochet est à 2,4 m de la caisse, et le pontier monte en vitesse rapide.
 - Pratique à risque : Au décollage, la caisse part en balancier.
 - Pratique à risque : La caisse frappe l'élingueur.
+- Moment clé (arrêt sur image) : Le crochet n'est pas au-dessus du centre : la caisse bascule et glisse vers lui.
+- Moment clé (arrêt sur image) : La caisse part en balancier et frappe l'élingueur.
 - Bonne pratique : Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.
 - Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol.
 - Bonne pratique : La caisse décolle à la verticale, sans balancement.

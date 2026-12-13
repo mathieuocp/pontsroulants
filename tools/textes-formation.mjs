@@ -39,6 +39,7 @@ DEMOS.forEach((d, i) => {
   h(3, `${i + 1}. ${d.title}`);
   li(`Risque : ${d.risk}`); li(`Mise en situation : ${d.predict}`); li(`À observer : ${d.focus}`);
   d.bad.caps.forEach((c) => li(`Pratique à risque : ${c[1]}`));
+  ((d.reprise && d.reprise.arrets) || []).forEach((a) => li(`Moment clé (arrêt sur image) : ${a.say}`));
   d.good.caps.forEach((c) => li(`Bonne pratique : ${c[1]}`));
   li(`À retenir : ${d.lesson.join(' ')}`);
 });
