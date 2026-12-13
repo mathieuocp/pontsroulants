@@ -19,12 +19,13 @@ import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS, DEMO_VOICE } from './demos.js';
 import { Explorer, partVoice, partName, EXPLORE_INTRO } from './explore.js';
+import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, HOME_MARKS, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -649,10 +650,38 @@ class App {
     clearTimeout(this.flashT); this.flashT = setTimeout(() => el.classList.remove('on'), 4200);
   }
 
+  // Accueil (demandes 114 et 142 du chariot, 234) : pendant la présentation lue, la section que la voix nomme
+  // s'éclaire dans le menu de gauche (moment estimé par N.progress()), jusqu'au mot repère suivant ; le contenu
+  // affiché ne change pas. Téléphone : seulement si le menu déroulant est ouvert.
+  watchNarrHL() {
+    clearInterval(this.narrHLT);
+    const off = (keep) => $$('#side-nav .narr-hl').forEach((e) => { if (e !== keep) e.classList.remove('narr-hl'); });
+    const home = cleanVoice(WELCOME_VOICE), hv = forVoice(home).toLowerCase();
+    const marks = HOME_MARKS.map(([w, tab]) => ({ at: hv.indexOf(w), tab })).filter((m) => m.at >= 0);
+    const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (hv.indexOf('.', marks[k].at) + 1 || hv.length));
+    const hl = { k: -1, t: 0 };
+    this.narrHLT = setInterval(() => {
+      const N = this.narrator, b = document.body;
+      let el = null;
+      if (N.current && N.curClean === home && (!this.currentTab || this.currentTab === 'home')
+        && !(b.classList.contains('phone-ui') && !b.classList.contains('nav-open'))) {
+        const pos = N.progress() * hv.length;
+        let k = marks.findIndex((m, j) => pos >= m.at - 2 && pos < endAt(j));
+        // une section nommée en fin de phrase reste éclairée au moins 1,5 s (le temps de la voir)
+        if (k >= 0 && k !== hl.k) { hl.k = k; hl.t = Date.now(); } else if (k < 0 && hl.k >= 0 && Date.now() - hl.t < 1500) k = hl.k;
+        if (k >= 0) el = $(`#side-nav .tabs button[data-tab="${marks[k].tab}"]`);
+      }
+      off(el);
+      if (el) el.classList.add('narr-hl');
+      if (!N.current && !N.paused) { off(null); clearInterval(this.narrHLT); }
+    }, 100);
+  }
+
   // narration des pages (option) : la voix lit la page affichée
   speakPage(text, onitem = null) {
     if (!this.settings.narrSlides || !text) return;
     this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
+    this.watchNarrHL();
   }
   // fiche de sécurité lue : le point lu (risque, puis a, b, c…) est encadré pendant la lecture
   speakSlide(s) {
