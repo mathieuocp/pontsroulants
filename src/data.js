@@ -19,7 +19,7 @@ export const STEPS = [
     voice: "La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque, puis la même scène au ralenti. Il se termine par la bonne pratique." },
+    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Le seuil de réussite est de 80 %.",
     voice: "La section 4 sert à la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi ce qu'il reste à revoir. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur." },

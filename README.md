@@ -17,7 +17,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 |---|---|---|---|
 | 1 | **Sécurité** | 45–60 min | 9 vignettes illustrées : cadre légal, charge nominale (limiteur de charge), élingage et angle des élingues (types d'élingage, lien vers le calculateur), centre de gravité, balancement (position de l'opérateur), zone de levage (personne ne monte sur la charge), signaux (7 signaux à bras), inspection et fin de course (inspection périodique, registre), cadenassage et panne de courant. Quiz de l'étape : 8 questions de sécurité et 2 signaux à bras. |
 | 2 | **Le pont roulant** | 20–30 min | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce ». |
-| 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une reprise au ralenti, puis le bon geste. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
+| 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une courte reprise des moments clés avec arrêts sur image (2 films), puis le bon geste. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
 | 4 | **Révision** | 25–35 min | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
 | Pratique | **Conduite** | 45–60 min | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
 

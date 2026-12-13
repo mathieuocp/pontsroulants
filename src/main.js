@@ -1277,7 +1277,7 @@ class App {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
       PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(partName(p).length + 2)] }));
     }
-    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
+    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...((d.reprise && d.reprise.arrets) || []).map((a) => a.say), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
     if (t === 'ex') EXERCISES.forEach((ex) => sec.push({ h: ex.title, p: [ex.text] }));
     return { title: !st || t === 'home' ? 'Accueil' : st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
@@ -2098,7 +2098,11 @@ class App {
     document.body.classList.add('demo');
     ['#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
     $$('#demo-strip [data-demo]').forEach((b) => b.classList.toggle('on', +b.dataset.demo === DEMOS.indexOf(d)));
-    this.demoRuns = [{ kind: 'bad', speed: 1 }, { kind: 'replay', speed: 0.4 }, { kind: 'good', speed: 1 }];   // comme le chariot : la situation à risque, le ralenti, puis le bon geste
+    // comme le chariot : la situation à risque, la reprise des moments clés (seulement si le film en a une :
+    // demo.reprise, demande 213), puis le bon geste
+    this.demoRuns = [{ kind: 'bad', speed: 1 }];
+    if (d.reprise) this.demoRuns.push({ kind: 'replay', speed: d.reprise.vitesse || 1 });
+    this.demoRuns.push({ kind: 'good', speed: 1 });
     this.demoRetenir = false;
     this.buildTimeline();
     this.demoLayoutKey = null;
@@ -2122,6 +2126,11 @@ class App {
     $('#demo-go').classList.add('hidden');
   }
   phaseOf(run) { return run.kind === 'good' ? this.demo.good : this.demo.bad; }
+  // fenêtre jouée d'un passage, en secondes de scène : la reprise commence 0,4 s avant son premier moment clé
+  runWin(run) {
+    const w = run.kind === 'replay' && this.demo.reprise;
+    return w ? { from: Math.max(0, w.de - 0.4), to: w.a, arrets: w.arrets || [] } : { from: 0, to: this.phaseOf(run).dur, arrets: [] };
+  }
   startRun(r) {
     this.runIdx = r;
     const run = this.demoRuns[r], ph = this.phaseOf(run);
@@ -2132,15 +2141,20 @@ class App {
     this.demoT = 0; this.acc = 0;
     this.fired = ph.script.map(() => false);
     ph.setup.call(ph, this);
+    // reprise : la scène avance sans image jusqu'au début de sa fenêtre
+    const w = this.runWin(run);
+    while (this.demoT < w.from - 1e-6) this.demoTick();
+    this.arretIdx = 0; this.arretsSeen = []; this.demoHold = null;
+    document.body.classList.remove('demo-hold');
     this.camSnap = true;
     this.capIdx = -1;
     this.demoRetenir = false;
     $$('#demo-tl .dtl-seg').forEach((b, k) => b.classList.toggle('on', k === r));
-    // la voix annonce chaque partie : la mise en situation, la reprise au ralenti, puis le bon geste
+    // la voix annonce chaque partie : la mise en situation, la reprise des moments clés, puis le bon geste
     if (!this.demoPaused && this.settings.narration) this.narrator.say(DEMO_VOICE[run.kind](this.demo), false);
     this.sideSync();
   }
-  // un pas fixe de démonstration (1/120 s ; le ralenti fait moins de pas par seconde, la physique reste la même)
+  // un pas fixe de démonstration (1/120 s ; un ralenti ferait moins de pas par seconde, la physique resterait la même)
   demoTick() {
     const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run);
     this.demoT += DT;
@@ -2152,14 +2166,45 @@ class App {
     if (ph.tick) ph.tick.call(ph, this);
     this.world.update(DT);
   }
+  // arrêt sur image de la reprise : le film est figé le temps de la phrase (avec la voix : fin de la phrase ;
+  // sans voix : le temps de la lire, 3 s au moins). Une phrase en cours (annonce de la reprise) se termine d'abord.
+  holdStep(dt) {
+    const h = this.demoHold, voice = this.settings.narration && this.narrator.enabled !== false;
+    if (!h.started) {
+      if (voice && this.narrator.speaking) return;
+      h.started = true; h.t = 0; h.quiet = 0;
+      this.arretsSeen.push(h.arret);
+      if (voice) this.narrator.say(h.arret.say, false);
+      this.sideSync();
+      return;
+    }
+    h.t += dt;
+    if (voice && this.narrator.speaking) { h.quiet = 0; if (h.t < 30) return; }
+    h.quiet += dt;
+    if (voice ? h.t < 1 || h.quiet < 0.3 : h.t < Math.max(3, h.arret.say.length / 15)) return;
+    this.demoHold = null;
+    document.body.classList.remove('demo-hold');
+    this.sideSync();
+  }
   updateDemo(dt) {
     this.input.read();
     this.layoutDemo();
     if (this.demoRetenir) return;
-    const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run);
-    if (!this.demoPaused) {
+    const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run), w = this.runWin(run);
+    if (!this.demoPaused && this.demoHold) this.holdStep(dt);
+    else if (!this.demoPaused) {
       this.acc += dt * run.speed;
-      while (this.acc >= DT) { this.demoTick(); this.acc -= DT; }
+      while (this.acc >= DT) {
+        const a = w.arrets[this.arretIdx];
+        if (a && this.demoT >= a.t) {   // arrêt sur image dû : le film se fige ici
+          this.arretIdx++; this.acc = 0;
+          this.demoHold = { arret: a, started: false };
+          document.body.classList.add('demo-hold');
+          this.holdStep(0);
+          break;
+        }
+        this.demoTick(); this.acc -= DT;
+      }
     }
     // légende de la scène : elle s'ajoute à la description (colonne de gauche) et la voix la lit
     const caps = ph.caps || [];
@@ -2170,7 +2215,7 @@ class App {
       if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
     }
     this.syncTimeline();
-    if (this.demoT >= ph.dur) {
+    if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length) {
       if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
       else this.startRetenir();
     }
@@ -2192,14 +2237,16 @@ class App {
   }
 
   // Description de la situation : tout ce que la situation a montré reste écrit, par partie
-  // (pratique à risque, ralenti, bonne pratique, à retenir) ; la ligne en cours est en évidence.
+  // (pratique à risque, moments clés, bonne pratique, à retenir) ; la ligne en cours est en évidence.
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
-    const k = DEMOS.indexOf(d), r0 = this.runIdx || 0, kind = this.demoRuns ? this.demoRuns[r0].kind : 'bad';
-    const r = this.demoRetenir ? 3 : r0;   // À retenir : toutes les parties restent écrites
+    const runs = this.demoRuns || [{ kind: 'bad' }], r0 = this.runIdx || 0, kind = runs[r0].kind;
+    const k = DEMOS.indexOf(d), at = (x) => runs.findIndex((u) => u.kind === x);
+    // passages déjà commencés (À retenir : toutes les parties restent écrites)
+    const done = (x) => at(x) >= 0 && (this.demoRetenir || at(x) <= r0), past = (x) => this.demoRetenir || (at(x) >= 0 && at(x) < r0);
     let badge = 'Pratique à risque', cls = 'bad';
-    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Reprise au ralenti'; cls = 'key'; }
+    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Les moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
@@ -2210,9 +2257,12 @@ class App {
     const parts = [];
     if (this.demoArmed) parts.push({ cls: 'key', h: 'Mise en situation', items: d.focus ? [{ t: d.focus }] : [{ t: d.predict }] });
     else {
-      parts.push({ cls: 'bad', h: 'Pratique à risque', items: [{ t: d.predict }, ...upto(d.bad, r > 0 ? Infinity : cur)] });
-      if (r >= 1) parts.push({ cls: 'key', h: 'Reprise au ralenti', items: [{ t: d.focus || 'La même scène, au ralenti : observez le moment où la situation devient à risque.' }] });
-      if (r >= 2) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, r > 2 ? Infinity : cur) });
+      parts.push({ cls: 'bad', h: 'Pratique à risque', items: [{ t: d.predict }, ...upto(d.bad, past('bad') ? Infinity : cur)] });
+      if (done('replay')) {
+        const seen = past('replay') ? (d.reprise.arrets || []) : (this.arretsSeen || []);
+        parts.push({ cls: 'key', h: 'Les moments clés', items: seen.length ? seen.map((x) => ({ t: x.say })) : [{ t: d.focus }] });   // avant le premier arrêt : ce qu'il faut observer
+      }
+      if (done('good')) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, past('good') ? Infinity : cur) });
       if (this.demoRetenir) parts.push({ cls: 'ret', h: 'À retenir', items: d.lesson.map((t) => ({ t })) });
     }
     const active = this.demoArmed ? 'key' : this.demoRetenir ? 'ret' : kind === 'good' ? 'good' : kind === 'replay' ? 'key' : 'bad';
@@ -2337,16 +2387,24 @@ class App {
     if (b) { b.classList.toggle('paused', !!this.demoPaused); b.title = this.demoPaused ? 'Lecture (Échap)' : 'Pause (Échap)'; }
     const tl = $('#demo-tl'); if (tl) tl.classList.toggle('paused', !!this.demoPaused);
   }
-  demoDur(r) { const run = this.demoRuns[r]; return this.phaseOf(run).dur / run.speed; }
-  demoPos() { let p = 0; for (let r = 0; r < this.runIdx; r++) p += this.demoDur(r); return p + this.demoT / this.demoRuns[this.runIdx].speed; }
+  // durée et position dans le lecteur : la fenêtre jouée de chaque passage (arrêts sur image non comptés)
+  demoDur(r) { const run = this.demoRuns[r], w = this.runWin(run); return (w.to - w.from) / run.speed; }
+  demoPos() {
+    let p = 0; for (let r = 0; r < this.runIdx; r++) p += this.demoDur(r);
+    const run = this.demoRuns[this.runIdx], w = this.runWin(run);
+    return p + Math.min(this.demoDur(this.runIdx), Math.max(0, this.demoT - w.from) / run.speed);
+  }
   seekGlobal(pos) {
     if (this.demoArmed) this.demoWaitOff();
     let r = 0;
     pos = Math.max(0, pos);
     while (r < this.demoRuns.length - 1 && pos > this.demoDur(r)) { pos -= this.demoDur(r); r++; }
     this.startRun(r);
-    const target = Math.min(this.phaseOf(this.demoRuns[r]).dur - 0.05, pos * this.demoRuns[r].speed);
+    const w = this.runWin(this.demoRuns[r]);
+    const target = Math.min(w.to - 0.05, w.from + pos * this.demoRuns[r].speed);
     while (this.demoT < target) this.demoTick();
+    // arrêts sur image d'avant cet instant : passés ; ceux d'après se refont quand le film les atteint
+    while (w.arrets[this.arretIdx] && w.arrets[this.arretIdx].t < target - 0.02) this.arretsSeen.push(w.arrets[this.arretIdx++]);
     this.camSnap = true;
     this.narrator.stop();
     this.sideSync();
@@ -2355,8 +2413,8 @@ class App {
     const el = $('#demo-tl'), k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
-    // moments clés : les légendes de la situation à risque, sur la reprise au ralenti (points rouges)
-    const ticks = (run) => run.kind !== 'replay' ? '' : (this.phaseOf(run).caps || []).filter((c) => c[0] > 0).map((c) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, c[0] / this.phaseOf(run).dur)).toFixed(1)}%, calc(100% - 5px))"></b>`).join('');
+    // moments clés : les arrêts sur image de la reprise (points rouges)
+    const ticks = (run) => { const w = this.runWin(run); return w.arrets.map((a) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, (a.t - w.from) / (w.to - w.from))).toFixed(1)}%, calc(100% - 5px))"></b>`).join(''); };
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="prev" title="Début de la situation" aria-label="Début de la situation">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn" data-tl="back" title="Reculer de 5 s" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
@@ -2390,8 +2448,8 @@ class App {
   demoHide() {
     clearTimeout(this.retenirT);
     ['#demo-side', '#demo-film', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s).classList.add('hidden'));
-    document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide', 'demo-logopen');
-    this.demoArmed = false; this.demoRetenir = false;
+    document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide', 'demo-logopen', 'demo-hold');
+    this.demoArmed = false; this.demoRetenir = false; this.demoHold = null;
     if (this.camera) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
   }
   endDemo() {

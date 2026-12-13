@@ -1,7 +1,13 @@
 // Démonstrations scénarisées (section Prévention). Chaque film montre la pratique à risque à vitesse
-// réelle, puis au ralenti, puis la bonne pratique. Les scènes s'inspirent de situations décrites dans
-// des rapports d'enquête de la CNESST (charge qui tombe, levée en biais, balancement, rupture d'élingue).
+// réelle, puis, au besoin, une courte reprise des moments clés, puis la bonne pratique. Les scènes s'inspirent
+// de situations décrites dans des rapports d'enquête de la CNESST (charge qui tombe, levée en biais,
+// balancement, rupture d'élingue).
 // Script : { t, do(app) } au temps t (s), ou { when(app), do(app) } dès que la condition est vraie (une fois).
+// Reprise (demande 213 du chariot : pas de scène entière rejouée au ralenti) :
+//   reprise: false                      = pas de reprise : la scène à risque, avec ses légendes dites, suffit ;
+//   reprise: { de, a, arrets, vitesse } = reprise de la fenêtre de « de » à « a » (secondes de la scène à risque),
+//     0,4 s de contexte avant « de » ; arrets : [{ t, say }] = arrêts sur image commentés (comme le chariot) ;
+//     vitesse : 1 par défaut (vitesse réelle) ; 0.4 = ralenti ciblé sur la fenêtre (aucun film n'en a besoin).
 const cmd = (a, c) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false }, c);
 // charge élinguée et déjà suspendue (début de scène)
 function hang(a, load, clear) {
@@ -13,11 +19,11 @@ function hang(a, load, clear) {
   a.safety.trialDone = true;
 }
 
-// Voix du film, au début de chaque partie (comme le chariot) : la situation à risque, la reprise au ralenti, puis le bon geste
+// Voix du film, au début de chaque partie (comme le chariot) : la situation à risque, la reprise des moments clés, puis le bon geste
 const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 export const DEMO_VOICE = {
   bad: (d) => `Situation ${DEMOS.indexOf(d) + 1} : ${d.title}. ${d.predict}`,
-  replay: (d) => `La scène reprend au ralenti. ${d.focus}`,
+  replay: (d) => `La scène reprend et montre ce qui a mené à cette situation. ${d.focus}`,
   good: (d) => `La scène reprend, cette fois avec le bon geste : ${lowerFirst(d.title)}.`,
 };
 
@@ -28,6 +34,7 @@ export const DEMOS = [
     summary: "Le pontier déplace la charge en ligne droite au-dessus d'un travailleur.",
     predict: "Un travailleur est à son poste, sur le trajet de la charge.",
     focus: 'Observez le trajet de la charge et la position du travailleur.',
+    reprise: false,   // le trajet au-dessus du travailleur se voit à vitesse réelle
     quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge à côté d'elles." },
     lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que les personnes s\'éloignent.'],
     cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
@@ -67,7 +74,11 @@ export const DEMOS = [
     id: 'balancement', title: 'Ralentir tôt avant la dépose', risk: 'balancement de la charge à l\'arrêt', icon: '↔',
     summary: "Le pontier démarre en vitesse rapide et arrête la charge d'un coup, près d'une pile de caisses.",
     predict: "Le bloc d'acier doit s'arrêter devant une pile de caisses.",
-    focus: 'Observez la vitesse du pont au départ et à l\'arrêt.',
+    focus: 'Observez la vitesse du pont, puis la charge à l\'arrêt.',
+    reprise: { de: 8.5, a: 11.2, arrets: [   // le pont s'arrête, la charge continue
+      { t: 9.3, say: 'Le pont est arrêté, mais la charge continue sur sa lancée.' },
+      { t: 10.8, say: 'La charge part loin devant le crochet, vers la pile.' },
+    ] },
     quiz: { q: "Quel geste prévient le balancement de la charge à l'arrêt ?", a: ["Ralentir tôt, avant la zone de dépose", "Arrêter d'un coup, juste devant la pile", "Garder la vitesse rapide jusqu'à la pile", "Inverser le mouvement pour freiner la charge"], e: "Après un arrêt brusque, la charge continue sur sa lancée. Démarrez en vitesse lente et ralentissez tôt : la charge reste sous le crochet." },
     lesson: ['Démarrez en vitesse lente, puis accélérez.', 'Ralentissez tôt, avant la zone de dépose.', 'Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.'],
     cam: { pos: [-7.5, 3.2, 8], look: [-6, 1.5, 0] },
@@ -109,6 +120,10 @@ export const DEMOS = [
     summary: "Le pontier lève la charge sans centrer le crochet au-dessus d'elle.",
     predict: "Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.",
     focus: 'Observez la position du crochet par rapport au centre de la caisse.',
+    reprise: { de: 2.5, a: 4.8, arrets: [   // le décollage en biais, puis le balancier
+      { t: 2.5, say: 'Le crochet n\'est pas au-dessus du centre : la caisse bascule et glisse vers lui.' },
+      { t: 4.0, say: 'La caisse part en balancier et frappe l\'élingueur.' },
+    ] },
     quiz: { q: "Quel geste empêche la charge de partir en balancier quand elle décolle ?", a: ["Centrer le crochet au-dessus de la charge", "Lever vite pour décoller la charge d'un coup", "Faire retenir la charge par l'élingueur", "Tirer la charge vers le crochet avec le palan"], e: "Si le crochet est à côté du centre de gravité, la charge part en balancier au décollage. Centrez le crochet, faites une levée d'essai près du sol et tenez-vous loin de la charge." },
     lesson: ['Placez le crochet à la verticale du centre de gravité.', "Faites une levée d'essai à quelques centimètres du sol.", 'Tenez-vous loin de la charge au décollage.'],
     cam: { pos: [-1, 2.4, 7], look: [-1, 1.2, 0] },
@@ -150,6 +165,7 @@ export const DEMOS = [
     summary: "Le pontier lève une poutre longue avec des élingues trop courtes, à un angle de 18°.",
     predict: "Les élingues sont courtes : elles font un angle de 18° avec la poutre.",
     focus: 'Observez l\'angle entre les élingues et la poutre.',
+    reprise: false,   // l'angle se voit dès la première image ; la force dans l'élingue ne se voit pas
     quiz: { q: "Quel geste prévient la rupture d'une élingue trop à plat ?", a: ["Prendre des élingues plus longues ou une poutre d'écartement", "Prendre des élingues plus courtes pour lever plus haut", "Lever plus lentement pour réduire la force", "Protéger les coins de la poutre avec des cales"], e: "À 18°, la force dans chaque élingue est multipliée par 3,2. Des élingues plus longues ou une poutre d'écartement donnent un angle de 60° ou plus. La vitesse ne change pas cette force." },
     lesson: ["Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°.", 'À 30°, chaque élingue porte toute la charge.', "Sous 45°, prenez des élingues plus longues ou une poutre d'écartement."],
     cam: { pos: [3, 2.8, 8], look: [0, 2, 0] },
@@ -186,6 +202,7 @@ export const DEMOS = [
     summary: "Le pontier monte la charge sans la regarder, et la fin de course est défectueuse.",
     predict: "La fin de course haute est défectueuse. Le pontier monte la charge et regarde ailleurs.",
     focus: 'Observez la distance entre le bloc-crochet et le tambour.',
+    reprise: false,   // la montée est lente, et le gros plan montre le choc
     quiz: { q: "Quel geste prévient le choc du bloc-crochet contre le tambour ?", a: ["Essayer la fin de course à vide, au début du quart", "Monter jusqu'à la fin de course à chaque levage", "Monter en vitesse rapide pour finir la levée plus tôt", "Regarder la charge seulement au début de la montée"], e: "Avec l'essai à vide, vous trouvez une fin de course défectueuse avant le levage. Ensuite, regardez le crochet et arrêtez toujours la montée vous-même." },
     lesson: ['Faites l\'essai de la fin de course au début du quart, à vide et lentement.', 'Si la fin de course reste sans effet, retirez le pont du service.', 'Arrêtez la montée vous-même, avant la fin de course.'],
     cam: { pos: [5, 3, 7], look: [0, 4.5, 0] },
@@ -223,6 +240,7 @@ export const DEMOS = [
     summary: "Un travailleur guide une poutre avec les mains, entre la charge et une colonne.",
     predict: "Un travailleur tient la poutre avec les mains, près d'une colonne.",
     focus: 'Observez l\'espace entre la poutre, le travailleur et la colonne.',
+    reprise: false,   // le coincement se voit à vitesse réelle ; une reprise ne montre rien de plus
     quiz: { q: "Quel geste garde le travailleur loin de la charge près d'une colonne ?", a: ["Guider la charge avec un câble guide, à distance", "Guider la charge avec des gants, à deux mains", "Se placer entre la charge et la colonne pour la freiner", "Pousser la charge avec le pied quand elle approche"], e: "La charge balance et peut coincer une personne contre un obstacle. Le câble guide garde la personne loin de la charge." },
     lesson: ['Gardez vos mains loin de la charge.', 'Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer.', 'Guidez la charge avec un câble guide, à distance.'],
     cam: { pos: [5, 3, 0.5], look: [-3, 1.3, 8] },
