@@ -469,3 +469,14 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 /* figé : chaque partie montrée reste visible, à sa place finale */
 body.still-illus .th-fig .th-svg * { animation: none !important; }
 body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate(0, -10px); }
+
+/* Pied de l'accueil (demande 218) : plus bas, une seule taille de texte dans les deux colonnes, pas de ligne vide.
+   Le bouton « Sources et licence » gardait la hauteur minimale des boutons (40 px) : il creusait une ligne vide. */
+#tab-home .disclaimer { padding-top: 8px; gap: 6px 16px; line-height: 1.4; }
+#tab-home .disclaimer > p, .disclaimer .lic-line { font-size: 1em; opacity: 1; margin: 0; }
+.disclaimer .lic-src { display: inline; min-height: 0; min-width: 0; line-height: inherit; vertical-align: baseline; }
+.disclaimer .ai-badge { gap: 4px; }
+.disclaimer .aib-part { font-size: 1em; font-weight: 600; gap: 6px; }
+.disclaimer .aib-part svg { width: 20px; height: 20px; }
+#tab-home .disclaimer > p:not(.lic-line) { flex: 1.4; }
+.disclaimer .lic-line a { white-space: nowrap; }
