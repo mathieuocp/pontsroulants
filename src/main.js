@@ -1848,6 +1848,14 @@ class App {
       if (trB + g + mh <= botR) { set(map, 'top', px((trB + g - hudR.top) / z)); set(map, 'left', px((colL - hudR.left) / z)); }
       else set(map, 'display', 'none');
     }
+    // ---- messages (toast) et alerte : sous le plan s'il reste de la place, sinon en haut, entre les colonnes
+    // (jamais sur le plan ni sur l'évaluation)
+    const rB = map && map.style.getPropertyValue('display') !== 'none' ? map.getBoundingClientRect().bottom : trB;
+    const msgAt = botR - (rB + g) >= 140 * z ? [rB + g, colL, col] : [top0, Lc, Math.max(160 * z, Math.min(520 * z, Rc - Lc)) / z];
+    for (const e of [$('#toasts'), $('#warn')]) {
+      set(e, 'top', px((msgAt[0] - hudR.top) / z)); set(e, 'right', 'auto'); set(e, 'transform', 'none');
+      set(e, 'width', px(msgAt[2])); set(e, 'left', px((msgAt[1] + (msgAt[1] === Lc ? (Rc - Lc - msgAt[2] * z) / 2 : 0) - hudR.left) / z));
+    }
 
     // ---- colonne de gauche : consigne, État du pont, boîte de commande
     const room = botL - top0;
@@ -1935,7 +1943,8 @@ class App {
     if (Math.abs(s.vx) > 0.02) mv.push(s.vx > 0 ? 'N' : 'S');
     if (Math.abs(s.vz) > 0.02) mv.push(s.vz > 0 ? 'E' : 'O');
     if (Math.abs(s.vy) > 0.005) mv.push(s.vy > 0 ? '▲' : '▼');
-    $('#cd-move').textContent = mv.length ? mv.join(' ') + (v2 ? ' · V2' : ' · V1') : '—';
+    // la vitesse (1 ou 2) est dans État du pont : ici, seulement le sens du mouvement
+    $('#cd-move').textContent = mv.length ? mv.join(' ') : '—';
     const rig = $('#pendant .pd-rig');
     rig.textContent = s.load ? 'Retirer les élingues' : 'Élinguer';
     const target = s.load ? null : s.canAttach();

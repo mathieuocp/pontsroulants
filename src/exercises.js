@@ -28,7 +28,7 @@ export const EXERCISES = [
       w.obstacle(0, -2, 2.4, 1.4, 1.6, { label: 'machine' });
     },
     steps: [
-      { text: "Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique.", hint: 'Appuyez sur Monter, en vitesse lente : la montée s\'arrête seule.', fdc: true, check(a) { return a.sim.fdcHit && !this.fastClimb; }, target: null },
+      { text: "Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique.", hint: 'Gardez le bouton Monter enfoncé.', fdc: true, check(a) { return a.sim.fdcHit && !this.fastClimb; }, target: null },
       { text: 'Descendez le crochet à environ 5 m du sol.', check: (a) => a.sim.hookY < 5.5 && a.sim.hookY > 2, target: null },
       { text: 'Klaxonnez, puis arrêtez le crochet au-dessus de la cible 1.', check(a) { return near(a.sim.hookPos, a.ex.t[0], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[0] },
       { text: 'Contournez la machine et arrêtez le crochet au-dessus de la cible 2.', check(a) { return near(a.sim.hookPos, a.ex.t[1], 0.6) && stopped(a.sim) && a.sim.swingDeg < 3; }, target: (a) => a.ex.t[1] },
