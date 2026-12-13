@@ -64,7 +64,16 @@ export class Worker {
   get z() { return this.g.position.z; }
   // marche vers un point (démonstrations)
   walkTo(x, z, speed = 1.1) { this.path = { x, z, speed }; }
-  fall(dir = 1) { if (!this.fallen) this.fallen = 0.0001; this.fallDir = dir; }
+  // dir : sens de la poussée dans le monde, {x, z} (un nombre = ancien sens, le long de z)
+  fall(dir = 1) {
+    if (this.fallen) return;
+    const v = typeof dir === 'number' ? { x: 0, z: dir } : dir;
+    const n = Math.hypot(v.x, v.z) || 1;
+    this.fallVec = { x: v.x / n, z: v.z / n };
+    this.fallAxis = new THREE.Vector3(this.fallVec.z, 0, -this.fallVec.x);   // haut × sens : le corps bascule vers le sens
+    this.yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.g.rotation.y);
+    this.fallen = 0.0001;
+  }
   update(dt) {
     if (this.path && !this.fallen) {
       const dx = this.path.x - this.x, dz = this.path.z - this.z, d = Math.hypot(dx, dz);
@@ -79,11 +88,13 @@ export class Worker {
     }
     if (this.fallen && this.fallen < 1) {
       this.fallen = Math.min(1, this.fallen + dt * 1.6);
-      this.g.rotation.x = this.fallDir * this.fallen * Math.PI / 2 * 0.97;
-      this.g.position.y = 0.12 * this.fallen;
+      // chute accélérée (bascule autour des pieds), puis le corps se couche dans le sens de la poussée
+      const k = this.fallen * this.fallen;
+      this.g.quaternion.setFromAxisAngle(this.fallAxis, k * Math.PI / 2 * 0.97).multiply(this.yawQ);
+      this.g.position.y = 0.12 * k;
     }
   }
-  reset() { this.fallen = 0; this.g.rotation.x = 0; this.g.position.y = 0; }
+  reset() { const ry = this.yawQ ? new THREE.Euler().setFromQuaternion(this.yawQ).y : this.g.rotation.y; this.fallen = 0; this.g.rotation.set(0, ry, 0); this.g.position.y = 0; }
   dispose() { this.scene.remove(this.g); }
 }
 
