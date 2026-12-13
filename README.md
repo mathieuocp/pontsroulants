@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.23** : Bas de l'accueil plus compact : plus de ligne vide sous la licence, une seule taille de texte, pictogrammes plus discrets (demande 218 du chariot).
 - **0.9.22** : Prévention : plus de ralenti sur toute la scène (demande 213 du chariot). Quatre films n'ont plus de reprise : la scène à risque, avec ses légendes dites, montre déjà tout. « Ralentir tôt avant la dépose » et « Centrer le crochet avant de lever » reprennent seulement les moments clés, à vitesse réelle (environ 3 s), avec deux arrêts sur image commentés. Ligne du temps, durée, voix et description suivent. Environ 2 min 55 s de moins pour les 6 films (verdict de chaque film : `docs/qualite/ralenti-films.md` du chariot).
 - **0.9.21** : Films de Prévention plus crédibles : une personne heurtée tombe dans le sens où va la charge, et une charge qui se détache garde sa lancée (demande 212 du chariot).
 - **0.9.20** : Consignes : ton des guides de la CNESST, chaque consigne suivie de sa raison technique (demande 157 du chariot) ; site inchangé.
