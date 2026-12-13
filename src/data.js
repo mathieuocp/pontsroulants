@@ -50,6 +50,9 @@ const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire
 export const WELCOME_VOICE = WELCOME_BASE + " Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
 // mode classe (demande 238) : les deux choix sont désactivés ; la voix le dit
 export const WELCOME_VOICE_CLASSE = WELCOME_BASE + " Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l'activer, touchez le bouton En classe, dans le menu.";
+// Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
+// (mot repère du texte → onglet), dans l'ordre du texte.
+export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['simulateur', 'ex']];
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; img : légende de l'image.

@@ -20,6 +20,8 @@ export function forVoice(t) {
     // degrés et tonnes dits en toutes lettres (singulier sous 2 : « 0,1 tonne », « 1 degré »)
     .replace(/(\d+(?:,\d+)?)\s*(°|t)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${u === '°' ? 'degré' : 'tonne'}${parseFloat(d.replace(',', '.')) >= 2 ? 's' : ''}`)
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
+    // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES ») ; le E se dit « e », jamais « é » (demande 235)
+    .replace(/\bCNESST\b/g, 'cé-ène-euh-esse-esse-té')
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|CSA|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
     .replace(/…/g, '.');
 }
