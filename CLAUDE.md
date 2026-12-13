@@ -16,6 +16,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (textes), `src/illustrations.js` (SVG), `src/crane.js` (modèle 3D, pièces nommées),
   `src/world.js` (atelier, charges, travailleurs), `src/sim.js` (physique), `src/rules.js` (règles notées),
   `src/exercises.js`, `src/demos.js`, `src/explore.js` (catalogue 3D), `src/main.js` (application).
+- **Personnages** (demande 214) : `src/personnage.js` = copie exacte de celui du chariot (personnage commun, casque CSA Z94.1 avec visière, bandeau et serre-nuque). Ne pas le modifier ici : le changer au chariot, puis le recopier. Galerie : https://mathieuocp.github.io/chariotelevateur/partage/galerie.html
 - Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra du pontier regarde vers le
   nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus ont la même orientation : **nord en haut,
   est à droite**. Vue 3D des pièces : Face = du sud (comme le pontier), Côté = de l'est, Isométrique = du sud-est.
