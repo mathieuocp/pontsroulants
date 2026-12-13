@@ -47,7 +47,9 @@ export class Narrator {
     }
   }
 
-  get recordings() { return (typeof window !== 'undefined' && window.VOIX) || {}; }
+  // Choix de la voix (Réglages) : « enregistree » = enregistrements du dépôt ; « appareil » = voix de l'ordinateur seulement
+  setVoice(kind) { this.kind = kind === 'appareil' ? 'appareil' : 'enregistree'; this.stop(); }
+  get recordings() { return (this.kind !== 'appareil' && typeof window !== 'undefined' && window.VOIX) || {}; }
   get recordedCount() { return Object.keys(this.recordings).length; }
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 

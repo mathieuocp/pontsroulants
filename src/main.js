@@ -25,7 +25,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -218,6 +218,7 @@ class App {
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
+    this.narrator.setVoice(this.settings.voix);
     this.tour = new GuidedTour(this, store);
     this.narrator.setEnabled(true);
     this.input = new Input();
@@ -653,12 +654,20 @@ class App {
   // Accueil (demandes 114 et 142 du chariot, 234) : pendant la présentation lue, la section que la voix nomme
   // s'éclaire dans le menu de gauche (moment estimé par N.progress()), jusqu'au mot repère suivant ; le contenu
   // affiché ne change pas. Téléphone : seulement si le menu déroulant est ouvert.
+  // Sécurité (demande 243, comme le chariot) : chaque vignette nommée dans la présentation de la section s'éclaire.
+  // Révision : la règle d'or lue est surlignée.
   watchNarrHL() {
     clearInterval(this.narrHLT);
-    const off = (keep) => $$('#side-nav .narr-hl').forEach((e) => { if (e !== keep) e.classList.remove('narr-hl'); });
+    const off = (keep) => $$('.narr-hl').forEach((e) => { if (e !== keep) e.classList.remove('narr-hl'); });
     const home = cleanVoice(this.welcomeVoice()), hv = forVoice(home).toLowerCase();
     const marks = HOME_MARKS.map(([w, tab]) => ({ at: hv.indexOf(w), tab })).filter((m) => m.at >= 0);
     const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (hv.indexOf('.', marks[k].at) + 1 || hv.length));
+    // Sécurité : mots écrits sous les vignettes, cherchés après « premières vignettes » (dans l'ordre affiché)
+    const theory = stepOf('theory'), tc = cleanVoice(theory.voice), tv = forVoice(tc).toLowerCase();
+    let from = Math.max(0, tv.indexOf('premières vignettes'));
+    const tmarks = (theory.cards || []).map(([w, t]) => { const at = tv.indexOf(w, from); if (at >= 0) from = at + w.length; return { at, i: THEORY.findIndex((s) => s.t === t) }; }).filter((m) => m.at >= 0 && m.i >= 0);
+    const tEnd = (k) => (k + 1 < tmarks.length ? tmarks[k + 1].at : (tv.indexOf('.', tmarks[k].at) + 1 || tv.length));
+    const golds = GOLDEN_RULES.map((g) => cleanVoice(g.v));
     const hl = { k: -1, t: 0 };
     this.narrHLT = setInterval(() => {
       const N = this.narrator, b = document.body;
@@ -670,6 +679,13 @@ class App {
         // une section nommée en fin de phrase reste éclairée au moins 1,5 s (le temps de la voir)
         if (k >= 0 && k !== hl.k) { hl.k = k; hl.t = Date.now(); } else if (k < 0 && hl.k >= 0 && Date.now() - hl.t < 1500) k = hl.k;
         if (k >= 0) el = $(`#side-nav .tabs button[data-tab="${marks[k].tab}"]`);
+      } else if (N.current && N.curClean === tc && this.currentTab === 'theory') {
+        const pos = N.progress() * tv.length;
+        const k = tmarks.findIndex((m, j) => pos >= m.at - 2 && pos < tEnd(j));
+        if (k >= 0) el = $(`#theory .sec-thumb[data-slide="${tmarks[k].i}"]`);
+      } else if (N.current && this.currentTab === 'synth') {
+        const g = golds.indexOf(N.curClean);
+        if (g >= 0) el = $(`#gold-grid .gold[data-gold="${g}"]`);
       }
       off(el);
       if (el) el.classList.add('narr-hl');
@@ -678,8 +694,11 @@ class App {
   }
 
   // narration des pages (option) : la voix lit la page affichée
+  // La voix ne démarre qu'après une première action de la personne (règle des navigateurs, comme le chariot)
   speakPage(text, onitem = null) {
     if (!this.settings.narrSlides || !text) return;
+    const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (!active) return;
     this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
     this.watchNarrHL();
   }
@@ -1072,13 +1091,17 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-drive').value = S.drive; $('#opt-drive').onchange = (e) => this.setDrive(e.target.value);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
+    // voix du narrateur (demande 243, comme le chariot) : enregistrements du dépôt ou voix de l'appareil
+    $('#opt-voix').value = S.voix === 'appareil' ? 'appareil' : 'enregistree';
+    $('#opt-voix').onchange = (e) => { S.voix = e.target.value; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
+    $('#opt-voix-test').onclick = () => this.narrator.say(VOICE_ESSAI, true);
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases enregistrées par une voix québécoise. La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements de la voix québécoise se font à la publication.";
+    this.syncVoiceInfo();
     this.syncMode();
     this.setNarrRate(S.narrRate || 1);
     // fenêtres
@@ -1088,6 +1111,11 @@ class App {
     $('#brief-go').onclick = () => this.startPlay();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+  }
+  syncVoiceInfo() {
+    const n = this.narrator;
+    $('#voice-info').textContent = n.kind === 'appareil' ? "La voix de l'appareil lit toutes les phrases."
+      : n.recordedCount ? `${n.recordedCount} phrases enregistrées par une voix québécoise. La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements de la voix québécoise se font à la publication.";
   }
   setNarrRate(r) {
     this.settings.narrRate = r;
