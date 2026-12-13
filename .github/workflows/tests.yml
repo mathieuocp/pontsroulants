@@ -2,6 +2,7 @@
 # 1. Le paquet app/pont-roulant.js doit être à jour (npm run build ne doit rien changer).
 # 2. Le numéro de version doit être le même partout (package.json, src/version.js, index.html).
 # 3. Test de l'interface : sections, exercices, démonstrations, commandes, panneaux sans chevauchement.
+# 4. Débordements des pages et des fenêtres ; place de la commande de la narration (portés du chariot).
 # Les captures d'écran sont jointes à l'exécution (onglet « Summary », section Artifacts).
 name: Tests
 
@@ -50,6 +51,12 @@ jobs:
 
       - name: Test de l'interface
         run: npm run test:interface
+
+      - name: Débordements (pages et fenêtres)
+        run: npm run test:debordements
+
+      - name: Place de la narration
+        run: npm run test:narration
 
       - name: Captures d'écran
         if: always()

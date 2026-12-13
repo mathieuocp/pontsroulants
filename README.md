@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.28** : Tests automatiques portés du chariot (demande 237) : débordements des pages et des fenêtres (`npm run test:debordements`) et place de la commande de la narration (`npm run test:narration`), ajoutés à `npm test` et au flux « Tests ». Le bouton Son de la conduite existait déjà.
 - **0.9.27** : Accueil : quand la narration lit la présentation, chaque section nommée par la voix s'éclaire dans le menu de gauche au moment où elle est nommée (Sécurité, Le pont, Prévention, Révision, Simulateur), comme au chariot élévateur (demande 234) ; aussi dans le menu rentré. Narration : CNESST se dit lettre par lettre, le E se dit « e », jamais « é » (demande 235).
 - **0.9.26** : Bas de l'accueil : la mention de l'auteur et de la licence est seulement dans les Réglages ; le texte sur l'outil prend toute la largeur, avec les liens Code source et Sources et licence (demande 233).
 - **0.9.25** : Manette dessinée, comme au chariot élévateur (demande 224) : chaque bouton porte le dessin de sa fonction (pont nord-sud, chariot est-ouest, monter-descendre, klaxon en cornet, arrêt d'urgence, marche, élinguer, caméra, pause). Dessin et pastilles dans les consignes de l'exercice, l'aide-mémoire et les Réglages ; noms français, marquage entre parenthèses.
