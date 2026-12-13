@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.34** : Accueil : bouton « Écouter la narration » à côté de « Débuter la section 1 » ; une touche active la voix, sans obligation. Téléphone : « Tout décocher » devient une petite icône ronde en haut à droite de l'en-tête de la Sécurité, au lieu d'une grosse ligne sous l'objectif. Test : la voix nomme les vignettes dans l'ordre de la bande.
 - **0.9.33** : Messages des règles notées à l'impératif (« Contournez les personnes », « Faites la levée d'essai près du sol ») : le message dit le bon geste, comme dans les fiches ; la raison suit. Voix du narrateur au choix, comme au chariot : femme, homme, neutre ou voix de l'ordinateur (les voix homme et neutre s'enregistrent à la publication). Style du chariot resynchronisé.
 - **0.9.32** : Conduite : plus de chronomètre dans le panneau Évaluation, seulement le score, comme au chariot (demande 244) ; le temps reste dans le bilan.
 - **0.9.31** : Narration pareille à celle du chariot (demande 243) : à la Sécurité, la vignette que la voix nomme s'éclaire pendant la présentation ; à la Révision, la règle d'or lue s'éclaire ; choix de la voix dans les Réglages (voix enregistrée ou voix de l'appareil) ; la voix attend un premier geste de la personne avant de parler ; coin de la narration (`#narr-dock`) dans la page, comme au chariot.

@@ -721,6 +721,15 @@ class App {
       b.setAttribute('aria-pressed', String(on));
       b.title = on ? 'Narration activée : la voix lit les pages et les diapositives. Cliquez pour la couper.' : 'Narration coupée : cliquez pour que la voix lise les pages et les diapositives.';
     }
+    // accueil : invitation à écouter la narration (visible, sans obligation) ; une touche l'active ou la coupe
+    const h = $('#home-voice');
+    if (h) {
+      const on = !!this.settings.narrSlides;
+      h.classList.toggle('off', !on);
+      h.setAttribute('aria-pressed', String(on));
+      h.querySelector('span').textContent = on ? 'Narration activée' : 'Écouter la narration';
+      h.title = on ? 'La voix lit chaque page. Touchez pour la couper.' : 'Une voix lit chaque page. Vous pouvez la couper à tout moment.';
+    }
     if (this.narrator) this.syncNarrCtl();
   }
   // bouton Lire de la commande de narration : la voix lit la page affichée
@@ -740,7 +749,7 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" aria-label="Tout décocher" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
