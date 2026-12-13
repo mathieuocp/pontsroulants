@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `fad3aa0` — 2026-12-12
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `422e6d8` — 2026-12-13
 
 Fichiers copiés tels quels :
 
@@ -14,18 +14,10 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (10)
+## Sélecteurs ajoutés (2)
 
-- `#tab-help .lic-set p`
-- `#tab-help .note-auteur`
-- `#tab-help .note-auteur .sig`
-- `#tab-help .note-auteur p`
-- `#tab-help .note-auteur summary`
-- `#tab-help .src-list`
-- `#tab-help .src-list li`
-- `#tab-help .src-set h4`
-- `.disclaimer .lic-line`
-- `.disclaimer .lic-src`
+- `#tab-home .disclaimer > p:not(.lic-line)`
+- `.disclaimer .lic-line a`
 
 ## Sélecteurs retirés (0)
 
