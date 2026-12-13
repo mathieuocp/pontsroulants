@@ -486,3 +486,11 @@ body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate
 .cs-card .pad-icons { max-width: 620px; margin: 0 auto 6px; }
 .brief-keys .pad-icons { max-width: 380px; margin: 4px 0 6px; }
 .brief-keys .padcard, .cs-card .padcard { margin-top: 4px; }
+
+/* Accueil, mode classe (demande 238) : les deux choix sont désactivés, la mention dit comment passer au mode individuel */
+.level-pick.lv-class .level-btn { opacity: .5; cursor: not-allowed; animation: none !important; transform: none !important; box-shadow: none; border-color: var(--line, #c9ced4) !important; }
+.level-pick.lv-class .level-btn::after { display: none; }
+.level-pick.lv-class .level-path b { color: inherit; }
+.level-pick .lv-link, body .level-pick .lv-link:hover { font: inherit; color: inherit; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 700; }
+/* texte des deux choix jamais plus petit que celui du menu (demande 238) */
+body:not(.phone-ui) .level-btn > span { font-size: 1.08em; }
