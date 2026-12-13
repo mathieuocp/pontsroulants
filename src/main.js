@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { installPhoneUI } from './phone-ui.js';
 import { cheatSheetHTML, picto } from './cheatsheet.js';
+import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
 import { AutoPilot, MISSION_END } from './pilote.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -1028,6 +1029,7 @@ class App {
     }
     // réglages
     $('#cheat-slot').innerHTML = cheatSheetHTML();
+    $('#pad-slot').innerHTML = padIconsSVG() + padCardHTML();
     const S = this.settings, save = () => store.set('settings', S);
     $('#opt-inspection').checked = S.inspection; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-sound').checked = S.sound; $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; this.sfx.setMuted(!S.sound); save(); };
@@ -1566,7 +1568,7 @@ class App {
   controlsHelp() {
     const dev = this.input.padWas ? 'pad' : this.input.device;
     const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
-    if (dev === 'pad') return `<h4>Manette</h4><ul><li><b>Manche gauche</b> : pont (nord, sud) et chariot (est, ouest). Poussez peu pour aller lentement.</li><li><b>Manche droit</b> : monter, descendre. <b>Gâchette droite (RT)</b> : vitesse 2.</li><li><b>Bouton du bas (A)</b> : klaxon · <b>bouton de gauche (X)</b> : élinguer · <b>bouton de droite (B)</b> : arrêt d'urgence.</li><li><b>Bouton Menu ☰</b> : pause.</li>${aim}</ul>`;
+    if (dev === 'pad') return `<h4>Manette</h4>${padIconsSVG()}${padCardHTML()}<ul>${aim}</ul>`;
     if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
     // une commande par case (grille) : la liste se lit aussi dans une colonne étroite
     const K = [['<kbd>↑</kbd> <kbd>↓</kbd>', 'pont (nord, sud)'], ['<kbd>←</kbd> <kbd>→</kbd>', 'chariot (ouest, est)'], ['<kbd>R</kbd> <kbd>F</kbd>', 'monter, descendre'],

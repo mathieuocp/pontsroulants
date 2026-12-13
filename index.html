@@ -6,11 +6,11 @@
 <title>Utilisation sécuritaire du pont roulant</title>
 <meta name="description" content="Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D : sécurité, pièces du pont, élingage, signaux, situations rejouées, quiz, exercices notés et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.24">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.25">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.24">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.24">
-<link rel="stylesheet" href="app/style.css?v=0.9.24">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.25">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.25">
+<link rel="stylesheet" href="app/style.css?v=0.9.25">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -387,17 +387,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td>Souris (glisser), un doigt</td><td>Tourner la vue (vue cinéma, crochet, vue d'ensemble) · molette = zoom. Après 4 s, la vue cinéma et la vue du crochet reviennent à leur plan.</td></tr>
           </table></details>
 <details class="fold keys-fold"><summary>Manette</summary>
-          <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
-          <table class="keys">
-            <tr><td>Manche gauche ↕ · ↔</td><td>Pont (nord, sud) · Chariot (est, ouest). Poussez peu : mouvement lent.</td></tr>
-            <tr><td>Pavé directionnel</td><td>Pont et chariot, en vitesse 1</td></tr>
-            <tr><td>Manche droit ↕</td><td>Monter · Descendre</td></tr>
-            <tr><td>Gâchette droite (RT · R2)</td><td>Vitesse 2 (niveau Normal)</td></tr>
-            <tr><td>Bouton du bas (A · croix) · bouton de droite (B · rond)</td><td>Klaxon · Arrêt d'urgence</td></tr>
-            <tr><td>Bouton de gauche (X · carré) · bouton du haut (Y · triangle)</td><td>Élinguer · Caméra</td></tr>
-            <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Marche · Pause</td></tr>
-            <tr><td>Bouton du bas (A · croix), hors conduite</td><td>Bouton principal de la fenêtre (Commencer, Reprendre…)</td></tr>
-          </table></details>
+          <div id="pad-slot" class="cs-card"></div>
+          <p class="note">Hors conduite, le bouton du bas (A · croix) active le bouton principal de la fenêtre (Commencer, Reprendre…).</p></details>
 <details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
           <table class="keys">
             <tr><td>Boîte de commande</td><td>Maintenez un bouton : le pont bouge tant que le doigt reste sur le bouton. Relâchez-le : le pont s'arrête.</td></tr>
@@ -596,6 +587,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/pont-roulant.js?v=0.9.24"></script>
+<script src="app/pont-roulant.js?v=0.9.25"></script>
 </body>
 </html>

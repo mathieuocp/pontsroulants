@@ -480,3 +480,8 @@ body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate
 .disclaimer .aib-part svg { width: 20px; height: 20px; }
 #tab-home .disclaimer > p:not(.lic-line) { flex: 1.4; }
 .disclaimer .lic-line a { white-space: nowrap; }
+
+/* Manette dessinée (demande 224, modèle du chariot) : aide-mémoire et consignes de l'exercice */
+.cs-card .pad-icons { max-width: 620px; margin: 0 auto 6px; }
+.brief-keys .pad-icons { max-width: 380px; margin: 4px 0 6px; }
+.brief-keys .padcard, .cs-card .padcard { margin-top: 4px; }
