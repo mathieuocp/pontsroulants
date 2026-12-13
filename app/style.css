@@ -478,7 +478,8 @@ body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate
 .disclaimer .ai-badge { gap: 4px; }
 .disclaimer .aib-part { font-size: 1em; font-weight: 600; gap: 6px; }
 .disclaimer .aib-part svg { width: 20px; height: 20px; }
-#tab-home .disclaimer > p:not(.lic-line) { flex: 1.4; }
+/* demande 233 : la mention de l'auteur est dans les Réglages ; le texte prend toute la largeur */
+#tab-home .disclaimer > p { flex: 1 1 0; }
 .disclaimer .lic-line a { white-space: nowrap; }
 
 /* Manette dessinée (demande 224, modèle du chariot) : aide-mémoire et consignes de l'exercice */
