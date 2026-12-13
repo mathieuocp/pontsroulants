@@ -364,22 +364,22 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ### Règles notées
 
-- **Contourner les personnes** : Une charge suspendue peut tomber à tout moment. Contournez les personnes, ou attendez qu'elles s'éloignent.
-- **Garder la zone de levage libre** : La charge ou le bloc-crochet a frappé une personne. Gardez la zone de levage libre et déplacez la charge lentement.
-- **Respecter la charge nominale** : Le limiteur a bloqué la levée. Avant de lever, lisez la plaque du pont et l'étiquette de la charge.
-- **Garder la charge dans ses élingues** : La charge est tombée. Vérifiez l'élingage et l'angle des élingues, puis faites la levée d'essai.
-- **Passer loin des obstacles** : La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles.
-- **Garder la charge stable** : La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord.
-- **Lever à la verticale** : Au décollage, le crochet était décalé par rapport au centre de gravité de la charge. Centrez le crochet avant de lever.
-- **Faire la levée d'essai près du sol** : Arrêtez la charge à quelques centimètres du sol pour vérifier l'équilibre, les élingues et le frein.
-- **Garder la charge au-dessus des obstacles** : Gardez au moins 30 cm entre la charge et le sol ou l'obstacle : elle passe sans les accrocher.
-- **Transporter la charge bas** : Déplacez la charge le plus bas possible : environ 50 cm au-dessus de l'obstacle le plus haut du trajet. Sans obstacle, restez à moins de 2 m du sol.
-- **Klaxonner avant de déplacer le pont** : Klaxonnez avant de déplacer le pont quand des personnes travaillent dans la travée.
-- **Vitesse lente près des obstacles et des personnes** : Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose. En vitesse lente, le pont s'arrête plus court et la charge balance moins.
-- **Arrêter avant d'inverser le mouvement** : Un changement de sens brusque fait balancer la charge. Arrêtez complètement avant d'inverser le mouvement.
-- **Arrêter la montée avant la fin de course** : La fin de course haute sert seulement de sécurité de secours. Arrêtez vous-même la montée avant de l'atteindre.
-- **Déposer en douceur** : Déposez la charge en vitesse lente, sans balancement : une charge qui balance peut frapper une personne ou un objet.
-- **Ralentir près des butoirs** : Passez en vitesse lente près des extrémités du pont et du chariot : les butoirs servent seulement en dernier recours.
-- **Contourner les zones interdites et les allées** : La zone hachurée et l'allée piétonne restent libres. Faites passer la charge autour.
-- **Repérer chaque défectuosité** : Un point de l'inspection était défectueux. Signalez chaque défaut et mettez le pont hors service.
-- **Signaler seulement les vraies défectuosités** : Regardez chaque point avec attention : un pont conforme reste en service.
+- **Contournez les personnes** : Une charge suspendue peut tomber à tout moment. Faites passer la charge à côté des personnes, ou attendez qu'elles s'éloignent.
+- **Gardez la zone de levage libre** : La charge ou le bloc-crochet a frappé une personne. Faites sortir les personnes de la zone, puis déplacez la charge lentement.
+- **Respectez la charge nominale** : Le limiteur a bloqué la levée. Avant de lever, lisez la plaque du pont et l'étiquette de la charge.
+- **Gardez la charge dans ses élingues** : La charge est tombée. Vérifiez l'élingage et l'angle des élingues, puis faites la levée d'essai.
+- **Passez loin des obstacles** : La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles.
+- **Gardez la charge stable** : La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord.
+- **Levez à la verticale** : Au décollage, le crochet était décalé par rapport au centre de gravité de la charge. Centrez le crochet avant de lever.
+- **Faites la levée d'essai près du sol** : Arrêtez la charge à quelques centimètres du sol pour vérifier l'équilibre, les élingues et le frein.
+- **Gardez la charge au-dessus des obstacles** : Gardez au moins 30 cm entre la charge et le sol ou l'obstacle : elle passe sans les accrocher.
+- **Transportez la charge bas** : Déplacez la charge le plus bas possible : environ 50 cm au-dessus de l'obstacle le plus haut du trajet. Sans obstacle, restez à moins de 2 m du sol.
+- **Klaxonnez avant de déplacer le pont** : Le klaxon prévient les personnes qui travaillent dans la travée : elles s'éloignent du trajet de la charge.
+- **Passez en vitesse lente près des obstacles et des personnes** : Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose. En vitesse lente, le pont s'arrête plus court et la charge balance moins.
+- **Arrêtez avant d'inverser le mouvement** : Un changement de sens brusque fait balancer la charge. Attendez l'arrêt complet, puis repartez dans l'autre sens.
+- **Arrêtez la montée avant la fin de course** : La fin de course haute sert seulement de sécurité de secours.
+- **Déposez en douceur** : Déposez la charge en vitesse lente, sans balancement : une charge qui balance peut frapper une personne ou un objet.
+- **Ralentissez près des butoirs** : Passez en vitesse lente près des extrémités du pont et du chariot : les butoirs servent seulement en dernier recours.
+- **Contournez les zones interdites et les allées** : La zone hachurée et l'allée piétonne restent libres. Faites passer la charge autour.
+- **Repérez chaque défectuosité** : Un point de l'inspection était défectueux. Signalez chaque défaut et retirez le pont du service.
+- **Signalez seulement les vraies défectuosités** : Regardez chaque point avec attention : un pont conforme reste en service.

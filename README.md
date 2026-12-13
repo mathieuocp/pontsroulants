@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.33** : Messages des règles notées à l'impératif (« Contournez les personnes », « Faites la levée d'essai près du sol ») : le message dit le bon geste, comme dans les fiches ; la raison suit. Voix du narrateur au choix, comme au chariot : femme, homme, neutre ou voix de l'ordinateur (les voix homme et neutre s'enregistrent à la publication). Style du chariot resynchronisé.
 - **0.9.32** : Conduite : plus de chronomètre dans le panneau Évaluation, seulement le score, comme au chariot (demande 244) ; le temps reste dans le bilan.
 - **0.9.31** : Narration pareille à celle du chariot (demande 243) : à la Sécurité, la vignette que la voix nomme s'éclaire pendant la présentation ; à la Révision, la règle d'or lue s'éclaire ; choix de la voix dans les Réglages (voix enregistrée ou voix de l'appareil) ; la voix attend un premier geste de la personne avant de parler ; coin de la narration (`#narr-dock`) dans la page, comme au chariot.
 - **0.9.30** : Écran de conduite sans doublon (demande 237) : la vitesse 1 ou 2 n'est plus répétée dans « Mouvement » (elle reste dans État du pont), le « N ▲ » du titre du plan est retiré (le plan affiche déjà N, S, E, O), l'aide de l'essai de fin de course ne répète plus la consigne. Les messages et l'alerte ne couvrent plus le plan : sous le plan s'il reste de la place, sinon en haut, entre les colonnes.
