@@ -13,7 +13,10 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.',
-    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente un cas, avec son image. Regardez d'abord l'image : elle montre ce qui se passe." },
+    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Capacité, Élingage, Équilibre et Balancement. Les quatre suivantes sont Personnes, Signaux, Inspection et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.",
+    // demande 243 (comme le chariot) : mot écrit sous la vignette → titre de la fiche ; la vignette nommée par la voix s'éclaire
+    cards: [['loi', 'Cadre légal (Québec)'], ['capacité', 'Charge nominale'], ['élingage', 'Élingage et angle des élingues'], ['équilibre', 'Centre de gravité et crochet'], ['balancement', 'Balancement de la charge'],
+      ['personnes', 'Zone de levage et personnes'], ['signaux', 'Communication et signaux'], ['inspection', 'Inspection et fin de course'], ['énergie', 'Énergie et cadenassage']] },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces clés du pont roulant et savoir à quoi elles servent.',
     voice: "La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
@@ -246,6 +249,9 @@ export const QUIZ = [
   { s: 'discover', q: "Quelle pièce coupe l'alimentation du pont pour l'entretien ?", a: ["Le sectionneur principal", "Le bouton d'arrêt d'urgence", "La fin de course haute", "Le bouton Marche"], c: 0, e: "Une autre personne peut réarmer l'arrêt d'urgence, mais votre cadenas reste en place sur le sectionneur. Pour l'entretien, cadenassez le sectionneur." },
   { s: 'discover', q: "À quoi sert un palonnier ?", a: ["À répartir la charge également entre les élingues", "À augmenter la charge nominale du pont roulant", "À remplacer les élingues usées", "À amortir le balancement de la charge"], c: 0, e: "Le palonnier répartit la charge également entre les élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever." },
 ];
+
+// Réglages : phrase dite pour essayer la voix choisie (comme le chariot)
+export const VOICE_ESSAI = "Bienvenue dans cette formation sur l'utilisation sécuritaire du pont roulant.";
 
 export const QUIZ_INVITE = "Vous avez vu toutes les vignettes de la section. Faites le quiz pour vérifier ce que vous avez retenu.";
 

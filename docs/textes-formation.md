@@ -26,7 +26,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Sections
 
 - **Sécurité** : Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.
-- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente un cas, avec son image. Regardez d'abord l'image : elle montre ce qui se passe.
+- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Capacité, Élingage, Équilibre et Balancement. Les quatre suivantes sont Personnes, Signaux, Inspection et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
 - **Le pont roulant** : Objectif : nommer les pièces clés du pont roulant et savoir à quoi elles servent.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.
