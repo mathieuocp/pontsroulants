@@ -1,6 +1,6 @@
 // Commande de la narration : toujours au même endroit, quelle que soit la page.
 // Pour chaque appareil (poste de travail, téléviseur, iPad, iPhone portrait et paysage) et chaque type de page
-// (accueil, section Sécurité, vue 3D du pont, démonstrations, quiz), on simule une voix qui parle et on vérifie :
+// (accueil, section Sécurité, vue 3D du pont, révision, quiz), on simule une voix qui parle et on vérifie :
 // - un seul groupe de boutons visible (#nc-inline), aucune barre flottante en bas (#narr-ctl) ;
 // - ordinateur, iPad, téléviseur : dans le bloc d'outils en bas du menu de gauche (#nav-tools), entièrement visible ;
 //   téléphone : dans la barre d'application, en haut à droite ;
@@ -32,7 +32,7 @@ const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[1366, 768], 
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
       securite: () => p.evaluate(() => window.app.selectTab('theory')),
       pont: () => p.evaluate(() => window.app.selectTab('discover')),
-      demonstrations: () => p.evaluate(() => window.app.selectTab('demo')),
+      revision: () => p.evaluate(() => window.app.selectTab('synth')),
       quiz: () => p.evaluate(() => { const a = window.app; a.selectTab('synth'); document.querySelector('#tab-synth [data-act="quiz-review"]').click(); }),
     };
     const tops = [];
