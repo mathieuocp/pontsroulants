@@ -35,7 +35,6 @@ body #hud #hud-tr { transform: none !important; }
 body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 190px; padding: 8px 10px; transform: none !important; }
 body #hud #minimap { display: block; width: 168px; height: 358px; margin: 0 auto; }
 @media (max-height: 800px) { body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 156px; } body #hud #minimap { width: 134px; height: 286px; } }
-.map-n { margin-left: auto; color: var(--muted); font-size: 11px; }
 body #hud #crane-dash { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%) !important; display: flex; gap: 18px; align-items: center; padding: 8px 16px; }
 #crane-dash small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 #crane-dash b { font-family: var(--hud-num, inherit); font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }

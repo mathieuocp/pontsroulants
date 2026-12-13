@@ -20,8 +20,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Accueil
 
 - Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les lois et les règlements, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
-- **Je découvre** : Les sections s'ouvrent une à la fois, dans l'ordre. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
-- **J'utilise déjà** : Un test de 25 questions indique les notions à revoir. Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.
+- **Je découvre** : Commencez par la section 1, une section à la fois. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
+- **J'utilise déjà** : Commencez par le test de classement. Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.
 
 ## Sections
 
@@ -328,7 +328,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### Exercices
 
 - **Prise en main** :  Relier chaque bouton au bon sens (N, S, E, O) · Démarrer et arrêter doucement · Klaxonner avant de déplacer le pont · Faire l'essai de la fin de course haute, à vide et lentement
-- Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique. Appuyez sur Monter, en vitesse lente : la montée s'arrête seule.
+- Faites l'essai de la fin de course haute : montez le crochet à vide, en vitesse lente, jusqu'à l'arrêt automatique. Gardez le bouton Monter enfoncé.
 - Descendez le crochet à environ 5 m du sol. 
 - Klaxonnez, puis arrêtez le crochet au-dessus de la cible 1. 
 - Contournez la machine et arrêtez le crochet au-dessus de la cible 2. 
