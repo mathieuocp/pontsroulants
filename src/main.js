@@ -205,7 +205,7 @@ class Input {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false, look: 'nuit' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, voix: 'homme', student: false, look: 'nuit' }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
@@ -218,6 +218,8 @@ class App {
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
+    // voix par défaut : homme, vitesse 1× (demande 259, comme le chariot) ; un choix fait dans les Réglages est gardé
+    if (!this.settings.voixChosen) this.settings.voix = 'homme';
     this.narrator.setVoice(this.settings.voix);
     this.tour = new GuidedTour(this, store);
     this.narrator.setEnabled(true);
@@ -1102,7 +1104,7 @@ class App {
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
     // voix du narrateur (demande 243, comme le chariot) : femme, homme, neutre (enregistrements du dépôt) ou voix de l'ordinateur
     $('#opt-voix').value = this.narrator.kind;
-    $('#opt-voix').onchange = (e) => { S.voix = e.target.value; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
+    $('#opt-voix').onchange = (e) => { S.voix = e.target.value; S.voixChosen = true; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
     $('#opt-voix-test').onclick = () => this.narrator.say(VOICE_ESSAI, true);
     $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
