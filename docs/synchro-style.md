@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `ac5267a` — 2026-12-13
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `a72a280` — 2026-12-15
 
 Fichiers copiés tels quels :
 
@@ -14,23 +14,24 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (9)
+## Sélecteurs ajoutés (12)
 
-- `#hud #g-dir[hidden]`
-- `.level-pick .lv-link`
-- `.level-pick.lv-class .level-btn`
-- `.level-pick.lv-class .level-btn::after`
-- `.level-pick.lv-class .level-path b`
-- `body .level-pick .lv-link:hover`
-- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path`
-- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions`
-- `body:not(.phone-ui) .level-btn > span`
+- `.home-voice`
+- `.home-voice svg`
+- `.home-voice.off .hv-w`
+- `.home-voice:hover`
+- `.home-voice[aria-pressed="true"]`
+- `body.phone-ui .sec-head`
+- `body.phone-ui .sec-head .sec-reset`
+- `body.phone-ui .sec-head .sec-reset svg`
+- `body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset)))`
+- `body.phone-ui .sec-head > div:not(.sec-tools):not(.sec-actions)`
+- `body:not(.still-illus) .home-voice.off svg`
+- `keyframes hv-hint`
 
-## Sélecteurs retirés (3)
+## Sélecteurs retirés (0)
 
-- `#tab-home .disclaimer > p:not(.lic-line)`
-- `.lv-pic`
-- `.lv-pic .sec-ico`
+_aucun_
 
 ## Classes disparues du chariot mais utilisées ici (0)
 
