@@ -1132,7 +1132,7 @@ class App {
     const ai = EXERCISES.findIndex((e) => e.id === 'caisse');
     $('#ex-free').innerHTML = `<div class="choice3 choice4">
       ${choice('data-act="auto-start"', cx(ai), 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique manœuvre. La voix explique chaque geste.', 'Regarder', 'auto-card')}
-      ${choice('data-discover', `assets/pont-roulant.webp?v=${VERSION}`, '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-discover', `assets/cartes/commandes.svg?v=${VERSION}`, '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto-defis', cx(this.firstDefi()), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, cx(fi), '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Simulateur') : ''}
     </div>`;
@@ -1420,7 +1420,7 @@ class App {
     else if (p) p.textContent = l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
-    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
+    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter';
     document.body.dataset.level = lv || '';
   }
   // narration de l'accueil : en mode classe, la fin dit que les sections sont ouvertes (demande 238)

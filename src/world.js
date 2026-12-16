@@ -166,7 +166,7 @@ export class Load {
       const [ax, az] = this.attach[i];
       const local = new THREE.Vector3(ax, this.size[1], az);
       const p = this.g.localToWorld(local.clone());
-      const a = new THREE.Vector3(hook.x, hook.y + 0.06, hook.z);
+      const a = new THREE.Vector3(hook.x, hook.y + 0.03, hook.z);   // creux du crochet (dessus de l'arc, au fond)
       const d = a.clone().sub(p), len = d.length();
       s.position.copy(p).addScaledVector(d, 0.5);
       s.scale.set(1, len, 1);
