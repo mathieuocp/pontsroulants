@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { installPhoneUI, icon } from './phone-ui.js';
 import { cheatSheetHTML, picto } from './cheatsheet.js';
+import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
 import { AutoPilot, MISSION_END } from './pilote.js';
@@ -1218,7 +1219,7 @@ class App {
     this.syncMode();
     this.setNarrRate(S.narrRate || 1);
     // fenêtres
-    $('#insp-cancel').onclick = () => this.backToMenu('ex');
+    $('#insp-cancel').onclick = () => this.backInspection();
     $('#insp-submit').onclick = () => this.submitInspection();
     $('#brief-back').onclick = () => this.backToMenu('ex');
     $('#brief-go').onclick = () => this.startPlay();
@@ -1679,50 +1680,144 @@ class App {
     this.pendingFaults = [];
     if (this.settings.inspection) this.startInspection(); else this.showBrief();
   }
+  // Inspection avant utilisation, en pages, comme le chariot : pourquoi inspecter → tour visuel → élingues et
+  // essais → résultat. Cartes à dessin (src/inspection-art.js) qu'on retourne pour lire le constat. Pas de points
+  // affichés (pas de score au simulateur, demande 271) : le résultat dit ce qui est juste et ce qui est à revoir.
   startInspection() {
     this.mode = 'inspection';
     this.showScreen('#inspection');
-    const defect = Math.random() < 0.5 ? Math.floor(Math.random() * INSPECTION.length) : -1;
-    // un point regroupe parfois plusieurs vérifications : une seule défectuosité, tirée au hasard
-    const v = defect >= 0 ? Math.floor(Math.random() * INSPECTION[defect].bad.length) : 0;
-    this.insp = { defect, v, ans: {} };
-    $('#insp-list').classList.remove('locked');
-    $('#insp-result').classList.add('hidden');
-    $('#insp-submit').textContent = "Valider l'inspection ▶";
-    $('#insp-submit').onclick = () => this.submitInspection();
-    $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad[v] : p.ok)}</p>
-      <div class="insp-btns"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Défectueux</button></div></div>`).join('')}</div>`;
-    $$('#insp-list .insp-card').forEach((c) => c.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]'); if (!b || $('#insp-list').classList.contains('locked')) return;
-      this.insp.ans[c.dataset.i] = b.dataset.v;
-      c.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b));
-      c.classList.toggle('marked-bad', b.dataset.v === 'bad');
-    }));
+    const defect = Math.random() < 0.5 ? INSPECTION[Math.floor(Math.random() * INSPECTION.length)].k : null;
+    // dessin de chaque carte : une des vérifications qu'elle réunit, tirée au hasard (conforme ou non)
+    const view = Object.fromEntries(INSPECTION.map((c) => [c.k, Math.floor(Math.random() * inspectionViews(c.k))]));
+    const cats = [...new Set(INSPECTION.map((c) => c.cat))];
+    this.insp = { defect, view, answers: {}, page: 0, cats, done: false };
+    if (!this.inspFitBound) { this.inspFitBound = true; addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); }); }
+    this.renderInspection();
   }
+  inspPages() { return ['Pourquoi inspecter ?', ...this.insp.cats, 'Résultat']; }
+  // texte de la défectuosité tirée : celle du dessin affiché
+  inspBad(it) { return it.bad[(this.insp.view[it.k] || 0) % it.bad.length]; }
+  renderInspection() {
+    const I = this.insp, pages = this.inspPages(), last = pages.length - 1;
+    const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    const flip = '<svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    $('#insp-steps').innerHTML = pages.map((t, k) => `<li class="${k === I.page ? 'on' : k < I.page ? 'done' : ''}"><span>${k + 1}</span>${esc(t)}</li>`).join('');
+    $('#insp-result').classList.add('hidden');
+    let html = '';
+    if (I.page === 0) {
+      html = `<div class="insp-why">
+        <p class="insp-lead">Avant chaque quart de travail, <b>inspectez le pont roulant</b>.</p>
+        <ul>
+          <li>D'abord le <b>tour visuel</b>, pont arrêté. Ensuite, les <b>élingues</b> et les <b>essais à vide</b> à la boîte de commande.</li>
+          <li>Un point <b>non conforme</b> : le pont reste <b>hors service</b>. Avisez votre superviseur.</li>
+        </ul>
+        <div class="insp-how"><b>Comment faire</b>
+          <ol>
+            <li>Regardez le <b>dessin</b> de chaque carte.</li>
+            <li>Choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
+            <li>Pas clair? <b>Cliquez sur la carte</b> pour lire le constat.</li>
+          </ol>
+        </div>
+        <p class="note insp-src">Sources : CNESST, Gréage et levage : guide de sécurité, p. 108 ; RSST, art. 254.1.</p>
+      </div>`;
+    } else if (I.page < last) {
+      const cat = I.cats[I.page - 1], items = INSPECTION.filter((c) => c.cat === cat);
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du pont, pont arrêté.' : 'Vérifiez les élingues. Ensuite, à vide, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+        <p class="flip-hint">${flip}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid pr-ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${items.length}">`;
+      for (const it of items) {
+        const a = I.answers[it.k], bad = it.k === I.defect;
+        html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.k}">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquez pour retourner la carte"><div class="ic-in">
+            <div class="ic-face ic-front">${inspectionArt(it.k, bad, I.view[it.k])}<b>${esc(it.t)}</b><span class="ic-turn">${flip}Retourner</span></div>
+            <div class="ic-face ic-back"><b>${esc(it.t)}</b><p>${esc(bad ? this.inspBad(it) : it.ok)}</p><span class="ic-turn">${flip}Voir le dessin</span></div>
+          </div></div>
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Non conforme</button></div></div>`;
+      }
+      html += '</div>';
+    } else html = this.inspResultHtml();
+    $('#insp-list').innerHTML = html;
+    $$('#insp-list .ic').forEach((row) => {
+      row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
+        if (I.done) return;
+        I.answers[row.dataset.id] = b.dataset.v;
+        row.classList.add('answered');
+        row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+        b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
+      }));
+      const f = row.querySelector('.ic-flip');
+      const turn = () => { row.classList.toggle('flipped'); this.inspFlipped = true; $$('#insp-list .ic-grid.hint').forEach((g) => g.classList.remove('hint')); };
+      f.addEventListener('click', turn);
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+    });
+    $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Continuer' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
+    $('#insp-list').scrollTop = 0;
+    this.fitInsp();
+    requestAnimationFrame(() => this.fitInsp());   // après la mise en page finale (résultat, polices)
+  }
+  // chaque page tient dans la fenêtre (comme le chariot) : le contenu se réduit juste assez, au plus 15 % ;
+  // sinon la fenêtre défile (les boutons restent visibles)
+  fitInsp() {
+    const m = $('#inspection .insp-modal'), list = $('#insp-list');
+    if (!m || !list) return;
+    list.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    const FLOOR = 0.85;
+    let lo = FLOOR, hi = 1;
+    list.style.zoom = String(FLOOR);
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; list.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    list.style.zoom = String(lo);
+  }
+  // bouton principal : page suivante, puis résultat, puis fiche de départ
   submitInspection() {
-    const I = this.insp, missing = INSPECTION.filter((_, i) => !I.ans[i]).length;
-    const res = $('#insp-result');
-    res.classList.remove('hidden');
-    // incomplète : un avis, puis on peut continuer (les points non vérifiés comptent comme « conformes »)
-    if (missing && !I.warned) {
-      I.warned = true;
-      res.innerHTML = `<b class="warn-t">Inspection incomplète :</b> ${missing} point${missing > 1 ? 's' : ''} non vérifié${missing > 1 ? 's' : ''}. Vérifiez-${missing > 1 ? 'les' : 'le'}, ou validez de nouveau pour continuer.`;
-      return;
-    }
-    $('#insp-list').classList.add('locked');
-    const falsePos = INSPECTION.filter((_, i) => i !== I.defect && I.ans[i] === 'bad').length;
-    const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
-    $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
-    let html;
-    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point${falsePos > 1 ? 's' : ''} signalé${falsePos > 1 ? 's' : ''} sans défectuosité.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
-    else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Le pont est étiqueté et retiré du service. Votre superviseur vous assigne un pont conforme pour l'exercice.`;
-    else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad[I.v])} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
-    res.innerHTML = html;
+    const I = this.insp, last = this.inspPages().length - 1;
+    if (I.page === last) { this.showBrief(); return; }
+    I.page++;
+    if (I.page === last) this.gradeInspection();
+    this.renderInspection();
+  }
+  backInspection() {
+    const I = this.insp;
+    if (!I || I.page === 0 || I.page === this.inspPages().length - 1) { this.backToMenu('ex'); return; }
+    I.page--;
+    this.renderInspection();
+  }
+  // écarts transmis au bilan de l'exercice (sans points affichés)
+  gradeInspection() {
+    const I = this.insp;
+    I.done = true;
     this.pendingFaults = [];
-    if (I.defect >= 0 && !found) this.pendingFaults.push('inspection');
-    for (let k = 0; k < Math.min(2, falsePos); k++) this.pendingFaults.push('inspection_false');
-    $('#insp-submit').textContent = 'Continuer ▶';
-    $('#insp-submit').onclick = () => this.showBrief();
+    let fp = 0;
+    for (const c of INSPECTION) {
+      const isBad = c.k === I.defect, said = I.answers[c.k];
+      if (isBad && said !== 'bad') this.pendingFaults.push('inspection');
+      else if (!isBad && said === 'bad') fp++;
+    }
+    for (let k = 0; k < Math.min(2, fp); k++) this.pendingFaults.push('inspection_false');
+  }
+  inspResultHtml() {
+    const I = this.insp, def = INSPECTION.find((c) => c.k === I.defect);
+    const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    let msg;
+    if (def && I.answers[def.k] === 'bad') msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(this.inspBad(def))} »<br>Le pontier <b>retire le pont du service</b>, met l'étiquette « HORS SERVICE » et avise son superviseur. Pour l'exercice, vous utilisez un pont conforme.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(this.inspBad(def))} »<br>Ce pont doit être retiré du service. Pour l'exercice, vous utilisez un pont conforme.</div>`;
+    else msg = `<div class="insp-verdict good"><b>${icon('check')} Aucune défectuosité aujourd'hui.</b> Vous pouvez utiliser le pont.</div>`;
+    const fp = INSPECTION.filter((c) => c.k !== I.defect && I.answers[c.k] === 'bad').length;
+    if (fp) msg += `<p class="note">${fp > 1 ? `${fp} points conformes sont signalés` : 'Un point conforme est signalé'} à tort.</p>`;
+    let recap = '';
+    for (const cat of I.cats) {
+      recap += `<div class="insp-cat">${esc(cat)}</div><ul class="insp-recap">`;
+      for (const c of INSPECTION.filter((x) => x.cat === cat)) {
+        const isBad = c.k === I.defect, said = I.answers[c.k], right = (isBad && said === 'bad') || (!isBad && said === 'ok');
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(c.t)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+      }
+      recap += '</ul>';
+    }
+    return msg + `<div class="insp-recaps">${recap}</div>`;
   }
   showBrief() {
     const ex = this.ex;

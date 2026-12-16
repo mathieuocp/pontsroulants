@@ -304,14 +304,15 @@ export const NEXT_PATH = [
 // (palans électriques et ponts roulants : commandes, câble, crochet et linguet, freins, fin de course chaque jour) ;
 // RSST, art. 254.1, 5° (inspection avant l'utilisation).
 // Ordre (demande 264) : celui de la fiche Inspection et de son image, le visuel d'abord, puis les essais à vide.
-// ok : le point est conforme ; bad : les défectuosités possibles, une seule est tirée au hasard.
+// cat : page de l'inspection (tour visuel, puis élingues et essais à vide, 4 cartes par page, comme le chariot).
+// ok : le point est conforme ; bad : les défectuosités possibles (une par dessin, src/inspection-art.js), une seule est tirée au hasard.
 export const INSPECTION = [
-  { k: 'zone', t: 'Zone de travail', ok: 'La zone est dégagée, et le trajet du pont est libre.', bad: ['Une échelle est appuyée contre le chemin de roulement.'] },
-  { k: 'plaque', t: 'Plaque de charge nominale', ok: 'La plaque se lit du sol : 5 t.', bad: ['La plaque est absente : la charge nominale est inconnue.'] },
-  { k: 'cable', t: 'Câble de levage', ok: 'Le câble est propre et bien enroulé, sans fil cassé.', bad: ['Le câble a plusieurs fils cassés et un écrasement.'] },
-  { k: 'crochet', t: 'Crochet et linguet', ok: 'Le crochet est sans fissure, son ouverture est normale, et il pivote librement. Le linguet se ferme seul sur le crochet.', bad: ['Le crochet est déformé : son ouverture est plus large que la normale.', 'Le linguet est cassé et reste ouvert.'] },
-  { k: 'elingue', t: 'Élingues', ok: 'Les sangles sont sans coupure, et leurs étiquettes sont lisibles.', bad: ['Une sangle a une coupure et une étiquette illisible.'] },
-  { k: 'boite', t: 'Boîte de commande et directions', ok: 'Le boîtier est intact, et chaque bouton porte une inscription lisible. Les mouvements correspondent aux lettres N, S, E, O.', bad: ['Un bouton relâché reste enfoncé.', 'Le bouton Nord fait avancer le pont vers le sud.'] },
-  { k: 'urgence', t: "Arrêt d'urgence et klaxon", ok: "L'arrêt d'urgence coupe tous les mouvements. Le klaxon fonctionne.", bad: ["Le pont continue de bouger après l'arrêt d'urgence.", 'Le klaxon ne fonctionne pas.'] },
-  { k: 'frein', t: 'Frein et fin de course haute', ok: "Le crochet reste immobile quand le bouton est relâché. À vide et lentement, la montée s'arrête avant le tambour.", bad: ['Le crochet descend un peu quand le bouton est relâché.', "La montée ne s'arrête pas : le bloc-crochet s'approche du tambour."] },
+  { k: 'zone', cat: 'Tour visuel', t: 'Zone de travail', ok: 'La zone est dégagée, et le trajet du pont est libre.', bad: ['Une échelle est appuyée contre le chemin de roulement.'] },
+  { k: 'plaque', cat: 'Tour visuel', t: 'Plaque de charge nominale', ok: 'La plaque se lit du sol : 5 t.', bad: ['La plaque est absente : la charge nominale est inconnue.'] },
+  { k: 'cable', cat: 'Tour visuel', t: 'Câble de levage', ok: 'Le câble est propre et bien enroulé, sans fil cassé.', bad: ['Le câble a plusieurs fils cassés et un écrasement.'] },
+  { k: 'crochet', cat: 'Tour visuel', t: 'Crochet et linguet', ok: 'Le crochet est sans fissure, son ouverture est normale, et il pivote librement. Le linguet se ferme seul sur le crochet.', bad: ['Le crochet est déformé : son ouverture est plus large que la normale.', 'Le linguet est cassé et reste ouvert.'] },
+  { k: 'elingue', cat: 'Élingues et essais', t: 'Élingues', ok: 'Les sangles sont sans coupure, et leurs étiquettes sont lisibles.', bad: ['Une sangle a une coupure et une étiquette illisible.'] },
+  { k: 'boite', cat: 'Élingues et essais', t: 'Boîte de commande et directions', ok: 'Le boîtier est intact, et chaque bouton porte une inscription lisible. Les mouvements correspondent aux lettres N, S, E, O.', bad: ['Un bouton relâché reste enfoncé.', 'Le bouton Nord fait avancer le pont vers le sud.'] },
+  { k: 'urgence', cat: 'Élingues et essais', t: "Arrêt d'urgence et klaxon", ok: "L'arrêt d'urgence coupe tous les mouvements. Le klaxon fonctionne.", bad: ["Le pont continue de bouger après l'arrêt d'urgence.", 'Le klaxon ne fonctionne pas.'] },
+  { k: 'frein', cat: 'Élingues et essais', t: 'Frein et fin de course haute', ok: "Le crochet reste immobile quand le bouton est relâché. À vide et lentement, la montée s'arrête avant le tambour.", bad: ['Le crochet descend un peu quand le bouton est relâché.', "La montée ne s'arrête pas : le bloc-crochet s'approche du tambour."] },
 ];
