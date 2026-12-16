@@ -13,20 +13,24 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
-    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les quatre suivantes sont Équilibre, Balancement, Signaux et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.",
+    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les trois suivantes sont Équilibre, Balancement et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.",
     // demande 243 (comme le chariot) : mot écrit sous la vignette → titre de la fiche ; la vignette nommée par la voix s'éclaire
     cards: [['loi', 'Cadre légal (Québec)'], ['personnes', 'Zone de levage et personnes'], ['inspection', 'Inspection et fin de course'], ['capacité', 'Charge nominale'], ['élingage', 'Élingage et angle des élingues'],
-      ['équilibre', 'Centre de gravité et crochet'], ['balancement', 'Balancement de la charge'], ['signaux', 'Communication et signaux'], ['énergie', 'Énergie et cadenassage']] },
+      ['équilibre', 'Centre de gravité et crochet'], ['balancement', 'Balancement de la charge'], ['énergie', 'Énergie et cadenassage']] },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.',
     voice: "La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
     lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
     voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique." },
-  { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
+  // Signaux (demande 279) : section à part, comme au camion-grue ; les signaux à bras guident le pontier
+  { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Suivre le signaleur',
+    lead: 'Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.',
+    voice: "La section 4 porte sur les signaux à bras. Quand le pontier voit mal la charge, un signaleur le guide avec des signaux normalisés. Touchez un signal pour voir le geste et lire sa description. La dernière vignette présente le rôle du signaleur. Faites ensuite le quiz des signaux." },
+  { tab: 'synth', n: 5, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
-    voice: "La section 4 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur." },
-  { tab: 'ex', n: 5, title: 'Simulateur', icon: 'conduite', practice: true, goal: 'Appliquer les règles',
+    voice: "La section 5 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur." },
+  { tab: 'ex', n: 6, title: 'Simulateur', icon: 'conduite', practice: true, goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
     voice: "Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. Regardez d'abord la démonstration d'une mission : le pilote automatique manœuvre le pont, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis elle vous mène au premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Chaque défi commence par l'inspection avant utilisation. Vous pouvez aussi passer à la conduite libre : elle présente un bilan à la fin." },
 ];
@@ -46,16 +50,16 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const THEORY_STEPS = 4;
+export const THEORY_STEPS = 5;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
-const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
+const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
 export const WELCOME_VOICE = WELCOME_BASE + " Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
 // mode classe (demande 238) : les deux choix sont désactivés ; la voix le dit
 export const WELCOME_VOICE_CLASSE = WELCOME_BASE + " Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l'activer, touchez le bouton En classe, dans le menu.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
-export const HOME_MARKS = [['règles de sécurité', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['simulateur', 'ex']];
+export const HOME_MARKS = [['règles de sécurité', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['signaux à bras', 'signals'], ['quiz', 'synth'], ['simulateur', 'ex']];
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; r : phrase clé (barre du bas, comme le chariot) ;
@@ -152,18 +156,6 @@ export const THEORY = [
     img: "Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.",
   },
   {
-    t: 'Communication et signaux', h: 'Suivre les signaux du signaleur', w: 'Signaux',
-    d: "Un signal mal compris entraîne un **mauvais mouvement**, et la charge peut alors frapper l'élingueur.",
-    p: [
-      "Si vous voyez mal la charge, faites-vous guider par un **signaleur**, la personne désignée pour donner les signaux.",
-      "Le signaleur utilise les **signaux à bras normalisés**. Lui seul donne les signaux de mouvement.",
-      "**Toute personne** peut donner le signal d'**arrêt d'urgence**. Dès que vous le voyez, arrêtez tout de suite.",
-      "Si un signal est **flou**, arrêtez et faites-le répéter.",
-    ],
-    r: "Suivez le signaleur ; au signal d'arrêt d'urgence ou devant un signal flou, arrêtez.",
-    img: "Les signaux à bras : monter, descendre, déplacer le pont, déplacer le chariot, arrêt, arrêt d'urgence.",
-  },
-  {
     t: "Énergie et cadenassage", h: 'Cadenasser avant l\'entretien', w: 'Énergie',
     d: "Pendant un entretien, un pont qui **démarre** peut coincer le travailleur. Les **barres collectrices** amènent le courant au pont. Elles sont sous tension : les toucher cause une **électrisation**.",
     p: [
@@ -176,6 +168,21 @@ export const THEORY = [
     img: "Le sectionneur principal passe à Arrêt, puis le cadenas personnel le bloque : le pont reste arrêté pendant l'entretien.",
   },
 ];
+
+// ------------------------------------------------------------------ Section 4 : signaux (demande 279)
+// Rôle du signaleur : dernière vignette de la section Signaux (autrefois fiche de la Sécurité ; t garde l'illustration)
+export const SIGNAL_ROLE = {
+  t: 'Communication et signaux', h: 'Suivre les signaux du signaleur', w: 'Signaleur',
+  d: "Un signal mal compris entraîne un **mauvais mouvement**, et la charge peut alors frapper l'élingueur.",
+  p: [
+    "Si vous voyez mal la charge, faites-vous guider par un **signaleur**, la personne désignée pour donner les signaux.",
+    "Le signaleur utilise les **signaux à bras normalisés**. Lui seul donne les signaux de mouvement.",
+    "**Toute personne** peut donner le signal d'**arrêt d'urgence**. Dès que vous le voyez, arrêtez tout de suite.",
+    "Si un signal est **flou**, arrêtez et faites-le répéter.",
+  ],
+  r: "Suivez le signaleur ; au signal d'arrêt d'urgence ou devant un signal flou, arrêtez.",
+  img: "Les signaux à bras : monter, descendre, déplacer le pont, déplacer le chariot, arrêt, arrêt d'urgence.",
+};
 
 // ------------------------------------------------------------------ Signaux à bras normalisés
 export const SIGNALS = [
@@ -242,8 +249,8 @@ export const QUIZ = [
   { s: 'theory', r: 'Balancement de la charge', q: "À quelle hauteur transportez-vous la charge ?", a: ["Le plus bas possible, juste au-dessus des obstacles", "Le plus haut possible, au-dessus des têtes", "À la hauteur des yeux, pour bien la voir", "Au ras du sol, pour pouvoir la poser vite en cas de besoin"], c: 0, e: "Une charge basse tombe de moins haut et balance moins. Gardez-la juste assez haute pour passer au-dessus des obstacles sans les toucher." },
   { s: 'theory', r: 'Zone de levage et personnes', q: "Un collègue veut monter sur le crochet pour atteindre un luminaire au plafond. Que faites-vous ?", a: ["Je refuse : le pont roulant lève des charges seulement", "J'accepte s'il porte un harnais attaché au bloc-crochet", "J'accepte si je monte le crochet en vitesse lente", "J'accepte s'il se tient à la charge, pas au crochet"], c: 0, e: "Une personne sur le crochet peut chuter au moindre mouvement imprévu. Pour le travail en hauteur, utilisez un équipement conçu pour lever des personnes." },
   { s: 'theory', r: 'Zone de levage et personnes', q: "Vous déplacez une charge avec la boîte de commande. Où marchez-vous ?", a: ["À côté de la charge, face au trajet", "Devant la charge, à reculons, pour la voir", "Sous la charge, pour la garder droite", "Derrière la charge, près de l'élingue"], c: 0, e: "À côté de la charge, vous voyez à la fois la charge et le trajet. À reculons, vous pouvez trébucher, et sous la charge, vous êtes dans la zone de chute. Marchez à côté de la charge, face au trajet." },
-  { s: 'theory', r: 'Communication et signaux', q: "Un travailleur qui n'est pas le signaleur fait le signal d'arrêt d'urgence. Que faites-vous ?", a: ["J'arrête tout de suite", "Je continue : seul le signaleur donne les signaux", "Je demande au signaleur de confirmer", "Je termine le mouvement, puis j'arrête"], c: 0, e: "Toute personne peut donner le signal d'arrêt d'urgence. Arrêtez tout de suite : cette personne voit peut-être une situation à risque hors de votre vue." },
-  { s: 'theory', r: 'Communication et signaux', q: "Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ?", a: ["J'arrête et je fais répéter le signal", "Je fais le mouvement le plus probable, lentement", "Je continue le mouvement en cours", "Je klaxonne et je continue le mouvement"], c: 0, e: "Un signal mal compris peut amener la charge sur l'élingueur. Devant un signal flou, arrêtez et faites répéter le signal." },
+  { s: 'signals', q: "Un travailleur qui n'est pas le signaleur fait le signal d'arrêt d'urgence. Que faites-vous ?", a: ["J'arrête tout de suite", "Je continue : seul le signaleur donne les signaux", "Je demande au signaleur de confirmer", "Je termine le mouvement, puis j'arrête"], c: 0, e: "Toute personne peut donner le signal d'arrêt d'urgence. Arrêtez tout de suite : cette personne voit peut-être une situation à risque hors de votre vue." },
+  { s: 'signals', q: "Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ?", a: ["J'arrête et je fais répéter le signal", "Je fais le mouvement le plus probable, lentement", "Je continue le mouvement en cours", "Je klaxonne et je continue le mouvement"], c: 0, e: "Un signal mal compris peut amener la charge sur l'élingueur. Devant un signal flou, arrêtez et faites répéter le signal." },
   { s: 'theory', r: 'Inspection et fin de course', q: "À quoi sert la fin de course haute ?", a: ["À couper la montée si le bloc-crochet s'approche du tambour", "À arrêter la montée à la bonne hauteur pendant chaque levage", "À réduire la vitesse de montée près du plafond", "À bloquer la montée si la charge est trop lourde"], c: 0, e: "La fin de course haute est une sécurité, pas une commande. Faites-en l'essai au début du quart, à vide et lentement. Ensuite, arrêtez toujours la montée vous-même." },
   { s: 'theory', r: 'Inspection et fin de course', q: "Pendant l'inspection, vous trouvez des fils cassés sur le câble de levage. Que faites-vous ?", a: ["J'étiquette le pont hors service et j'avise mon superviseur", "J'utilise le pont seulement pour des charges légères", "Je coupe les fils qui dépassent et je continue", "Je note le défaut et je fais la levée prévue"], c: 0, e: "Un câble endommagé peut casser sans avertir, même avec une charge légère. Le pont reste hors service jusqu'à la réparation." },
   { s: 'theory', r: 'Énergie et cadenassage', q: "Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faut-il faire avant qu'il monte ?", a: ["Mettre le sectionneur principal à Arrêt et le cadenasser", "Appuyer sur l'arrêt d'urgence de la boîte de commande", "Monter le crochet au plus haut, hors du passage", "Dire au pontier de ne pas toucher aux boutons"], c: 0, e: "Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207)." },
@@ -284,7 +291,7 @@ export const GOLDEN_RULES = [
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
   { s: "Je calcule l'effet de l'angle des élingues sur la force.", tab: 'theory' },
-  { s: 'Je connais les signaux à bras normalisés.', tab: 'theory' },
+  { s: 'Je connais les signaux à bras normalisés.', tab: 'signals' },
   { s: 'Je nomme les pièces clés du pont roulant et leur fonction.', tab: 'discover' },
   { s: 'Je sais quel geste prévient chaque situation de la section Prévention.', tab: 'demo' },
   { s: "Je vérifie chaque point de l'inspection avant utilisation.", tab: 'ex' },

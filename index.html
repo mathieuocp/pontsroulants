@@ -109,6 +109,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </g>
   </symbol>
   <!-- 4. Révision : mortier de fin de formation -->
+  <!-- Signaux : main levée (comme le camion-grue) -->
+  <symbol id="ic-signaux" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 28v-6l-4-6c-.8-1.3.9-2.7 2-1.6L12 17V6.5a1.5 1.5 0 0 1 3 0V15"/><path d="M15 14V4.5a1.5 1.5 0 0 1 3 0V14"/><path d="M18 14V5.5a1.5 1.5 0 0 1 3 0V15"/><path d="M21 15V8.5a1.5 1.5 0 0 1 3 0V20c0 3-2 5-3 8"/>
+    </g>
+  </symbol>
   <symbol id="ic-synthese" viewBox="0 0 32 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 12l14-6 14 6-14 6z"/>
@@ -245,7 +251,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-pont"/></svg></span><span class="step-n">2</span>Le pont</button>
     <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Prévention</button>
-    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">4</span>Révision</button>
+    <button data-tab="signals" title="Signaux à bras"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">4</span>Signaux</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">5</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Simulateur</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
@@ -294,6 +301,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <header class="sec-head"></header>
       <div id="demo-list" class="cards"></div>
     </section>
+    <section id="tab-signals" class="tab">
+      <header class="sec-head"></header>
+      <div id="signals"></div>
+    </section>
     <section id="tab-ex" class="tab">
       <header class="sec-head"></header>
       <div class="ex-top"><div id="ex-free"></div></div>
@@ -304,7 +315,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <header class="sec-head"></header>
       <div class="review-row">
         <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span></span></button>
         <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. Le quiz n'enregistre ni nom ni résultat.</p>
       </div>
       <h3 class="synth-h">Les 10 règles d'or</h3>
@@ -327,10 +338,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois et faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Faire répéter les signaux à bras, debout. Le quiz de sécurité s'affiche quand toutes les vignettes sont vues.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45–60 min</td><td>Présenter une vignette à la fois et faire décrire l'image avant d'écouter la narration. Utiliser le calculateur d'élingage avec des exemples du milieu de travail. Le quiz de sécurité s'affiche quand toutes les vignettes sont vues.</td></tr>
           <tr><td>2. Le pont roulant</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée, en insistant sur les pièces clés ★. Terminer par le quiz « nommer la pièce ».</td></tr>
           <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, lire le titre : il nomme le bon geste. Après le film, demander aux participants quel geste assure la sécurité.</td></tr>
-          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : chaque participant répond seul, le groupe discute, puis la réponse s'affiche. L'objectif est de 80 %. Présenter ensuite les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
+          <tr><td>4. Signaux</td><td>Suivre le signaleur</td><td>20–30 min</td><td>Montrer chaque signal, puis le faire répéter debout, avec le groupe. Présenter le rôle du signaleur. Terminer par le quiz des signaux.</td></tr>
+          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : chaque participant répond seul, le groupe discute, puis la réponse s'affiche. Discuter des notions à revoir. Présenter ensuite les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>45–60 min</td><td>Commencer par la prise en main, puis faire les exercices, des plus simples (Débutant) aux plus difficiles (Avancé). Commenter le bilan de chaque exercice.</td></tr>
         </table>
       </details>

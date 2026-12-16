@@ -66,7 +66,7 @@ async function overlaps(p, sels) {
     else if (!(tour.moved > 0.01)) fail(`${tag} : la visite de l'accueil ne bouge pas`);
     else if (tour.out > 1.02) fail(`${tag} : le pont sort du cadre de l'accueil (${tour.out.toFixed(2)})`);
     else ok(`${tag} : visite de l'accueil (la caméra bouge, le pont reste dans le cadre)`);
-    for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
+    for (const t of ['home', 'theory', 'discover', 'demo', 'signals', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
@@ -97,7 +97,7 @@ async function overlaps(p, sels) {
     const scale0 = await p.evaluate(() => { const s = app.settings.scale; app.settings.scale = '1.5'; app.applyLook(); return s; });
     await p.waitForTimeout(500);   // largeur du menu : transition de 0,16 s, plus lente quand la 3D occupe la page
     const sizes = {};
-    for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
+    for (const t of ['home', 'theory', 'discover', 'demo', 'signals', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(t === 'discover' ? 600 : 250);
       sizes[t] = await navSize();

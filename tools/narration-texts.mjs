@@ -1,7 +1,7 @@
 // Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
 // Doit suivre les appels à speakPage() et narrator.say() de src/main.js et src/explore.js.
-import { STEPS, WELCOME_VOICE, WELCOME_VOICE_CLASSE, THEORY, SIGNALS, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, PARTS } from '../src/data.js';
+import { STEPS, WELCOME_VOICE, WELCOME_VOICE_CLASSE, THEORY, SIGNALS, SIGNAL_ROLE, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, PARTS } from '../src/data.js';
 import { DEMOS, DEMO_VOICE } from '../src/demos.js';
 import { tourTexts } from '../src/tour.js';
 import { missionTexts } from '../src/pilote.js';
@@ -14,7 +14,8 @@ const texts = [
   ...STEPS.map((s) => s.voice),
   // fiches : une partie par point (src/main.js, slideVoice), puis la fin de page dite
   ...THEORY.flatMap((s) => [`${s.h || s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : [])]), 'Appuyez sur Suivant pour continuer.',
-  ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
+  // section Signaux (src/main.js, showSignal) : chaque signal, puis le rôle du signaleur, point par point
+  ...SIGNALS.map((g) => `${g.t}. ${g.d}`), `${SIGNAL_ROLE.h}. ${SIGNAL_ROLE.d}`, ...SIGNAL_ROLE.p, SIGNAL_ROLE.r,
   QUIZ_INVITE,
   VOICE_ESSAI,
   ...GOLDEN_RULES.map((g) => g.v),

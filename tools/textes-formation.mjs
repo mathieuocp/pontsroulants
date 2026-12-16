@@ -2,7 +2,7 @@
 // Les règles d'écriture sont rappelées en tête, puis une liste des mots à surveiller trouvés dans les textes.
 // Usage : npm run textes
 import { writeFileSync } from 'node:fs';
-import { STEPS, WELCOME_VOICE, LEVELS, THEORY, QUIZ, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, PARTS, INSPECTION } from '../src/data.js';
+import { STEPS, WELCOME_VOICE, LEVELS, THEORY, QUIZ, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, PARTS, INSPECTION } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { EXERCISES } from '../src/exercises.js';
 import { RULES } from '../src/rules.js';
@@ -30,8 +30,6 @@ h(2, 'Sections');
 STEPS.filter((s) => s.n).forEach((s) => { li(`**${s.head || s.title}** : ${s.lead}`); li(`Voix : ${s.voice}`); });
 h(2, 'Section 1 : fiches de sécurité');
 THEORY.forEach((s) => { h(3, s.h || s.t); li(`Risque : ${s.d}`); s.p.forEach(li); if (s.r) li(`Phrase clé (barre du bas) : ${s.r}`); li(`Image : ${s.img}`); });
-h(3, 'Signaux à bras');
-SIGNALS.forEach((g) => li(`**${g.t}** : ${g.d}`));
 h(2, 'Section 2 : pièces du pont roulant');
 PARTS.forEach((p) => li(`**${p.n}** : ${p.d} ${p.r || ''}`));
 h(2, 'Section 3 : mises en situation (films)');
@@ -43,7 +41,11 @@ DEMOS.forEach((d, i) => {
   d.good.caps.forEach((c) => li(`Bonne pratique : ${c[1]}`));
   li(`À retenir : ${d.lesson.join(' ')}`);
 });
-h(2, 'Section 4 : révision');
+h(2, 'Section 4 : signaux');
+h(3, 'Signaux à bras');
+SIGNALS.forEach((g) => li(`**${g.t}** : ${g.d}`));
+h(3, SIGNAL_ROLE.h); li(`Risque : ${SIGNAL_ROLE.d}`); SIGNAL_ROLE.p.forEach(li); li(`Phrase clé : ${SIGNAL_ROLE.r}`);
+h(2, 'Section 5 : révision');
 GOLDEN_RULES.forEach((g) => li(g.v));
 READY.forEach((r) => li(r.s));
 NEXT_PATH.forEach((n) => li(`**${n.t}** : ${n.d}`));

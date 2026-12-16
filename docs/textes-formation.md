@@ -19,20 +19,22 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
+- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
 - **Je découvre** : Commencez par la section 1. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
 - **J'utilise déjà** : Commencez par le test de classement. Le test compte 25 questions sur toute la matière. Ensuite viennent les pièces du pont roulant, puis seulement les notions à revoir.
 
 ## Sections
 
 - **Sécurité** : Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.
-- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les quatre suivantes sont Équilibre, Balancement, Signaux et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
+- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les trois suivantes sont Équilibre, Balancement et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
 - **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : relever les gestes à risque et retenir le bon geste.
 - Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
+- **Signaux** : Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.
+- Voix : La section 4 porte sur les signaux à bras. Quand le pontier voit mal la charge, un signaleur le guide avec des signaux normalisés. Touchez un signal pour voir le geste et lire sa description. La dernière vignette présente le rôle du signaleur. Faites ensuite le quiz des signaux.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
-- Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
+- Voix : La section 5 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
 - **Simulateur** : Objectif : appliquer les règles de sécurité dans des situations de travail.
 - Voix : Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. Regardez d'abord la démonstration d'une mission : le pilote automatique manœuvre le pont, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis elle vous mène au premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Chaque défi commence par l'inspection avant utilisation. Vous pouvez aussi passer à la conduite libre : elle présente un bilan à la fin.
 
@@ -114,16 +116,6 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Phrase clé (barre du bas) : Démarrez en vitesse lente, ralentissez tôt et arrêtez avant de changer de direction.
 - Image : Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.
 
-### Suivre les signaux du signaleur
-
-- Risque : Un signal mal compris entraîne un **mauvais mouvement**, et la charge peut alors frapper l'élingueur.
-- Si vous voyez mal la charge, faites-vous guider par un **signaleur**, la personne désignée pour donner les signaux.
-- Le signaleur utilise les **signaux à bras normalisés**. Lui seul donne les signaux de mouvement.
-- **Toute personne** peut donner le signal d'**arrêt d'urgence**. Dès que vous le voyez, arrêtez tout de suite.
-- Si un signal est **flou**, arrêtez et faites-le répéter.
-- Phrase clé (barre du bas) : Suivez le signaleur ; au signal d'arrêt d'urgence ou devant un signal flou, arrêtez.
-- Image : Les signaux à bras : monter, descendre, déplacer le pont, déplacer le chariot, arrêt, arrêt d'urgence.
-
 ### Cadenasser avant l'entretien
 
 - Risque : Pendant un entretien, un pont qui **démarre** peut coincer le travailleur. Les **barres collectrices** amènent le courant au pont. Elles sont sous tension : les toucher cause une **électrisation**.
@@ -133,16 +125,6 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Si le **courant coupe** pendant que la charge est en l'air, relâchez tous les boutons. Ainsi, le pont reste immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge.
 - Phrase clé (barre du bas) : Avant l'entretien, mettez le sectionneur à Arrêt et posez votre cadenas personnel.
 - Image : Le sectionneur principal passe à Arrêt, puis le cadenas personnel le bloque : le pont reste arrêté pendant l'entretien.
-
-### Signaux à bras
-
-- **Monter** : Le signaleur lève l'avant-bras à la verticale, l'index pointé vers le haut. Sa main fait de petits cercles.
-- **Descendre** : Le signaleur tend le bras vers le bas, l'index pointé vers le sol. Sa main fait de petits cercles.
-- **Déplacer le pont** : Le signaleur tend le bras vers l'avant, la main ouverte et un peu levée. Sa main pousse dans le sens du déplacement.
-- **Déplacer le chariot** : Le signaleur tourne la paume vers le haut et ferme les doigts. Son pouce indique le sens du déplacement.
-- **Arrêt** : Le signaleur tend un bras à l'horizontale, la paume vers le bas. Il le balance lentement de gauche à droite.
-- **Arrêt d'urgence** : Le signaleur tend un bras à l'horizontale, la paume vers le bas. Il balance vite la main de gauche à droite.
-- **Lentement** : Le signaleur fait le signal du mouvement avec une main. Il tient l'autre main immobile devant la première.
 
 ## Section 2 : pièces du pont roulant
 
@@ -260,7 +242,29 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Bonne pratique : Un petit mouvement dans le sens de la charge arrête le balancement.
 - À retenir : Démarrez en vitesse lente, puis accélérez. Ralentissez tôt, avant la zone de dépose. Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.
 
-## Section 4 : révision
+## Section 4 : signaux
+
+
+### Signaux à bras
+
+- **Monter** : Le signaleur lève l'avant-bras à la verticale, l'index pointé vers le haut. Sa main fait de petits cercles.
+- **Descendre** : Le signaleur tend le bras vers le bas, l'index pointé vers le sol. Sa main fait de petits cercles.
+- **Déplacer le pont** : Le signaleur tend le bras vers l'avant, la main ouverte et un peu levée. Sa main pousse dans le sens du déplacement.
+- **Déplacer le chariot** : Le signaleur tourne la paume vers le haut et ferme les doigts. Son pouce indique le sens du déplacement.
+- **Arrêt** : Le signaleur tend un bras à l'horizontale, la paume vers le bas. Il le balance lentement de gauche à droite.
+- **Arrêt d'urgence** : Le signaleur tend un bras à l'horizontale, la paume vers le bas. Il balance vite la main de gauche à droite.
+- **Lentement** : Le signaleur fait le signal du mouvement avec une main. Il tient l'autre main immobile devant la première.
+
+### Suivre les signaux du signaleur
+
+- Risque : Un signal mal compris entraîne un **mauvais mouvement**, et la charge peut alors frapper l'élingueur.
+- Si vous voyez mal la charge, faites-vous guider par un **signaleur**, la personne désignée pour donner les signaux.
+- Le signaleur utilise les **signaux à bras normalisés**. Lui seul donne les signaux de mouvement.
+- **Toute personne** peut donner le signal d'**arrêt d'urgence**. Dès que vous le voyez, arrêtez tout de suite.
+- Si un signal est **flou**, arrêtez et faites-le répéter.
+- Phrase clé : Suivez le signaleur ; au signal d'arrêt d'urgence ou devant un signal flou, arrêtez.
+
+## Section 5 : révision
 
 - Règle 1. Inspectez le pont et les accessoires avant chaque quart.
 - Règle 2. Respectez la charge nominale, accessoires compris.

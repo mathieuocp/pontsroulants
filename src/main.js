@@ -27,7 +27,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -424,7 +424,9 @@ class App {
       return;
     }
     if (this.mode === 'demo') { const b = this.demoFrame(); if (b) { this.renderDemoFrame(b); return; } }
-    if (this.mode !== 'explore' && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
+    // vue cinéma de conduite : projection centrée sur la zone libre (src/sim-camera.js) ; ailleurs, projection normale
+    if (this.cams && this.cams.centered && this.mode !== 'play' && this.mode !== 'pause') this.cams.uncenter();
+    if (this.mode !== 'explore' && !(this.cams && this.cams.centered) && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
   }
 
@@ -566,6 +568,7 @@ class App {
     this.fitHome();
     this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
+    if (t === 'signals' && this.sigCards) { const on = $('#signals .sec-thumb.on[data-sig]'); this.showSignal(on ? on.dataset.sig : SIGNALS[0].id); }
   }
   enterStep(t) {
     const st = stepOf(t);
@@ -589,11 +592,13 @@ class App {
       if (tab === 'theory') return { done: !!p.theoryQuiz || place, text: `faire le quiz de sécurité${p.theoryQuiz || place ? ' ✔' : ''}` };
       if (tab === 'discover') return { done: !!p.partsQuiz || place, text: `faire le quiz des pièces${p.partsQuiz || place ? ' ✔' : ''}` };
       if (tab === 'demo') return { done: !!p.demosQuiz || place || DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: `faire le quiz de prévention ou voir toutes les démonstrations${p.demosQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'signals') return { done: !!p.signalsQuiz || place, text: `faire le quiz des signaux${p.signalsQuiz || place ? ' ✔' : ''}` };
       if (tab === 'synth') return { done: !!p.review || place, text: `faire le quiz de révision${p.review || place ? ' ✔' : ''}` };
     }
     if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et faire le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
+    if (tab === 'signals') return { done: SIGNALS.every((g) => (this.sigSeen || {})[g.id]) && !!p.signalsQuiz, text: 'voir tous les signaux et faire le quiz des signaux' };
     if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
     if (tab === 'ex') return { done: false, text: '' };
     return { done: true, text: '' };
@@ -635,6 +640,8 @@ class App {
     this.stepsSeen = {}; store.set('stepsSeen', {});
     this.theoryRead = {}; store.set('theoryRead', {});
     this.demosSeen = {}; store.set('demosSeen', {});
+    this.sigSeen = {}; store.set('sigSeen', {});
+    $$('#signals .sec-thumb').forEach((t) => t.classList.remove('read'));
     $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
     $$('[data-demo]').forEach((c) => c.classList.remove('seen', 'read'));
     if (this.explorer && this.explorer.resetSeen) this.explorer.resetSeen();
@@ -762,6 +769,7 @@ class App {
     this.buildTheoryDeck();
     this.buildCalc();
     this.buildDemoCards();
+    this.buildSignals();
     this.buildExerciseCards();
     this.buildSynth();
     this.syncSteps();
@@ -808,12 +816,9 @@ class App {
     const s = THEORY[i], box = $('#sec-slide');
     const extra = s.w === 'Élingage' ? '<p class="th-more"><button class="sec-link" data-act="calc">Calculateur d\'élingage ▸</button></p>'
       : '';
-    const sig = s.w === 'Signaux';
-    box.classList.toggle('sig-slide', sig);
-    box.innerHTML = `${sig ? this.signalsHTML() : `<figure class="th-fig">${THEORY_ILLUS[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
+    box.innerHTML = `<figure class="th-fig">${THEORY_ILLUS[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>
       <div class="sec-text">${theoryTextHtml(s, extra)}</div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    if (sig) this.bindSignals();
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
     // D3 : toucher un point éclaire la partie du dessin dont il parle
@@ -1040,17 +1045,31 @@ class App {
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 
-  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux » (leur quiz est dans le quiz de l'étape)
-  signalsHTML() {
-    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}</div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
+  // Section 4, Signaux (demande 279, comme le camion-grue) : même gabarit que la Sécurité. Vignettes en haut (les signaux
+  // à bras, le rôle du signaleur, le quiz), fiche dessous (le geste à gauche, la description à droite). Une vignette vue
+  // est cochée.
+  buildSignals() {
+    this.sigSeen = store.get('sigSeen', {}) || {};
+    this.sigCards = [
+      // mot sous la vignette : court (le titre complet est dans la fiche)
+      ...SIGNALS.map((g) => ({ id: g.id, w: { pont: 'Pont', chariot: 'Chariot' }[g.id] || g.t, art: signalSVG(g.id), g })),
+      { id: 'role', w: SIGNAL_ROLE.w, art: THEORY_ILLUS[SIGNAL_ROLE.t] || '', role: SIGNAL_ROLE },
+    ];
+    $('#signals').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip pr-sigstrip" role="tablist">${this.sigCards.map((c) => `<button class="sec-thumb${this.sigSeen[c.id] ? ' read' : ''}" role="tab" data-sig="${c.id}" title="${esc(c.w)}"><span class="th-mini">${c.art}</span><span class="th-word">${esc(c.w)}</span><i class="seen">✔</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz${this.progress.signalsQuiz ? ' read' : ''}" data-act="quiz-signals" data-from="signals" title="Quiz des signaux"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+      <div class="sec-slide pr-sig-slide" id="sig-slide"></div></div>`;
+    $$('#signals [data-sig]').forEach((b) => b.addEventListener('click', () => this.showSignal(b.dataset.sig, true)));
+    this.showSignal(SIGNALS[0].id);
   }
-  bindSignals() {
-    $$('#sec-slide [data-sig]').forEach((b) => b.addEventListener('click', () => {
-      $$('#sec-slide [data-sig]').forEach((x) => x.classList.toggle('on', x === b));
-      const g = SIGNALS.find((x) => x.id === b.dataset.sig);
-      $('#sig-desc').innerHTML = `<b>${esc(g.t)} :</b> ${esc(g.d)}`;
-      this.speakPage(`${g.t}. ${g.d}`);
-    }));
+  showSignal(id, user = false) {
+    const c = this.sigCards.find((x) => x.id === id), g = c.g;
+    $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+    $('#sig-slide').innerHTML = `<figure class="th-fig${g ? ' sig-big' : ''}">${c.art}</figure><div class="sec-text">${g ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>` : theoryTextHtml(c.role)}</div>`;
+    if (user || this.currentTab === 'signals') { this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen); }
+    const th = $(`#signals [data-sig="${id}"]`); if (th && this.sigSeen[id]) th.classList.add('read');
+    if (this.settings.student) this.syncSteps();
+    if (user) this.speakPage(g ? `${g.t}. ${g.d}` : slideVoice(c.role).slice(0, -1));
   }
 
   // Calculateur d'élingage : force dans chaque brin selon l'angle (2 brins porteurs)
@@ -1446,7 +1465,10 @@ class App {
     else if (st && st.voice) sec.push({ h: st.title, p: [st.voice] });
     if (t === 'theory') {
       THEORY.forEach((s) => sec.push({ h: s.h || s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
+    }
+    if (t === 'signals') {
       sec.push({ h: 'Signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) });
+      sec.push({ h: SIGNAL_ROLE.h, p: [SIGNAL_ROLE.d, ...SIGNAL_ROLE.p] });
     }
     if (t === 'discover') {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
@@ -1550,15 +1572,15 @@ class App {
     const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0, r: 'demo:' + d.id }));
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
-    if (kind === 'rules') base = [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 8), ...shuffle(sigQ()).slice(0, 2)];
+    if (kind === 'rules') base = shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 10);
     else if (kind === 'demos') base = demoQ();
-    else if (kind === 'signals') base = sigQ();
+    else if (kind === 'signals') base = [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ())];
     else if (kind === 'placement') {
       // test de classement (J'utilise déjà) : toute la matière ; 2 questions par fiche de sécurité (3 pour le cadre légal)
-      // et 1 par film ; les pièces suivent (quiz 3D)
+      // et 1 par film, puis 2 sur les signaux ; les pièces suivent (quiz 3D)
       const per = { 'Cadre légal (Québec)': 3 }, bySheet = {};
       QUIZ.filter((q) => q.r).forEach((q) => { (bySheet[q.r] = bySheet[q.r] || []).push(q); });
-      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ()];
+      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ(), ...shuffle(QUIZ.filter((q) => q.s === 'signals')).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
     }
     else base = [...shuffle(QUIZ).slice(0, 6), ...shuffle(demoQ()).slice(0, 2), ...shuffle(sigQ()).slice(0, 2)];
     const qs = shuffle(base).slice(0, kind === 'placement' ? base.length : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -1579,7 +1601,7 @@ class App {
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); store.set('progress', this.progress); this.syncTodo(); this.syncSteps(); }
       const place = this.quizKind === 'placement';
       if (place) { this.placementResult(Q, keys); return; }
-      const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
+      const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', signals: 'signals', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>Quiz terminé</h2>${solo ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p class="meta">${pct} % de bonnes réponses.</p>` : ''}
         <p>${all ? 'Félicitations : chaque réponse est bonne.' : 'Les notions à revoir sont présentées ci-dessous. Vous pourrez ensuite refaire le quiz.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
@@ -1872,6 +1894,7 @@ class App {
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.opPos = null; if (this.pontier) this.pontier.reset();
     this.setCam(3, true);   // Vue cinéma au départ
+    this.objTarget = null; this.objectiveShot();   // plan Objectif (demande 277)
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1915,6 +1938,17 @@ class App {
     document.body.classList.add('auto-on');
     this.auto = new AutoPilot(this);
   }
+  // Plan « Objectif » (demande 277) : au départ et à chaque nouvelle destination, en vue cinéma, la caméra montre
+  // ensemble la charge à déplacer et sa destination pendant 3 s, puis revient derrière le crochet
+  objectiveShot() {
+    if (!this.cams || this.camIdx !== 3) return;
+    const t = this.nextTarget(0);
+    if (!t) return;
+    const o = this.objTarget;
+    if (o && Math.hypot(o.x - t.x, o.z - t.z) < 1.5) return;
+    this.objTarget = { x: t.x, z: t.z };
+    this.cams.objective();
+  }
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];
     $('#step-count').textContent = ex.free ? 'Libre' : `${Math.min(this.stepIdx + 1, ex.steps.length)} / ${ex.steps.length}`;
@@ -1935,6 +1969,7 @@ class App {
     }
     if (a === 'camera') { this.setCam(CYCLE[(CYCLE.indexOf(this.camIdx % CAM_NAMES.length) + 1) % CYCLE.length]); return; }
     if (this.mode !== 'play') return;
+    this.cams.interrupt();
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
     if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements s'arrêtent. Appuyez sur Marche pour réarmer le pont.`, 'warn', '', 'on'); }
@@ -1983,7 +2018,11 @@ class App {
 
   updatePlay(dt) {
     this.elapsed += dt;
-    if (this.auto) { this.input.read(); this.auto.tick(dt); } else Object.assign(this.sim.cmd, this.input.read());
+    if (this.auto) { this.input.read(); this.auto.tick(dt); } else {
+      const c = this.input.read();
+      Object.assign(this.sim.cmd, c);
+      if (c.bridge || c.trolley || c.hoist) this.cams.interrupt();   // toute commande interrompt le plan Objectif
+    }
     this.acc += dt;
     while (this.acc >= DT) { this.sim.step(DT); this.acc -= DT; }
     this.safety.check(dt);
@@ -1996,6 +2035,7 @@ class App {
       if (this.stepIdx >= ex.steps.length) { this.finish(true); return; }
       this.toast('✔ Étape terminée.', 'good');
       this.showStep();
+      this.objectiveShot();
     }
     if (this.safety.failed) { this.finish(false); return; }
     this.updateHud();
