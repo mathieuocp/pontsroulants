@@ -953,7 +953,9 @@ class App {
     const sl = $('#sec-slide');
     // barre du bas : hauteur du point le plus long de toutes les fiches (elle ne saute pas d'un point à l'autre)
     const ft = $('#sec-foot .sf-text');
-    if (ft && ft.offsetParent !== null) {
+    const footFit = () => {
+      if (!ft) return;
+      if (ft.offsetParent === null) { ft.style.minHeight = ''; return; }
       const fk = `${innerWidth}x${innerHeight}@${this.uiScale || 1}:${document.body.className}`;
       if (!this.secFoot || this.secFoot.key !== fk) {
         const keep = ft.innerHTML;
@@ -965,8 +967,9 @@ class App {
       }
       const mx = parseFloat(getComputedStyle(ft).maxHeight);
       ft.style.minHeight = (mx > 0 ? Math.min(this.secFoot.h, mx) : this.secFoot.h) + 'px';
-    }
-    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.gridTemplateColumns = ''; sl.classList.remove('fit-fig'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
+    };
+    footFit();
+    const unfit = () => { $('#tab-theory').classList.remove('sec-tight', 'sec-tight2'); t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.gridTemplateColumns = ''; sl.classList.remove('fit-fig'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
     if (innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
     const k = this.uiScale || 1;
     document.body.classList.remove('sec-stack');
@@ -991,17 +994,26 @@ class App {
       const keep = t.innerHTML, slides = THEORY.filter((x) => x.w !== 'Signaux' && THEORY_ILLUS[x.t]);
       const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } return z; };
       const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x, x.w === 'Élingage' ? '<p class="th-more"><button class="sec-link">Calculateur</button></p>' : ''); return need(); }));
-      tab.classList.remove('sec-tight');
-      let tight = false, z = each();
-      if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+      // fenêtre basse, par paliers (comme le chariot) : 1) en-tête et vignettes aplatis ; 2) si la fiche garde
+      // moins de la moitié de la hauteur, la barre du bas garde seulement la navigation et la position
+      const deck = sl.parentElement;
+      let tight = 0, z = 1;
+      for (; tight <= 2; tight++) {
+        tab.classList.toggle('sec-tight', tight >= 1); tab.classList.toggle('sec-tight2', tight >= 2);
+        footFit(); z = each();
+        if (z >= 1 || (tight === 1 && sl.offsetHeight >= deck.clientHeight * 0.5)) break;
+      }
+      tight = Math.min(tight, 2);
       t.innerHTML = keep;
       this.secFit = { key, z, tight };
     }
-    if (this.secFit) tab.classList.toggle('sec-tight', this.secFit.tight);
+    if (this.secFit) { tab.classList.toggle('sec-tight', this.secFit.tight >= 1); tab.classList.toggle('sec-tight2', this.secFit.tight >= 2); }
+    footFit();
     let z = sig ? 1 : (this.secFit ? this.secFit.z : 1);
     setAll(z);
     while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); }
-    if (!sig) sl.classList.add('sec-hug');
+    // la fiche tient : le cadre se resserre sur son contenu ; sinon la liste défile (la barre du bas reste visible)
+    sl.classList.toggle('sec-hug', !sig && fits());
   }
   markTheoryRead(s) {
     const before = THEORY.every((x) => this.theoryRead[x.t]);
