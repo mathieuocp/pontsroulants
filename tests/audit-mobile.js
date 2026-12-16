@@ -32,7 +32,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
       securite: () => p.evaluate(() => { window.app.selectTab('theory'); window.app.showTheorySlide(2); }),
-      signaux: () => p.evaluate(() => { const t = [...document.querySelectorAll('#theory .sec-thumb[data-slide]')].find((x) => /Signaux/.test(x.textContent)); t.click(); }),
+      signaux: () => p.evaluate(() => { window.app.selectTab('signals'); document.querySelector('#signals [data-sig="role"]').click(); }),
       pont: () => p.evaluate(() => window.app.selectTab('discover')),
       piece: () => p.evaluate(() => { window.app.explorer.step(1); }),
       quizPieces: () => p.evaluate(() => { window.app.explorer.startQuiz(); }),
