@@ -29,6 +29,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (`.th-fig[data-pt="N"]`, classes `pr-*` en fin de `app/style.css`), jouée une fois par `runIllus()` (`src/main.js`) après
   3 s d'arrêt à l'ouverture (0,8 s à un nouveau point) ; aucune boucle sans fin ; toucher l'image rejoue. Au repos, le dessin
   est complet et immobile (réglage « Figer les animations », `body.still-illus`).
+- Signaux à bras (section Signaux, quiz) : images du personnage du simulateur (variante signaleur) posé dans chaque signal, `assets/signaux/*.webp`, faites par `npm run signaux` (`tools/signaux.js`, scène `tools/signaux-scene.js` réutilisable au camion-grue, poses `tools/signaux-poses.js`) ; repli sur le dessin SVG si une image manque.
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.

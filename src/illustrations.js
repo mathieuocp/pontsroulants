@@ -3,6 +3,8 @@
 // aplats rares, sol hachuré, cotes, signalisation normalisée. Clé = titre de la fiche (THEORY.t).
 // Pas de <marker> ni de <pattern> : le même dessin paraît plusieurs fois dans la page.
 
+import { VERSION } from './version.js';
+
 const INK = '#23272b', GRY = '#4a4f55', YEL = '#f5b800', STEEL = '#d6d6d0', WHT = '#fbfaf7',
   KRAFT = '#e2cfa8', CONC = '#e4dfd5', RED = '#c62828', GRN = '#2e7d32', BLU = '#1f4e79', SKIN = '#e8c4a0', VEST = '#ff8a1f';
 
@@ -87,6 +89,13 @@ export const SIGNAL_BODY = {
     + `<path d="M${CX + 20} ${SH - 12} v-7" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` + txt(CX + 36, SH - 2, 'Lent', { size: 7, fill: BLU }),
 };
 export const signalSVG = (id) => `<svg class="th-svg sig-svg" viewBox="52 74 150 82" fill="none" stroke-linejoin="round"><path d="M56 ${BASE} H198" stroke="${INK}" stroke-width="1.2"/>${SIGNAL_BODY[id]()}</svg>`;
+// Image du signal (demande du propriétaire) : le personnage du simulateur (src/personnage.js), posé dans le signal par
+// tools/signaux.js (assets/signaux/<id>.webp, fond transparent, mouvement en flèches). Repli : le dessin SVG ci-dessus,
+// affiché si l'image ne se charge pas.
+export const signalArt = (id) => `<span class="sig-art"><img class="sig-img" src="assets/signaux/${id}.webp?v=${VERSION}" width="1200" height="800" decoding="async" alt="Signal : ${SIGNAL_LABEL[id] || id}" onerror="this.parentNode.classList.add('sig-noimg')">${signalSVG(id)}</span>`;
+// Planche des signaux (vignette Signaleur, règle d'or) : le même personnage, six signaux et leur nom
+export const SIGNAL_PLANCHE_IDS = ['monter', 'descendre', 'pont', 'chariot', 'arret', 'urgence'];
+export const signalPlanche = () => `<span class="sig-planche">${SIGNAL_PLANCHE_IDS.map((id) => `<span class="sp-cell">${signalArt(id)}<span class="sp-name">${SIGNAL_LABEL[id]}</span></span>`).join('')}</span>`;
 
 // partie du dessin dont parle le point lu (D3, l'illustration suit la voix) : 0 = introduction, 1… = points
 const H = (ks, body) => `<g class="hl ${ks.map((k) => `hl-${k}`).join(' ')}">${body}</g>`;
