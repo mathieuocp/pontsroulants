@@ -25,7 +25,7 @@ import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
 import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
-import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
+import { THEORY_ILLUS, GOLD_ILLUS, signalArt, signalPlanche } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
 } from './data.js';
@@ -1052,8 +1052,9 @@ class App {
     this.sigSeen = store.get('sigSeen', {}) || {};
     this.sigCards = [
       // mot sous la vignette : court (le titre complet est dans la fiche)
-      ...SIGNALS.map((g) => ({ id: g.id, w: { pont: 'Pont', chariot: 'Chariot' }[g.id] || g.t, art: signalSVG(g.id), g })),
-      { id: 'role', w: SIGNAL_ROLE.w, art: THEORY_ILLUS[SIGNAL_ROLE.t] || '', role: SIGNAL_ROLE },
+      ...SIGNALS.map((g) => ({ id: g.id, w: { pont: 'Pont', chariot: 'Chariot' }[g.id] || g.t, art: signalArt(g.id), g })),
+      // rôle du signaleur : planche des signaux, avec le même personnage
+      { id: 'role', w: SIGNAL_ROLE.w, art: signalPlanche(), role: SIGNAL_ROLE },
     ];
     $('#signals').innerHTML = `<div class="sec-deck">
       <div class="sec-strip pr-sigstrip" role="tablist">${this.sigCards.map((c) => `<button class="sec-thumb${this.sigSeen[c.id] ? ' read' : ''}" role="tab" data-sig="${c.id}" title="${esc(c.w)}"><span class="th-mini">${c.art}</span><span class="th-word">${esc(c.w)}</span><i class="seen">✔</i></button>`).join('')}
@@ -1162,7 +1163,7 @@ class App {
   }
 
   buildSynth() {
-    const art = (a) => (a.gold !== undefined ? GOLD_ILLUS[a.gold] || '' : a.th ? THEORY_ILLUS[a.th] || '' : '');
+    const art = (a) => (a.gold !== undefined ? GOLD_ILLUS[a.gold] || '' : a.th === SIGNAL_ROLE.t ? signalPlanche() : a.th ? THEORY_ILLUS[a.th] || '' : '');
     $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
     $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
       $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
@@ -1570,7 +1571,7 @@ class App {
     let base;
     // prévention : « Quel geste prévient… ? » (src/demos.js, champ quiz ; la bonne réponse est la première)
     const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0, r: 'demo:' + d.id }));
-    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
+    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalArt(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
     if (kind === 'rules') base = shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 10);
     else if (kind === 'demos') base = demoQ();
