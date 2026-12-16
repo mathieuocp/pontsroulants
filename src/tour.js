@@ -92,7 +92,7 @@ export class GuidedTour {
     try { a.lastHud = 0; if (a.updateHud) a.updateHud(); if (a.drawMinimap) a.drawMinimap(); } catch (e) { /* conduite pas encore prête */ }
     // étape sans panneau à l'écran (téléphone : état du pont masqué) : passée
     this.list = this.list.filter((st) => this.rects(st.sel).length);
-    if (!this.list.length) { this.on = false; a.resume(); return; }
+    if (!this.list.length) { this.on = false; if (a.discovery) a.afterDiscovery(); else a.resume(); return; }
     this.el.classList.remove('hidden');
     document.body.classList.add('tour-on');
     this.el.querySelector('#tour-off').checked = !!this.store.get('tourOff', false);
@@ -106,7 +106,8 @@ export class GuidedTour {
     this.app.narrator.stop();
     this.el.classList.add('hidden');
     document.body.classList.remove('tour-on');
-    this.app.resume();
+    // carte « Découverte du simulateur » : la visite mène au premier défi
+    if (this.app.discovery) this.app.afterDiscovery(); else this.app.resume();
   }
   go(d) {
     const n = this.i + d;

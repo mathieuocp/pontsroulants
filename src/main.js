@@ -1107,29 +1107,44 @@ class App {
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDemo(DEMOS[+b.dataset.demo]); }));
   }
 
-  // Page Conduite : un seul écran sur ordinateur. Les 8 exercices en cartes de même gabarit, 4 par ligne,
-  // dans l'ordre de difficulté ; le niveau est une étiquette de couleur sur chaque carte.
+  // Page Simulateur (demande 266, modèle du chariot) : 4 cartes à image (Regarder d'abord, Découvrir, Apprendre,
+  // Pratiquer), puis les défis regroupés par niveau, avec leurs étoiles (0 à 3, même barème que le chariot).
+  // Aucun long texte : le seuil de réussite et les règles d'arrêt se lisent dans la fiche de départ.
+  defiGroups() {
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && !ex.free && f(ex));
+    return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({ t: lv, k: k + 1, items: pick((ex) => ex.level === lv) })).filter((g) => g.items.length);
+  }
+  firstDefi() { return this.defiGroups()[0].items[0][1]; }
+  // étoiles d'un défi : meilleure note réussie (95 et plus : 3 ; 85 et plus : 2 ; sinon 1) ; jamais réussi : 0
+  defiStars(ex) { const b = this.best[ex.id]; return b !== undefined && b >= this.settings.pass ? starsFor(b) : 0; }
   buildExerciseCards() {
-    const LV = { Débutant: 1, Intermédiaire: 2, Avancé: 3, Libre: 0 };
-    const card = (ex, i) => `<button class="card vcard ex-card" data-ex="${i}" title="${esc(ex.text || '')}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy">${i === 0 ? '<i class="ex-reco">Pour commencer</i>' : ''}</span>
-      <h3>${esc(ex.title)}</h3><span class="meta"><span class="tag lvl lvl-${LV[ex.level] ?? 0}">${esc(ex.level)}</span><span class="tag">${ex.free ? 'Sans consigne' : `${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}`}</span>${this.best[ex.id] !== undefined ? ` <span class="tag best">Meilleur : ${this.best[ex.id]}</span>` : ''}</span></button>`;
-    const order = EXERCISES.map((ex, i) => [ex, i]).sort((x, y) => (x[1] === 0 ? -1 : y[1] === 0 ? 1 : ((LV[x[0].level] || 9) - (LV[y[0].level] || 9)) || x[1] - y[1]));
-    $('#ex-free').innerHTML = '';
-    $('#ex-welcome').innerHTML = `<div class="exw-a"><h3>Manœuvres dans l'atelier</h3>
-      <p>Les exercices reproduisent des levages courants. Le simulateur observe vos manœuvres, puis présente un bilan noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <p>Commencez au niveau <b>Initiation</b> : la vitesse 2 est bloquée et la charge balance moins. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau <b>Normal</b>.</p></div>
-      <div class="exw-b"><details class="fold"><summary>Les écarts qui retirent des points (${Object.values(RULES).filter((r) => !r.critical && !r.advice).length})</summary>
-      <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => !r.critical && !r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>−${r.pts}</td></tr>`).join('')}</table></details>
-      <details class="fold"><summary>Les conseils, sans points (${Object.values(RULES).filter((r) => r.advice).length})</summary>
-      <table class="rules-table rules-2col">${Object.values(RULES).filter((r) => r.advice).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>Conseil</td></tr>`).join('')}</table></details>
-      <p class="crit"><b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.</p>
-      <details class="fold"><summary>Aide-mémoire des commandes</summary><div class="cheat-slot">${cheatSheetHTML()}</div></details></div>`;
-    const autoCard = `<button class="card vcard ex-card auto-card" data-act="auto-start" title="Le pilote automatique fait l'exercice « Levage d'une caisse ». La voix explique chaque geste.">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-1.jpg" alt="" loading="lazy"><i class="ex-reco">Regarder d'abord</i></span>
-      <h3>Démonstration d'une mission</h3><span class="meta"><span class="tag">Pilote automatique</span><span class="tag">Voix</span></span></button>`;
-    $('#ex-list').innerHTML = `<div class="cards ex-grid">${autoCard}${order.map(([ex, i]) => card(ex, i)).join('')}</div>`;
-    $$('[data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
+    const won = (ex) => this.defiStars(ex);
+    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+      <h3>${esc(ex.title)}</h3>
+      <span class="meta"><span class="tag">${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}</span></span></button>`;
+    const fi = EXERCISES.findIndex((e) => e.free);
+    const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
+        <span class="vcard-pic"><img class="vcard-img" src="${img}" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
+        <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
+        <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
+    const cx = (k) => `assets/cartes/ex-${(EXERCISES[k] || {}).img ?? k}.jpg`;
+    const ai = EXERCISES.findIndex((e) => e.id === 'caisse');
+    $('#ex-free').innerHTML = `<div class="choice3 choice4">
+      ${choice('data-act="auto-start"', cx(ai), 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique manœuvre. La voix explique chaque geste.', 'Regarder', 'auto-card')}
+      ${choice('data-discover', `assets/pont-roulant.webp?v=${VERSION}`, '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto-defis', cx(this.firstDefi()), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, cx(fi), '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Simulateur') : ''}
+    </div>`;
+    $('[data-goto-defis]').onclick = () => {
+      const f = $('#ex-list [data-ex="' + this.firstDefi() + '"]') || $('#ex-list button');
+      (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
+    };
+    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.items.length * 3, g.items.reduce((t, [ex]) => t + won(ex), 0), g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
+    $$('[data-discover]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.startDiscovery(); }; });
+    $$('#tab-ex [data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
   }
 
   buildSynth() {
@@ -1714,12 +1729,17 @@ class App {
     this.mode = 'brief';
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
-    $('#brief-meta').textContent = `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100${this.best[ex.id] !== undefined ? ` · meilleur résultat : ${this.best[ex.id]}` : ''}`;
+    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100 · réussite : ${this.settings.pass}${this.best[ex.id] !== undefined ? ` · meilleur résultat : ${this.best[ex.id]}` : ''}`;
     $('#brief-text').textContent = ex.text;
+    // défi noté : les règles d'arrêt (elles ne sont plus sur la page Simulateur, comme au chariot)
+    let cr = $('#brief-crit');
+    if (!cr) { $('#brief-text').insertAdjacentHTML('afterend', '<p id="brief-crit" class="brief-crit"></p>'); cr = $('#brief-crit'); }
+    cr.hidden = !!ex.free;
+    cr.innerHTML = `<b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.`;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
     let k = $('#brief-keys');
     if (!k) { $('#brief-goals').insertAdjacentHTML('afterend', '<div class="brief-extra"><div id="brief-drive"></div><div id="brief-keys" class="brief-keys"></div></div>'); k = $('#brief-keys'); }
-    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><div class="drive-seg" role="group" aria-label="Niveau de conduite">
+    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><p class="note">Commencez au niveau Initiation. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau Normal.</p><div class="drive-seg" role="group" aria-label="Niveau de conduite">
       <button type="button" data-drive="initiation"><b>Initiation</b><small>Vitesse 2 bloquée, balancement amorti, ligne d'aplomb sous la charge</small></button>
       <button type="button" data-drive="normal"><b>Normal</b><small>Comportement réel du pont, 2 vitesses</small></button></div>`;
     $$('#brief-drive [data-drive]').forEach((b) => { b.onclick = () => this.setDrive(b.dataset.drive); });
@@ -1760,6 +1780,26 @@ class App {
     this.syncDrive();
     this.showStep();
     if (!this.autoNext) this.tour.auto();   // premier exercice : visite guidée de l'écran
+  }
+  // Carte « Découverte du simulateur » (comme le chariot) : conduite libre, sans inspection, avec la visite guidée de
+  // l'écran ; la fin de la visite ouvre la fiche de départ du premier défi
+  startDiscovery() {
+    const fi = EXERCISES.findIndex((e) => e.free);
+    if (fi < 0) return;
+    this.ensure3D();
+    this.narrator.stop();
+    this.ex = EXERCISES[fi]; this.pendingFaults = [];
+    this.autoNext = true;
+    this.startPlay();
+    this.autoNext = false;
+    this.discovery = true;
+    this.tour.open();
+  }
+  afterDiscovery() {
+    this.discovery = false;
+    this.safety.reset();
+    this.buildExerciseCards();   // carte « Découvrir » : visite faite (✓)
+    this.prepareExercise(EXERCISES[this.firstDefi()]);
   }
   // Démonstration d'une mission (C5) : « Levage d'une caisse » joué par le pilote automatique, voix à chaque geste
   startAuto() {
@@ -2659,6 +2699,10 @@ class App {
     if (!silent) { this.showScreen('#menu'); this.quietIntro = true; this.selectTab('demo'); this.quietIntro = false; }
   }
 }
+
+// Étoiles des défis (barème du chariot) : 95 et plus = 3, 85 et plus = 2, réussi = 1
+function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
+function starRow(k) { return [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join(''); }
 
 addEventListener('DOMContentLoaded', () => {
   try {

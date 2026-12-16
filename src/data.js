@@ -26,9 +26,9 @@ export const STEPS = [
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     voice: "La section 4 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur." },
-  { tab: 'ex', n: 5, title: 'Simulateur', head: 'Utilisation sécuritaire du pont roulant', icon: 'conduite', practice: true, goal: 'Appliquer les règles',
+  { tab: 'ex', n: 5, title: 'Simulateur', icon: 'conduite', practice: true, goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
-    voice: "Au simulateur, vous mettrez vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres, puis il affiche un bilan à la fin." },
+    voice: "Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. Regardez d'abord la démonstration d'une mission : le pilote automatique manœuvre le pont, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis elle vous mène au premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Chaque défi commence par l'inspection avant utilisation. Vous pouvez aussi passer à la conduite libre : elle présente un bilan à la fin." },
 ];
 // ------------------------------------------------------------------ Niveaux d'expérience (accueil)
 // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
