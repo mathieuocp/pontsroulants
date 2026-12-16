@@ -376,23 +376,23 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 @keyframes pr-pop { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes pr-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
 @keyframes pr-in { from { opacity: 0; } to { opacity: 1; } }
-/* Cadre légal : 0 et 2, le crochet de la formation se trace ; 3, le pont inspecté reçoit son crochet vert ; 4, la norme s'écrit */
+/* Cadre légal : 0, le crochet de la formation se trace ; 2, le pont inspecté reçoit son crochet vert ; 4, la norme s'écrit */
 .th-fig[data-pt="0"] .th-svg .th-draw { animation: th-draw 3s ease-in-out both; }
-.th-fig[data-pt="3"] .th-svg .pr-cl-ok { animation: pr-pop .9s ease-out .3s both; }
+.th-fig[data-pt="2"] .th-svg .pr-cl-ok { animation: pr-pop .9s ease-out .3s both; }
 .th-svg .pr-cl-ln { transform-box: fill-box; transform-origin: 0 50%; }
 .th-fig[data-pt="4"] .th-svg .pr-cl-ln { animation: pr-write .5s ease-out both; }
 @keyframes pr-write { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-/* Charge nominale : 0, la charge de 6 t décolle, puis retombe ; 1, la plaque ; 2, les accessoires s'ajoutent ; 3, l'étiquette de l'élingue ; 4, le poids */
+/* Charge nominale : 0, la charge de 6 t décolle, puis retombe ; 1, le poids ; 2, la plaque ; 3, les accessoires s'ajoutent ; 5, l'étiquette de l'élingue */
 .th-fig[data-pt="0"] .th-svg .pr-cn-lift { animation: pr-cn-lift 4s ease-in both; }
 .th-fig[data-pt="0"] .th-svg .pr-cn-sling { animation: pr-cn-snap 4s linear both; }
 @keyframes pr-cn-lift { 0%, 15% { transform: translate(0, 0); } 40%, 55% { transform: translate(0, -7px); } 64% { transform: translate(0, 0); } 70% { transform: translate(0, -1.5px); } 76%, 100% { transform: translate(0, 0); } }
 @keyframes pr-cn-snap { 0%, 55% { opacity: 1; } 58%, 66%, 74% { opacity: .15; } 62%, 70%, 80%, 100% { opacity: 1; } }
-.th-fig[data-pt="1"] .th-svg .pr-cn-plate { animation: pr-pulse 1.2s ease-in-out .2s 2; }
-.th-fig[data-pt="2"] .th-svg .pr-cn-acc { animation: pr-cn-acc 1.2s ease-in-out .2s 2; }
-.th-fig[data-pt="2"] .th-svg .pr-cn-sum { animation: pr-in 1s ease-out 2.4s both; }
+.th-fig[data-pt="2"] .th-svg .pr-cn-plate { animation: pr-pulse 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-cn-acc { animation: pr-cn-acc 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-cn-sum { animation: pr-in 1s ease-out 2.4s both; }
 @keyframes pr-cn-acc { 50% { stroke-width: 3; } }
-.th-fig[data-pt="3"] .th-svg .pr-cn-tag { display: inline; animation: pr-in .8s ease-out .3s both; }
-.th-fig[data-pt="4"] .th-svg .pr-cn-w { animation: pr-pulse 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="5"] .th-svg .pr-cn-tag { display: inline; animation: pr-in .8s ease-out .3s both; }
+.th-fig[data-pt="1"] .th-svg .pr-cn-w { animation: pr-pulse 1.2s ease-in-out .2s 2; }
 /* Élingage : 0, à 30° la force double ; 1, 60° et 45° conviennent, pas 30° ; 2, les multiplicateurs, un à un ; 4, les protections */
 .th-fig[data-pt="0"] .th-svg .pr-el-f2 { animation: pr-pulse 1.2s ease-in-out .2s 2; }
 .th-fig[data-pt="0"] .th-svg .pr-el-s { animation: pr-cn-acc 1.2s ease-in-out .2s 2; }
@@ -401,19 +401,19 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 .th-fig[data-pt="2"] .th-svg .pr-el-f1 { animation-delay: 1.3s; }
 .th-fig[data-pt="2"] .th-svg .pr-el-f2 { animation-delay: 2.3s; }
 .th-fig[data-pt="4"] .th-svg .pr-el-pad { display: inline; animation: pr-pop .8s ease-out .3s both; }
-/* Centre de gravité : 0, crochet décalé, la charge penche en quittant le sol ; 1, le centre de gravité ; 2, levée d'essai près du sol ;
-   3, levée à la verticale ; 4, le linguet fermé */
+/* Centre de gravité : 0, crochet décalé, la charge penche en quittant le sol ; 1, le centre de gravité et la levée à la verticale ;
+   2, le linguet fermé ; 3, levée d'essai près du sol */
 .th-fig[data-pt="0"] .th-svg .pr-cg-tilt { animation: pr-cg-tilt 4s ease-in-out both; }
 @keyframes pr-cg-tilt { 0%, 20% { transform: rotate(-14deg); } 60% { transform: rotate(2deg); } 72% { transform: rotate(-1deg); } 82%, 100% { transform: rotate(0); } }
 .th-fig[data-pt="1"] .th-svg .pr-cg-dot { animation: pr-pulse 1s ease-in-out .2s 3; }
-.th-fig[data-pt="2"] .th-svg .pr-cg-lift { animation: pr-cg-lift 3s ease-in-out .3s both; }
+.th-fig[data-pt="3"] .th-svg .pr-cg-lift { animation: pr-cg-lift 3s ease-in-out .3s both; }
 @keyframes pr-cg-lift { from { transform: translate(0, 0); } to { transform: translate(0, -10px); } }
-.th-fig[data-pt="2"] .th-svg .pr-cg-10 { display: inline; animation: pr-in .8s ease-out 2.6s both; }
-.th-fig[data-pt="3"] .th-svg .pr-cg-up { display: inline; animation: pr-cg-up 1.6s ease-out .3s 2 both; }
+.th-fig[data-pt="3"] .th-svg .pr-cg-10 { display: inline; animation: pr-in .8s ease-out 2.6s both; }
+.th-fig[data-pt="1"] .th-svg .pr-cg-up { display: inline; animation: pr-cg-up 1.6s ease-out .3s 2 both; }
 @keyframes pr-cg-up { from { opacity: 0; transform: translate(0, 8px); } to { opacity: 1; transform: translate(0, 0); } }
-.th-fig[data-pt="4"] .th-svg .pr-cg-latch { display: inline; animation: pr-in .8s ease-out .3s both; }
-/* Balancement : 0, démarrage et arrêt brusques ; 1, vitesse lente ; 2, petit mouvement dans le sens de la charge ;
-   4, arrêt complet avant de changer de direction */
+.th-fig[data-pt="2"] .th-svg .pr-cg-latch { display: inline; animation: pr-in .8s ease-out .3s both; }
+/* Balancement : 0, démarrage et arrêt brusques ; 1, vitesse lente ; 2, arrêt complet avant de changer de direction ;
+   3, petit mouvement dans le sens de la charge */
 .th-svg .pr-b-soft { display: none; }
 .th-fig[data-pt="1"] .th-svg .pr-b-soft { display: inline; }
 .th-fig[data-pt="1"] .th-svg .pr-b-hard { display: none; }
@@ -425,38 +425,37 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 .th-fig[data-pt="1"] .th-svg .pr-pend { animation: pr-b1-p 7s ease-in-out both; }
 @keyframes pr-b1-t { 0%, 8% { transform: translateX(-40px); } 72%, 100% { transform: translateX(20px); } }
 @keyframes pr-b1-p { 0%, 8% { transform: rotate(0); } 25% { transform: rotate(2.5deg); } 55% { transform: rotate(0); } 72% { transform: rotate(-2deg); } 86%, 100% { transform: rotate(0); } }
-.th-fig[data-pt="2"] .th-svg .pr-trolley { animation: pr-b2-t 6s ease-in-out both; }
-.th-fig[data-pt="2"] .th-svg .pr-pend { animation: pr-b2-p 6s ease-in-out both; }
+.th-fig[data-pt="3"] .th-svg .pr-trolley { animation: pr-b2-t 6s ease-in-out both; }
+.th-fig[data-pt="3"] .th-svg .pr-pend { animation: pr-b2-p 6s ease-in-out both; }
 @keyframes pr-b2-t { 0%, 36% { transform: translateX(0); } 52%, 100% { transform: translateX(-19px); } }
 @keyframes pr-b2-p { 0% { transform: rotate(12deg); } 18% { transform: rotate(-12deg); } 36% { transform: rotate(12deg); } 52%, 100% { transform: rotate(0); } }
-.th-fig[data-pt="4"] .th-svg .pr-trolley { animation: pr-b4-t 9s ease-in-out both; }
-.th-fig[data-pt="4"] .th-svg .pr-pend { animation: pr-b4-p 9s ease-in-out both; }
+.th-fig[data-pt="2"] .th-svg .pr-trolley { animation: pr-b4-t 9s ease-in-out both; }
+.th-fig[data-pt="2"] .th-svg .pr-pend { animation: pr-b4-p 9s ease-in-out both; }
 @keyframes pr-b4-t { 0%, 5% { transform: translateX(-40px); } 30%, 62% { transform: translateX(20px); } 90%, 100% { transform: translateX(-20px); } }
 @keyframes pr-b4-p { 0%, 5% { transform: rotate(0); } 12% { transform: rotate(3deg); } 30% { transform: rotate(-3deg); } 40% { transform: rotate(1.5deg); } 50% { transform: rotate(-.7deg); } 58%, 65% { transform: rotate(0); } 72% { transform: rotate(-3deg); } 90% { transform: rotate(3deg); } 96% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
-/* Zone de levage : 0, la charge passe au-dessus du poste ; 1, klaxon, puis la charge fait le tour ; 2, les cônes */
+/* Zone de levage : 0, la charge passe au-dessus du poste ; 1, klaxon, puis la charge fait le tour ; 6, les cônes */
 .th-fig[data-pt="0"] .th-svg .pr-zl-bad { display: inline; animation: pr-zl-bad 4s ease-in-out both; }
 @keyframes pr-zl-bad { 0%, 10% { transform: translate(0, 0); } 60%, 100% { transform: translate(90px, 0); } }
 .th-fig[data-pt="1"] .th-svg .pr-zl-horn { display: inline; animation: th-blink .6s ease-in-out 3 both; }
 .th-fig[data-pt="1"] .th-svg .pr-zl-good { display: inline; animation: pr-zl-good 8s linear both; }
 @keyframes pr-zl-good { 0%, 12% { transform: translate(0, 0); } 27% { transform: translate(0, -48px); } 84% { transform: translate(180px, -48px); } 100% { transform: translate(180px, 0); } }
-.th-fig[data-pt="2"] .th-svg .pr-zl-cone { display: inline; animation: pr-pop .7s ease-out both; }
-/* Inspection : 1, crochets verts sur les pièces vérifiées ; 2, essai de l'arrêt d'urgence ; 3, le crochet monte et s'arrête sous la
-   fin de course ; 4, étiquette « Hors service » */
+.th-fig[data-pt="6"] .th-svg .pr-zl-cone { display: inline; animation: pr-pop .7s ease-out both; }
+/* Inspection : 1, crochets verts sur les pièces vérifiées ; 2, essai de l'arrêt d'urgence ; 3, étiquette « Hors service » ;
+   4, le crochet monte et s'arrête sous la fin de course */
 .th-fig[data-pt="1"] .th-svg .pr-in-ok { display: inline; animation: pr-pop .7s ease-out both; }
 .th-fig[data-pt="2"] .th-svg .pr-in-es { animation: pr-press .9s ease-in-out .3s 2; }
 @keyframes pr-press { 50% { transform: scale(.7); } }
 .th-svg .pr-in-rope { transform-box: view-box; transform-origin: 60px 28px; }
-.th-fig[data-pt="3"] .th-svg .pr-in-rope { animation: pr-in-rope 5s ease-in-out both; }
-.th-fig[data-pt="3"] .th-svg .pr-in-hook { animation: pr-in-hook 5s ease-in-out both; }
+.th-fig[data-pt="4"] .th-svg .pr-in-rope { animation: pr-in-rope 5s ease-in-out both; }
+.th-fig[data-pt="4"] .th-svg .pr-in-hook { animation: pr-in-hook 5s ease-in-out both; }
 @keyframes pr-in-rope { 0%, 10% { transform: scaleY(1); } 70%, 100% { transform: scaleY(.3); } }
 @keyframes pr-in-hook { 0%, 10% { transform: translate(0, 0); } 70%, 100% { transform: translate(0, -42px); } }
-.th-fig[data-pt="3"] .th-svg .pr-in-ls { animation: th-blink .7s ease-in-out 3.6s 2; }
-.th-fig[data-pt="4"] .th-svg .pr-in-tag { display: inline; animation: pr-in-tag 1.4s ease-out .3s both; }
+.th-fig[data-pt="4"] .th-svg .pr-in-ls { animation: th-blink .7s ease-in-out 3.6s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-in-tag { display: inline; animation: pr-in-tag 1.4s ease-out .3s both; }
 @keyframes pr-in-tag { from { opacity: 0; transform: translate(0, -6px); } to { opacity: 1; transform: translate(0, 0); } }
-/* Énergie : 1, le cadenas se ferme ; 2, le sectionneur passe à Arrêt, puis le cadenas personnel le bloque ; 5, le courant est coupé */
+/* Énergie : 1, le cadenas se ferme ; 2, le sectionneur passe à Arrêt, puis le cadenas personnel le bloque */
 .th-svg .pr-en-lever { transform-box: view-box; transform-origin: 128px 71px; }
 .th-fig[data-pt="2"] .th-svg .pr-en-lever { animation: pr-en-lever 6s ease-in-out both; }
-.th-fig[data-pt="5"] .th-svg .pr-en-lever { animation: pr-en-lever 4s ease-in-out both; }
 @keyframes pr-en-lever { 0%, 15% { transform: rotate(-90deg); } 40%, 100% { transform: rotate(0); } }
 .th-fig[data-pt="2"] .th-svg .pr-en-lock { animation: pr-en-lock 6s ease-out both; }
 @keyframes pr-en-lock { 0%, 45% { opacity: 0; transform: translate(0, -12px); } 65%, 100% { opacity: 1; transform: translate(0, 0); } }
@@ -467,7 +466,7 @@ body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child 
 @keyframes pr-en-shackle1 { 0%, 20% { transform: translate(0, -4px); } 70%, 100% { transform: translate(0, 0); } }
 /* figé : chaque partie montrée reste visible, à sa place finale */
 body.still-illus .th-fig .th-svg * { animation: none !important; }
-body.still-illus .th-fig[data-pt="2"] .th-svg .pr-cg-lift { transform: translate(0, -10px); }
+body.still-illus .th-fig[data-pt="3"] .th-svg .pr-cg-lift { transform: translate(0, -10px); }
 
 /* Pied de l'accueil (demande 218) : plus bas, une seule taille de texte dans les deux colonnes, pas de ligne vide.
    Le bouton « Sources et licence » gardait la hauteur minimale des boutons (40 px) : il creusait une ligne vide. */

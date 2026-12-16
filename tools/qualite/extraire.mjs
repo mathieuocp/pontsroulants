@@ -37,6 +37,7 @@ THEORY.forEach((s) => {
   add(`${k}.h`, s.h);
   add(`${k}.d`, s.d);
   s.p.forEach((p, i) => add(`${k}.p.${i}`, p));
+  if (s.r) add(`${k}.r`, s.r);
   add(`${k}.img`, s.img);
 });
 SIGNALS.forEach((g) => add(`data.js:SIGNALS[${g.id}].d`, g.d));

@@ -40,7 +40,8 @@ const store = {
 };
 // voix d'une fiche : une partie par point (surbrillance du point lu), puis la fin de page dite
 const THEORY_NEXT = 'Appuyez sur Suivant pour continuer.';
-const slideVoice = (s) => [`${s.h || s.t}. ${s.d}`, ...s.p, THEORY_NEXT];
+// la phrase clé (r, comme le chariot) est dite après les points
+const slideVoice = (s) => [`${s.h || s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), THEORY_NEXT];
 // texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
 // data-pt = numéro du point (barre du bas ‹ › et voix : 0 = risque, 1… = alinéas)
 const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p, i) => `<li data-pt="${i + 1}">${strong(p)}</li>`).join('')}</ul>${extra}`;
@@ -838,7 +839,7 @@ class App {
     else if (k0) this.setFigPt(k0);
     else this.figTour(true);
   }
-  // barre du bas (comme le chariot) : « TITRE  k / n », la phrase du point, flèches ‹ ›
+  // barre du bas (comme le chariot) : « TITRE  k / n », la phrase clé de la fiche (r ; sinon la phrase du point), flèches ‹ ›
   setTheoryPoint(k) {
     const s = THEORY[this.theoryIdx || 0], foot = $('#sec-foot');
     if (!s || !foot) return;
@@ -846,7 +847,7 @@ class App {
     k = clamp(k | 0, 0, n - 1);
     this.theoryPt = k;
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
-    foot.querySelector('.sf-text').innerHTML = strong(pts[k]);
+    foot.querySelector('.sf-text').innerHTML = strong(s.r || pts[k]);
     const i = this.theoryIdx || 0;
     foot.querySelector('.sf-prev').disabled = i === 0 && k === 0;
     foot.querySelector('.sf-next').disabled = i === THEORY.length - 1 && k === n - 1;
@@ -961,7 +962,7 @@ class App {
         const keep = ft.innerHTML;
         ft.style.minHeight = '';
         let h = 0;
-        for (const x of THEORY) for (const p of theoryPoints(x)) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
+        for (const x of THEORY) for (const p of (x.r ? [x.r] : theoryPoints(x))) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
         ft.innerHTML = keep;
         this.secFoot = { key: fk, h };
       }
