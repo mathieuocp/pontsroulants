@@ -536,3 +536,10 @@ body.theme-clair #xp-top .mode-head .tab-title, body.theme-clair #hud #demo-stri
 body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { color: #51626d; }
 body.theme-nuit #hud #demo-strip .mode-head .tab-title { color: #e3e8ee; } body.theme-nuit #hud #demo-strip .mode-head .lead { color: #cfd7df; }
 body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { font-size: 1.4em; }
+/* fenêtre basse avec texte agrandi : en-tête plus serré (l'objectif reste) */
+@media (max-height: 820px) {
+  body.ui-xl #xp-top .mode-head, body.ui-xl #hud #demo-strip .mode-head { gap: 12px; margin: 0; padding-bottom: 6px; }
+  body.ui-xl #xp-top .mode-head .tab-title, body.ui-xl #hud #demo-strip .mode-head .tab-title { font-size: 1.7em; }
+  body.ui-xl #xp-top .mode-head .step-num, body.ui-xl #hud #demo-strip .mode-head .step-num { font-size: 2.6em; }
+  body.ui-xl #xp-top .mode-head .lead, body.ui-xl #hud #demo-strip .mode-head .lead { font-size: 1em; }
+}
