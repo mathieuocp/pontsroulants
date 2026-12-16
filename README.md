@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.41** : Ordre d'importance (demandes 264 et 265) : dans la Sécurité, la loi, puis les personnes et l'inspection, puis la charge ; dans chaque fiche, le geste qui protège la vie d'abord. Phrase clé de chaque fiche dans la barre du bas, comme au chariot. Pièces et films de Prévention dans le même ordre. Règles d'or dans l'ordre de la journée de travail (cadenassage ajouté). Environ 20 phrases corrigées ; textes de loi inchangés.
 - **0.9.40** : Parité de l'expérience (demande 263) : l'objectif de chaque section sous son titre, avec un verbe d'action ; titres au même endroit sur toutes les pages. Mode En classe par défaut, sans les cartes « Je découvre / J'utilise déjà » (elles reviennent en mode Individuel) ; accueil centré en hauteur. Menu rentré : narration, taille du texte, plein écran, réglages. Sécurité : barre du bas pour passer d'un point à l'autre et tuile Quiz. Prévention : en-tête et tuile Quiz. Révision : quiz en tête, règles d'or et « Suis-je prêt ? » ouverts, en images. Page « Le pont roulant » : en-tête « 02 » avec l'objectif.
 - **0.9.39** : Style synchronisé avec le simulateur de chariot (publication automatique).
 - **0.9.38** : Sceau de l'accueil : « En attente de révision par un formateur » (horloge) au lieu de « Révisé et approuvé ». Avertissement : le contenu doit d'abord être vu en classe, sous la supervision d'un formateur ; en cas d'écart, les consignes du formateur ont priorité (demande 261, les quatre formations).
