@@ -3,6 +3,7 @@
 // de situations décrites dans des rapports d'enquête de la CNESST (charge qui tombe, levée en biais,
 // balancement, rupture d'élingue).
 // Script : { t, do(app) } au temps t (s), ou { when(app), do(app) } dès que la condition est vraie (une fois).
+// Le pontier (src/pontier.js) suit la charge avec la boîte de commande pendante ; opAway : il regarde ailleurs (erreur du film).
 // Reprise (demande 213 du chariot : pas de scène entière rejouée au ralenti) :
 //   reprise: false                      = pas de reprise : la scène à risque, avec ses légendes dites, suffit ;
 //   reprise: { de, a, arrets, vitesse } = reprise de la fenêtre de « de » à « a » (secondes de la scène à risque),
@@ -128,9 +129,9 @@ export const DEMOS = [
     cam: { pos: [5, 3, 7], look: [0, 4.5, 0] },
     bad: {
       dur: 16,
+      opAway: true,   // le pontier (src/pontier.js) regarde ailleurs pendant la montée
       setup(a) {
         this.ld = a.world.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 700, x: 0, z: 0, label: '700 kg', sling: 1.4 });
-        a.world.worker(4, 3, { ry: -2 });
         hang(a, this.ld, 3.8);
         a.sim.fdcWorking = false;
       },
@@ -141,7 +142,6 @@ export const DEMOS = [
     good: {
       dur: 16,
       setup(a) {
-        a.world.worker(4, 3, { ry: -2 });
         const s = a.sim; s.x = 0; s.z = 0; s.hookY = 7.0;   // près du haut : la fin de course arrête la montée pendant le film
         a.safety.fdcAllowed = true;
       },
@@ -168,7 +168,6 @@ export const DEMOS = [
       dur: 12,
       setup(a) {
         this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1500, x: 0, z: 0, label: '1 500 kg', sling: 0.6 });
-        a.world.worker(4.5, 3.5, { ry: -2.2 });
         hang(a, this.ld, 0.05);
       },
       script: [
@@ -182,7 +181,6 @@ export const DEMOS = [
       dur: 12,
       setup(a) {
         this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1500, x: 0, z: 0, label: '1 500 kg', sling: 3.1 });
-        a.world.worker(4.5, 3.5, { ry: -2.2 });
         hang(a, this.ld, 0.05);
       },
       script: [

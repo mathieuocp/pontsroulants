@@ -119,10 +119,22 @@ export class CraneCams {
     const cx = damp(s, 'cx', ctr.x, 0.6, dt), cz = damp(s, 'cz', ctr.z, 0.6, dt);
     const lyT = lerp(Math.max(1.2, F.c.y * 0.75), Math.max(0.5, F.c.y - 0.6), wk);
     const ly = damp(s, 'ly', lyT, 0.5, dt);
-    const p = new THREE.Vector3(cx - Math.cos(a) * dist, hgt, cz - Math.sin(a) * dist);
+    // la destination reste dans l'image avec la charge (demande 273) : si elle sort de la partie libre de l'écran
+    // (entre les colonnes du tableau de bord), la caméra recule ; elle revient doucement quand tout est cadré
+    const fit = damp(s, 'fit', s.fitT ?? 1, 0.8, dt);
+    const D = dist * fit;
+    const p = new THREE.Vector3(cx - Math.cos(a) * D, hgt * lerp(1, fit, 0.5), cz - Math.sin(a) * D);
     cam.fov = 50; cam.near = 0.1;
     cam.position.copy(this.keep(p));
     cam.lookAt(cx, ly, cz);
+    if (F.tg && this.app.mode === 'play') {
+      cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      const W = innerWidth || 1, lim = W > 1000 ? 0.4 : 0.8;   // ordinateur : colonnes de 27 % de chaque côté
+      let worst = 0;
+      for (const q of [F.tg, F.c]) { const v = q.clone().project(cam); worst = Math.max(worst, Math.abs(v.x) / lim, v.y < 0 ? -v.y / 0.75 : v.y / 0.85, v.z > 1 ? 9 : 0); }
+      const cur = s.fitT ?? 1;
+      s.fitT = worst > 1 ? clamp(cur + dt * 0.9, 1, 2.6) : worst < 0.75 ? clamp(cur - dt * 0.25, 1, 2.6) : cur;
+    } else s.fitT = 1;
   }
 
   hook(cam, F, dt) {

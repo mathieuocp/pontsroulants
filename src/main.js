@@ -4,10 +4,12 @@
 // Même interface que la formation chariot élévateur (app/style-chariot.css, copie synchronisée).
 import * as THREE from 'three';
 import { installPhoneUI, icon } from './phone-ui.js';
-import { cheatSheetHTML, picto } from './cheatsheet.js';
+import { cheatSheetHTML, picto, controlsArt } from './cheatsheet.js';
+import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
 import { AutoPilot, MISSION_END } from './pilote.js';
+import { Pontier } from './pontier.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
@@ -457,6 +459,7 @@ class App {
         this.cams.update(dt, 3);
       }
       if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); cam.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
+      this.updatePontier(this.demoPaused || this.demoHold ? 0 : dt, true, !!ph.opAway);
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
@@ -464,7 +467,7 @@ class App {
     pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
     this.opPos = this.opPos || pos.clone();
     this.opPos.lerp(pos, Math.min(1, dt * 1.2));
-    this.placeOperator(mode !== 0 && this.mode !== 'demo', focus);
+    this.updatePontier(dt, mode !== 0);
     if (mode >= 3) { this.cams.update(dt, mode); return; }
     if (mode === 0) {
       cam.position.copy(this.opPos);
@@ -486,21 +489,11 @@ class App {
     this.cams.update(dt, -1, true);
   }
 
-  // pontier au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
-  placeOperator(show, focus) {
-    if (!this.operatorFig) {
-      const w = this.operatorFig = new Worker(this.scene, 0, 0, { helmet: 0xffffff });
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.08), new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.6 }));
-      box.position.set(0, 1.05, 0.3); w.g.add(box);
-      const btn = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0xc62828 }));
-      btn.position.set(0, 1.13, 0.345); w.g.add(btn);
-      w.fig.pose('telecommande');   // boîtier tenu des deux mains
-    }
-    const w = this.operatorFig;
-    w.g.visible = show && !!this.opPos;
-    if (!w.g.visible) return;
-    w.g.position.set(this.opPos.x, 0, this.opPos.z);
-    w.g.rotation.y = Math.atan2(focus.x - this.opPos.x, focus.z - this.opPos.z);
+  // pontier au sol avec la boîte de commande pendante (src/pontier.js) : il suit la charge, à distance sûre ;
+  // caché dans sa propre vue. away : le pontier ne regarde pas la charge (erreur montrée par un film)
+  updatePontier(dt, show, away = false) {
+    if (!this.pontier) this.pontier = new Pontier(this.scene);
+    this.pontier.update(dt, { crane: this.crane, sim: this.sim, world: this.world, show, away });
   }
 
   // ------------------------------------------------------------- interface : écrans, navigation
@@ -1218,10 +1211,11 @@ class App {
     this.syncMode();
     this.setNarrRate(S.narrRate || 1);
     // fenêtres
-    $('#insp-cancel').onclick = () => this.backToMenu('ex');
+    $('#insp-cancel').onclick = () => this.backInspection();
     $('#insp-submit').onclick = () => this.submitInspection();
     $('#brief-back').onclick = () => this.backToMenu('ex');
     $('#brief-go').onclick = () => this.startPlay();
+    $('#brief-demo').onclick = () => this.startAuto();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
   }
@@ -1679,83 +1673,187 @@ class App {
     this.pendingFaults = [];
     if (this.settings.inspection) this.startInspection(); else this.showBrief();
   }
+  // Inspection avant utilisation, en pages, comme le chariot : pourquoi inspecter → tour visuel → élingues et
+  // essais → résultat. Cartes à dessin (src/inspection-art.js) qu'on retourne pour lire le constat. Pas de points
+  // affichés (pas de score au simulateur, demande 271) : le résultat dit ce qui est juste et ce qui est à revoir.
   startInspection() {
     this.mode = 'inspection';
     this.showScreen('#inspection');
-    const defect = Math.random() < 0.5 ? Math.floor(Math.random() * INSPECTION.length) : -1;
-    // un point regroupe parfois plusieurs vérifications : une seule défectuosité, tirée au hasard
-    const v = defect >= 0 ? Math.floor(Math.random() * INSPECTION[defect].bad.length) : 0;
-    this.insp = { defect, v, ans: {} };
-    $('#insp-list').classList.remove('locked');
+    const defect = Math.random() < 0.5 ? INSPECTION[Math.floor(Math.random() * INSPECTION.length)].k : null;
+    // dessin de chaque carte : une des vérifications qu'elle réunit, tirée au hasard (conforme ou non)
+    const view = Object.fromEntries(INSPECTION.map((c) => [c.k, Math.floor(Math.random() * inspectionViews(c.k))]));
+    const cats = [...new Set(INSPECTION.map((c) => c.cat))];
+    this.insp = { defect, view, answers: {}, page: 0, cats, done: false };
+    if (!this.inspFitBound) { this.inspFitBound = true; addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); }); }
+    this.renderInspection();
+  }
+  inspPages() { return ['Pourquoi inspecter ?', ...this.insp.cats, 'Résultat']; }
+  // texte de la défectuosité tirée : celle du dessin affiché
+  inspBad(it) { return it.bad[(this.insp.view[it.k] || 0) % it.bad.length]; }
+  renderInspection() {
+    const I = this.insp, pages = this.inspPages(), last = pages.length - 1;
+    const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    const flip = '<svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    $('#insp-steps').innerHTML = pages.map((t, k) => `<li class="${k === I.page ? 'on' : k < I.page ? 'done' : ''}"><span>${k + 1}</span>${esc(t)}</li>`).join('');
     $('#insp-result').classList.add('hidden');
-    $('#insp-submit').textContent = "Valider l'inspection ▶";
-    $('#insp-submit').onclick = () => this.submitInspection();
-    $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad[v] : p.ok)}</p>
-      <div class="insp-btns"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Défectueux</button></div></div>`).join('')}</div>`;
-    $$('#insp-list .insp-card').forEach((c) => c.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]'); if (!b || $('#insp-list').classList.contains('locked')) return;
-      this.insp.ans[c.dataset.i] = b.dataset.v;
-      c.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b));
-      c.classList.toggle('marked-bad', b.dataset.v === 'bad');
-    }));
+    let html = '';
+    if (I.page === 0) {
+      html = `<div class="insp-why">
+        <p class="insp-lead">Avant chaque quart de travail, <b>inspectez le pont roulant</b>.</p>
+        <ul>
+          <li>D'abord le <b>tour visuel</b>, pont arrêté. Ensuite, les <b>élingues</b> et les <b>essais à vide</b> à la boîte de commande.</li>
+          <li>Un point <b>non conforme</b> : le pont reste <b>hors service</b>. Avisez votre superviseur.</li>
+        </ul>
+        <div class="insp-how"><b>Comment faire</b>
+          <ol>
+            <li>Regardez le <b>dessin</b> de chaque carte.</li>
+            <li>Choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
+            <li>Pas clair? <b>Cliquez sur la carte</b> pour lire le constat.</li>
+          </ol>
+        </div>
+        <p class="note insp-src">Sources : CNESST, Gréage et levage : guide de sécurité, p. 108 ; RSST, art. 254.1.</p>
+      </div>`;
+    } else if (I.page < last) {
+      const cat = I.cats[I.page - 1], items = INSPECTION.filter((c) => c.cat === cat);
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du pont, pont arrêté.' : 'Vérifiez les élingues. Ensuite, à vide, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+        <p class="flip-hint">${flip}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid pr-ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${items.length}">`;
+      for (const it of items) {
+        const a = I.answers[it.k], bad = it.k === I.defect;
+        html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.k}">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquez pour retourner la carte"><div class="ic-in">
+            <div class="ic-face ic-front">${inspectionArt(it.k, bad, I.view[it.k])}<b>${esc(it.t)}</b><span class="ic-turn">${flip}Retourner</span></div>
+            <div class="ic-face ic-back"><b>${esc(it.t)}</b><p>${esc(bad ? this.inspBad(it) : it.ok)}</p><span class="ic-turn">${flip}Voir le dessin</span></div>
+          </div></div>
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Non conforme</button></div></div>`;
+      }
+      html += '</div>';
+    } else html = this.inspResultHtml();
+    $('#insp-list').innerHTML = html;
+    $$('#insp-list .ic').forEach((row) => {
+      row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
+        if (I.done) return;
+        I.answers[row.dataset.id] = b.dataset.v;
+        row.classList.add('answered');
+        row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+        b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
+      }));
+      const f = row.querySelector('.ic-flip');
+      const turn = () => { row.classList.toggle('flipped'); this.inspFlipped = true; $$('#insp-list .ic-grid.hint').forEach((g) => g.classList.remove('hint')); };
+      f.addEventListener('click', turn);
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+    });
+    $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Continuer' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
+    $('#insp-list').scrollTop = 0;
+    this.fitInsp();
+    requestAnimationFrame(() => this.fitInsp());   // après la mise en page finale (résultat, polices)
   }
+  // chaque page tient dans la fenêtre (comme le chariot) : le contenu se réduit juste assez, au plus 15 % ;
+  // sinon la fenêtre défile (les boutons restent visibles)
+  fitInsp() {
+    const m = $('#inspection .insp-modal'), list = $('#insp-list');
+    if (!m || !list) return;
+    list.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    const FLOOR = 0.85;
+    let lo = FLOOR, hi = 1;
+    list.style.zoom = String(FLOOR);
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; list.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    list.style.zoom = String(lo);
+  }
+  // bouton principal : page suivante, puis résultat, puis fiche de départ
   submitInspection() {
-    const I = this.insp, missing = INSPECTION.filter((_, i) => !I.ans[i]).length;
-    const res = $('#insp-result');
-    res.classList.remove('hidden');
-    // incomplète : un avis, puis on peut continuer (les points non vérifiés comptent comme « conformes »)
-    if (missing && !I.warned) {
-      I.warned = true;
-      res.innerHTML = `<b class="warn-t">Inspection incomplète :</b> ${missing} point${missing > 1 ? 's' : ''} non vérifié${missing > 1 ? 's' : ''}. Vérifiez-${missing > 1 ? 'les' : 'le'}, ou validez de nouveau pour continuer.`;
-      return;
-    }
-    $('#insp-list').classList.add('locked');
-    const falsePos = INSPECTION.filter((_, i) => i !== I.defect && I.ans[i] === 'bad').length;
-    const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
-    $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
-    let html;
-    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le pont était conforme.</b> ${falsePos} point${falsePos > 1 ? 's' : ''} signalé${falsePos > 1 ? 's' : ''} sans défectuosité.` : '<b class="good">✔ Inspection juste : le pont est conforme.</b>';
-    else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Le pont est étiqueté et retiré du service. Votre superviseur vous assigne un pont conforme pour l'exercice.`;
-    else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad[I.v])} Ce pont ne devait pas être utilisé (−${RULES.inspection.pts}).`;
-    res.innerHTML = html;
-    this.pendingFaults = [];
-    if (I.defect >= 0 && !found) this.pendingFaults.push('inspection');
-    for (let k = 0; k < Math.min(2, falsePos); k++) this.pendingFaults.push('inspection_false');
-    $('#insp-submit').textContent = 'Continuer ▶';
-    $('#insp-submit').onclick = () => this.showBrief();
+    const I = this.insp, last = this.inspPages().length - 1;
+    if (I.page === last) { this.showBrief(); return; }
+    I.page++;
+    if (I.page === last) this.gradeInspection();
+    this.renderInspection();
   }
+  backInspection() {
+    const I = this.insp;
+    if (!I || I.page === 0 || I.page === this.inspPages().length - 1) { this.backToMenu('ex'); return; }
+    I.page--;
+    this.renderInspection();
+  }
+  // écarts transmis au bilan de l'exercice (sans points affichés)
+  gradeInspection() {
+    const I = this.insp;
+    I.done = true;
+    this.pendingFaults = [];
+    let fp = 0;
+    for (const c of INSPECTION) {
+      const isBad = c.k === I.defect, said = I.answers[c.k];
+      if (isBad && said !== 'bad') this.pendingFaults.push('inspection');
+      else if (!isBad && said === 'bad') fp++;
+    }
+    for (let k = 0; k < Math.min(2, fp); k++) this.pendingFaults.push('inspection_false');
+  }
+  inspResultHtml() {
+    const I = this.insp, def = INSPECTION.find((c) => c.k === I.defect);
+    const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    let msg;
+    if (def && I.answers[def.k] === 'bad') msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(this.inspBad(def))} »<br>Le pontier <b>retire le pont du service</b>, met l'étiquette « HORS SERVICE » et avise son superviseur. Pour l'exercice, vous utilisez un pont conforme.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(this.inspBad(def))} »<br>Ce pont doit être retiré du service. Pour l'exercice, vous utilisez un pont conforme.</div>`;
+    else msg = `<div class="insp-verdict good"><b>${icon('check')} Aucune défectuosité aujourd'hui.</b> Vous pouvez utiliser le pont.</div>`;
+    const fp = INSPECTION.filter((c) => c.k !== I.defect && I.answers[c.k] === 'bad').length;
+    if (fp) msg += `<p class="note">${fp > 1 ? `${fp} points conformes sont signalés` : 'Un point conforme est signalé'} à tort.</p>`;
+    let recap = '';
+    for (const cat of I.cats) {
+      recap += `<div class="insp-cat">${esc(cat)}</div><ul class="insp-recap">`;
+      for (const c of INSPECTION.filter((x) => x.cat === cat)) {
+        const isBad = c.k === I.defect, said = I.answers[c.k], right = (isBad && said === 'bad') || (!isBad && said === 'ok');
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(c.t)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+      }
+      recap += '</ul>';
+    }
+    return msg + `<div class="insp-recaps">${recap}</div>`;
+  }
+  // Fiche de départ (comme le chariot) : image du défi, consigne, À retenir, règles d'arrêt ; à droite, les commandes
+  // de l'appareil en dessin et le niveau de conduite. Pas de score (demande 271).
   showBrief() {
     const ex = this.ex;
     this.mode = 'brief';
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
-    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100 · réussite : ${this.settings.pass}${this.best[ex.id] !== undefined ? ` · meilleur résultat : ${this.best[ex.id]}` : ''}`;
+    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}`;
+    $('#brief-img').src = `assets/cartes/ex-${ex.img ?? EXERCISES.indexOf(ex)}.jpg`;
     $('#brief-text').textContent = ex.text;
-    // défi noté : les règles d'arrêt (elles ne sont plus sur la page Simulateur, comme au chariot)
-    let cr = $('#brief-crit');
-    if (!cr) { $('#brief-text').insertAdjacentHTML('afterend', '<p id="brief-crit" class="brief-crit"></p>'); cr = $('#brief-crit'); }
-    cr.hidden = !!ex.free;
-    cr.innerHTML = `<b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.`;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
-    let k = $('#brief-keys');
-    if (!k) { $('#brief-goals').insertAdjacentHTML('afterend', '<div class="brief-extra"><div id="brief-drive"></div><div id="brief-keys" class="brief-keys"></div></div>'); k = $('#brief-keys'); }
-    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><p class="note">Commencez au niveau Initiation. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau Normal.</p><div class="drive-seg" role="group" aria-label="Niveau de conduite">
-      <button type="button" data-drive="initiation"><b>Initiation</b><small>Vitesse 2 bloquée, balancement amorti, ligne d'aplomb sous la charge</small></button>
-      <button type="button" data-drive="normal"><b>Normal</b><small>Comportement réel du pont, 2 vitesses</small></button></div>`;
+    const cr = $('#brief-crit');
+    cr.hidden = !!ex.free;
+    cr.innerHTML = `<b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label)).join(' · ')}. Un écart arrête l'exercice.`;
+    $('#brief-demo').hidden = ex.id !== 'caisse';   // démonstration de la mission (pilote automatique)
+    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">
+      <button type="button" class="bd-btn" data-drive="initiation"><b>Initiation</b><span>Vitesse lente seulement, balancement amorti, ligne d'aplomb sous la charge.</span></button>
+      <button type="button" class="bd-btn" data-drive="normal"><b>Normal</b><span>Comportement réel du pont, 2 vitesses.</span></button></div>`;
     $$('#brief-drive [data-drive]').forEach((b) => { b.onclick = () => this.setDrive(b.dataset.drive); });
     this.syncDrive();
-    k.innerHTML = this.controlsHelp();
+    $('#brief-keys').innerHTML = this.controlsHelp();
+    this.fitBrief();
+    requestAnimationFrame(() => this.fitBrief());
+  }
+  // la fiche tient dans la fenêtre : le contenu se réduit un peu (15 % au plus), sinon la fiche défile
+  fitBrief() {
+    const m = $('#brief .modal'), body = $('#brief .pb-body');
+    if (!m || !body) return;
+    body.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.85, hi = 1;
+    body.style.zoom = '0.85';
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; body.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    body.style.zoom = String(lo);
   }
   // aide des commandes pour l'appareil utilisé (clavier, manette ou écran tactile)
   controlsHelp() {
-    const dev = this.input.padWas ? 'pad' : this.input.device;
-    const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
-    if (dev === 'pad') return `<h4>Manette</h4>${padIconsSVG()}${padCardHTML()}<ul>${aim}</ul>`;
-    if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
-    // une commande par case (grille) : la liste se lit aussi dans une colonne étroite
-    const K = [['<kbd>↑</kbd> <kbd>↓</kbd>', 'pont (nord, sud)'], ['<kbd>←</kbd> <kbd>→</kbd>', 'chariot (ouest, est)'], ['<kbd>R</kbd> <kbd>F</kbd>', 'monter, descendre'],
-      ['<kbd>Maj</kbd>', 'vitesse 2 (maintenir)'], ['<kbd>H</kbd>', 'klaxon'], ['<kbd>Entrée</kbd>', 'élinguer'], ['<kbd>Espace</kbd>', "arrêt d'urgence"], ['<kbd>Échap</kbd>', 'pause']];
-    return `<h4>Clavier</h4><ul class="kb">${K.map(([k, t]) => `<li><span class="kb-k">${k}</span> ${t}</li>`).join('')}</ul><ul>${aim}</ul>`;
+    const dev = this.input.padWas ? 'pad' : this.input.device === 'touch' ? 'touch' : 'kb';
+    return `${controlsArt(dev)}<p class="note pb-aim">La <b>tache bleue</b> au sol est sous le crochet.</p>`;
   }
   startPlay() {
     this.ensure3D();
@@ -1770,7 +1868,7 @@ class App {
     $('#toasts').innerHTML = '';
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
-    this.stepIdx = 0; this.elapsed = 0; this.opPos = null;
+    this.stepIdx = 0; this.elapsed = 0; this.opPos = null; if (this.pontier) this.pontier.reset();
     this.setCam(3, true);   // Vue cinéma au départ
     this.mode = 'play';
     this.showScreen(null);
@@ -1810,6 +1908,8 @@ class App {
     this.startPlay();
     this.autoNext = false;
     this.input.enabled = false;
+    // démonstration courte (demande 272) : le pilote se sert des 2 vitesses, comme au niveau Normal
+    this.sim.assist = false; TOL.extra = 0;
     document.body.classList.add('auto-on');
     this.auto = new AutoPilot(this);
   }
@@ -2089,7 +2189,6 @@ class App {
     if (now - (this.lastHud || 0) < 80) return;
     this.lastHud = now;
     this.layoutDesk();
-    $('#score').textContent = this.safety.score;
     // pas de chronomètre pendant la conduite (demande 244) : le temps reste au bilan
     $('#st-power').classList.toggle('on', s.powered && !s.estop);
     $('#st-estop').classList.toggle('bad', s.estop);
@@ -2191,6 +2290,40 @@ class App {
       m.visible = !!t;
       if (t) { m.position.set(t.x, 0.035, t.z); const pulse = k ? 1 : 1 + 0.08 * Math.sin(performance.now() / 260); m.scale.set(pulse, pulse, 1); }
     });
+    this.updateDestArrows(on ? this.nextTarget(0) : null);
+  }
+  // Prochaine destination (demande 273, comme le chariot) : une flèche au-dessus de la destination, qui monte et
+  // descend, et 3 chevrons au sol, près de la charge (ou du crochet), tournés vers elle (masqués tout près du but)
+  updateDestArrows(t) {
+    if (!this.destArrow) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x00b8d4, transparent: true, opacity: 0.9, depthWrite: false });
+      const g = this.destArrow = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 20), mat); cone.rotation.x = Math.PI; cone.position.y = 0.28;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 12), mat); shaft.position.y = 0.85;
+      g.add(cone, shaft); g.renderOrder = 3; this.scene.add(g);
+      const shape = new THREE.Shape();   // chevron : pointe vers +z
+      shape.moveTo(0, 0.55); shape.lineTo(0.5, -0.05); shape.lineTo(0.25, -0.05); shape.lineTo(0, 0.25);
+      shape.lineTo(-0.25, -0.05); shape.lineTo(-0.5, -0.05); shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2); geo.scale(1, 1, -1);
+      const cg = this.floorChev = new THREE.Group();
+      for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.position.z = i * 0.55; cg.add(m); }
+      cg.renderOrder = 2; this.scene.add(cg);
+    }
+    const g = this.destArrow, cg = this.floorChev, now = performance.now() / 1000;
+    g.visible = !!t; cg.visible = false;
+    if (!t) return;
+    const hk = this.crane.hookPos;
+    if (Math.hypot(hk.x - t.x, hk.z - t.z) < 1.2) g.visible = false;   // crochet arrivé : l'anneau au sol suffit
+    const top = (t.h || (t.g ? t.g.position.y + (t.size ? t.size[1] : 1) : 0)) + 1.6;
+    g.position.set(t.x, top + 0.15 * Math.sin(now * 3), t.z);
+    const ld = this.sim.load, c = ld ? ld : this.crane.hookPos, r = ld ? (ld.radius || 1) + 0.9 : 1.2;
+    const dx = t.x - c.x, dz = t.z - c.z, d = Math.hypot(dx, dz);
+    if (d < r + 1.6) return;
+    const a = Math.atan2(dx, dz);
+    cg.visible = true;
+    cg.position.set(c.x + Math.sin(a) * r, 0.04, c.z + Math.cos(a) * r);
+    cg.rotation.y = a;
+    cg.children.forEach((m, i) => { const ph = (now * 2.2 - i * 0.33) % 1; m.material.opacity = 0.9 * (0.25 + 0.75 * Math.max(0, Math.sin(ph * Math.PI))); });
   }
 
   finish(done, manual = false) {
@@ -2205,11 +2338,11 @@ class App {
     const t = Math.floor(this.elapsed);
     const groups = {};
     for (const f of S.faults) groups[f.id] = (groups[f.id] || 0) + 1;
-    // fautes graves d'abord, puis fautes qui retirent des points, puis conseils
+    // fautes graves d'abord, puis écarts, puis conseils (pas de points affichés : demande 271)
     const order = (id) => (RULES[id].critical ? 0 : RULES[id].advice ? 2 : 1);
     const rows = Object.entries(groups).sort((a, b) => order(a[0]) - order(b[0])).map(([id, n]) => {
       const r = RULES[id];
-      return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Échec</b>' : r.advice ? 'Conseil' : `−${r.pts * n}`}</td></tr>`;
+      return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Règle d\'arrêt</b>' : r.advice ? 'Conseil' : 'Écart'}</td></tr>`;
     }).join('');
     // meilleur résultat (exercice terminé) et proposition de passer au niveau Normal
     const prevBest = this.best[ex.id];
@@ -2220,11 +2353,10 @@ class App {
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
-      <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
-      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : '↺ Exercice à reprendre : revoyez les écarts ci-dessous, puis faites un nouvel essai.'}</p>
+      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}</p>
       ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
@@ -2355,6 +2487,7 @@ class App {
     this.safety.reset();
     this.safety.enabled = false;
     this.demoT = 0; this.acc = 0;
+    if (this.pontier) this.pontier.reset();
     this.fired = ph.script.map(() => false);
     ph.setup.call(ph, this);
     // reprise : la scène avance sans image jusqu'au début de sa fenêtre
@@ -2410,7 +2543,12 @@ class App {
     if (!this.demoPaused && this.demoHold) this.holdStep(dt);
     else if (!this.demoPaused) {
       this.acc += dt * run.speed;
+      const caps0 = run.kind !== 'replay' ? (ph.caps || []) : [];
       while (this.acc >= DT) {
+        // voix (comme le chariot) : la légende suivante attend la fin de la phrase en cours ; le film reste figé
+        const nc = caps0[this.capIdx + 1];
+        if (nc && this.demoT >= nc[0] && this.voiceBusy()) { this.acc = 0; this.voiceWaitT = (this.voiceWaitT || 0) + dt; break; }
+        this.voiceWaitT = 0;
         const a = w.arrets[this.arretIdx];
         if (a && this.demoT >= a.t) {   // arrêt sur image dû : le film se fige ici
           this.arretIdx++; this.acc = 0;
@@ -2431,11 +2569,16 @@ class App {
       if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
     }
     this.syncTimeline();
-    if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length) {
+    if (this.demoT >= w.to && !this.demoPaused && this.voiceBusy()) this.voiceWaitT = (this.voiceWaitT || 0) + dt;   // fin du passage : la phrase se termine
+    else if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length) {
+      this.voiceWaitT = 0;
       if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
       else this.startRetenir();
     }
   }
+  // Le narrateur parle encore (phrase en cours ou en attente) : la démonstration attend la fin de la phrase
+  // (garde-fou : une voix bloquée plus de 20 s ne fige pas le film)
+  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.speaking) && (this.voiceWaitT || 0) < 20; }
   // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
   startRetenir() {
     // la conclusion revient sur le bon geste : image de la fin de la bonne pratique

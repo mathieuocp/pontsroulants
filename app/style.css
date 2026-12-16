@@ -79,16 +79,12 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 }
 
 /* ---------------- inspection avant utilisation ---------------- */
-.insp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.insp-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); }
-.insp-card p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
-.insp-btns { display: flex; gap: 6px; }
-.insp-btns button { flex: 1; font-size: 13px; padding: 6px 4px; }
-.insp-btns button.on[data-v="ok"] { background: var(--btn-good); color: #fff; }
-.insp-btns button.on[data-v="bad"] { background: var(--btn-bad); color: #fff; }
-.insp-card.truth-bad { outline: 3px solid var(--bad); }
-.insp-card.truth-ok.marked-bad { outline: 2px dashed var(--accent); }
-#insp-result { margin-top: 10px; }
+/* cartes à dessin, 4 par rangée (comme le chariot) ; une page tient à l'écran */
+.pr-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 1fr)) !important; }
+#inspection .insp-lead { margin-bottom: 8px; }
+#inspection .flip-hint { margin: 0 0 10px; }
+.insp-recaps { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 16px; }
+@media (max-width: 800px) { .pr-ic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .insp-recaps { grid-auto-flow: row; grid-template-rows: none; } }
 .warn-t { color: var(--accent-ink); }
 
 /* ---------------- illustrations propres au pont ---------------- */
@@ -158,7 +154,6 @@ body:not(.drive-ini) .drive-chip { background: #1e516d; color: #fff; }
 .rules-table tr.advice td:last-child { color: var(--muted); font-weight: 600; }
 .tag.best { background: #e6f1f7; color: #1e516d; }
 .quiz-missed { margin: 4px 0 10px; padding-left: 20px; } .quiz-missed li { margin: 6px 0; }
-#insp-list.locked .insp-btns button { pointer-events: none; opacity: .75; }
 
 /* ===== 0.4.0 : poste de conduite tactile (gros doigts) =====
    Pouce gauche : la croix (pont N-S, chariot E-O), une seule zone de toucher (glisser d'une flèche à l'autre,
@@ -227,10 +222,6 @@ body.xp-catalog #xp-view .xv-views { display: flex !important; }
 /* Page Simulateur (demande 266) : balisage et style du chariot (choice-card, lvl-group, defi-stars, dans style-chariot.css).
    Fiche de départ d'un défi noté : seuil de réussite et règles d'arrêt. */
 #brief .brief-crit { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #d9342b; background: rgba(217,52,43,.08); }
-@media (min-width: 1000px) {
-  body:not(.mobile) #brief-crit { grid-column: 2; grid-row: 5; align-self: start; }
-  body:not(.mobile) #brief .brief-extra > #brief-drive { grid-area: auto; }   /* niveau | commandes, côte à côte */
-}
 /* Prévention, liste des situations : 4 cartes par ligne au plus ; moins si la place manque (texte agrandi A+,
    portable à 150 %) : une carte garde au moins 200 px, sinon son texte déborde */
 body:not(.phone-ui) #demo-list { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 42px) / 4)), 1fr)); }
@@ -333,7 +324,6 @@ body #hud #pendant[data-more="1"], body #hud #hud-steps[data-more="1"] { -webkit
 
 /* Fiche de départ d'un exercice : la fiche défile, le pied (Menu, Commencer) reste visible en bas ;
    niveau de conduite et commandes sur toute la largeur (le pont n'a pas de zone « situation ») */
-@media (min-width: 1000px) { body:not(.mobile) #brief .brief-extra { grid-area: s; } }
 #brief .modal { overflow: auto; max-height: 100%; }
 #brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
 #brief .modal { padding-bottom: 0; }
@@ -525,3 +515,28 @@ body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mo
   body.ui-xl #xp-top .mode-head .step-num, body.ui-xl #hud #demo-strip .mode-head .step-num { font-size: 2.6em; }
   body.ui-xl #xp-top .mode-head .lead, body.ui-xl #hud #demo-strip .mode-head .lead { font-size: 1em; }
 }
+/* Inspection : la fenêtre défile au besoin, les boutons Retour / Continuer restent visibles (comme #brief) */
+#inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
+#inspection .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#inspection .insp-why ul { gap: 6px; }
+
+/* Fiche de départ d'un exercice (comme le chariot, avec l'image du défi et les commandes dessinées) :
+   à gauche l'image, la consigne, À retenir et les règles d'arrêt ; à droite les commandes et le niveau de conduite */
+body:not(.mobile) #brief .modal.pr-brief { display: block; width: min(1280px, calc(94vw / var(--ui-scale, 1))); max-width: none; }
+#brief .pr-brief #brief-title { margin: 0 0 2px; }
+#brief .pr-brief #brief-meta { margin: 0 0 10px; }
+.pb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.pb-left, .pb-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#brief .pb-body #brief-text, #brief .pb-body #brief-goals { grid-area: auto; }
+.pb-img { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(24vh / var(--ui-scale, 1)); object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+#brief .pb-body h4 { margin: 4px 0 0; }
+#brief .pb-body p, #brief .pb-body ul { margin: 0; }
+#brief-goals { padding-left: 1.1em; } #brief-goals li { margin: 0 0 3px; }
+#brief .pb-right .cs-card { padding: 8px 10px; }
+#brief .pb-ctl .cs-svg { max-height: calc(25vh / var(--ui-scale, 1)); width: auto; max-width: 100%; margin: 0 auto; }
+#brief .pb-ctl-touch .cs-svg { max-height: calc(34vh / var(--ui-scale, 1)); }
+#brief .pb-right .cs-leg { grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: 4px 8px; font-size: 13px; line-height: 1.2; }
+#brief .pb-right .cs-leg svg { width: 22px; height: 22px; }
+#brief .pb-aim { margin: 0; }
+#brief .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 900px) { .pb-body { grid-template-columns: 1fr; } #brief .pb-right .cs-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

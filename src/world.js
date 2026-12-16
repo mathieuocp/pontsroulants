@@ -41,8 +41,8 @@ function floorTexture() {
 // Travailleur : personnage commun des formations (src/personnage.js) : bottes, pantalon, veste haute
 // visibilité, casque de sécurité. Interface inchangée : g, legs, arms, walkTo, fall({x, z}), update, reset.
 export class Worker {
-  constructor(scene, x, z, { ry = 0, helmet = 0xf2b705, label = '' } = {}) {
-    const fig = this.fig = new Personnage({ role: 'travailleur', casque: helmet });
+  constructor(scene, x, z, { ry = 0, helmet = 0xf2b705, label = '', role = 'travailleur' } = {}) {
+    const fig = this.fig = new Personnage({ role, casque: helmet });
     const g = this.g = fig.g;
     this.legs = fig.legs;
     this.arms = fig.arms;
