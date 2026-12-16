@@ -3,7 +3,7 @@
 // d'élingage, quiz, démonstrations scénarisées, exercices notés au simulateur, bilans.
 // Même interface que la formation chariot élévateur (app/style-chariot.css, copie synchronisée).
 import * as THREE from 'three';
-import { installPhoneUI } from './phone-ui.js';
+import { installPhoneUI, icon } from './phone-ui.js';
 import { cheatSheetHTML, picto } from './cheatsheet.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
@@ -42,7 +42,10 @@ const store = {
 const THEORY_NEXT = 'Appuyez sur Suivant pour continuer.';
 const slideVoice = (s) => [`${s.h || s.t}. ${s.d}`, ...s.p, THEORY_NEXT];
 // texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
-const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${extra}`;
+// data-pt = numéro du point (barre du bas ‹ › et voix : 0 = risque, 1… = alinéas)
+const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p, i) => `<li data-pt="${i + 1}">${strong(p)}</li>`).join('')}</ul>${extra}`;
+// points d'une fiche, dans l'ordre de la voix (le risque, puis les alinéas)
+const theoryPoints = (s) => [s.d, ...s.p];
 const DT = 1 / 120;   // pas fixe de la simulation
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
@@ -705,14 +708,16 @@ class App {
     this.watchNarrHL();
   }
   // fiche de sécurité lue : le point lu (risque, puis a, b, c…) est encadré pendant la lecture
-  speakSlide(s) {
-    this.speakPage(slideVoice(s), (i) => {
+  speakSlide(s, from = 0) {
+    this.speakPage(slideVoice(s).slice(from), (j) => {
       const box = $('#sec-slide .sec-text');
       if (!box) return;
+      const i = j + from;
       const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
       items.forEach((el, k) => el && el.classList.toggle('reading', k === i));
       this.figTour(false);
       this.setFigPt(i >= 0 && i < items.length ? i : -1);
+      if (i >= 0 && i < items.length) this.setTheoryPoint(i);
     });
   }
   syncVoiceBtn() {
@@ -757,7 +762,7 @@ class App {
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
     }
     const rs = $('#sec-reset'); if (rs) rs.addEventListener('click', () => this.resetTheory());
-    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b><i class="lv-badge" aria-hidden="true">${l.badge}</i>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     this.buildTheoryDeck();
@@ -777,8 +782,24 @@ class App {
         <span class="th-mini">${THEORY_ILLUS[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
+      <div class="sec-foot" id="sec-foot">
+        <button type="button" class="sf-btn sf-prev" aria-label="Point précédent" title="Point précédent">${icon('back')}</button>
+        <div class="sf-body"><div class="sf-pos"></div><p class="sf-text" aria-live="polite"></p></div>
+        <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant">${icon('forward')}</button>
+      </div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    // Passer au point suivant (comme le chariot, demande 263) : une seule façon, la barre du bas ‹ › ; flèches du clavier
+    $('#sec-foot .sf-prev').addEventListener('click', () => this.theoryStep(-1));
+    $('#sec-foot .sf-next').addEventListener('click', () => this.theoryStep(1));
+    if (!this.theoryKeys) {
+      this.theoryKeys = true;
+      addEventListener('keydown', (e) => {
+        if (this.mode !== 'menu' || this.currentTab !== 'theory' || (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') || $('#menu').classList.contains('hidden')) return;
+        e.preventDefault(); this.theoryStep(e.code === 'ArrowLeft' ? -1 : 1);
+      });
+    }
     this.resetTheory = () => {
       this.theoryRead = {}; store.set('theoryRead', {});
       $$('#theory .sec-thumb[data-slide]').forEach((x) => x.classList.remove('read'));
@@ -786,7 +807,7 @@ class App {
     };
     this.showTheorySlide(0);
   }
-  showTheorySlide(i) {
+  showTheorySlide(i, k = 0) {
     const n = THEORY.length;
     i = (i + n) % n;
     this.theoryIdx = i;
@@ -802,7 +823,10 @@ class App {
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
     // D3 : toucher un point éclaire la partie du dessin dont il parle
-    box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.setFigPt(el.matches('li') ? [...el.parentNode.children].indexOf(el) + 1 : 0); }));
+    box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.setFigPt(+el.dataset.pt); this.setTheoryPoint(+el.dataset.pt); }));
+    const pts = theoryPoints(s), k0 = k < 0 ? pts.length - 1 : k;
+    this.setTheoryPoint(k0);
+    if (k0) box.querySelectorAll('.sec-text [data-pt]').forEach((el) => el.classList.toggle('reading', +el.dataset.pt === k0));
     const fig = box.querySelector('.th-fig:not(.sig-fig)');
     if (fig) {
       fig.illusOpen = performance.now();
@@ -810,8 +834,41 @@ class App {
       fig.addEventListener('click', () => this.runIllus(fig, true));
       this.runIllus(fig);
     }
-    if (this.theoryUser && this.settings.narrSlides) this.speakSlide(s);
+    if (this.theoryUser && this.settings.narrSlides) this.speakSlide(s, k0);
+    else if (k0) this.setFigPt(k0);
     else this.figTour(true);
+  }
+  // barre du bas (comme le chariot) : « TITRE  k / n », la phrase du point, flèches ‹ ›
+  setTheoryPoint(k) {
+    const s = THEORY[this.theoryIdx || 0], foot = $('#sec-foot');
+    if (!s || !foot) return;
+    const pts = theoryPoints(s), n = pts.length;
+    k = clamp(k | 0, 0, n - 1);
+    this.theoryPt = k;
+    foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
+    foot.querySelector('.sf-text').innerHTML = strong(pts[k]);
+    const i = this.theoryIdx || 0;
+    foot.querySelector('.sf-prev').disabled = i === 0 && k === 0;
+    foot.querySelector('.sf-next').disabled = i === THEORY.length - 1 && k === n - 1;
+  }
+  // point suivant / précédent ; au bout de la fiche, premier point de la suivante (dernier de la précédente)
+  theoryStep(d) {
+    const i = this.theoryIdx || 0, s = THEORY[i], n = theoryPoints(s).length, k = (this.theoryPt || 0) + d;
+    this.theoryUser = true;
+    if (k >= 0 && k < n) {
+      const box = $('#sec-slide .sec-text');
+      if (box) box.querySelectorAll('[data-pt]').forEach((el) => el.classList.toggle('reading', +el.dataset.pt === k));
+      const el = box && box.querySelector(`[data-pt="${k}"]`);
+      if (el && box.scrollHeight > box.clientHeight + 1) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      this.figTour(false);
+      this.setFigPt(k);
+      this.setTheoryPoint(k);
+      if (this.settings.narrSlides) this.speakSlide(s, k);
+      return;
+    }
+    const j = i + (d > 0 ? 1 : -1);
+    if (j < 0 || j >= THEORY.length) return;
+    this.showTheorySlide(j, d > 0 ? 0 : -1);
   }
   // D3 : l'illustration suit la voix ; k = partie lue (0 = introduction, 1… = points)
   setFigPt(k) {
@@ -894,6 +951,21 @@ class App {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null) return;
     const sl = $('#sec-slide');
+    // barre du bas : hauteur du point le plus long de toutes les fiches (elle ne saute pas d'un point à l'autre)
+    const ft = $('#sec-foot .sf-text');
+    if (ft && ft.offsetParent !== null) {
+      const fk = `${innerWidth}x${innerHeight}@${this.uiScale || 1}:${document.body.className}`;
+      if (!this.secFoot || this.secFoot.key !== fk) {
+        const keep = ft.innerHTML;
+        ft.style.minHeight = '';
+        let h = 0;
+        for (const x of THEORY) for (const p of theoryPoints(x)) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
+        ft.innerHTML = keep;
+        this.secFoot = { key: fk, h };
+      }
+      const mx = parseFloat(getComputedStyle(ft).maxHeight);
+      ft.style.minHeight = (mx > 0 ? Math.min(this.secFoot.h, mx) : this.secFoot.h) + 'px';
+    }
     const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.gridTemplateColumns = ''; sl.classList.remove('fit-fig'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
     if (innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
     const k = this.uiScale || 1;
@@ -1011,7 +1083,9 @@ class App {
       <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><h3>Quiz de prévention</h3></button>`;
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories des pièces
-    $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary)}">
+    // en-tête de la section (numéro, titre, objectif), comme les autres sections (demande 263)
+    const dst = stepOf('demo');
+    $('#demo-strip').innerHTML = `<header class="sec-head mode-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${dst.icon}"/></svg><span class="step-num" aria-hidden="true">${String(dst.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(dst.title)}</h2><p class="lead">${esc(dst.lead)}</p></div></header>` + DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary)}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">✔</i></span>
       <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
       + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">

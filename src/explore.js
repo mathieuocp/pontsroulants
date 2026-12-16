@@ -110,7 +110,6 @@ export class Explorer {
     let rn = 0;
     PART_GROUPS.forEach((g, gi) => PARTS.forEach((p, i) => { if (p.g === gi) this.ref.set(i, String(++rn).padStart(2, '0')); }));
     let html = `<div class="xp-guide">
-      <p class="xp-goal"><b>Objectif :</b> ${esc(stepOf('discover').lead.replace(/^Objectif : /, ''))}</p>
       <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>clés</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le pont.</li><li>Lisez son <b>rôle</b> et sa <b>règle de sécurité</b>.</li></ol></div>
       <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Clés <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     PART_GROUPS.forEach((cat, gi) => {
@@ -136,6 +135,11 @@ export class Explorer {
     const top = $('#xp-top');
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
+    // en-tête de la section (numéro, titre, objectif), comme les autres sections (demande 263)
+    const st = stepOf('discover');
+    if (!top.querySelector('.mode-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head teal"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.title)}</h2><p class="lead">${esc(st.lead)}</p></div></header>`);
+    const xh = $('#xp-side .xp-head');
+    if (xh && !xh.querySelector('.xp-obj')) xh.querySelector('h3').insertAdjacentHTML('afterend', `<p class="xp-obj">${esc(st.lead)}</p>`);
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
     // option « toutes les pièces » (par défaut : les pièces clés) : en bas à gauche, dans le bandeau du bas

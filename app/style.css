@@ -516,3 +516,15 @@ body:not(.still-illus) .home-voice.off svg { animation: hv-hint 2.4s ease-in-out
 /* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
 .disclaimer .aib-human.aib-pending { color: #a8640a; }
 body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
+
+/* Parité des formations (demande 263) ------------------------------------------------------------------- */
+/* Objectif sous le titre de chaque section : toujours visible (le chariot le cachait en fenêtre basse) */
+#tab-theory.sec-tight .sec-head .lead, #tab-theory.sec-tight2 .sec-head .lead { display: block; }
+/* En classe (par défaut) : pas de choix « Je découvre / J'utilise déjà » à l'accueil ; il revient en mode Individuel */
+body:not(.student) #tab-home .level-pick { display: none !important; }
+/* En-tête de section des pages La machine (catalogue) et Prévention (grand écran) : numéro, titre, objectif */
+#xp-top .mode-head { margin: 0 0 4px; }
+#demo-strip .mode-head { grid-column: 1 / -1; margin: 0 0 4px; zoom: var(--ui-scale, 1); }
+.mode-head .tab-title { font-size: 1.9em; }
+.xp-obj { margin: 0 0 6px; font-size: .95em; line-height: 1.35; color: var(--text); }
+body.xp-catalog #xp-side .xp-obj { display: none; }
