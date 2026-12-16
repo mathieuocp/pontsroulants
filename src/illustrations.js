@@ -42,9 +42,14 @@ function girder(x1, x2, y) {
 const trolley = (x, y) => `<rect x="${x - 11}" y="${y + 9}" width="22" height="9" fill="${STEEL}" stroke="${INK}" stroke-width="1"/><circle cx="${x}" cy="${y + 13.5}" r="3.2" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>`;
 // Bloc-crochet et crochet, le haut du câble en (x, y1), le crochet en (x, y2)
 function hook(x, y1, y2, { rope = true } = {}) {
-  return (rope ? `<path d="M${x - 1.5} ${y1} V${y2 - 12} M${x + 1.5} ${y1} V${y2 - 12}" stroke="${GRY}" stroke-width=".9"/>` : '')
-    + `<rect x="${x - 5}" y="${y2 - 13}" width="10" height="8" rx="1" fill="${YEL}" stroke="${INK}" stroke-width=".9"/>`
-    + `<path d="M${x} ${y2 - 5} v3 c0 3 -4.5 4 -4.5 7.5 c0 2.6 4.5 3.6 6.6 0.6" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  // crochet simple à tige, avec linguet (pont roulant) : y2 = fond du creux ; les élingues qui partent de (x, y2)
+  // reposent dans la partie ronde. Tige droite sous le bloc, creux arrondi, pointe qui remonte, linguet qui ferme l'ouverture.
+  const r = 3.6, cy = y2 - r + 0.8, t = cy - 6.4;   // cy : centre du creux ; son bord intérieur bas est à y2
+  return (rope ? `<path d="M${x - 1.5} ${y1} V${t - 12} M${x + 1.5} ${y1} V${t - 12}" stroke="${GRY}" stroke-width=".9"/>` : '')
+    + `<rect x="${x - 5}" y="${t - 13}" width="10" height="8" rx="1" fill="${YEL}" stroke="${INK}" stroke-width=".9"/>`
+    + `<path d="M${x} ${t - 5} V${cy - 2.2} C${x} ${cy - 0.6} ${x + r} ${cy - 1.4} ${x + r} ${cy} A${r} ${r} 0 0 1 ${x - r} ${cy} V${cy - 3.4}" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="M${x - r - 0.9} ${cy - 3.2} l0.9 -1.8 l0.9 1.8" fill="${INK}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M${x + 0.2} ${cy - 4.4} L${x - r + 0.3} ${cy - 3.2}" stroke="${YEL}" stroke-width=".9" stroke-linecap="round"/>`;
 }
 // Personne de face (signaux) : tête, casque, veste ; arms = chemins des bras (coordonnées absolues)
 function person(cx, base, arms = '', { helmet = YEL } = {}) {
@@ -211,7 +216,7 @@ export const THEORY_ILLUS = {
     girder(6, 160, 10) + trolley(60, 10)
     + H([2, 4], `<rect class="pr-in-ls" x="74" y="20" width="10" height="7" fill="${RED}" stroke="${INK}" stroke-width=".8"/>` + leader(79, 27, 100, 40) + txt(102, 42, 'Fin de course', { size: 5.5 }))
     + H([0, 1, 4], `<path class="pr-in-rope" d="M58.5 28 V88 M61.5 28 V88" stroke="${GRY}" stroke-width=".9"/>`
-    + `<g class="pr-in-hook">${hook(60, 28, 100, { rope: false })}<path d="M55.5 98 l3.5 -4" stroke="${GRN}" stroke-width="1.2"/></g>`)
+    + `<g class="pr-in-hook">${hook(60, 28, 100, { rope: false })}<path d="M54.5 88 l3.5 -4" stroke="${GRN}" stroke-width="1.2"/></g>`)
     + H([0, 1], leader(58, 54, 30, 50) + txt(4, 47, 'Câble', { size: 5.5 })
     + leader(56, 96, 26, 108) + txt(4, 116, 'Linguet', { size: 5.5 })
     + leader(61, 102, 92, 120) + txt(80, 129, 'Crochet', { size: 5.5 })
