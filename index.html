@@ -150,8 +150,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 
   <div id="hud-tr" class="panel">
-    <div class="ptitle">Évaluation <span class="drive-chip" title="Niveau de conduite"></span></div>
-    <div class="score-line"><span>Score</span><b id="score">100</b></div>
+    <div class="ptitle">Vue et son <span class="drive-chip" title="Niveau de conduite"></span></div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Pontier</span></button>
       <button class="icon-btn" data-act="mute" title="Son" id="mute-btn">🔊</button>
@@ -462,15 +461,27 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 </div>
 
 <div id="brief" class="screen hidden">
-  <div class="modal">
+  <div class="modal pr-brief">
     <h2 id="brief-title"></h2>
     <p class="meta" id="brief-meta"></p>
-    <p id="brief-text"></p>
-    <h4>Objectifs</h4>
-    <ul id="brief-goals"></ul>
+    <div class="pb-body">
+      <div class="pb-left">
+        <img id="brief-img" class="pb-img" alt="">
+        <p id="brief-text"></p>
+        <h4>À retenir</h4>
+        <ul id="brief-goals"></ul>
+        <p id="brief-crit" class="brief-crit"></p>
+      </div>
+      <div class="pb-right">
+        <h4>Commandes</h4>
+        <div id="brief-keys" class="brief-keys"></div>
+        <div id="brief-drive" class="brief-drive"></div>
+      </div>
+    </div>
     <div class="modal-actions">
       <button id="brief-back">Menu</button>
-      <button id="brief-go" class="primary">Commencer ▶</button>
+      <button id="brief-demo" hidden title="Voir la mission se faire automatiquement"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Démonstration</button>
+      <button id="brief-go" class="primary">Commencer <svg class="i" aria-hidden="true"><use href="#i-forward"/></svg></button>
     </div>
   </div>
 </div>

@@ -32,8 +32,7 @@ export function tourSteps(dev) {
       S('#crane-dash .cd-g', 'En bas, le tableau donne la hauteur du crochet et celle de la charge au-dessus du sol.'),
       S('#crane-dash .cd-swing', 'L\'aiguille montre le balancement. Gardez-la dans le vert.'),
     ] },
-    { title: 'Évaluation et plan', img: null, text: '100 points au départ.', sel: ['#hud-tr', '#map-panel'], segs: [
-      S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
+    { title: 'Plan et caméra', img: null, text: '', sel: ['#hud-tr', '#map-panel'], segs: [
       S('#minimap', 'Sur le plan, le nord est en haut. Dans la vue du pontier, le nord est devant vous.'),
       S('#hud-tr .btn-row', kb ? 'Ces boutons règlent la caméra, le son et la pause. La touche C change la caméra, et la touche Échap ouvre la pause.' : 'Ces boutons règlent la caméra, le son et la pause.'),
     ] },

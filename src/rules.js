@@ -57,7 +57,7 @@ export class Safety {
     }
     this.score = Math.max(0, this.score - r.pts);
     this.faults.push({ id, t: now, pts: r.pts });
-    this.notify(`${r.label} (−${r.pts})${extra}`, 'warn', r.why);
+    this.notify(`${r.label}${extra}`, 'warn', r.why);
   }
   // situation qui dure : compte une fois quand elle commence, puis de nouveau seulement après
   // « rearm » secondes sans la situation

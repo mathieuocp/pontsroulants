@@ -4,7 +4,7 @@
 // Même interface que la formation chariot élévateur (app/style-chariot.css, copie synchronisée).
 import * as THREE from 'three';
 import { installPhoneUI, icon } from './phone-ui.js';
-import { cheatSheetHTML, picto } from './cheatsheet.js';
+import { cheatSheetHTML, picto, controlsArt } from './cheatsheet.js';
 import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
@@ -1223,6 +1223,7 @@ class App {
     $('#insp-submit').onclick = () => this.submitInspection();
     $('#brief-back').onclick = () => this.backToMenu('ex');
     $('#brief-go').onclick = () => this.startPlay();
+    $('#brief-demo').onclick = () => this.startAuto();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
   }
@@ -1819,38 +1820,48 @@ class App {
     }
     return msg + `<div class="insp-recaps">${recap}</div>`;
   }
+  // Fiche de départ (comme le chariot) : image du défi, consigne, À retenir, règles d'arrêt ; à droite, les commandes
+  // de l'appareil en dessin et le niveau de conduite. Pas de score (demande 271).
   showBrief() {
     const ex = this.ex;
     this.mode = 'brief';
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
-    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''} · noté sur 100 · réussite : ${this.settings.pass}${this.best[ex.id] !== undefined ? ` · meilleur résultat : ${this.best[ex.id]}` : ''}`;
+    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}`;
+    $('#brief-img').src = `assets/cartes/ex-${ex.img ?? EXERCISES.indexOf(ex)}.jpg`;
     $('#brief-text').textContent = ex.text;
-    // défi noté : les règles d'arrêt (elles ne sont plus sur la page Simulateur, comme au chariot)
-    let cr = $('#brief-crit');
-    if (!cr) { $('#brief-text').insertAdjacentHTML('afterend', '<p id="brief-crit" class="brief-crit"></p>'); cr = $('#brief-crit'); }
-    cr.hidden = !!ex.free;
-    cr.innerHTML = `<b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label.toLowerCase())).join(' · ')}. Un écart à l'une de ces règles arrête l'exercice, comme lors d'une vraie évaluation.`;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
-    let k = $('#brief-keys');
-    if (!k) { $('#brief-goals').insertAdjacentHTML('afterend', '<div class="brief-extra"><div id="brief-drive"></div><div id="brief-keys" class="brief-keys"></div></div>'); k = $('#brief-keys'); }
-    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><p class="note">Commencez au niveau Initiation. Après 2 exercices où vous respectez les règles d'arrêt, passez au niveau Normal.</p><div class="drive-seg" role="group" aria-label="Niveau de conduite">
-      <button type="button" data-drive="initiation"><b>Initiation</b><small>Vitesse 2 bloquée, balancement amorti, ligne d'aplomb sous la charge</small></button>
-      <button type="button" data-drive="normal"><b>Normal</b><small>Comportement réel du pont, 2 vitesses</small></button></div>`;
+    const cr = $('#brief-crit');
+    cr.hidden = !!ex.free;
+    cr.innerHTML = `<b>⚠ Règles d'arrêt :</b> ${Object.values(RULES).filter((r) => r.critical).map((r) => esc(r.label)).join(' · ')}. Un écart arrête l'exercice.`;
+    $('#brief-demo').hidden = ex.id !== 'caisse';   // démonstration de la mission (pilote automatique)
+    $('#brief-drive').innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">
+      <button type="button" class="bd-btn" data-drive="initiation"><b>Initiation</b><span>Vitesse lente seulement, balancement amorti, ligne d'aplomb sous la charge.</span></button>
+      <button type="button" class="bd-btn" data-drive="normal"><b>Normal</b><span>Comportement réel du pont, 2 vitesses.</span></button></div>`;
     $$('#brief-drive [data-drive]').forEach((b) => { b.onclick = () => this.setDrive(b.dataset.drive); });
     this.syncDrive();
-    k.innerHTML = this.controlsHelp();
+    $('#brief-keys').innerHTML = this.controlsHelp();
+    this.fitBrief();
+    requestAnimationFrame(() => this.fitBrief());
+  }
+  // la fiche tient dans la fenêtre : le contenu se réduit un peu (15 % au plus), sinon la fiche défile
+  fitBrief() {
+    const m = $('#brief .modal'), body = $('#brief .pb-body');
+    if (!m || !body) return;
+    body.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.85, hi = 1;
+    body.style.zoom = '0.85';
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; body.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    body.style.zoom = String(lo);
   }
   // aide des commandes pour l'appareil utilisé (clavier, manette ou écran tactile)
   controlsHelp() {
-    const dev = this.input.padWas ? 'pad' : this.input.device;
-    const aim = "<li>La <b>tache bleue</b> au sol se trouve juste sous le crochet : servez-vous-en pour viser.</li>";
-    if (dev === 'pad') return `<h4>Manette</h4>${padIconsSVG()}${padCardHTML()}<ul>${aim}</ul>`;
-    if (dev === 'touch') return `<h4>Boîte de commande</h4><ul><li><b>Pouce gauche</b> : la croix déplace le pont (N, S) et le chariot (E, O). Glissez le pouce d'une flèche à l'autre.</li><li><b>Pouce droit</b> : Monter et Descendre. Arrêt d'urgence en haut, à droite.</li><li>Niveau Normal : glissez le pouce vers l'extérieur pour la vitesse 2.</li>${aim}</ul>`;
-    // une commande par case (grille) : la liste se lit aussi dans une colonne étroite
-    const K = [['<kbd>↑</kbd> <kbd>↓</kbd>', 'pont (nord, sud)'], ['<kbd>←</kbd> <kbd>→</kbd>', 'chariot (ouest, est)'], ['<kbd>R</kbd> <kbd>F</kbd>', 'monter, descendre'],
-      ['<kbd>Maj</kbd>', 'vitesse 2 (maintenir)'], ['<kbd>H</kbd>', 'klaxon'], ['<kbd>Entrée</kbd>', 'élinguer'], ['<kbd>Espace</kbd>', "arrêt d'urgence"], ['<kbd>Échap</kbd>', 'pause']];
-    return `<h4>Clavier</h4><ul class="kb">${K.map(([k, t]) => `<li><span class="kb-k">${k}</span> ${t}</li>`).join('')}</ul><ul>${aim}</ul>`;
+    const dev = this.input.padWas ? 'pad' : this.input.device === 'touch' ? 'touch' : 'kb';
+    return `${controlsArt(dev)}<p class="note pb-aim">La <b>tache bleue</b> au sol est sous le crochet.</p>`;
   }
   startPlay() {
     this.ensure3D();
@@ -1905,6 +1916,8 @@ class App {
     this.startPlay();
     this.autoNext = false;
     this.input.enabled = false;
+    // démonstration courte (demande 272) : le pilote se sert des 2 vitesses, comme au niveau Normal
+    this.sim.assist = false; TOL.extra = 0;
     document.body.classList.add('auto-on');
     this.auto = new AutoPilot(this);
   }
@@ -2184,7 +2197,6 @@ class App {
     if (now - (this.lastHud || 0) < 80) return;
     this.lastHud = now;
     this.layoutDesk();
-    $('#score').textContent = this.safety.score;
     // pas de chronomètre pendant la conduite (demande 244) : le temps reste au bilan
     $('#st-power').classList.toggle('on', s.powered && !s.estop);
     $('#st-estop').classList.toggle('bad', s.estop);
@@ -2300,11 +2312,11 @@ class App {
     const t = Math.floor(this.elapsed);
     const groups = {};
     for (const f of S.faults) groups[f.id] = (groups[f.id] || 0) + 1;
-    // fautes graves d'abord, puis fautes qui retirent des points, puis conseils
+    // fautes graves d'abord, puis écarts, puis conseils (pas de points affichés : demande 271)
     const order = (id) => (RULES[id].critical ? 0 : RULES[id].advice ? 2 : 1);
     const rows = Object.entries(groups).sort((a, b) => order(a[0]) - order(b[0])).map(([id, n]) => {
       const r = RULES[id];
-      return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Échec</b>' : r.advice ? 'Conseil' : `−${r.pts * n}`}</td></tr>`;
+      return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Règle d\'arrêt</b>' : r.advice ? 'Conseil' : 'Écart'}</td></tr>`;
     }).join('');
     // meilleur résultat (exercice terminé) et proposition de passer au niveau Normal
     const prevBest = this.best[ex.id];
@@ -2315,11 +2327,10 @@ class App {
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
-      <div class="rep-score ${pass ? 'good' : 'bad'}">${score}<small> / 100</small></div>
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : `↺ Le seuil de réussite (${this.settings.pass}) reste à atteindre. Vous pouvez faire un nouvel essai.`}</p>
-      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}${!ex.free && this.best[ex.id] !== undefined ? ` · Meilleur résultat : ${this.best[ex.id]}` : ''}</p>
+      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : '↺ Exercice à reprendre : revoyez les écarts ci-dessous, puis faites un nouvel essai.'}</p>
+      <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}</p>
       ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Les conseils ne retirent aucun point. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
+      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
@@ -2505,7 +2516,11 @@ class App {
     if (!this.demoPaused && this.demoHold) this.holdStep(dt);
     else if (!this.demoPaused) {
       this.acc += dt * run.speed;
+      const caps0 = run.kind !== 'replay' ? (ph.caps || []) : [];
       while (this.acc >= DT) {
+        // voix (comme le chariot) : la légende suivante attend la fin de la phrase en cours ; le film reste figé
+        const nc = caps0[this.capIdx + 1];
+        if (nc && this.demoT >= nc[0] && this.voiceBusy()) { this.acc = 0; break; }
         const a = w.arrets[this.arretIdx];
         if (a && this.demoT >= a.t) {   // arrêt sur image dû : le film se fige ici
           this.arretIdx++; this.acc = 0;
@@ -2526,11 +2541,13 @@ class App {
       if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
     }
     this.syncTimeline();
-    if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length) {
+    if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length && !this.voiceBusy()) {
       if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
       else this.startRetenir();
     }
   }
+  // Le narrateur parle encore (phrase en cours ou en attente) : la démonstration attend la fin de la phrase
+  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.speaking); }
   // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
   startRetenir() {
     // la conclusion revient sur le bon geste : image de la fin de la bonne pratique

@@ -1,7 +1,8 @@
 // Démonstration d'une mission par pilote automatique (guide de la signature, C5).
 // L'exercice « Levage d'une caisse » se joue seul, dans l'écran du simulateur : le pilote commande le pont
 // comme un pontier (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
-// dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et le temps de la phrase.
+// dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et la fin de la phrase dite
+// (comme le chariot ; sans voix : le temps de la lire). Pas de ralenti : la mission se joue à vitesse réelle.
 // vitesses de src/sim.js (SPEEDS) : copiées ici, car tools/narration-texts.mjs lit ce fichier sous Node,
 // et sim.js mène à crane.js, qui charge des images (.webp) que Node ne sait pas lire
 const SPEEDS = { bridge: [0.3, 0.9], trolley: [0.22, 0.6] };
@@ -87,10 +88,14 @@ export class AutoPilot {
     this.i++;
     const ph = this.phases[this.i];
     if (!ph) return;
-    this.p = { t: 0, min: Math.min(7, 1.2 + ph.say.length / 16) };
+    // avec la voix, la phase suivante attend la fin de la phrase (tick) ; sans voix, le temps de la lire
+    this.p = { t: 0, min: this.voice() ? 0.4 : Math.min(6, 1 + ph.say.length / 18) };
     this.say(ph.say);
     this.capEl.querySelector('.auto-cap-bar').style.transform = `scaleX(${this.i / this.phases.length})`;
   }
+  voice() { const a = this.app; return a.settings.sound !== false && a.narrator.enabled !== false; }
+  // la voix dit encore la phrase de l'étape (garde-fou : 25 s)
+  speaking() { return this.voice() && this.app.narrator.speaking && this.p.t < 25; }
   get done() { return this.i >= this.phases.length; }
   // un pas de pilote, avant le pas de simulation
   tick(dt) {
@@ -98,7 +103,7 @@ export class AutoPilot {
     if (!ph) { off(this.app); return; }
     this.p.t += dt;
     const fin = ph.go(this.app, this.p) || (ph.until && ph.until(this.app));
-    if (fin && this.p.t >= this.p.min) this.next();
+    if (fin && this.p.t >= this.p.min && !this.speaking()) this.next();
     else if (this.p.t > 60) this.next();   // garde-fou : une phase bloquée ne fige pas la démonstration
   }
   close() { this.capEl.classList.add('hidden'); off(this.app); }

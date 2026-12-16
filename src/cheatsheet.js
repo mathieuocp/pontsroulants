@@ -70,3 +70,11 @@ export function cheatSheetHTML() {
 export function picto(k, size = 32) {
   return `<svg class="picto" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${pic(k, 0, 0)}</svg>`;
 }
+
+// Commandes de l'appareil utilisé, en dessin (fiche de départ d'un exercice, comme l'aide-mémoire) :
+// clavier, boîte de commande (écran tactile) ou manette, puis la légende des dessins.
+export function controlsArt(dev) {
+  const art = dev === 'pad' ? gamepad() : dev === 'touch' ? pendant() : keyboard();
+  const ks = dev === 'pad' ? [] : ['pontN', 'chE', 'up', 'down', 'fast', 'horn', 'rig', 'estop'];
+  return `<figure class="cs-card pb-ctl pb-ctl-${dev}">${art}</figure>${ks.length ? legend(ks) : ''}`;
+}
