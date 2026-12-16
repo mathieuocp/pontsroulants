@@ -79,8 +79,11 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 }
 
 /* ---------------- inspection avant utilisation ---------------- */
-/* cartes à dessin, 4 par rangée (comme le chariot) ; une page tient à l'écran */
-.pr-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 1fr)) !important; }
+/* cartes à dessin (demande 278) : 4 au plus par rangée, 6 = 3 + 3, 8 = 4 + 4 ; cartes étroites (dessin de 220 px
+   au plus), centrées, avec de l'air autour ; une page tient à l'écran */
+.pr-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 236px)) !important; justify-content: center; gap: 14px 22px !important; }
+.pr-ic-grid .ic-face > b { font-size: 15px !important; }
+.pr-ic-grid .ic .choice button { font-size: 14px !important; padding: 7px 2px !important; }
 #inspection .insp-lead { margin-bottom: 8px; }
 #inspection .flip-hint { margin: 0 0 10px; }
 .insp-recaps { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 16px; }
@@ -540,3 +543,7 @@ body:not(.mobile) #brief .modal.pr-brief { display: block; width: min(1280px, ca
 #brief .pb-aim { margin: 0; }
 #brief .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 900px) { .pb-body { grid-template-columns: 1fr; } #brief .pb-right .cs-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Bilan d'un défi (demandes 275 et 276) : titre neutre, étoiles en mode Individuel seulement, puis « À améliorer » */
+#report .rep-stars { display: inline-flex; gap: 3px; margin-left: 10px; font: 900 22px/1 system-ui, sans-serif; vertical-align: -3px; }
+#report .rep-stars i.off { opacity: .35; }
+#report .rep-improve { margin: 14px 0 6px; }
