@@ -28,7 +28,8 @@ export class Pontier {
     w.fig.pose('telecommande');
     this.hide();
   }
-  hide() { this.w.g.visible = false; this.cable.visible = false; }
+  // caché : la boîte pendante reprend sa place, sous le chariot
+  hide() { this.w.g.visible = false; this.cable.visible = false; if (this.crane) this.crane.pendant.visible = true; }
   reset() { this.pos = null; this.last = null; }
 
   // place libre : dans la travée, loin des obstacles, des charges posées et des autres personnes
@@ -42,7 +43,8 @@ export class Pontier {
 
   // dt : temps écoulé ; o : { crane, sim, world, show, away } (away : le pontier ne regarde pas la charge)
   update(dt, { crane, sim, world, show, away = false }) {
-    if (!show) { this.hide(); crane.pendant.visible = true; return; }
+    this.crane = crane;
+    if (!show) { this.hide(); return; }
     const h = crane.hookPos, ld = sim.load || null;
     const cx = ld ? ld.x : h.x, cz = ld ? ld.z : h.z;
     // distance sûre : hors de l'aplomb de la charge (sa demi-diagonale), plus 2,4 m ; 3,2 m au moins du crochet
