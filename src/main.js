@@ -27,7 +27,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -211,7 +211,7 @@ class Input {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', pass: 75, scale: 'auto', narration: true, narrSlides: false, voix: 'homme', student: false, look: 'nuit' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', scale: 'auto', narration: true, narrSlides: false, voix: 'homme', student: false, look: 'nuit' }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
@@ -424,7 +424,9 @@ class App {
       return;
     }
     if (this.mode === 'demo') { const b = this.demoFrame(); if (b) { this.renderDemoFrame(b); return; } }
-    if (this.mode !== 'explore' && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
+    // vue cinéma de conduite : projection centrée sur la zone libre (src/sim-camera.js) ; ailleurs, projection normale
+    if (this.cams && this.cams.centered && this.mode !== 'play' && this.mode !== 'pause') this.cams.uncenter();
+    if (this.mode !== 'explore' && !(this.cams && this.cams.centered) && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
   }
 
@@ -566,6 +568,7 @@ class App {
     this.fitHome();
     this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
+    if (t === 'signals' && this.sigCards) { const on = $('#signals .sec-thumb.on[data-sig]'); this.showSignal(on ? on.dataset.sig : SIGNALS[0].id); }
   }
   enterStep(t) {
     const st = stepOf(t);
@@ -584,23 +587,25 @@ class App {
   stepReq(tab) {
     const p = this.progress;
     const lv = this.settings.level === 'connais' ? 'experimente' : this.settings.level, place = lv === 'experimente' && !!p.placement;
-    // « Je connais déjà » : le quiz réussi remplace la lecture complète de l'étape
+    // « Je connais déjà » : le quiz fait remplace la lecture complète de l'étape
     if (place) {
-      if (tab === 'theory') return { done: !!p.theoryQuiz || place, text: `réussir le quiz de sécurité (80 %)${p.theoryQuiz || place ? ' ✔' : ''}` };
-      if (tab === 'discover') return { done: !!p.partsQuiz || place, text: `réussir le quiz des pièces (80 %)${p.partsQuiz || place ? ' ✔' : ''}` };
-      if (tab === 'demo') return { done: !!p.demosQuiz || place || DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: `réussir le quiz de prévention ou voir toutes les démonstrations${p.demosQuiz || place ? ' ✔' : ''}` };
-      if (tab === 'synth') return { done: !!p.review || place, text: `réussir le quiz de révision (80 %)${p.review || place ? ' ✔' : ''}` };
+      if (tab === 'theory') return { done: !!p.theoryQuiz || place, text: `faire le quiz de sécurité${p.theoryQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'discover') return { done: !!p.partsQuiz || place, text: `faire le quiz des pièces${p.partsQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'demo') return { done: !!p.demosQuiz || place || DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: `faire le quiz de prévention ou voir toutes les démonstrations${p.demosQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'signals') return { done: !!p.signalsQuiz || place, text: `faire le quiz des signaux${p.signalsQuiz || place ? ' ✔' : ''}` };
+      if (tab === 'synth') return { done: !!p.review || place, text: `faire le quiz de révision${p.review || place ? ' ✔' : ''}` };
     }
-    if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
+    if (tab === 'theory') return { done: THEORY.every((s) => this.theoryRead && this.theoryRead[s.t]) && !!p.theoryQuiz, text: 'voir toutes les vignettes et faire le quiz de sécurité' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
-    if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
+    if (tab === 'signals') return { done: SIGNALS.every((g) => (this.sigSeen || {})[g.id]) && !!p.signalsQuiz, text: 'voir tous les signaux et faire le quiz des signaux' };
+    if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
     if (tab === 'ex') return { done: false, text: '' };
     return { done: true, text: '' };
   }
   unlocked(tab) {
     if (!this.settings.student) return true;
-    // expérimenté : la théorie est ouverte ; la conduite s'ouvre après le test de positionnement réussi
+    // expérimenté : la théorie est ouverte ; la conduite s'ouvre après le test de positionnement
     // J'utilise déjà : tout est ouvert ; le simulateur s'ouvre après le test, quand les notions à revoir sont revues
     if (['experimente', 'connais'].includes(this.settings.level)) return tab !== 'ex' || (!!this.progress.placement && !this.todoList().length);
     const i = STEPS.findIndex((s) => s.tab === tab);
@@ -635,6 +640,8 @@ class App {
     this.stepsSeen = {}; store.set('stepsSeen', {});
     this.theoryRead = {}; store.set('theoryRead', {});
     this.demosSeen = {}; store.set('demosSeen', {});
+    this.sigSeen = {}; store.set('sigSeen', {});
+    $$('#signals .sec-thumb').forEach((t) => t.classList.remove('read'));
     $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
     $$('[data-demo]').forEach((c) => c.classList.remove('seen', 'read'));
     if (this.explorer && this.explorer.resetSeen) this.explorer.resetSeen();
@@ -762,6 +769,7 @@ class App {
     this.buildTheoryDeck();
     this.buildCalc();
     this.buildDemoCards();
+    this.buildSignals();
     this.buildExerciseCards();
     this.buildSynth();
     this.syncSteps();
@@ -808,12 +816,9 @@ class App {
     const s = THEORY[i], box = $('#sec-slide');
     const extra = s.w === 'Élingage' ? '<p class="th-more"><button class="sec-link" data-act="calc">Calculateur d\'élingage ▸</button></p>'
       : '';
-    const sig = s.w === 'Signaux';
-    box.classList.toggle('sig-slide', sig);
-    box.innerHTML = `${sig ? this.signalsHTML() : `<figure class="th-fig">${THEORY_ILLUS[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
+    box.innerHTML = `<figure class="th-fig">${THEORY_ILLUS[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>
       <div class="sec-text">${theoryTextHtml(s, extra)}</div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    if (sig) this.bindSignals();
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
     // D3 : toucher un point éclaire la partie du dessin dont il parle
@@ -1040,17 +1045,31 @@ class App {
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 
-  // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux » (leur quiz est dans le quiz de l'étape)
-  signalsHTML() {
-    return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}</div><p class="sig-desc" id="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
+  // Section 4, Signaux (demande 279, comme le camion-grue) : même gabarit que la Sécurité. Vignettes en haut (les signaux
+  // à bras, le rôle du signaleur, le quiz), fiche dessous (le geste à gauche, la description à droite). Une vignette vue
+  // est cochée.
+  buildSignals() {
+    this.sigSeen = store.get('sigSeen', {}) || {};
+    this.sigCards = [
+      // mot sous la vignette : court (le titre complet est dans la fiche)
+      ...SIGNALS.map((g) => ({ id: g.id, w: { pont: 'Pont', chariot: 'Chariot' }[g.id] || g.t, art: signalSVG(g.id), g })),
+      { id: 'role', w: SIGNAL_ROLE.w, art: THEORY_ILLUS[SIGNAL_ROLE.t] || '', role: SIGNAL_ROLE },
+    ];
+    $('#signals').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip pr-sigstrip" role="tablist">${this.sigCards.map((c) => `<button class="sec-thumb${this.sigSeen[c.id] ? ' read' : ''}" role="tab" data-sig="${c.id}" title="${esc(c.w)}"><span class="th-mini">${c.art}</span><span class="th-word">${esc(c.w)}</span><i class="seen">✔</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz${this.progress.signalsQuiz ? ' read' : ''}" data-act="quiz-signals" data-from="signals" title="Quiz des signaux"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+      <div class="sec-slide pr-sig-slide" id="sig-slide"></div></div>`;
+    $$('#signals [data-sig]').forEach((b) => b.addEventListener('click', () => this.showSignal(b.dataset.sig, true)));
+    this.showSignal(SIGNALS[0].id);
   }
-  bindSignals() {
-    $$('#sec-slide [data-sig]').forEach((b) => b.addEventListener('click', () => {
-      $$('#sec-slide [data-sig]').forEach((x) => x.classList.toggle('on', x === b));
-      const g = SIGNALS.find((x) => x.id === b.dataset.sig);
-      $('#sig-desc').innerHTML = `<b>${esc(g.t)} :</b> ${esc(g.d)}`;
-      this.speakPage(`${g.t}. ${g.d}`);
-    }));
+  showSignal(id, user = false) {
+    const c = this.sigCards.find((x) => x.id === id), g = c.g;
+    $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+    $('#sig-slide').innerHTML = `<figure class="th-fig${g ? ' sig-big' : ''}">${c.art}</figure><div class="sec-text">${g ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>` : theoryTextHtml(c.role)}</div>`;
+    if (user || this.currentTab === 'signals') { this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen); }
+    const th = $(`#signals [data-sig="${id}"]`); if (th && this.sigSeen[id]) th.classList.add('read');
+    if (this.settings.student) this.syncSteps();
+    if (user) this.speakPage(g ? `${g.t}. ${g.d}` : slideVoice(c.role).slice(0, -1));
   }
 
   // Calculateur d'élingage : force dans chaque brin selon l'angle (2 brins porteurs)
@@ -1102,18 +1121,20 @@ class App {
 
   // Page Simulateur (demande 266, modèle du chariot) : 4 cartes à image (Regarder d'abord, Découvrir, Apprendre,
   // Pratiquer), puis les défis regroupés par niveau, avec leurs étoiles (0 à 3, même barème que le chariot).
-  // Aucun long texte : le seuil de réussite et les règles d'arrêt se lisent dans la fiche de départ.
+  // Aucun long texte : les règles d'arrêt se lisent dans la fiche de départ. Évaluation formative (demande 275) : aucun
+  // seuil de réussite. Étoiles et points : seulement en mode Individuel (demande 276) ; en classe, rien n'est compté.
   defiGroups() {
     const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && !ex.free && f(ex));
     return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({ t: lv, k: k + 1, items: pick((ex) => ex.level === lv) })).filter((g) => g.items.length);
   }
   firstDefi() { return this.defiGroups()[0].items[0][1]; }
-  // étoiles d'un défi : meilleure note réussie (95 et plus : 3 ; 85 et plus : 2 ; sinon 1) ; jamais réussi : 0
-  defiStars(ex) { const b = this.best[ex.id]; return b !== undefined && b >= this.settings.pass ? starsFor(b) : 0; }
+  // étoiles d'un défi (mode Individuel) : meilleure note d'un défi terminé (95 et plus : 3 ; 85 et plus : 2 ; sinon 1) ;
+  // jamais terminé : 0
+  defiStars(ex) { const b = this.best[ex.id]; return b !== undefined ? starsFor(b) : 0; }
   buildExerciseCards() {
-    const won = (ex) => this.defiStars(ex);
+    const solo = !!this.settings.student, won = (ex) => (solo ? this.defiStars(ex) : 0);
     const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy">${solo ? `<span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span>` : ''}</span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}</span></span></button>`;
     const fi = EXERCISES.findIndex((e) => e.free);
@@ -1134,7 +1155,7 @@ class App {
       (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
     };
-    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && solo && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n && solo ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
     $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.items.length * 3, g.items.reduce((t, [ex]) => t + won(ex), 0), g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.startDiscovery(); }; });
     $$('#tab-ex [data-ex]').forEach((b) => { b.onclick = () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }; });
@@ -1201,7 +1222,6 @@ class App {
     $('#opt-voix').value = this.narrator.kind;
     $('#opt-voix').onchange = (e) => { S.voix = e.target.value; S.voixChosen = true; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
     $('#opt-voix-test').onclick = () => this.narrator.say(VOICE_ESSAI, true);
-    $('#opt-pass').value = S.pass; $('#opt-pass').onchange = (e) => { S.pass = clamp(+e.target.value || 75, 0, 100); save(); };
     $('#opt-narration').checked = S.narration; $('#opt-narration').onchange = (e) => { S.narration = e.target.checked; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
@@ -1395,6 +1415,7 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
     this.syncMode();
     this.syncLevel();
+    if ($('#ex-list')) this.buildExerciseCards();   // étoiles : mode Individuel seulement (demande 276)
   }
   // bouton « En classe / Individuel » et choix des Outils : garde le niveau cohérent
   setStudent(on) {
@@ -1444,7 +1465,10 @@ class App {
     else if (st && st.voice) sec.push({ h: st.title, p: [st.voice] });
     if (t === 'theory') {
       THEORY.forEach((s) => sec.push({ h: s.h || s.t, p: [s.d, ...s.p, s.img].filter(Boolean) }));
+    }
+    if (t === 'signals') {
       sec.push({ h: 'Signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) });
+      sec.push({ h: SIGNAL_ROLE.h, p: [SIGNAL_ROLE.d, ...SIGNAL_ROLE.p] });
     }
     if (t === 'discover') {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
@@ -1548,15 +1572,15 @@ class App {
     const demoQ = () => DEMOS.map((d) => ({ ...d.quiz, c: 0, r: 'demo:' + d.id }));
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
-    if (kind === 'rules') base = [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 8), ...shuffle(sigQ()).slice(0, 2)];
+    if (kind === 'rules') base = shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 10);
     else if (kind === 'demos') base = demoQ();
-    else if (kind === 'signals') base = sigQ();
+    else if (kind === 'signals') base = [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ())];
     else if (kind === 'placement') {
       // test de classement (J'utilise déjà) : toute la matière ; 2 questions par fiche de sécurité (3 pour le cadre légal)
-      // et 1 par film ; les pièces suivent (quiz 3D)
+      // et 1 par film, puis 2 sur les signaux ; les pièces suivent (quiz 3D)
       const per = { 'Cadre légal (Québec)': 3 }, bySheet = {};
       QUIZ.filter((q) => q.r).forEach((q) => { (bySheet[q.r] = bySheet[q.r] || []).push(q); });
-      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ()];
+      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ(), ...shuffle(QUIZ.filter((q) => q.s === 'signals')).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
     }
     else base = [...shuffle(QUIZ).slice(0, 6), ...shuffle(demoQ()).slice(0, 2), ...shuffle(sigQ()).slice(0, 2)];
     const qs = shuffle(base).slice(0, kind === 'placement' ? base.length : 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -1569,19 +1593,19 @@ class App {
   renderQuiz() {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
-      const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
+      // évaluation formative (demandes 275 et 276) : aucun seuil ni verdict ; le score ne s'affiche qu'en mode Individuel
+      const pct = Math.round((Q.good / Q.qs.length) * 100), solo = !!this.settings.student, all = !Q.missed.length;
       // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion à revoir
       this.progressSet({ rules: 'theoryQuiz', review: 'review', demos: 'demosQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
       const keys = [...new Set(Q.missed.map((m) => m.r && (m.r.startsWith('demo:') ? m.r : 'theory:' + m.r)).filter(Boolean))];
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); store.set('progress', this.progress); this.syncTodo(); this.syncSteps(); }
       const place = this.quizKind === 'placement';
       if (place) { this.placementResult(Q, keys); return; }
-      const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
-      body.innerHTML = `<h2>${place ? 'Résultat du test de positionnement' : this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${place ? (ok ? 'Félicitations, le test est réussi. Toutes les sections et la conduite sont ouvertes. Pensez à revoir les sections où vous avez manqué des questions.' : 'Prenez le temps de lire les sections de la formation. Vous pourrez ensuite refaire le test.') : ok ? (this.quizKind === 'signals' ? 'Félicitations, objectif atteint.' : 'Félicitations, objectif atteint. Vous pouvez passer à la section suivante.') : 'Il reste quelques notions à consolider. Elles sont présentées ci-dessous. Vous pourrez ensuite refaire le quiz.'}</p>
+      const nextSt = place ? null : this.nextSection({ rules: 'theory', demos: 'demo', signals: 'signals', review: 'synth' }[this.quizKind]);
+      body.innerHTML = `<h2>Quiz terminé</h2>${solo ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p class="meta">${pct} % de bonnes réponses.</p>` : ''}
+        <p>${all ? 'Félicitations : chaque réponse est bonne.' : 'Les notions à revoir sont présentées ci-dessous. Vous pourrez ensuite refaire le quiz.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
-        <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ▶</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ▶</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => this.backToMenu(nextSt.tab);
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
@@ -1650,7 +1674,7 @@ class App {
     const b = $('#ds-more');
     if (b) b.setAttribute('aria-expanded', String(on));
   }
-  // section qui suit (bouton « Section suivante » du quiz réussi)
+  // section qui suit (bouton « Section suivante » à la fin d'un quiz)
   nextSection(tab) {
     const i = STEPS.findIndex((s) => s.tab === tab);
     return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
@@ -1716,7 +1740,7 @@ class App {
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1], items = INSPECTION.filter((c) => c.cat === cat);
       html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du pont, pont arrêté.' : 'Vérifiez les élingues. Ensuite, à vide, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint">${flip}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid pr-ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${items.length}">`;
+        <p class="flip-hint">${flip}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid pr-ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${items.length > 4 ? Math.ceil(items.length / 2) : items.length}">`;
       for (const it of items) {
         const a = I.answers[it.k], bad = it.k === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.k}">
@@ -1870,6 +1894,7 @@ class App {
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.opPos = null; if (this.pontier) this.pontier.reset();
     this.setCam(3, true);   // Vue cinéma au départ
+    this.objTarget = null; this.objectiveShot();   // plan Objectif (demande 277)
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1913,6 +1938,17 @@ class App {
     document.body.classList.add('auto-on');
     this.auto = new AutoPilot(this);
   }
+  // Plan « Objectif » (demande 277) : au départ et à chaque nouvelle destination, en vue cinéma, la caméra montre
+  // ensemble la charge à déplacer et sa destination pendant 3 s, puis revient derrière le crochet
+  objectiveShot() {
+    if (!this.cams || this.camIdx !== 3) return;
+    const t = this.nextTarget(0);
+    if (!t) return;
+    const o = this.objTarget;
+    if (o && Math.hypot(o.x - t.x, o.z - t.z) < 1.5) return;
+    this.objTarget = { x: t.x, z: t.z };
+    this.cams.objective();
+  }
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];
     $('#step-count').textContent = ex.free ? 'Libre' : `${Math.min(this.stepIdx + 1, ex.steps.length)} / ${ex.steps.length}`;
@@ -1933,6 +1969,7 @@ class App {
     }
     if (a === 'camera') { this.setCam(CYCLE[(CYCLE.indexOf(this.camIdx % CAM_NAMES.length) + 1) % CYCLE.length]); return; }
     if (this.mode !== 'play') return;
+    this.cams.interrupt();
     const s = this.sim;
     if (a === 'horn') { s.horn(); this.sfx.horn(); }
     if (a === 'estop') { s.setEstop(true); this.toast(`Arrêt d'urgence : tous les mouvements s'arrêtent. Appuyez sur Marche pour réarmer le pont.`, 'warn', '', 'on'); }
@@ -1981,7 +2018,11 @@ class App {
 
   updatePlay(dt) {
     this.elapsed += dt;
-    if (this.auto) { this.input.read(); this.auto.tick(dt); } else Object.assign(this.sim.cmd, this.input.read());
+    if (this.auto) { this.input.read(); this.auto.tick(dt); } else {
+      const c = this.input.read();
+      Object.assign(this.sim.cmd, c);
+      if (c.bridge || c.trolley || c.hoist) this.cams.interrupt();   // toute commande interrompt le plan Objectif
+    }
     this.acc += dt;
     while (this.acc >= DT) { this.sim.step(DT); this.acc -= DT; }
     this.safety.check(dt);
@@ -1992,8 +2033,9 @@ class App {
       this.stepIdx++;
       this.sfx.ding();
       if (this.stepIdx >= ex.steps.length) { this.finish(true); return; }
-      this.toast('✔ Étape réussie.', 'good');
+      this.toast('✔ Étape terminée.', 'good');
       this.showStep();
+      this.objectiveShot();
     }
     if (this.safety.failed) { this.finish(false); return; }
     this.updateHud();
@@ -2334,7 +2376,6 @@ class App {
     this.input.enabled = false;
     const failed = S.failed;
     const score = failed ? 0 : S.score;
-    const pass = !failed && (done || ex.free || manual && ex.free) && score >= this.settings.pass;
     const t = Math.floor(this.elapsed);
     const groups = {};
     for (const f of S.faults) groups[f.id] = (groups[f.id] || 0) + 1;
@@ -2344,19 +2385,20 @@ class App {
       const r = RULES[id];
       return `<tr${r.advice ? ' class="advice"' : ''}><td><b>${esc(r.label)}</b>${n > 1 ? ` <span class="tag">× ${n}</span>` : ''}<div class="rep-why">${esc(r.why)}</div>${r.th ? `<button class="sec-link" data-act="review-th" data-th="${esc(r.th)}">Revoir la fiche « ${esc(THEORY.find((s) => s.t === r.th).w)} » ▸</button>` : ''}</td><td>${r.critical ? '<b class="bad">Règle d\'arrêt</b>' : r.advice ? 'Conseil' : 'Écart'}</td></tr>`;
     }).join('');
-    // meilleur résultat (exercice terminé) et proposition de passer au niveau Normal
-    const prevBest = this.best[ex.id];
-    if (!demo && !ex.free && done && !failed && (prevBest === undefined || score > prevBest)) { this.best[ex.id] = score; store.set('best', this.best); this.buildExerciseCards(); }
+    // meilleur résultat (défi terminé, mode Individuel seulement : en classe, rien n'est compté, demande 276)
+    // et proposition de passer au niveau Normal
+    const prevBest = this.best[ex.id], solo = !!this.settings.student;
+    if (solo && !demo && !ex.free && done && !failed && (prevBest === undefined || score > prevBest)) { this.best[ex.id] = score; store.set('best', this.best); this.buildExerciseCards(); }
     const ini = this.settings.drive === 'initiation';
     if (demo) { /* démonstration : rien n'est compté */ } else if (ini && !failed && (done || ex.free)) this.settings.cleanRuns = (this.settings.cleanRuns || 0) + 1;
     else if (failed) this.settings.cleanRuns = 0;
     store.set('settings', this.settings);
     const offer = ini && this.settings.cleanRuns >= 2 && !failed;
     $('#report-body').innerHTML = `<h2>${demo ? 'Démonstration' : 'Bilan'} · ${esc(ex.title)}</h2>${demo ? '<p class="meta">Le pilote automatique a suivi les règles notées, et son bilan s\'affiche ci-dessous. Faites maintenant l\'exercice vous-même.</p>' : ''}
-      <p class="quiz-verdict ${pass ? 'good' : 'bad'}">${failed ? `✖ Une règle d'arrêt est à revoir : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? '↺ Exercice interrompu. Vous pouvez le recommencer.' : pass ? '✔ Félicitations, exercice réussi.' : '↺ Exercice à reprendre : revoyez les écarts ci-dessous, puis faites un nouvel essai.'}</p>
+      <p class="quiz-verdict ${failed ? 'bad' : ''}">${failed ? `✖ Exercice arrêté. Règle d'arrêt : ${esc(RULES[failed].label.toLowerCase())}.` : !done && !ex.free ? 'Exercice interrompu. Vous pouvez le recommencer.' : ex.free ? 'Conduite terminée.' : 'Défi terminé.'}${solo && !demo && !ex.free && done && !failed ? ` <span class="rep-stars" aria-label="${starsFor(score)} étoile${starsFor(score) > 1 ? 's' : ''} sur 3">${starRow(starsFor(score))}</span>` : ''}</p>
       <p class="meta">Durée : ${Math.floor(t / 60)} min ${t % 60} s${ex.free ? '' : ` · Étapes : ${Math.min(this.stepIdx, ex.steps.length)} / ${ex.steps.length}`}${ex.maxSwing !== undefined ? ` · Balancement maximal : ${fr(ex.maxSwing)}°` : ''} · Niveau ${ini ? 'Initiation' : 'Normal'}</p>
       ${offer ? '<div class="drive-offer"><b>Félicitations : vous avez respecté les règles d\'arrêt dans 2 exercices.</b> Vous pouvez passer au niveau Normal : le pont a ses 2 vitesses et la charge balance comme sur un vrai pont. <button class="primary" data-act="drive-normal">Passer au niveau Normal</button></div>' : ''}
-      ${rows ? `<table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Vos manœuvres respectent toutes les règles.</b></p>'}`;
+      ${rows ? `<h4 class="rep-improve">À améliorer</h4><table class="rules-table rules-2col">${rows}</table>${Object.keys(groups).some((id) => RULES[id].advice) ? '<p class="meta">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant l\'exercice.</p>' : ''}` : '<p class="good"><b>Félicitations : vos manœuvres respectent toutes les règles.</b></p>'}`;
     this.showScreen('#report');
     this.sfx.setMotor(0);
   }
@@ -2843,7 +2885,7 @@ class App {
   }
 }
 
-// Étoiles des défis (barème du chariot) : 95 et plus = 3, 85 et plus = 2, réussi = 1
+// Étoiles des défis (barème du chariot, mode Individuel) : 95 et plus = 3, 85 et plus = 2, terminé = 1
 function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
 function starRow(k) { return [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join(''); }
 
