@@ -516,3 +516,30 @@ body:not(.still-illus) .home-voice.off svg { animation: hv-hint 2.4s ease-in-out
 /* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
 .disclaimer .aib-human.aib-pending { color: #a8640a; }
 body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
+
+/* Parité des formations (demande 263) ------------------------------------------------------------------- */
+/* Objectif sous le titre de chaque section : toujours visible (le chariot le cachait en fenêtre basse) */
+#tab-theory.sec-tight .sec-head .lead, #tab-theory.sec-tight2 .sec-head .lead { display: block; }
+/* En classe (par défaut) : pas de choix « Je découvre / J'utilise déjà » à l'accueil ; il revient en mode Individuel */
+body:not(.student) #tab-home .level-pick { display: none !important; }
+/* En-tête de section des pages La machine (catalogue) et Prévention (grand écran) : numéro, titre, objectif */
+#xp-top .mode-head { margin: 0 0 4px; }
+#demo-strip .mode-head { grid-column: 1 / -1; margin: 0 0 4px; zoom: var(--ui-scale, 1); }
+#xp-top .mode-head .tab-title, #hud #demo-strip .mode-head .tab-title { font-size: 2.43em; color: var(--text); }
+#xp-top .mode-head .step-num, #hud #demo-strip .mode-head .step-num { font-size: 3.76em; }
+#xp-top .mode-head .lead, #hud #demo-strip .mode-head .lead { font-size: 1.15em; color: var(--text-2, var(--text)); opacity: 1; }
+.xp-obj { margin: 0 0 6px; font-size: .95em; line-height: 1.35; color: var(--text); }
+body.xp-catalog #xp-side .xp-obj { display: none; }
+/* #hud redéfinit les couleurs du texte (tableau de bord sombre) : l'en-tête reprend celles des pages du menu */
+#hud #demo-strip .mode-head .tab-title { color: #1b1d1f; } #hud #demo-strip .mode-head .lead { color: #36393d; }
+body.theme-clair #xp-top .mode-head .tab-title, body.theme-clair #hud #demo-strip .mode-head .tab-title { color: #13303f; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { color: #51626d; }
+body.theme-nuit #hud #demo-strip .mode-head .tab-title { color: #e3e8ee; } body.theme-nuit #hud #demo-strip .mode-head .lead { color: #cfd7df; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { font-size: 1.4em; }
+/* fenêtre basse avec texte agrandi : en-tête plus serré (l'objectif reste) */
+@media (max-height: 820px) {
+  body.ui-xl #xp-top .mode-head, body.ui-xl #hud #demo-strip .mode-head { gap: 12px; margin: 0; padding-bottom: 6px; }
+  body.ui-xl #xp-top .mode-head .tab-title, body.ui-xl #hud #demo-strip .mode-head .tab-title { font-size: 1.7em; }
+  body.ui-xl #xp-top .mode-head .step-num, body.ui-xl #hud #demo-strip .mode-head .step-num { font-size: 2.6em; }
+  body.ui-xl #xp-top .mode-head .lead, body.ui-xl #hud #demo-strip .mode-head .lead { font-size: 1em; }
+}

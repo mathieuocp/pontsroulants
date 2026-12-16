@@ -25,15 +25,15 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Sections
 
-- **Sécurité** : Objectif : reconnaître les situations à risque du levage et appliquer les règles de prévention.
-- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque du levage et à appliquer les règles de prévention. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Capacité, Élingage, Équilibre et Balancement. Les quatre suivantes sont Personnes, Signaux, Inspection et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
-- **Le pont roulant** : Objectif : nommer les pièces clés du pont roulant et savoir à quoi elles servent.
-- Voix : La section 2 présente le pont roulant. Vous y apprendrez le nom de ses pièces et leur rôle. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
-- **Prévention** : Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.
+- **Sécurité** : Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.
+- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Capacité, Élingage, Équilibre et Balancement. Les quatre suivantes sont Personnes, Signaux, Inspection et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
+- **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
+- Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
+- **Prévention** : Objectif : relever les gestes à risque et retenir le bon geste.
 - Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
-- **Révision** : Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Le seuil de réussite est de 80 %.
+- **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
 - Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi ce qu'il reste à revoir. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
-- **Utilisation sécuritaire d'un pont roulant** : Le simulateur exerce votre jugement : vous repérez la situation à risque et vous choisissez le bon geste. La pratique sur un vrai pont roulant reste nécessaire.
+- **Utilisation sécuritaire d'un pont roulant** : Objectif : appliquer les règles de sécurité dans des situations de travail.
 - Voix : Au simulateur, vous mettrez vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres, puis il affiche un bilan à la fin.
 
 ## Section 1 : fiches de sécurité
