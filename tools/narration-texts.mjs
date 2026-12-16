@@ -13,7 +13,7 @@ const texts = [
   WELCOME_VOICE_CLASSE,
   ...STEPS.map((s) => s.voice),
   // fiches : une partie par point (src/main.js, slideVoice), puis la fin de page dite
-  ...THEORY.flatMap((s) => [`${s.h || s.t}. ${s.d}`, ...s.p]), 'Appuyez sur Suivant pour continuer.',
+  ...THEORY.flatMap((s) => [`${s.h || s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : [])]), 'Appuyez sur Suivant pour continuer.',
   ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
   QUIZ_INVITE,
   VOICE_ESSAI,

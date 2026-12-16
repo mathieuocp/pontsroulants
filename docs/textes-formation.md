@@ -19,21 +19,21 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les lois et les règlements, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
-- **Je découvre** : Commencez par la section 1, une section à la fois. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
-- **J'utilise déjà** : Commencez par le test de classement. Vous commencez par un test de 25 questions sur toute la matière, puis par les pièces du pont roulant. Ensuite, la formation vous présente seulement les notions à revoir.
+- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
+- **Je découvre** : Commencez par la section 1. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
+- **J'utilise déjà** : Commencez par le test de classement. Le test compte 25 questions sur toute la matière. Ensuite viennent les pièces du pont roulant, puis seulement les notions à revoir.
 
 ## Sections
 
 - **Sécurité** : Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.
-- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Capacité, Élingage, Équilibre et Balancement. Les quatre suivantes sont Personnes, Signaux, Inspection et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
+- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les quatre suivantes sont Équilibre, Balancement, Signaux et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
 - **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : relever les gestes à risque et retenir le bon geste.
-- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail réelle, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
+- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
-- Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vous saurez ainsi ce qu'il reste à revoir. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
-- **Utilisation sécuritaire d'un pont roulant** : Objectif : appliquer les règles de sécurité dans des situations de travail.
+- Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
+- **Utilisation sécuritaire du pont roulant** : Objectif : appliquer les règles de sécurité dans des situations de travail.
 - Voix : Au simulateur, vous mettrez vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres, puis il affiche un bilan à la fin.
 
 ## Section 1 : fiches de sécurité
@@ -42,21 +42,46 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### Se former avant d'utiliser le pont
 
 - Risque : Le règlement exige une **formation** avant d'utiliser un pont roulant (RSST, art. 254.1). Cette formation vous apprend à reconnaître les **situations à risque**.
-- Au Québec, la **CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST). La CNESST est la Commission des normes, de l'équité, de la santé et de la sécurité du travail. Ses inspecteurs peuvent **arrêter des travaux** à risque (LSST, art. 186).
 - Un formateur vous donne une formation **théorique et pratique** (RSST, art. 254.1).
-- Vous apprenez à **vérifier le pont** et les élingues, et à suivre les **règles de sécurité**.
-- La norme **CSA B167** donne les règles pour construire, vérifier, réparer et utiliser un pont roulant (RSST, art. 254 : norme ACNOR B167-1964).
+- **Inspectez** le pont et les élingues au début de chaque quart : la fiche Inspection montre comment.
 - Votre employeur a aussi ses **propres règles**. Elles précisent les endroits où lever, la personne qui fait les signaux et les élingues à utiliser. Suivez ces règles : elles tiennent compte de votre atelier.
+- La norme **CSA B167** donne les règles pour construire, vérifier, réparer et utiliser un pont roulant (RSST, art. 254 : norme ACNOR B167-1964).
+- Au Québec, la **CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST). La CNESST est la Commission des normes, de l'équité, de la santé et de la sécurité du travail. Ses inspecteurs peuvent **arrêter des travaux** à risque (LSST, art. 186).
+- Phrase clé (barre du bas) : Suivez la formation, inspectez le pont à chaque quart et respectez les règles de l'employeur.
 - Image : Trois exigences : être formé, vérifier le pont à chaque quart et suivre la norme CSA B167.
+
+### Garder la zone sous la charge libre
+
+- Risque : Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.
+- Faites passer la charge **à côté des personnes**, pas au-dessus d'elles (RSST, art. 255, 6°). **Klaxonnez** avant de déplacer le pont : le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge.
+- Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).
+- Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée (RSST, art. 255, 5°). Déposez-la avant de partir. À la fin du quart, montez aussi le crochet plus haut que les têtes et coupez le courant : le crochet reste hors de portée.
+- L'**élingueur**, la personne qui attache la charge, guide une charge longue à distance avec un **câble guide** (RSST, art. 255, 4°). Près de la charge, ses mains peuvent être coincées contre un obstacle.
+- Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.
+- Mettez des **cônes, des balises ou un ruban** autour de la zone de levage : les passants voient sa limite.
+- Phrase clé (barre du bas) : Faites passer la charge à côté des personnes ; restez au poste tant qu'elle est suspendue.
+- Image : Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.
+
+### Inspecter le pont à chaque quart
+
+- Risque : Un câble usé, un crochet ouvert ou un frein faible peuvent **lâcher sans avertir**.
+- Au début du quart, inspectez le **câble**, le **crochet** et son linguet, puis les **élingues** et les autres accessoires.
+- À vide, essayez l'**arrêt d'urgence**, le **frein** et le **klaxon** : un défaut se voit alors sans charge suspendue. Essayez ensuite la **fin de course haute** en vitesse lente.
+- Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.
+- La **fin de course haute** arrête la montée avant que le bloc-crochet touche le tambour. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.
+- Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).
+- Phrase clé (barre du bas) : Inspectez le pont au début du quart ; s'il a un défaut, mettez-le hors service.
+- Image : À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course. Un défaut : étiquette « Hors service » sur la boîte.
 
 ### Respecter la charge nominale
 
 - Risque : Une charge trop lourde peut **casser le câble** ou une élingue. La charge tombe alors d'un coup.
+- Si vous ne connaissez pas le poids, **trouvez-le avant de lever**. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.
 - La **charge nominale** est le poids maximal que le pont peut lever. La **plaque** du pont l'indique : restez sous cette valeur.
 - Le poids à lever comprend la charge **et** ses accessoires. Ce sont les élingues, les **manilles** qui les fixent à la charge et le **palonnier**, une poutre de levage.
+- Certains ponts ont un **limiteur de charge**. Il protège le pont, pas les élingues : une élingue peut casser avant qu'il bloque la levée.
 - Chaque élingue a une **étiquette** avec sa charge nominale. Si l'étiquette manque ou est illisible, retirez l'élingue du service.
-- Si vous ne connaissez pas le poids, **trouvez-le avant de lever**. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.
-- Certains ponts ont un **limiteur de charge**. Il protège le pont, mais une élingue peut casser avant qu'il bloque la levée. Trouvez le poids avant de lever, même avec un limiteur.
+- Phrase clé (barre du bas) : Trouvez le poids de la charge et des accessoires ; restez sous la charge nominale.
 - Image : Pont de 5 t : 4,2 t de charge et 0,1 t d'accessoires restent sous la limite. La charge de 6 t la dépasse : elle décolle, puis retombe.
 
 ### Garder les élingues à 45° ou plus
@@ -64,39 +89,30 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Risque : Plus les élingues sont **à plat**, plus la force dans chaque élingue augmente. À 30°, chaque élingue porte **tout le poids** de la charge.
 - Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les élingues d'être trop à plat.
 - À 60°, la force dans chaque élingue est multipliée par **1,15**. À 45°, elle est multipliée par **1,41**. À 30°, elle **double**.
-- La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.
-- Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.
 - Utilisez une élingue droite, **sans nœud ni torsion** : un nœud réduit beaucoup la résistance de l'élingue. Si elle est abîmée, retirez-la du service.
+- Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.
+- La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.
+- Phrase clé (barre du bas) : Gardez les élingues à 45° ou plus, protégées des arêtes vives, sans nœud ni torsion.
 - Image : La même charge de 2 t pend à des élingues à 60°, à 45° et à 30°. Le chiffre du bas multiplie la force dans chaque élingue. Sous 45°, l'élingage ne convient pas.
 
 ### Centrer le crochet sur la charge
 
 - Risque : Si le crochet est à côté du **centre de gravité**, la charge **penche** en quittant le sol. Elle peut alors glisser hors des élingues.
-- Repérez le **centre de gravité** de la charge, le point où son poids s'équilibre. Placez le crochet juste au-dessus.
-- Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite et que les élingues tiennent.
-- Levez **à la verticale**, sans tirer ni traîner la charge. Une levée en biais fait balancer la charge au décollage.
+- Repérez le **centre de gravité** de la charge, le point où son poids s'équilibre. Placez le crochet juste au-dessus pour lever **à la verticale**, sans tirer ni traîner la charge (RSST, art. 255, 2°). Une levée en biais fait balancer la charge au décollage.
 - Accrochez l'élingue **au fond du crochet** : sur la pointe, le crochet porte beaucoup moins. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.
+- Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite, que les élingues tiennent et que le **frein** retient la charge.
+- Phrase clé (barre du bas) : Centrez le crochet au-dessus du centre de gravité, puis faites une levée d'essai.
 - Image : Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai, à quelques centimètres du sol. Le crochet à côté de ce point fait pencher la charge.
 
 ### Démarrer et arrêter en douceur
 
 - Risque : Si le pont ou le chariot démarre ou s'arrête **trop vite**, la charge **se balance**. Elle peut alors frapper une personne ou un objet.
 - Démarrez en **vitesse lente**, puis ralentissez **tôt** près des obstacles et avant la dépose.
-- Pour arrêter le balancement, attendez que la charge arrive au bout de sa course. Faites alors un **petit mouvement** dans le **même sens** qu'elle.
-- L'**élingueur**, la personne qui attache la charge, guide une charge longue à distance avec un **câble guide**. Gardez vos mains loin de la charge : elle peut les coincer contre un obstacle.
 - Attendez que le pont soit **arrêté** avant de changer de direction : un changement de sens brusque fait balancer la charge.
-- Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.
-- Image : Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.
-
-### Garder la zone sous la charge libre
-
-- Risque : Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.
-- **Klaxonnez** avant de déplacer le pont. Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge **à côté des personnes**.
-- Mettez des **cônes, des balises ou un ruban** autour de la zone de levage : les passants voient sa limite.
+- Pour arrêter le balancement, attendez que la charge arrive au bout de sa course. Faites alors un **petit mouvement** dans le **même sens** qu'elle.
 - Transportez la charge **le plus bas possible**, juste au-dessus des obstacles : elle balance moins et tombe de moins haut.
-- Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée. Déposez-la avant de partir.
-- Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).
-- Image : Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.
+- Phrase clé (barre du bas) : Démarrez en vitesse lente, ralentissez tôt et arrêtez avant de changer de direction.
+- Image : Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.
 
 ### Suivre les signaux du signaleur
 
@@ -105,26 +121,17 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Le signaleur utilise les **signaux à bras normalisés**. Lui seul donne les signaux de mouvement.
 - **Toute personne** peut donner le signal d'**arrêt d'urgence**. Dès que vous le voyez, arrêtez tout de suite.
 - Si un signal est **flou**, arrêtez et faites-le répéter.
+- Phrase clé (barre du bas) : Suivez le signaleur ; au signal d'arrêt d'urgence ou devant un signal flou, arrêtez.
 - Image : Les signaux à bras : monter, descendre, déplacer le pont, déplacer le chariot, arrêt, arrêt d'urgence.
-
-### Inspecter le pont à chaque quart
-
-- Risque : Un câble usé, un crochet ouvert ou un frein faible peuvent **lâcher sans avertir**.
-- Au début du quart, inspectez le **câble**, le **crochet** et son linguet, puis les **élingues** et les autres accessoires.
-- À vide, essayez l'**arrêt d'urgence**, le **frein** et le **klaxon** : un défaut se voit alors sans charge suspendue. Essayez ensuite la **fin de course haute** en vitesse lente.
-- La **fin de course haute** arrête la montée avant que le bloc-crochet touche le tambour. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.
-- Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.
-- Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).
-- Image : À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course. Un défaut : étiquette « Hors service » sur la boîte.
 
 ### Cadenasser avant l'entretien
 
 - Risque : Pendant un entretien, un pont qui **démarre** peut coincer le travailleur. Les **barres collectrices** amènent le courant au pont. Elles sont sous tension : les toucher cause une **électrisation**.
 - Avant un **entretien**, une **réparation** ou un **déblocage**, **cadenassez** le pont (RSST, art. 195 à 207).
-- Coupez le courant avec le **sectionneur principal** et mettez votre **cadenas personnel** : vous seul pouvez alors remettre le courant.
+- Mettez le **sectionneur principal** à Arrêt, puis posez votre **cadenas personnel** : vous seul pouvez alors remettre le courant.
 - Montez sur le pont seulement **avec l'autorisation de votre superviseur**. Restez **loin des barres collectrices** : elles sont sous tension.
 - Si le **courant coupe** pendant que la charge est en l'air, relâchez tous les boutons. Ainsi, le pont reste immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge.
-- À la fin du quart, **déposez la charge**, montez le crochet plus haut que les têtes et coupez le courant. Le crochet reste ainsi hors de portée, et le pont reste arrêté.
+- Phrase clé (barre du bas) : Avant l'entretien, mettez le sectionneur à Arrêt et posez votre cadenas personnel.
 - Image : Le sectionneur principal passe à Arrêt, puis le cadenas personnel le bloque : le pont reste arrêté pendant l'entretien.
 
 ### Signaux à bras
@@ -140,33 +147,33 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Section 2 : pièces du pont roulant
 
 - **Pont roulant (vue d'ensemble)** : Le pont roulant lève et déplace des charges dans un bâtiment. Il roule sur 2 rails fixés en hauteur. Le pont roule, le chariot traverse et le palan lève : ce sont ses 3 mouvements. Le pont roulant couvre toute la zone de travail : la charge peut passer au-dessus de n'importe quel poste. Planifiez le trajet avant de lever.
-- **Chemin de roulement** : Le chemin de roulement compte 2 poutres fixées aux colonnes du bâtiment. Elles portent les rails du pont d'un bout à l'autre de la travée, l'espace que le pont couvre. Un objet posé sur le chemin de roulement peut tomber au passage du pont. Gardez le chemin de roulement dégagé.
-- **Poutres principales** : Les 2 poutres principales traversent la travée. Elles portent le chariot et la charge. La plaque fixée sur une poutre indique la charge nominale. Une charge trop lourde peut déformer la structure. Restez sous la charge nominale du pont.
-- **Sommiers** : Les sommiers soutiennent les 2 extrémités des poutres principales. Ils portent les galets qui roulent sur les rails. Un bruit anormal ou un pont qui se met en travers signale un problème de galet. Arrêtez le pont et avisez votre superviseur.
-- **Galets de roulement** : Les galets roulent sur les rails du chemin de roulement. Un moteur fait tourner les galets, et un frein arrête le pont. Le pont roule sur une certaine distance avant de s'arrêter. Ralentissez tôt, surtout avec une charge lourde.
-- **Butoirs et arrêts de fin de voie** : Les butoirs amortissent le choc au bout des rails. Les arrêts de fin de voie empêchent le pont et le chariot de sortir des rails. Les butoirs servent seulement en dernier recours. Passez en vitesse lente près des extrémités.
-- **Marques de direction** : Sur le pont et au sol, des lettres marquent le nord, le sud, l'est et l'ouest. Elles correspondent aux boutons de la boîte de commande. Un bouton mal choisi envoie la charge dans le mauvais sens. Avant chaque mouvement, vérifiez la marque de direction.
-- **Chariot** : Le chariot porte le palan. Il roule sur les poutres principales, d'un côté à l'autre de la travée. Comme le pont, le chariot fait balancer la charge quand il démarre. Démarrez doucement.
-- **Palan** : Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein. Faites une levée d'essai à quelques centimètres du sol et vérifiez que le frein du palan retient la charge sans glisser.
-- **Tambour** : Le tambour enroule le câble de levage dans des rainures. Il tourne dans un sens pour monter, dans l'autre pour descendre. Gardez au moins 2 tours de câble sur le tambour quand le crochet est au plus bas. Ces tours soulagent la fixation du câble.
-- **Câble de levage** : Le câble d'acier relie le tambour au bloc-crochet. Il passe plusieurs fois dans les poulies : ce montage s'appelle le mouflage. Si le câble a des fils cassés, un écrasement, une boucle ou de la rouille, retirez le pont du service. Avisez ensuite votre superviseur.
-- **Bloc-crochet** : Le bloc-crochet porte les poulies et le crochet. Son poids garde le câble tendu à vide. À vide, le bloc-crochet balance aussi. Déplacez-le lentement, loin des personnes.
-- **Crochet** : Le crochet reçoit les élingues. Il pivote pour orienter la charge. Retirez du service un crochet ouvert ou tordu. Placez l'élingue au fond du crochet : sur la pointe, le crochet porte beaucoup moins.
-- **Linguet de sécurité** : Le linguet ferme l'ouverture du crochet. Il empêche les élingues de sortir du crochet. Si le linguet est absent, bloqué ouvert ou cassé, retirez le crochet du service.
-- **Fin de course haute** : L'interrupteur de fin de course arrête la montée avant que le bloc-crochet touche le tambour. Faites l'essai au début du quart, à vide et lentement. Pendant le travail, arrêtez vous-même la montée avant la fin de course.
-- **Boîte de commande** : La boîte de commande suspendue porte les boutons des mouvements, le klaxon et l'arrêt d'urgence. Le premier cran d'un bouton donne la vitesse lente, et le deuxième cran, la vitesse rapide. Quand vous relâchez un bouton, le mouvement s'arrête. Laissez chaque bouton revenir seul à sa place.
 - **Bouton d'arrêt d'urgence** : Le bouton rouge en forme de champignon coupe tous les mouvements. Tournez-le pour le déverrouiller, puis appuyez sur Marche. Faites l'essai du bouton au début du quart. En cas de doute pendant le travail, appuyez dessus.
-- **Sectionneur principal** : Le sectionneur, au mur, coupe l'alimentation électrique du pont roulant. Pour l'entretien, ouvrez-le pour couper le courant, puis cadenassez-le. Chaque travailleur pose son propre cadenas.
+- **Boîte de commande** : La boîte de commande suspendue porte les boutons des mouvements, le klaxon et l'arrêt d'urgence. Le premier cran d'un bouton donne la vitesse lente, et le deuxième cran, la vitesse rapide. Quand vous relâchez un bouton, le mouvement s'arrête. Laissez chaque bouton revenir seul à sa place.
+- **Marques de direction** : Sur le pont et au sol, des lettres marquent le nord, le sud, l'est et l'ouest. Elles correspondent aux boutons de la boîte de commande. Un bouton mal choisi envoie la charge dans le mauvais sens. Avant chaque mouvement, vérifiez la marque de direction.
 - **Plaque de charge nominale** : La plaque indique la charge nominale, le poids maximal que le pont peut lever. Elle se lit du sol. Gardez le poids de la charge et des accessoires sous cette valeur.
 - **Klaxon** : Le klaxon avertit les personnes avant et pendant un mouvement. Klaxonnez avant de déplacer le pont près des travailleurs.
+- **Sectionneur principal** : Le sectionneur, au mur, coupe l'alimentation électrique du pont roulant. Pour l'entretien, mettez-le à Arrêt, puis cadenassez-le. Chaque travailleur pose son propre cadenas.
+- **Barres collectrices** : Les barres collectrices longent le chemin de roulement et amènent le courant au pont. Les barres sont sous tension : les toucher cause une électrisation. Approchez-vous des barres seulement après le cadenassage.
 - **Gyrophare et point lumineux** : Le gyrophare tourne pendant les mouvements. Le point lumineux au sol montre où se trouve la charge. Même avec le point lumineux, regardez la charge pendant tout le trajet.
 - **Feston** : Le feston est formé de câbles électriques souples, suspendus à des porte-câbles qui roulent sur un rail. Ces câbles alimentent le palan et la boîte de commande. Tenez la boîte de commande par son boîtier, sans tirer sur son câble. Au début du quart, vérifiez que ce câble n'a ni entaille ni usure.
-- **Barres collectrices** : Les barres collectrices longent le chemin de roulement et amènent le courant au pont. Les barres sont sous tension : les toucher cause une électrisation. Approchez-vous des barres seulement après le cadenassage.
+- **Crochet** : Le crochet reçoit les élingues. Il pivote pour orienter la charge. Retirez du service un crochet ouvert ou tordu. Placez l'élingue au fond du crochet : sur la pointe, le crochet porte beaucoup moins.
+- **Linguet de sécurité** : Le linguet ferme l'ouverture du crochet. Il empêche les élingues de sortir du crochet. Si le linguet est absent, bloqué ouvert ou cassé, retirez le crochet du service.
+- **Câble de levage** : Le câble d'acier relie le tambour au bloc-crochet. Il passe plusieurs fois dans les poulies : ce montage s'appelle le mouflage. Si le câble a des fils cassés, un écrasement, une boucle ou de la rouille, retirez le pont du service. Avisez ensuite votre superviseur.
+- **Fin de course haute** : L'interrupteur de fin de course arrête la montée avant que le bloc-crochet touche le tambour. Faites l'essai au début du quart, à vide et lentement. Pendant le travail, arrêtez vous-même la montée avant la fin de course.
+- **Palan** : Le palan monte et descend la charge. Il comprend le moteur de levage, le réducteur, le tambour et le frein. Faites une levée d'essai à quelques centimètres du sol et vérifiez que le frein du palan retient la charge sans glisser.
+- **Tambour** : Le tambour enroule le câble de levage dans des rainures. Il tourne dans un sens pour monter, dans l'autre pour descendre. Gardez au moins 2 tours de câble sur le tambour quand le crochet est au plus bas. Ces tours soulagent la fixation du câble.
+- **Bloc-crochet** : Le bloc-crochet porte les poulies et le crochet. Son poids garde le câble tendu à vide. À vide, le bloc-crochet balance aussi. Déplacez-le lentement, loin des personnes.
+- **Chariot** : Le chariot porte le palan. Il roule sur les poutres principales, d'un côté à l'autre de la travée. Comme le pont, le chariot fait balancer la charge quand il démarre. Démarrez doucement.
 - **Élingue en sangle** : La sangle en polyester entoure la charge. Elle laisse les surfaces intactes. Une étiquette indique sa charge nominale. Si la sangle a une coupure, une brûlure ou une étiquette illisible, retirez-la du service.
 - **Élingue en chaîne** : L'élingue en chaîne d'alliage résiste aux arêtes et à la chaleur. Une plaque indique sa charge nominale. Si un maillon est allongé, tordu ou usé, retirez l'élingue du service.
+- **Câble guide** : Le câble guide part de la charge. L'élingueur le tient pour contrôler la rotation et le balancement. Guidez la charge avec le câble guide, à distance : près de la charge, vos mains peuvent être coincées contre un obstacle.
 - **Manille** : La manille relie une élingue à un point de levage, et son axe se visse. Vissez l'axe à fond : un axe mal vissé peut se dévisser quand la charge bouge. Utilisez seulement l'axe d'origine : il est fait pour la charge nominale de la manille.
 - **Palonnier** : Le palonnier est une poutre de levage. Il répartit la charge également entre les élingues. Le palonnier a sa propre plaque de charge nominale. Son poids compte dans le poids à lever.
-- **Câble guide** : Le câble guide part de la charge. L'élingueur le tient pour contrôler la rotation et le balancement. Tenez-vous loin de la charge et guidez-la avec le câble guide. Gardez vos mains loin de la charge : elle peut les coincer contre un obstacle.
+- **Poutres principales** : Les 2 poutres principales traversent la travée. Elles portent le chariot et la charge. La plaque fixée sur une poutre indique la charge nominale. Une charge trop lourde peut déformer la structure. Restez sous la charge nominale du pont.
+- **Butoirs et arrêts de fin de voie** : Les butoirs amortissent le choc au bout des rails. Les arrêts de fin de voie empêchent le pont et le chariot de sortir des rails. Les butoirs servent seulement en dernier recours. Passez en vitesse lente près des extrémités.
+- **Chemin de roulement** : Le chemin de roulement compte 2 poutres fixées aux colonnes du bâtiment. Elles portent les rails du pont d'un bout à l'autre de la travée, l'espace que le pont couvre. Un objet posé sur le chemin de roulement peut tomber au passage du pont. Gardez le chemin de roulement dégagé.
+- **Sommiers** : Les sommiers soutiennent les 2 extrémités des poutres principales. Ils portent les galets qui roulent sur les rails. Un bruit anormal ou un pont qui se met en travers signale un problème de galet. Arrêtez le pont et avisez votre superviseur.
+- **Galets de roulement** : Les galets roulent sur les rails du chemin de roulement. Un moteur fait tourner les galets, et un frein arrête le pont. Le pont roule sur une certaine distance avant de s'arrêter. Ralentissez tôt, surtout avec une charge lourde.
 
 ## Section 3 : mises en situation (films)
 
@@ -184,35 +191,31 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Bonne pratique : La zone sous la charge reste libre.
 - À retenir : Klaxonnez avant de déplacer le pont. Faites passer la charge à côté des personnes. Contournez les postes de travail, ou attendez que les personnes s'éloignent.
 
-### 2. Ralentir tôt avant la dépose
+### 2. Guider la charge avec un câble guide
 
-- Risque : balancement de la charge à l'arrêt
-- Mise en situation : Le bloc d'acier doit s'arrêter devant une pile de caisses.
-- À observer : Observez la vitesse du pont, puis la charge à l'arrêt.
-- Pratique à risque : Le pont démarre tout de suite en vitesse rapide.
-- Pratique à risque : Le pont s'arrête d'un coup, près de la pile.
-- Pratique à risque : La charge continue sur sa lancée et frappe la pile.
-- Moment clé (arrêt sur image) : Le pont est arrêté, mais la charge continue sur sa lancée.
-- Moment clé (arrêt sur image) : La charge part loin devant le crochet, vers la pile.
-- Bonne pratique : Le pont démarre en vitesse lente, puis accélère.
-- Bonne pratique : Le pontier ralentit tôt, avant la pile.
-- Bonne pratique : Un petit mouvement dans le sens de la charge arrête le balancement.
-- À retenir : Démarrez en vitesse lente, puis accélérez. Ralentissez tôt, avant la zone de dépose. Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.
+- Risque : main coincée entre la charge et une colonne
+- Mise en situation : Un travailleur tient la poutre avec les mains, près d'une colonne.
+- À observer : Observez l'espace entre la poutre, le travailleur et la colonne.
+- Pratique à risque : Le travailleur tient la poutre avec les mains.
+- Pratique à risque : Le chariot avance vers la colonne.
+- Pratique à risque : La poutre balance : la main du travailleur est coincée contre la colonne.
+- Bonne pratique : Le travailleur tient un câble guide, à 4 m de la poutre.
+- Bonne pratique : En vitesse lente, la poutre balance très peu.
+- Bonne pratique : L'espace entre la charge et la colonne reste libre.
+- À retenir : Gardez vos mains loin de la charge. Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer. Guidez la charge avec un câble guide, à distance.
 
-### 3. Centrer le crochet avant de lever
+### 3. Essayer la fin de course au début du quart
 
-- Risque : départ en balancier au décollage
-- Mise en situation : Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.
-- À observer : Observez la position du crochet par rapport au centre de la caisse.
-- Pratique à risque : Le crochet est à 2,4 m de la caisse, et le pontier monte en vitesse rapide.
-- Pratique à risque : Au décollage, la caisse part en balancier.
-- Pratique à risque : La caisse frappe l'élingueur.
-- Moment clé (arrêt sur image) : Le crochet n'est pas au-dessus du centre : la caisse bascule et glisse vers lui.
-- Moment clé (arrêt sur image) : La caisse part en balancier et frappe l'élingueur.
-- Bonne pratique : Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.
-- Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol.
-- Bonne pratique : La caisse décolle à la verticale, sans balancement.
-- À retenir : Placez le crochet à la verticale du centre de gravité. Faites une levée d'essai à quelques centimètres du sol. Tenez-vous loin de la charge au décollage.
+- Risque : choc du bloc-crochet contre le tambour
+- Mise en situation : La fin de course haute est défectueuse. Le pontier monte la charge et regarde ailleurs.
+- À observer : Observez la distance entre le bloc-crochet et le tambour.
+- Pratique à risque : La montée continue en vitesse rapide.
+- Pratique à risque : La fin de course laisse la montée continuer.
+- Pratique à risque : Le bloc-crochet frappe le tambour : le câble se rompt.
+- Bonne pratique : Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente.
+- Bonne pratique : La montée s'arrête seule : la fin de course fonctionne.
+- Bonne pratique : Pendant le travail, le pontier arrête toujours la montée avant la fin de course.
+- À retenir : Faites l'essai de la fin de course au début du quart, à vide et lentement. Si la fin de course reste sans effet, retirez le pont du service. Arrêtez la montée vous-même, avant la fin de course.
 
 ### 4. Garder les élingues à 45° ou plus
 
@@ -227,31 +230,35 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Bonne pratique : La poutre monte, bien droite.
 - À retenir : Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°. À 30°, chaque élingue porte toute la charge. Sous 45°, prenez des élingues plus longues ou une poutre d'écartement.
 
-### 5. Essayer la fin de course au début du quart
+### 5. Centrer le crochet avant de lever
 
-- Risque : choc du bloc-crochet contre le tambour
-- Mise en situation : La fin de course haute est défectueuse. Le pontier monte la charge et regarde ailleurs.
-- À observer : Observez la distance entre le bloc-crochet et le tambour.
-- Pratique à risque : La montée continue en vitesse rapide.
-- Pratique à risque : La fin de course laisse la montée continuer.
-- Pratique à risque : Le bloc-crochet frappe le tambour : le câble se rompt.
-- Bonne pratique : Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente.
-- Bonne pratique : La montée s'arrête seule : la fin de course fonctionne.
-- Bonne pratique : Pendant le travail, le pontier arrête toujours la montée avant la fin de course.
-- À retenir : Faites l'essai de la fin de course au début du quart, à vide et lentement. Si la fin de course reste sans effet, retirez le pont du service. Arrêtez la montée vous-même, avant la fin de course.
+- Risque : départ en balancier au décollage
+- Mise en situation : Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.
+- À observer : Observez la position du crochet par rapport au centre de la caisse.
+- Pratique à risque : Le crochet est à 2,4 m de la caisse, et le pontier monte en vitesse rapide.
+- Pratique à risque : Au décollage, la caisse part en balancier.
+- Pratique à risque : La caisse frappe l'élingueur.
+- Moment clé (arrêt sur image) : Le crochet n'est pas au-dessus du centre : la caisse bascule et glisse vers lui.
+- Moment clé (arrêt sur image) : La caisse part en balancier et frappe l'élingueur.
+- Bonne pratique : Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.
+- Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol.
+- Bonne pratique : La caisse décolle à la verticale, sans balancement.
+- À retenir : Placez le crochet à la verticale du centre de gravité. Faites une levée d'essai à quelques centimètres du sol. Tenez-vous loin de la charge au décollage.
 
-### 6. Guider la charge avec un câble guide
+### 6. Ralentir tôt avant la dépose
 
-- Risque : main coincée entre la charge et une colonne
-- Mise en situation : Un travailleur tient la poutre avec les mains, près d'une colonne.
-- À observer : Observez l'espace entre la poutre, le travailleur et la colonne.
-- Pratique à risque : Le travailleur tient la poutre avec les mains.
-- Pratique à risque : Le chariot avance vers la colonne.
-- Pratique à risque : La poutre balance : la main du travailleur est coincée contre la colonne.
-- Bonne pratique : Le travailleur tient un câble guide, à 4 m de la poutre.
-- Bonne pratique : En vitesse lente, la poutre balance très peu.
-- Bonne pratique : L'espace entre la charge et la colonne reste libre.
-- À retenir : Gardez vos mains loin de la charge. Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer. Guidez la charge avec un câble guide, à distance.
+- Risque : balancement de la charge à l'arrêt
+- Mise en situation : Le bloc d'acier doit s'arrêter devant une pile de caisses.
+- À observer : Observez la vitesse du pont, puis la charge à l'arrêt.
+- Pratique à risque : Le pont démarre tout de suite en vitesse rapide.
+- Pratique à risque : Le pont s'arrête d'un coup, près de la pile.
+- Pratique à risque : La charge continue sur sa lancée et frappe la pile.
+- Moment clé (arrêt sur image) : Le pont est arrêté, mais la charge continue sur sa lancée.
+- Moment clé (arrêt sur image) : La charge part loin devant le crochet, vers la pile.
+- Bonne pratique : Le pont démarre en vitesse lente, puis accélère.
+- Bonne pratique : Le pontier ralentit tôt, avant la pile.
+- Bonne pratique : Un petit mouvement dans le sens de la charge arrête le balancement.
+- À retenir : Démarrez en vitesse lente, puis accélérez. Ralentissez tôt, avant la zone de dépose. Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.
 
 ## Section 4 : révision
 
@@ -259,16 +266,16 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Règle 2. Respectez la charge nominale, accessoires compris.
 - Règle 3. Gardez les élingues à 45° ou plus, idéalement à 60°.
 - Règle 4. Centrez le crochet sur la charge et faites une levée d'essai près du sol.
-- Règle 5. Faites passer la charge à côté des personnes.
-- Règle 6. Ne montez jamais sur le crochet ni sur la charge.
-- Règle 7. Démarrez et arrêtez doucement.
-- Règle 8. Klaxonnez avant de déplacer le pont.
-- Règle 9. Si un signal est flou, arrêtez et faites-le répéter.
-- Règle 10. Déposez la charge avant de quitter le poste.
+- Règle 5. Klaxonnez, puis faites passer la charge à côté des personnes.
+- Règle 6. Démarrez et arrêtez doucement.
+- Règle 7. Si un signal est flou, arrêtez et faites-le répéter.
+- Règle 8. Ne montez jamais sur le crochet ni sur la charge.
+- Règle 9. Déposez la charge avant de quitter le poste.
+- Règle 10. Cadenassez le sectionneur avant l'entretien.
 - Je reconnais les situations à risque et les règles de prévention.
-- Je nomme les pièces clés du pont roulant et leur fonction.
 - Je calcule l'effet de l'angle des élingues sur la force.
 - Je connais les signaux à bras normalisés.
+- Je nomme les pièces clés du pont roulant et leur fonction.
 - Je sais quel geste prévient chaque situation de la section Prévention.
 - Je vérifie chaque point de l'inspection avant utilisation.
 - **Pratique au simulateur** : Vous faites les exercices notés de la section Simulateur.
@@ -298,7 +305,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ? → J'arrête et je fais répéter le signal. Un signal mal compris peut amener la charge sur l'élingueur. Devant un signal flou, arrêtez et faites répéter le signal.
 - À quoi sert la fin de course haute ? → À couper la montée si le bloc-crochet s'approche du tambour. La fin de course haute est une sécurité, pas une commande. Faites-en l'essai au début du quart, à vide et lentement. Ensuite, arrêtez toujours la montée vous-même.
 - Pendant l'inspection, vous trouvez des fils cassés sur le câble de levage. Que faites-vous ? → J'étiquette le pont hors service et j'avise mon superviseur. Un câble endommagé peut casser sans avertir, même avec une charge légère. Le pont reste hors service jusqu'à la réparation.
-- Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faut-il faire avant qu'il monte ? → Ouvrir le sectionneur principal et le cadenasser. Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207).
+- Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faut-il faire avant qu'il monte ? → Mettre le sectionneur principal à Arrêt et le cadenasser. Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207).
 - Le courant coupe pendant que la charge est en l'air. Que faites-vous ? → Je relâche les boutons et je reste à mon poste. Relâchez les boutons : au retour du courant, le pont reste immobile. Restez à votre poste et faites dégager la zone sous la charge jusqu'à la dépose.
 - La charge est en l'air et vous devez quitter le poste. Que faites-vous ? → Je dépose la charge avant de partir. Une charge suspendue peut tomber ou être heurtée. Déposez-la avant de quitter le poste.
 - Une poutre de 6 m tourne pendant le transport. Comment l'élingueur la contrôle-t-il ? → Avec un câble guide, loin de la charge. Près de la charge, l'élingueur peut être coincé entre la charge et un obstacle. Avec le câble guide, il reste à distance.
@@ -308,8 +315,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - À quoi servent les marques N, S, E, O ? → À relier chaque bouton au sens du mouvement. Un bouton mal choisi envoie la charge dans le mauvais sens. Vérifiez la marque avant chaque mouvement.
 - Quand le crochet est au plus bas, combien de tours de câble doivent rester sur le tambour ? → Au moins 2 tours. Les tours qui restent sur le tambour soulagent la fixation du câble. Sans eux, la fixation porte toute la charge et peut céder. Gardez au moins 2 tours sur le tambour.
 - Quel accessoire garde l'élingueur loin de la charge ? → Le câble guide. L'élingueur tient le câble guide à distance. Il contrôle la rotation de la charge sans se placer près d'elle.
-- Quelle pièce coupe l'alimentation du pont pour l'entretien ? → Le sectionneur principal. Une autre personne peut réarmer l'arrêt d'urgence, mais votre cadenas reste en place sur le sectionneur. Pour l'entretien, cadenassez le sectionneur.
-- À quoi sert un palonnier ? → À répartir la charge également entre les élingues. Le palonnier répartit la charge également entre les élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever.
+- Quelle pièce coupe l'alimentation du pont pour l'entretien ? → Le sectionneur principal. Le sectionneur coupe le courant de tout le pont. Une autre personne peut réarmer l'arrêt d'urgence, mais pas retirer votre cadenas. Pour l'entretien, cadenassez le sectionneur.
+- À quoi sert un palonnier ? → À répartir la charge également entre les élingues. Il a sa propre plaque de charge nominale, et son poids compte dans le poids à lever.
 
 ## Simulateur
 
@@ -318,12 +325,12 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - **Zone de travail** : La zone est dégagée, et le trajet du pont est libre. / Une échelle est appuyée contre le chemin de roulement.
 - **Plaque de charge nominale** : La plaque se lit du sol : 5 t. / La plaque est absente : la charge nominale est inconnue.
-- **Boîte de commande et directions** : Le boîtier est intact, et chaque bouton porte une inscription lisible. Les mouvements correspondent aux lettres N, S, E, O. / Un bouton relâché reste enfoncé. / Le bouton Nord fait avancer le pont vers le sud.
-- **Arrêt d'urgence et klaxon** : L'arrêt d'urgence coupe tous les mouvements. Le klaxon fonctionne. / Le pont continue de bouger après l'arrêt d'urgence. / Le klaxon ne fonctionne pas.
 - **Câble de levage** : Le câble est propre et bien enroulé, sans fil cassé. / Le câble a plusieurs fils cassés et un écrasement.
 - **Crochet et linguet** : Le crochet est sans fissure, son ouverture est normale, et il pivote librement. Le linguet se ferme seul sur le crochet. / Le crochet est déformé : son ouverture est plus large que la normale. / Le linguet est cassé et reste ouvert.
-- **Frein et fin de course haute** : Le crochet reste immobile quand le bouton est relâché. À vide et lentement, la montée s'arrête avant le tambour. / Le crochet descend un peu quand le bouton est relâché. / La montée ne s'arrête pas : le bloc-crochet s'approche du tambour.
 - **Élingues** : Les sangles sont sans coupure, et leurs étiquettes sont lisibles. / Une sangle a une coupure et une étiquette illisible.
+- **Boîte de commande et directions** : Le boîtier est intact, et chaque bouton porte une inscription lisible. Les mouvements correspondent aux lettres N, S, E, O. / Un bouton relâché reste enfoncé. / Le bouton Nord fait avancer le pont vers le sud.
+- **Arrêt d'urgence et klaxon** : L'arrêt d'urgence coupe tous les mouvements. Le klaxon fonctionne. / Le pont continue de bouger après l'arrêt d'urgence. / Le klaxon ne fonctionne pas.
+- **Frein et fin de course haute** : Le crochet reste immobile quand le bouton est relâché. À vide et lentement, la montée s'arrête avant le tambour. / Le crochet descend un peu quand le bouton est relâché. / La montée ne s'arrête pas : le bloc-crochet s'approche du tambour.
 
 ### Exercices
 
@@ -366,7 +373,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - **Contournez les personnes** : Une charge suspendue peut tomber à tout moment. Faites passer la charge à côté des personnes, ou attendez qu'elles s'éloignent.
 - **Gardez la zone de levage libre** : La charge ou le bloc-crochet a frappé une personne. Faites sortir les personnes de la zone, puis déplacez la charge lentement.
-- **Respectez la charge nominale** : Le limiteur a bloqué la levée. Avant de lever, lisez la plaque du pont et l'étiquette de la charge.
+- **Respectez la charge nominale** : Le limiteur a bloqué la levée. Avant de lever, lisez la plaque du pont et trouvez le poids de la charge.
 - **Gardez la charge dans ses élingues** : La charge est tombée. Vérifiez l'élingage et l'angle des élingues, puis faites la levée d'essai.
 - **Passez loin des obstacles** : La charge a frappé un obstacle. Montez la charge assez haut et ralentissez près des obstacles.
 - **Gardez la charge stable** : La charge a balancé de plus de 6°. Démarrez et arrêtez doucement, en vitesse lente d'abord.

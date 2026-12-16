@@ -29,7 +29,7 @@ LEVELS.filter((l) => !l.hidden).forEach((l) => li(`**${l.t}** : ${l.d} ${l.path}
 h(2, 'Sections');
 STEPS.filter((s) => s.n).forEach((s) => { li(`**${s.head || s.title}** : ${s.lead}`); li(`Voix : ${s.voice}`); });
 h(2, 'Section 1 : fiches de sécurité');
-THEORY.forEach((s) => { h(3, s.h || s.t); li(`Risque : ${s.d}`); s.p.forEach(li); li(`Image : ${s.img}`); });
+THEORY.forEach((s) => { h(3, s.h || s.t); li(`Risque : ${s.d}`); s.p.forEach(li); if (s.r) li(`Phrase clé (barre du bas) : ${s.r}`); li(`Image : ${s.img}`); });
 h(3, 'Signaux à bras');
 SIGNALS.forEach((g) => li(`**${g.t}** : ${g.d}`));
 h(2, 'Section 2 : pièces du pont roulant');
