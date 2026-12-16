@@ -33,8 +33,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
 - Voix : La section 4 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
-- **Utilisation sécuritaire du pont roulant** : Objectif : appliquer les règles de sécurité dans des situations de travail.
-- Voix : Au simulateur, vous mettrez vos connaissances en pratique. Chaque exercice commence par l'inspection avant utilisation. Pendant l'exercice, le simulateur observe vos manœuvres, puis il affiche un bilan à la fin.
+- **Simulateur** : Objectif : appliquer les règles de sécurité dans des situations de travail.
+- Voix : Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. Regardez d'abord la démonstration d'une mission : le pilote automatique manœuvre le pont, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis elle vous mène au premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Chaque défi commence par l'inspection avant utilisation. Vous pouvez aussi passer à la conduite libre : elle présente un bilan à la fin.
 
 ## Section 1 : fiches de sécurité
 
