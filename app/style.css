@@ -525,6 +525,14 @@ body:not(.student) #tab-home .level-pick { display: none !important; }
 /* En-tête de section des pages La machine (catalogue) et Prévention (grand écran) : numéro, titre, objectif */
 #xp-top .mode-head { margin: 0 0 4px; }
 #demo-strip .mode-head { grid-column: 1 / -1; margin: 0 0 4px; zoom: var(--ui-scale, 1); }
-.mode-head .tab-title { font-size: 1.9em; }
+#xp-top .mode-head .tab-title, #hud #demo-strip .mode-head .tab-title { font-size: 2.43em; color: var(--text); }
+#xp-top .mode-head .step-num, #hud #demo-strip .mode-head .step-num { font-size: 3.76em; }
+#xp-top .mode-head .lead, #hud #demo-strip .mode-head .lead { font-size: 1.15em; color: var(--text-2, var(--text)); opacity: 1; }
 .xp-obj { margin: 0 0 6px; font-size: .95em; line-height: 1.35; color: var(--text); }
 body.xp-catalog #xp-side .xp-obj { display: none; }
+/* #hud redéfinit les couleurs du texte (tableau de bord sombre) : l'en-tête reprend celles des pages du menu */
+#hud #demo-strip .mode-head .tab-title { color: #1b1d1f; } #hud #demo-strip .mode-head .lead { color: #36393d; }
+body.theme-clair #xp-top .mode-head .tab-title, body.theme-clair #hud #demo-strip .mode-head .tab-title { color: #13303f; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { color: #51626d; }
+body.theme-nuit #hud #demo-strip .mode-head .tab-title { color: #e3e8ee; } body.theme-nuit #hud #demo-strip .mode-head .lead { color: #cfd7df; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { font-size: 1.4em; }
