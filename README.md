@@ -164,6 +164,8 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.38** : Sceau de l'accueil : « En attente de révision par un formateur » (horloge) au lieu de « Révisé et approuvé ». Avertissement : le contenu doit d'abord être vu en classe, sous la supervision d'un formateur ; en cas d'écart, les consignes du formateur ont priorité (demande 261, les quatre formations).
+- **0.9.37** : Style synchronisé avec le simulateur de chariot (publication automatique).
 - **0.9.36** : Voix du narrateur : homme par défaut, vitesse 1× (demande 259, les quatre formations) ; un choix fait dans les Réglages est gardé. Voix au choix : homme, femme, neutre ou voix de l'ordinateur.
 - **0.9.35** : Accueil : le parcours choisi n'est plus répété sous les cartes « Je découvre » et « J'utilise déjà ».
 - **0.9.34** : Accueil : bouton « Écouter la narration » à côté de « Débuter la section 1 » ; une touche active la voix, sans obligation. Téléphone : « Tout décocher » devient une petite icône ronde en haut à droite de l'en-tête de la Sécurité, au lieu d'une grosse ligne sous l'objectif. Test : la voix nomme les vignettes dans l'ordre de la bande.
