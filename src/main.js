@@ -9,6 +9,7 @@ import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
 import { AutoPilot, MISSION_END } from './pilote.js';
+import { Pontier } from './pontier.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Crane, RUNWAY, SPAN } from './crane.js';
@@ -458,6 +459,7 @@ class App {
         this.cams.update(dt, 3);
       }
       if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); cam.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
+      this.updatePontier(this.demoPaused || this.demoHold ? 0 : dt, true, !!ph.opAway);
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
@@ -465,7 +467,7 @@ class App {
     pos = V2.set(clamp(h.x - 8.5, -RUNWAY - 2, RUNWAY), 1.7, clamp(h.z + 2.5, -SPAN + 0.5, SPAN + 1.5));
     this.opPos = this.opPos || pos.clone();
     this.opPos.lerp(pos, Math.min(1, dt * 1.2));
-    this.placeOperator(mode !== 0 && this.mode !== 'demo', focus);
+    this.updatePontier(dt, mode !== 0);
     if (mode >= 3) { this.cams.update(dt, mode); return; }
     if (mode === 0) {
       cam.position.copy(this.opPos);
@@ -487,21 +489,11 @@ class App {
     this.cams.update(dt, -1, true);
   }
 
-  // pontier au sol avec sa télécommande : visible dans les autres vues (pas dans la sienne)
-  placeOperator(show, focus) {
-    if (!this.operatorFig) {
-      const w = this.operatorFig = new Worker(this.scene, 0, 0, { helmet: 0xffffff });
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.08), new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.6 }));
-      box.position.set(0, 1.05, 0.3); w.g.add(box);
-      const btn = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0xc62828 }));
-      btn.position.set(0, 1.13, 0.345); w.g.add(btn);
-      w.fig.pose('telecommande');   // boîtier tenu des deux mains
-    }
-    const w = this.operatorFig;
-    w.g.visible = show && !!this.opPos;
-    if (!w.g.visible) return;
-    w.g.position.set(this.opPos.x, 0, this.opPos.z);
-    w.g.rotation.y = Math.atan2(focus.x - this.opPos.x, focus.z - this.opPos.z);
+  // pontier au sol avec la boîte de commande pendante (src/pontier.js) : il suit la charge, à distance sûre ;
+  // caché dans sa propre vue. away : le pontier ne regarde pas la charge (erreur montrée par un film)
+  updatePontier(dt, show, away = false) {
+    if (!this.pontier) this.pontier = new Pontier(this.scene);
+    this.pontier.update(dt, { crane: this.crane, sim: this.sim, world: this.world, show, away });
   }
 
   // ------------------------------------------------------------- interface : écrans, navigation
@@ -1876,7 +1868,7 @@ class App {
     $('#toasts').innerHTML = '';
     ex.setup.call(ex, this);
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
-    this.stepIdx = 0; this.elapsed = 0; this.opPos = null;
+    this.stepIdx = 0; this.elapsed = 0; this.opPos = null; if (this.pontier) this.pontier.reset();
     this.setCam(3, true);   // Vue cinéma au départ
     this.mode = 'play';
     this.showScreen(null);
@@ -2298,6 +2290,40 @@ class App {
       m.visible = !!t;
       if (t) { m.position.set(t.x, 0.035, t.z); const pulse = k ? 1 : 1 + 0.08 * Math.sin(performance.now() / 260); m.scale.set(pulse, pulse, 1); }
     });
+    this.updateDestArrows(on ? this.nextTarget(0) : null);
+  }
+  // Prochaine destination (demande 273, comme le chariot) : une flèche au-dessus de la destination, qui monte et
+  // descend, et 3 chevrons au sol, près de la charge (ou du crochet), tournés vers elle (masqués tout près du but)
+  updateDestArrows(t) {
+    if (!this.destArrow) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x00b8d4, transparent: true, opacity: 0.9, depthWrite: false });
+      const g = this.destArrow = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 20), mat); cone.rotation.x = Math.PI; cone.position.y = 0.28;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 12), mat); shaft.position.y = 0.85;
+      g.add(cone, shaft); g.renderOrder = 3; this.scene.add(g);
+      const shape = new THREE.Shape();   // chevron : pointe vers +z
+      shape.moveTo(0, 0.55); shape.lineTo(0.5, -0.05); shape.lineTo(0.25, -0.05); shape.lineTo(0, 0.25);
+      shape.lineTo(-0.25, -0.05); shape.lineTo(-0.5, -0.05); shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2); geo.scale(1, 1, -1);
+      const cg = this.floorChev = new THREE.Group();
+      for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.position.z = i * 0.55; cg.add(m); }
+      cg.renderOrder = 2; this.scene.add(cg);
+    }
+    const g = this.destArrow, cg = this.floorChev, now = performance.now() / 1000;
+    g.visible = !!t; cg.visible = false;
+    if (!t) return;
+    const hk = this.crane.hookPos;
+    if (Math.hypot(hk.x - t.x, hk.z - t.z) < 1.2) g.visible = false;   // crochet arrivé : l'anneau au sol suffit
+    const top = (t.h || (t.g ? t.g.position.y + (t.size ? t.size[1] : 1) : 0)) + 1.6;
+    g.position.set(t.x, top + 0.15 * Math.sin(now * 3), t.z);
+    const ld = this.sim.load, c = ld ? ld : this.crane.hookPos, r = ld ? (ld.radius || 1) + 0.9 : 1.2;
+    const dx = t.x - c.x, dz = t.z - c.z, d = Math.hypot(dx, dz);
+    if (d < r + 1.6) return;
+    const a = Math.atan2(dx, dz);
+    cg.visible = true;
+    cg.position.set(c.x + Math.sin(a) * r, 0.04, c.z + Math.cos(a) * r);
+    cg.rotation.y = a;
+    cg.children.forEach((m, i) => { const ph = (now * 2.2 - i * 0.33) % 1; m.material.opacity = 0.9 * (0.25 + 0.75 * Math.max(0, Math.sin(ph * Math.PI))); });
   }
 
   finish(done, manual = false) {
@@ -2461,6 +2487,7 @@ class App {
     this.safety.reset();
     this.safety.enabled = false;
     this.demoT = 0; this.acc = 0;
+    if (this.pontier) this.pontier.reset();
     this.fired = ph.script.map(() => false);
     ph.setup.call(ph, this);
     // reprise : la scène avance sans image jusqu'au début de sa fenêtre
@@ -2520,7 +2547,8 @@ class App {
       while (this.acc >= DT) {
         // voix (comme le chariot) : la légende suivante attend la fin de la phrase en cours ; le film reste figé
         const nc = caps0[this.capIdx + 1];
-        if (nc && this.demoT >= nc[0] && this.voiceBusy()) { this.acc = 0; break; }
+        if (nc && this.demoT >= nc[0] && this.voiceBusy()) { this.acc = 0; this.voiceWaitT = (this.voiceWaitT || 0) + dt; break; }
+        this.voiceWaitT = 0;
         const a = w.arrets[this.arretIdx];
         if (a && this.demoT >= a.t) {   // arrêt sur image dû : le film se fige ici
           this.arretIdx++; this.acc = 0;
@@ -2541,13 +2569,16 @@ class App {
       if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
     }
     this.syncTimeline();
-    if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length && !this.voiceBusy()) {
+    if (this.demoT >= w.to && !this.demoPaused && this.voiceBusy()) this.voiceWaitT = (this.voiceWaitT || 0) + dt;   // fin du passage : la phrase se termine
+    else if (this.demoT >= w.to && !this.demoHold && this.arretIdx >= w.arrets.length) {
+      this.voiceWaitT = 0;
       if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
       else this.startRetenir();
     }
   }
   // Le narrateur parle encore (phrase en cours ou en attente) : la démonstration attend la fin de la phrase
-  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.speaking); }
+  // (garde-fou : une voix bloquée plus de 20 s ne fige pas le film)
+  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.speaking) && (this.voiceWaitT || 0) < 20; }
   // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
   startRetenir() {
     // la conclusion revient sur le bon geste : image de la fin de la bonne pratique

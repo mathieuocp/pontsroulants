@@ -219,6 +219,8 @@ export class Explorer {
     app.world.clear();
     app.sim.reset({ x: 0, z: 0, hookY: EXPLORE_HOOK_Y });
     app.crane.rig.visible = true;
+    if (app.pontier) app.pontier.hide();
+    app.crane.pendant.visible = true;   // vue des pièces : la boîte pendante à sa place, sous le chariot
     app.crane.update(app.simState(), 0);
     app.showScreen(null);
     $('#hud').classList.add('hidden');

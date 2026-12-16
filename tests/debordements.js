@@ -27,7 +27,10 @@ const SIZES = [[1261, 632], [1366, 768], [1920, 1080], 'iPad (gen 7)'];
       'réglages': () => menu('help'),
       quiz: () => p.evaluate(() => { const a = window.app; a.selectTab('synth'); document.querySelector('#tab-synth [data-act="quiz-review"]').click(); }),
       'inspection 1': () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); a.settings.inspection = true; a.prepareExercise(a.EXERCISES[0]); }),
-      'inspection 2': () => p.evaluate(() => { document.querySelectorAll('#insp-list [data-v="ok"]').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
+      // inspection en pages (comme le chariot) : pourquoi inspecter, tour visuel, élingues et essais, résultat
+      'inspection 2': () => p.evaluate(() => document.querySelector('#insp-submit').click()),
+      'inspection 3': () => p.evaluate(() => { document.querySelectorAll('#insp-list [data-v="ok"]').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
+      'inspection 4': () => p.evaluate(() => { document.querySelectorAll('#insp-list [data-v="ok"]').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
       consignes: () => p.evaluate(() => document.querySelector('#insp-submit').click()),
     };
     for (const [name, go] of Object.entries(pages)) {
