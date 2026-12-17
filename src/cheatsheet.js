@@ -19,6 +19,8 @@ const P = {
   on: '<circle cx="12" cy="12" r="9" fill="#2a8a3e" stroke="#155c25"/><path d="M10 8v8l6-4z" fill="#fff" stroke="none"/>',
   cam: '<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8 7l1.6-3h4.8L16 7"/><circle cx="12" cy="13.5" r="3.6"/>',
   pause: '<path d="M8.5 5v14M15.5 5v14" stroke-width="3"/>',
+  // cible (message « Prochaine destination », demande 281)
+  target: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
 };
 const pic = (k, x, y, s = 24) => `<g transform="translate(${x} ${y}) scale(${s / 24})" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]}</g>`;
 const LEG = { pontN: 'Pont vers le nord', pontS: 'Pont vers le sud', chE: "Chariot vers l'est", chO: "Chariot vers l'ouest", up: 'Monter', down: 'Descendre', fast: 'Vitesse 2', horn: 'Klaxon', rig: 'Élinguer', estop: "Arrêt d'urgence", on: 'Marche (réarmer)', cam: 'Caméra', pause: 'Pause' };

@@ -512,7 +512,7 @@ export class World {
     const t = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.y = 0.017; g.add(t);
     g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
-    return { x, z, mesh: g, ring };
+    return { x, z, n, mesh: g, ring };
   }
   // balises de la zone de levage (balises tubulaires et chaîne)
   barrier(points) {

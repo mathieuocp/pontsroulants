@@ -185,6 +185,23 @@ async function overlaps(p, sels) {
       }
     }
     ok(`${W}×${H} : conduite sans panneau superposé (${n} cas : 3 apparences, 100 % et 150 %)`);
+    // demande 281 : à une nouvelle destination, la caméra ne bouge pas (pas de plan « Objectif ») ; message avec
+    // pictogramme, cible du plan qui pulse plus fort (destCue), consigne en cours mise en évidence (.dest-new)
+    const nd = await p.evaluate(() => { const a = app; a.ex = a.EXERCISES[0]; a.pendingFaults = []; a.startPlay();
+      const bad = [];
+      if (a.nextTarget(0)) { if (!a.cams.objActive) bad.push('pas de plan « Objectif » au départ'); }
+      a.cams.obj = null; document.querySelector('#toasts').innerHTML = ''; a.msg = null;
+      const k0 = a.destKey(); let n = 0;
+      while ((!a.destKey() || a.destKey() === k0) && n++ < 10 && a.ex.steps[a.stepIdx]) { a.ex.steps[a.stepIdx].check = () => true; a.updatePlay(1 / 60); }
+      const t = [...document.querySelectorAll('#toasts .toast')].find((e) => /Prochaine destination/.test(e.textContent));
+      if (!a.destKey() || a.destKey() === k0) bad.push('aucune nouvelle destination');
+      if (a.cams.objActive) bad.push('plan de caméra à la nouvelle destination');
+      if (!t || !t.querySelector('svg.picto')) bad.push('message « Prochaine destination » sans pictogramme');
+      if (!document.querySelector('#step-text.dest-new')) bad.push('consigne non mise en évidence');
+      if (!(a.destCue > performance.now())) bad.push('cible du plan sans pulsation renforcée');
+      return { bad, text: t ? t.textContent.trim() : '' }; });
+    if (nd.bad.length) fail(`${W}×${H} nouvelle destination : ${nd.bad.join(' ; ')}`); else ok(`${W}×${H} : nouvelle destination sans plan de caméra (${nd.text})`);
+    await p.evaluate(() => app.backToMenu('ex'));
     await ctx.close();
   }
   // Fiche de départ d'un exercice : le bouton Commencer se voit sans défiler (portable à 150 %, grand écran, iPhone

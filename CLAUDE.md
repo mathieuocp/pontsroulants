@@ -43,6 +43,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Visite guidée de l'écran du simulateur : `src/tour.js` (6 étapes au plus, au premier exercice, revue depuis la Pause ;
   les tests posent `pont-tourSeen`). Aide-mémoire dessiné des commandes : `src/cheatsheet.js` (Réglages, Pause, Simulateur). Démonstration d'une mission
   (pilote automatique, voix) : `src/pilote.js` ; tester en appelant `app.updatePlay(1 / 60)` en boucle (le rendu sans écran est lent).
+- Guidage vers la destination (demandes 277 et 281, les quatre) : le plan « Objectif » de la caméra (`src/sim-camera.js`,
+  `objectiveShot()`) se joue **au départ du défi seulement** (après la visite guidée si elle s'ouvre). À chaque nouvelle
+  destination, la caméra ne bouge pas : `cueDest()` (`src/main.js`) affiche « Prochaine destination : … » (pictogramme
+  `target`), fait pulser plus fort la cible du plan 3 s (`destCue`, `drawMap()`) et allume une fois la consigne
+  (`#step-text.dest-new`, fixe avec « Figer les animations »). La flèche 3D et les chevrons au sol restent.
 - Un seul emplacement de message (`toast()` remplace le message affiché). **Aucun nom de touche dans un texte
   affiché** : `toast(texte, niveau, why, ico)` dessine le bouton à presser (pictogramme `ico` de `src/cheatsheet.js`).
   Seule la voix nomme la touche, selon l'appareil (visite guidée : `tourSteps(dev)` dans `src/tour.js`).

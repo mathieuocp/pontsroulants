@@ -1895,7 +1895,8 @@ class App {
     for (const f of this.pendingFaults || []) { this.safety.cool = {}; this.safety.penalty(f); }
     this.stepIdx = 0; this.elapsed = 0; this.opPos = null; if (this.pontier) this.pontier.reset();
     this.setCam(3, true);   // Vue cinéma au départ
-    this.objTarget = null; this.objectiveShot();   // plan Objectif (demande 277)
+    // plan Objectif (demande 277) : au départ seulement (demande 281) ; les destinations suivantes : cueDest()
+    this.destLast = this.destKey(); this.destCue = 0; this.objectiveShot();
     this.mode = 'play';
     this.showScreen(null);
     this.input.enabled = true;
@@ -1939,16 +1940,49 @@ class App {
     document.body.classList.add('auto-on');
     this.auto = new AutoPilot(this);
   }
-  // Plan « Objectif » (demande 277) : au départ et à chaque nouvelle destination, en vue cinéma, la caméra montre
-  // ensemble la charge à déplacer et sa destination pendant 3 s, puis revient derrière le crochet
+  // Plan « Objectif » (demande 277) : au départ du défi seulement (demande 281), en vue cinéma, la caméra montre
+  // ensemble la charge à déplacer et sa destination pendant 3 s, puis revient derrière le crochet. Pendant la visite
+  // guidée (pause), le plan attend : il se joue au retour.
   objectiveShot() {
-    if (!this.cams || this.camIdx !== 3) return;
-    const t = this.nextTarget(0);
-    if (!t) return;
-    const o = this.objTarget;
-    if (o && Math.hypot(o.x - t.x, o.z - t.z) < 1.5) return;
-    this.objTarget = { x: t.x, z: t.z };
+    if (!this.cams || this.camIdx !== 3 || this.auto || !this.nextTarget(0)) return;
     this.cams.objective();
+  }
+  // signature de la destination en cours (au demi-mètre) ; null si l'étape n'en a pas
+  destKey() {
+    const t = this.nextTarget(0), r = (v) => Math.round(v * 2) / 2;
+    return t ? `${r(t.x)},${r(t.z)}` : null;
+  }
+  // nom de la destination pour le message : cible n, la charge, la zone (son nom), sinon la cible du plan
+  destLabel(t) {
+    if (t.n) return `cible ${t.n}`;
+    if (this.world.loads.includes(t)) return 'la charge';
+    if (t.label) return t.label.charAt(0).toLowerCase() + t.label.slice(1);
+    return 'la cible du plan';
+  }
+  // Nouvelle destination (demande 281, les quatre formations) : la caméra ne bouge pas. À la place : un court message
+  // avec le pictogramme de la cible (toast, ico 'target') ; sur le plan, la cible pulse plus fort pendant 3 s (destCue,
+  // drawMap) ; la consigne « À faire maintenant » s'allume une fois (#step-text.dest-new ; .dest-still, sans
+  // mouvement, avec « Figer les animations » ou la préférence du système). Retourne vrai si la destination a changé.
+  cueDest() {
+    const k = this.destKey();
+    if (!k || k === this.destLast) return false;
+    this.destLast = k;
+    if (this.auto) return false;   // démonstration d'une mission : la voix guide
+    if (this.msg && this.msg.rank <= 1) this.msg = null;   // remplace un « Étape terminée » ; un avertissement garde sa place
+    this.toast(`Prochaine destination : ${this.destLabel(this.nextTarget(0))}`, 'info', '', 'target');
+    this.destCue = performance.now() + 3000;
+    const el = $('#step-text');
+    el.classList.remove('dest-new', 'dest-still');
+    void el.offsetWidth;   // rejoue l'animation si deux destinations se suivent
+    el.classList.add('dest-new');
+    el.classList.toggle('dest-still', this.motionStill());
+    clearTimeout(this.destCueT);
+    this.destCueT = setTimeout(() => el.classList.remove('dest-new', 'dest-still'), 3000);
+    return true;
+  }
+  // animations réduites : « Figer les animations » ou préférence du système
+  motionStill() {
+    return !!(this.settings.stillIllus || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
   }
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];
@@ -2034,9 +2068,9 @@ class App {
       this.stepIdx++;
       this.sfx.ding();
       if (this.stepIdx >= ex.steps.length) { this.finish(true); return; }
-      this.toast('✔ Étape terminée.', 'good');
       this.showStep();
-      this.objectiveShot();
+      // nouvelle destination (demande 281) : message, plan et consigne ; sinon « Étape terminée »
+      if (!this.cueDest()) this.toast('✔ Étape terminée.', 'good');
     }
     if (this.safety.failed) { this.finish(false); return; }
     this.updateHud();
@@ -2303,6 +2337,15 @@ class App {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
       g.fillStyle = 'rgba(0,229,255,.25)'; g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.fill(); g.stroke();
       g.lineWidth = 2.5; g.beginPath(); g.arc(tx, ty, 11 + 6 * pulse, 0, 7); g.stroke(); g.lineWidth = 2;
+      // nouvelle destination (demande 281) : 3 s d'un second anneau plus ample (période 0,75 s), puis la pulsation
+      // normale ; animations réduites : un second anneau fixe
+      const boost = this.destCue ? Math.max(0, (this.destCue - performance.now()) / 3000) : 0;
+      if (boost > 0) {
+        const still = this.motionStill(), wave = still ? 1 : (performance.now() % 750) / 750;
+        g.globalAlpha = still ? 0.9 : Math.min(1, boost * 2) * (1 - wave * 0.8);
+        g.lineWidth = 4; g.beginPath(); g.arc(tx, ty, still ? 26 : 12 + 30 * wave, 0, 7); g.stroke();
+        g.globalAlpha = 1; g.lineWidth = 2;
+      }
       // destination suivante : chemin plus pâle
       const tg2 = this.nextTarget(1);
       if (tg2) {
