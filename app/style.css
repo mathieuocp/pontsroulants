@@ -567,3 +567,13 @@ body:not(.mobile) #brief .modal.pr-brief { display: block; width: min(1280px, ca
 #report .rep-stars { display: inline-flex; gap: 3px; margin-left: 10px; font: 900 22px/1 system-ui, sans-serif; vertical-align: -3px; }
 #report .rep-stars i.off { opacity: .35; }
 #report .rep-improve { margin: 14px 0 6px; }
+
+/* Nouvelle destination (demande 281, comme le chariot) : la consigne en cours s'allume une fois (≈ 2 s), sans boucle ;
+   animations réduites (« Figer les animations », préférence du système) : un cadre fixe pendant 3 s (.dest-still) */
+#hud #step-text { border-radius: 4px; }
+@keyframes dest-new { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 185, 217, 0); background: transparent; }
+  25%, 60% { box-shadow: 0 0 0 3px #78b9d9, 0 0 18px rgba(120, 185, 217, .65); background: rgba(43, 115, 153, .9); } }
+#hud #step-text.dest-new { animation: dest-new 2s ease-in-out 1; }
+#hud #step-text.dest-new.dest-still { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+@media (prefers-reduced-motion: reduce) { #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; } }
+body.still-illus #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; }

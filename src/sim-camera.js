@@ -9,7 +9,8 @@
 //   En déplacement : plus loin et un peu en avant dans le sens du mouvement. Près du sol (prise ou dépose) :
 //   plus près et plus bas, de trois quarts, pour voir le contact. Charge haute : la caméra monte un peu.
 // - Crochet : de trois quarts sud-ouest, du crochet jusqu'à l'appui (élingues, charge, plancher ou cales).
-// - Plan « Objectif » (demande 277, les quatre formations) : au début d'un défi et à chaque nouvelle destination,
+// - Plan « Objectif » (demande 277, les quatre formations) : au début d'un défi seulement (demande 281 : aux
+//   destinations suivantes, la caméra ne bouge pas ; message, plan et consigne guident, cueDest de src/main.js),
 //   un plan d'environ 3 s, plus haut et plus large, cadre ensemble le crochet, la charge à déplacer et sa
 //   destination ; puis la caméra revient en 1 s derrière le crochet. Toute commande l'interrompt aussitôt.
 // - Zone libre (demande 277) : la projection est décalée pour que le centre de l'image tombe au centre de la partie
@@ -49,7 +50,7 @@ export class CraneCams {
     this.reset();
   }
   reset() { this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.obj = null; this.zr = null; }
-  // plan Objectif : lancé par l'application (départ d'un défi, nouvelle destination) ; interrompu par toute commande
+  // plan Objectif : lancé par l'application (départ d'un défi) ; interrompu par toute commande
   objective() { this.obj = { t: 0, w: 0, out: null }; }
   interrupt() { const o = this.obj; if (o && o.out === null) o.out = { t: 0, w: o.w }; }
   get objActive() { return !!this.obj; }
