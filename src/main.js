@@ -1129,7 +1129,7 @@ class App {
     return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({ t: lv, k: k + 1, items: pick((ex) => ex.level === lv) })).filter((g) => g.items.length);
   }
   firstDefi() { return this.defiGroups()[0].items[0][1]; }
-  // étoiles d'un défi (mode Individuel) : meilleure note d'un défi terminé (95 et plus : 3 ; 85 et plus : 2 ; sinon 1) ;
+  // étoiles d'un défi (mode Individuel) : meilleure note d'un défi terminé (95 et plus : 3 ; 75 et plus : 2 ; sinon 1) ;
   // jamais terminé : 0
   defiStars(ex) { const b = this.best[ex.id]; return b !== undefined ? starsFor(b) : 0; }
   buildExerciseCards() {
@@ -2299,7 +2299,10 @@ class App {
     if (tg) {
       const [tx, ty] = P(tg.x, tg.z);
       g.strokeStyle = '#00e5ff'; g.setLineDash([6, 5]); g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
-      g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.stroke();
+      // cible qui pulse, comme au chariot et au camion-grue : le prochain objectif ressort sur le plan
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      g.fillStyle = 'rgba(0,229,255,.25)'; g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.fill(); g.stroke();
+      g.lineWidth = 2.5; g.beginPath(); g.arc(tx, ty, 11 + 6 * pulse, 0, 7); g.stroke(); g.lineWidth = 2;
       // destination suivante : chemin plus pâle
       const tg2 = this.nextTarget(1);
       if (tg2) {
@@ -2886,8 +2889,8 @@ class App {
   }
 }
 
-// Étoiles des défis (barème du chariot, mode Individuel) : 95 et plus = 3, 85 et plus = 2, terminé = 1
-function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
+// Étoiles des défis (barème du chariot, mode Individuel) : 95 et plus = 3, 75 et plus = 2, terminé = 1
+function starsFor(score) { return score >= 95 ? 3 : score >= 75 ? 2 : 1; }
 function starRow(k) { return [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join(''); }
 
 addEventListener('DOMContentLoaded', () => {
