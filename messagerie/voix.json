@@ -34,5 +34,9 @@
  {
   "id": "6ffd629a3af0",
   "text": "23 heures 2. La question. Voulez-vous que je regroupe les petites corrections et que je publie une seule fois par série, plutôt qu'à chaque modification? Répondez oui ou non."
+ },
+ {
+  "id": "c3a180cb6ff2",
+  "text": "14 heures 29. Une publication par série, avec un garde-fou. C'est fait. Je publie maintenant une seule fois, à la fin de chaque demande, et non après chaque petite correction. Pour que rien ne soit oublié, j'ai ajouté un garde-fou. À la fin de chaque réponse, un contrôle automatique vérifie s'il reste des modifications qui ne sont pas en ligne. S'il en trouve, il m'arrête et me demande de publier. Si une demande attend votre réponse, je la note comme prête dans le registre des demandes, et je vous le dis. Elle sera publiée avec la demande suivante. Cette consigne est aussi écrite dans le fichier des consignes du projet, pour les prochaines sessions. La version 0.9.14 contient ce changement. Est-ce que ce fonctionnement vous convient?"
  }
 ]

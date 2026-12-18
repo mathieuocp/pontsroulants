@@ -70,11 +70,17 @@ tests réussissent, sinon branche `style-chariot/<date>` et ticket).
    captures `tests/captures/*.png` des pages touchées.
 3. Si une scène 3D d'une carte a changé : `node tools/cartes.js` (images `assets/cartes/`).
 
-## Publier (le propriétaire veut que chaque modification soit publiée)
+## Publier : une fois par série, rien d'oublié (consigne du propriétaire)
 
-À la fin de chaque série de modifications, utiliser la commande `/publier` (`.claude/skills/publier/SKILL.md`) :
-version (`npm run version:bump`), tests, commit, push, pull request vers `main`, fusion, puis vérification du
-déploiement GitHub Pages. Le site n'est à jour qu'après la fusion.
+Publier **une fois à la fin de chaque série** (la demande du propriétaire terminée), pas après chaque petite
+correction. Utiliser `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests,
+commit, push, pull request vers `main`, fusion, puis vérification du déploiement GitHub Pages. Le site n'est à
+jour qu'après la fusion.
+
+- Garde-fou : le crochet « Stop » (`.claude/settings.json` → `tools/a-publier.sh`) bloque une fois la fin du tour
+  s'il reste des fichiers non validés ou des commits absents de `origin/main`.
+- Une série qui reste ouverte (le propriétaire doit répondre) : noter la demande « prête, pas en ligne » dans
+  `messagerie/demandes.md` et le dire au propriétaire. Une demande « prête » est publiée avec la série suivante.
 
 ## Textes (guide de la signature, partie F)
 
