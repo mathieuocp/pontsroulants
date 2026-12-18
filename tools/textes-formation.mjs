@@ -6,6 +6,7 @@ import { STEPS, WELCOME_VOICE, LEVELS, THEORY, QUIZ, GOLDEN_RULES, READY, NEXT_P
 import { DEMOS } from '../src/demos.js';
 import { EXERCISES } from '../src/exercises.js';
 import { RULES } from '../src/rules.js';
+import { PROCEDURES } from '../src/procedures.js';
 
 const out = [];
 const h = (n, t) => out.push('', `${'#'.repeat(n)} ${t}`, '');
@@ -49,6 +50,8 @@ h(2, 'Section 5 : révision');
 GOLDEN_RULES.forEach((g) => li(g.v));
 READY.forEach((r) => li(r.s));
 NEXT_PATH.forEach((n) => li(`**${n.t}** : ${n.d}`));
+h(3, 'Remettre les étapes en ordre');
+PROCEDURES.forEach((pr) => { h(4, pr.title); li(`Situation : ${pr.intro}`); pr.steps.forEach((st) => li(`Étape ${st.r} : ${st.t}. ${st.why}`)); pr.traps.forEach((t) => li(`Piège : ${t.t}. ${t.why}`)); });
 h(2, 'Quiz');
 QUIZ.forEach((q) => li(`${q.q} → ${q.a[q.c]}. ${q.e || ''}`));
 h(2, 'Simulateur');

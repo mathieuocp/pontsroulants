@@ -288,6 +288,58 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Autorisation de l'employeur** : L'employeur autorise le pontier à utiliser les ponts roulants de son milieu de travail.
 - **Mise à jour** : Une formation de rappel a lieu selon la politique de l'employeur et à chaque changement d'équipement.
 
+### Remettre les étapes en ordre
+
+
+#### Élingage et levage
+
+- Situation : Une caisse doit passer de l'aire de réception au poste de montage, de l'autre côté de l'atelier. Les élingues et le pont sont prêts. Faites le levage dans l'ordre, du calcul du poids jusqu'à la dépose.
+- Étape 1 : Trouver le poids de la caisse et de ses accessoires, puis le comparer à la charge nominale du pont et des élingues. Le poids de la charge se détermine avant tout levage. Une charge trop lourde peut casser le câble ou une élingue.
+- Étape 2 : Inspecter les élingues et les manilles : étiquette, coupures, usure et déformation. Un accessoire défectueux peut céder sous la charge. Retirez-le du service et signalez-le.
+- Étape 3 : Placer le crochet directement au-dessus du centre de gravité de la caisse. La levée se fait à la verticale. Si le crochet est décalé, la charge penche ou glisse au décollage.
+- Étape 4 : Accrocher les élingues au fond du crochet, à 45° ou plus de l'horizontale, et vérifier que le linguet est fermé. Sur la pointe, le crochet porte beaucoup moins. Sous 45°, la force dans chaque élingue augmente trop.
+- Étape 5 : Vérifier que le trajet est libre et que des cales attendent la caisse au poste de montage. Personne ne doit se trouver sous le trajet. Les cales évitent d'écraser les élingues à la dépose.
+- Étape 6 : Éloigner les mains, puis tendre les élingues lentement jusqu'à ce qu'elles n'aient plus de mou. Une tension brusque secoue la charge. Les mains peuvent être coincées quand les élingues se tendent.
+- Étape 7 : Monter la caisse de quelques centimètres, puis arrêter pour vérifier l'équilibre et le frein. Cette levée d'essai montre un défaut d'élingage ou un frein qui glisse, avec la charge près du sol.
+- Étape 8 : Transporter la caisse juste assez haut pour passer les obstacles, à côté des personnes, en démarrant et en arrêtant en douceur. Une charge basse balance moins. Un démarrage ou un arrêt brusque fait balancer la charge.
+- Étape 9 : Déposer la caisse sur les cales et vérifier qu'elle est stable avant de retirer les élingues. La charge se dépose et se cale avant le décrochage. Une charge instable peut basculer quand les élingues se détendent.
+- Piège : Enrouler le câble de levage autour de la caisse pour gagner du temps. Utilisez des élingues. Enroulé autour de la charge, le câble de levage s'abîme et peut casser.
+- Piège : Accrocher l'élingue sur la pointe du crochet, car elle tient déjà. Une charge sur la pointe peut réduire de plus de la moitié la capacité du crochet.
+- Piège : Tirer la caisse en biais avec le pont pour la rapprocher avant de la lever. La levée se fait à la verticale. Une levée en biais fait balancer la charge et ajoute une force de côté au pont.
+- Piège : Faire passer la caisse au-dessus d'un collègue qui travaille à son poste. La charge suspendue peut tomber sur la zone qui se trouve dessous. Attendez que le trajet soit libre.
+- Piège : Laisser la caisse suspendue pendant la pause, le pont arrêté. Une charge suspendue reste sous surveillance. Déposez-la avant de quitter le poste.
+
+#### Inspection avant utilisation
+
+- Situation : Votre quart commence. Avant le premier levage, inspectez le pont roulant et essayez ses commandes à vide. Le pont reste hors service tant qu'un défaut n'est pas corrigé.
+- Étape 1 : Lire la plaque de charge nominale et les avertissements affichés sur le pont. Vous devez connaître la charge nominale du pont pour rester sous cette valeur.
+- Étape 2 : Inspecter le câble de la boîte de commande : entailles, torsion et usure. Un câble abîmé peut couper une commande ou causer une électrisation.
+- Étape 2 : Inspecter le câble de levage : brins cassés, coques et écrasement, puis son enroulement sur le tambour. Un câble usé peut casser sans avertir. Un câble mal enroulé s'écrase sur le tambour.
+- Étape 2 : Inspecter le crochet : fissure, déformation et linguet qui se ferme bien. Un crochet ouvert ou sans linguet peut laisser échapper l'élingue.
+- Étape 3 : Essayer chaque commande à vide : chaque mouvement répond sans jeu, sans délai et sans effort. Une commande qui répond mal fait bouger le pont au mauvais moment.
+- Étape 4 : Essayer le frein : à l'arrêt, le crochet ne descend pas. Un frein qui glisse laisse descendre la charge suspendue.
+- Étape 4 : Essayer la fin de course haute en vitesse lente. La fin de course arrête la montée avant que le bloc-crochet touche le tambour. Elle se vérifie chaque jour.
+- Étape 5 : Signaler tout défaut au superviseur et attendre son autorisation avant d'utiliser le pont. Un pont qui a un défaut ne sert plus. Une personne en autorité confirme qu'il est sécuritaire avant la reprise du travail.
+- Piège : Réparer soi-même un câble effiloché avec un serre-câble pour finir le quart. Un câble de levage ne se répare pas et ne s'allonge pas. Le pont reste hors service jusqu'au remplacement du câble.
+- Piège : Mettre de côté un crochet ouvert sans le signaler. Un accessoire défectueux mis de côté peut être utilisé par une personne qui ne connaît pas son état. Signalez-le.
+- Piège : Arrêter chaque montée sur la fin de course haute, car elle coupe le moteur. La fin de course est une sécurité de secours, pas une commande. Arrêtez vous-même la montée avant d'y arriver.
+- Piège : Utiliser le pont avant l'inspection, car il a bien fonctionné au quart précédent. L'inspection avant utilisation fait partie de la formation exigée. Un défaut peut apparaître d'un quart à l'autre.
+
+#### Cadenassage avant l'entretien
+
+- Situation : Le mécanicien doit remplacer une pièce du palan, sur le pont. Le pont doit rester arrêté pendant tout le travail. Faites le cadenassage dans l'ordre.
+- Étape 1 : Déposer la charge au sol et retirer les élingues. Une charge suspendue garde une énergie : elle peut descendre par gravité pendant le travail.
+- Étape 2 : Lire la procédure de cadenassage du pont roulant. Elle nomme chaque source d'énergie, chaque point de coupure et le matériel à utiliser.
+- Étape 3 : Arrêter le pont avec la boîte de commande. Le pont est désactivé et complètement arrêté avant la coupure du courant.
+- Étape 4 : Mettre le sectionneur principal du pont à Arrêt. Le sectionneur est le point de coupure de l'énergie électrique du pont.
+- Étape 5 : Poser son cadenas personnel, à son nom, sur le sectionneur. Chaque personne qui travaille dans la zone pose son propre cadenas. Vous seul pouvez alors remettre le courant.
+- Étape 6 : Essayer la boîte de commande : le pont ne doit pas bouger. Cet essai vérifie que le cadenassage coupe vraiment le courant avant le début du travail.
+- Étape 7 : À la fin du travail, vérifier que la zone est libre, retirer son cadenas, puis remettre le pont en marche. Le décadenassage et la remise en marche se font en sécurité, une fois chaque personne sortie de la zone.
+- Piège : Poser un seul cadenas pour toute l'équipe d'entretien. Chaque personne qui travaille sur le pont pose son propre cadenas.
+- Piège : Appuyer sur l'arrêt d'urgence de la boîte de commande au lieu de cadenasser. Une autre personne peut réarmer le pont. Le travail d'entretien exige le cadenassage.
+- Piège : Prêter sa clé de cadenas à un collègue pour qu'il le retire à sa place. Le cadenas s'ouvre avec une seule clé, celle de la personne qui l'a posé. Un retrait sans elle suit une démarche de l'employeur.
+- Piège : Laisser la charge suspendue au crochet pendant le remplacement de la pièce. La charge peut descendre par gravité. Déposez-la avant le cadenassage.
+
 ## Quiz
 
 - Au Québec, quel organisme a le mandat de faire respecter la Loi sur la santé et la sécurité du travail ? → La CNESST. La CNESST fait respecter la Loi sur la santé et la sécurité du travail et ses règlements (RSST). Ses inspecteurs visitent les lieux de travail. S'ils voient une situation à risque, ils peuvent arrêter les travaux (LSST, art. 186).

@@ -51,6 +51,15 @@ export const LEVELS = [
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
 export const THEORY_STEPS = 5;
+
+// Durées estimées des sections pour le participant (demande 290, les quatre formations), en minutes, arrondies à 5 min.
+// Calcul (node tools/durees.mjs) : mots narrés de la section ÷ 130 mots par minute, plus la durée des films,
+// plus 30 s par question de quiz ; Révision : avec les trois procédures à remettre en ordre ;
+// Simulateur : la somme des durées des défis (milieu de chaque fourchette, conduite libre exclue).
+// Affichées à l'accueil sur la ligne de chaque section du menu (« ≈ 15 min »), avec le total (« Environ 2 h »).
+export const DUREES = { theory: 15, discover: 15, demo: 15, signals: 5, synth: 20, ex: 50 };
+export const durTxt = (m) => `≈ ${m} min`;
+export const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
 const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
