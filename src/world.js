@@ -81,6 +81,28 @@ export class Worker {
   dispose() { this.scene.remove(this.g); }
 }
 
+// Piéton d'allée devant une charge suspendue : il ne marche pas vers elle.
+// Distance de l'empreinte de la charge (même mesure que la règle « Contournez les personnes »).
+export const PED_LOAD_CLEAR = 0.6;   // m : il s'arrête avant d'arriver à moins de 0,6 m de l'empreinte
+const PED_LOAD_AHEAD = 2;           // m regardés devant lui
+export const PED_GIVEUP = 5;        // s bloqué : il fait demi-tour dans son allée
+export const loadFootDist = (l, x, z) => Math.hypot(Math.max(0, Math.abs(l.x - x) - l.size[0] / 2), Math.max(0, Math.abs(l.z - z) - l.size[2] / 2));
+// vrai si une charge suspendue est sur les 2 prochains mètres de son trajet vers (tx, tz)
+export function loadAhead(x, z, tx, tz, loads) {
+  const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
+  if (d < 1e-6) return false;
+  const look = Math.min(d, PED_LOAD_AHEAD);
+  for (const l of loads) {
+    if (!l.lifted) continue;
+    const now = loadFootDist(l, x, z);
+    for (let k = 0.3; k <= look + 0.15; k += 0.3) {
+      const f = Math.min(k, look) / d, a = loadFootDist(l, x + dx * f, z + dz * f);
+      if (a < PED_LOAD_CLEAR && a < now) return true;
+    }
+  }
+  return false;
+}
+
 // Charge à lever. size = [x, y, z] (m) ; mass (kg) ; kind : caisse, bloc, poutre, rouleau, moule.
 // attach : points d'élingage (repère de la charge) ; sling : hauteur du crochet au-dessus du dessus de la charge.
 export class Load {
@@ -533,6 +555,12 @@ export class World {
     // piétons : va et vient d'un bout à l'autre de leur allée
     for (const w of [...this.workers, ...(this.ambient || [])]) {
       if (w.walkLoop && !w.path && !w.fallen) { w.leg = !w.leg; const p = w.walkLoop[w.leg ? 1 : 0]; w.walkTo(p[0] ?? p, p[1] ?? w.z, 1.0); }
+      // il ne marche pas vers une charge suspendue : il attend, puis fait demi-tour après 5 s
+      if (w.walkLoop && w.path && !w.fallen && loadAhead(w.x, w.z, w.path.x, w.path.z, this.loads)) {
+        w.blocked = true; w.blockT = (w.blockT || 0) + dt;
+        if (w.blockT > PED_GIVEUP) { w.blockT = 0; w.path = null; }   // la boucle choisit l'autre bout de l'allée
+        else { w.fig.marche(w.walkT, 0); w.fig.majChute(dt); continue; }
+      } else { w.blocked = false; w.blockT = 0; }
       w.update(dt);
     }
   }
