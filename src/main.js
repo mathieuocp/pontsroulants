@@ -1741,7 +1741,7 @@ class App {
           <ol>
             <li>Regardez le <b>dessin</b> de chaque carte.</li>
             <li>Choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
-            <li>Pas clair? <b>Cliquez sur la carte</b> pour lire le constat.</li>
+            <li>Pour lire le constat, <b>cliquez sur la carte</b>.</li>
           </ol>
         </div>
         <p class="note insp-src">Sources : CNESST, Gréage et levage : guide de sécurité, p. 108 ; RSST, art. 254.1.</p>

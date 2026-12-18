@@ -19,7 +19,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
+- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
 - **Je découvre** : Commencez par la section 1. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
 - **J'utilise déjà** : Commencez par le test de classement. Le test compte 25 questions sur toute la matière. Ensuite viennent les pièces du pont roulant, puis seulement les notions à revoir.
 
@@ -34,7 +34,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Signaux** : Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.
 - Voix : La section 4 porte sur les signaux à bras. Quand le pontier voit mal la charge, un signaleur le guide avec des signaux normalisés. Touchez un signal pour voir le geste et lire sa description. La dernière vignette présente le rôle du signaleur. Faites ensuite le quiz des signaux.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
-- Voix : La section 5 sert à la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Ensuite vient la pratique sur un vrai pont roulant, avec votre formateur.
+- Voix : La section 5 porte sur la révision. Faites d'abord le quiz de révision : il montre ce qu'il reste à revoir. Relisez ensuite les dix règles d'or. Après la révision, vous ferez la pratique sur un vrai pont roulant, avec votre formateur.
 - **Simulateur** : Objectif : appliquer les règles de sécurité dans des situations de travail.
 - Voix : Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. Regardez d'abord la démonstration d'une mission : le pilote automatique manœuvre le pont, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis elle vous mène au premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Chaque défi commence par l'inspection avant utilisation. Vous pouvez aussi passer à la conduite libre : elle présente un bilan à la fin.
 
@@ -78,7 +78,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### Respecter la charge nominale
 
 - Risque : Une charge trop lourde peut **casser le câble** ou une élingue. La charge tombe alors d'un coup.
-- Si vous ne connaissez pas le poids, **trouvez-le avant de lever**. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.
+- **Trouvez le poids** de la charge avant de lever. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.
 - La **charge nominale** est le poids maximal que le pont peut lever. La **plaque** du pont l'indique : restez sous cette valeur.
 - Le poids à lever comprend la charge **et** ses accessoires. Ce sont les élingues, les **manilles** qui les fixent à la charge et le **palonnier**, une poutre de levage.
 - Certains ponts ont un **limiteur de charge**. Il protège le pont, pas les élingues : une élingue peut casser avant qu'il bloque la levée.
@@ -122,7 +122,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Avant un **entretien**, une **réparation** ou un **déblocage**, **cadenassez** le pont (RSST, art. 195 à 207).
 - Mettez le **sectionneur principal** à Arrêt, puis posez votre **cadenas personnel** : vous seul pouvez alors remettre le courant.
 - Montez sur le pont seulement **avec l'autorisation de votre superviseur**. Restez **loin des barres collectrices** : elles sont sous tension.
-- Si le **courant coupe** pendant que la charge est en l'air, relâchez tous les boutons. Ainsi, le pont reste immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge.
+- Si le **courant coupe** pendant que la charge est en l'air, relâchez tous les boutons. Le pont reste alors immobile au retour du courant. Faites dégager la zone sous la charge. Restez à votre poste et surveillez la charge.
 - Phrase clé (barre du bas) : Avant l'entretien, mettez le sectionneur à Arrêt et posez votre cadenas personnel.
 - Image : Le sectionneur principal passe à Arrêt, puis le cadenas personnel le bloque : le pont reste arrêté pendant l'entretien.
 
@@ -131,7 +131,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Pont roulant (vue d'ensemble)** : Le pont roulant lève et déplace des charges dans un bâtiment. Il roule sur 2 rails fixés en hauteur. Le pont roule, le chariot traverse et le palan lève : ce sont ses 3 mouvements. Le pont roulant couvre toute la zone de travail : la charge peut passer au-dessus de n'importe quel poste. Planifiez le trajet avant de lever.
 - **Bouton d'arrêt d'urgence** : Le bouton rouge en forme de champignon coupe tous les mouvements. Tournez-le pour le déverrouiller, puis appuyez sur Marche. Faites l'essai du bouton au début du quart. En cas de doute pendant le travail, appuyez dessus.
 - **Boîte de commande** : La boîte de commande suspendue porte les boutons des mouvements, le klaxon et l'arrêt d'urgence. Le premier cran d'un bouton donne la vitesse lente, et le deuxième cran, la vitesse rapide. Quand vous relâchez un bouton, le mouvement s'arrête. Laissez chaque bouton revenir seul à sa place.
-- **Marques de direction** : Sur le pont et au sol, des lettres marquent le nord, le sud, l'est et l'ouest. Elles correspondent aux boutons de la boîte de commande. Un bouton mal choisi envoie la charge dans le mauvais sens. Avant chaque mouvement, vérifiez la marque de direction.
+- **Marques de direction** : Sur le pont et au sol, des lettres marquent le nord, le sud, l'est et l'ouest. Elles correspondent aux boutons de la boîte de commande. Avant chaque mouvement, vérifiez la marque de direction : la charge part alors dans le sens voulu.
 - **Plaque de charge nominale** : La plaque indique la charge nominale, le poids maximal que le pont peut lever. Elle se lit du sol. Gardez le poids de la charge et des accessoires sous cette valeur.
 - **Klaxon** : Le klaxon avertit les personnes avant et pendant un mouvement. Klaxonnez avant de déplacer le pont près des travailleurs.
 - **Sectionneur principal** : Le sectionneur, au mur, coupe l'alimentation électrique du pont roulant. Pour l'entretien, mettez-le à Arrêt, puis cadenassez-le. Chaque travailleur pose son propre cadenas.
@@ -291,7 +291,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Quiz
 
 - Au Québec, quel organisme a le mandat de faire respecter la Loi sur la santé et la sécurité du travail ? → La CNESST. La CNESST fait respecter la Loi sur la santé et la sécurité du travail et ses règlements (RSST). Ses inspecteurs visitent les lieux de travail. S'ils voient une situation à risque, ils peuvent arrêter les travaux (LSST, art. 186).
-- Une personne nouvellement embauchée connaît les boutons de la boîte de commande. Peut-elle utiliser le pont roulant ? → Non, pas avant une formation théorique et pratique. Connaître les boutons ne suffit pas : la personne doit aussi savoir vérifier le pont, élinguer et lire les signaux. Un formateur lui donne une formation théorique et pratique (RSST, art. 254.1).
+- Une personne nouvellement embauchée connaît les boutons de la boîte de commande. Peut-elle utiliser le pont roulant ? → Non, pas avant une formation théorique et pratique. En plus des boutons, la personne apprend à vérifier le pont, à élinguer et à lire les signaux. Un formateur lui donne une formation théorique et pratique (RSST, art. 254.1).
 - Quelle norme donne les règles pour construire, vérifier et utiliser un pont roulant ? → CSA B167. La norme CSA B167 porte sur les ponts roulants, les portiques et les palans. La norme CSA B335 porte sur les chariots élévateurs.
 - Le pont a une charge nominale de 5 t. La charge pèse 4,9 t et le palonnier 0,3 t. Que faites-vous ? → Je ne lève pas : le total est de 5,2 t. Le poids des accessoires compte : 4,9 t plus 0,3 t donnent 5,2 t. Ce total dépasse la charge nominale de 5 t. La vitesse lente laisse le poids inchangé. Le limiteur protège le pont, mais il ne sert pas à peser la charge.
 - Le pont a un limiteur de charge. Vous ne connaissez pas le poids de la caisse. Que faites-vous ? → Je trouve le poids de la caisse avant de lever. Le limiteur ne sert pas à peser. Une élingue peut casser avant que le limiteur bloque la levée. Cherchez le poids sur le bon de livraison ou sur la pièce.
@@ -306,7 +306,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Un collègue veut monter sur le crochet pour atteindre un luminaire au plafond. Que faites-vous ? → Je refuse : le pont roulant lève des charges seulement. Une personne sur le crochet peut chuter au moindre mouvement imprévu. Pour le travail en hauteur, utilisez un équipement conçu pour lever des personnes.
 - Vous déplacez une charge avec la boîte de commande. Où marchez-vous ? → À côté de la charge, face au trajet. À côté de la charge, vous voyez à la fois la charge et le trajet. À reculons, vous pouvez trébucher, et sous la charge, vous êtes dans la zone de chute. Marchez à côté de la charge, face au trajet.
 - Un travailleur qui n'est pas le signaleur fait le signal d'arrêt d'urgence. Que faites-vous ? → J'arrête tout de suite. Toute personne peut donner le signal d'arrêt d'urgence. Arrêtez tout de suite : cette personne voit peut-être une situation à risque hors de votre vue.
-- Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ? → J'arrête et je fais répéter le signal. Un signal mal compris peut amener la charge sur l'élingueur. Devant un signal flou, arrêtez et faites répéter le signal.
+- Le signaleur fait un signal que vous ne comprenez pas. Que faites-vous ? → J'arrête et je fais répéter le signal. Devant un signal flou, arrêtez et faites répéter le signal : vous faites alors le mouvement que le signaleur demande. Un signal mal compris peut amener la charge sur l'élingueur.
 - À quoi sert la fin de course haute ? → À couper la montée si le bloc-crochet s'approche du tambour. La fin de course haute est une sécurité, pas une commande. Faites-en l'essai au début du quart, à vide et lentement. Ensuite, arrêtez toujours la montée vous-même.
 - Pendant l'inspection, vous trouvez des fils cassés sur le câble de levage. Que faites-vous ? → J'étiquette le pont hors service et j'avise mon superviseur. Un câble endommagé peut casser sans avertir, même avec une charge légère. Le pont reste hors service jusqu'à la réparation.
 - Une pièce est coincée dans le chariot. Le mécanicien doit monter pour la débloquer. Que faut-il faire avant qu'il monte ? → Mettre le sectionneur principal à Arrêt et le cadenasser. Un déblocage demande un cadenassage, comme un entretien ou une réparation. Un arrêt d'urgence se réarme, et un avertissement s'oublie : seul le cadenas empêche un démarrage imprévu (RSST, art. 195 à 207).
@@ -316,7 +316,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Quelle pièce empêche les élingues de sortir du crochet ? → Le linguet de sécurité. Le linguet ferme l'ouverture du crochet. S'il est cassé, absent ou bloqué ouvert, retirez le crochet du service.
 - Sur la boîte de commande, quel bouton coupe tous les mouvements ? → Le bouton d'arrêt d'urgence. Le bouton rouge en forme de champignon coupe tous les mouvements. Faites-en l'essai au début du quart.
 - Où lisez-vous la charge maximale que le pont peut lever ? → Sur la plaque de charge nominale. La plaque est fixée sur une poutre et se lit du sol. L'étiquette de l'élingue donne seulement la charge nominale de l'élingue.
-- À quoi servent les marques N, S, E, O ? → À relier chaque bouton au sens du mouvement. Un bouton mal choisi envoie la charge dans le mauvais sens. Vérifiez la marque avant chaque mouvement.
+- À quoi servent les marques N, S, E, O ? → À relier chaque bouton au sens du mouvement. Vérifiez la marque avant chaque mouvement : la charge part alors dans le sens voulu.
 - Quand le crochet est au plus bas, combien de tours de câble doivent rester sur le tambour ? → Au moins 2 tours. Les tours qui restent sur le tambour soulagent la fixation du câble. Sans eux, la fixation porte toute la charge et peut céder. Gardez au moins 2 tours sur le tambour.
 - Quel accessoire garde l'élingueur loin de la charge ? → Le câble guide. L'élingueur tient le câble guide à distance. Il contrôle la rotation de la charge sans se placer près d'elle.
 - Quelle pièce coupe l'alimentation du pont pour l'entretien ? → Le sectionneur principal. Le sectionneur coupe le courant de tout le pont. Une autre personne peut réarmer l'arrêt d'urgence, mais pas retirer votre cadenas. Pour l'entretien, cadenassez le sectionneur.
@@ -388,7 +388,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Klaxonnez avant de déplacer le pont** : Le klaxon prévient les personnes qui travaillent dans la travée : elles s'éloignent du trajet de la charge.
 - **Passez en vitesse lente près des obstacles et des personnes** : Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose. En vitesse lente, le pont s'arrête plus court et la charge balance moins.
 - **Arrêtez avant d'inverser le mouvement** : Un changement de sens brusque fait balancer la charge. Attendez l'arrêt complet, puis repartez dans l'autre sens.
-- **Arrêtez la montée avant la fin de course** : La fin de course haute sert seulement de sécurité de secours.
+- **Arrêtez la montée avant la fin de course** : La fin de course haute est une sécurité de secours.
 - **Déposez en douceur** : Déposez la charge en vitesse lente, sans balancement : une charge qui balance peut frapper une personne ou un objet.
 - **Ralentissez près des butoirs** : Passez en vitesse lente près des extrémités du pont et du chariot : les butoirs servent seulement en dernier recours.
 - **Contournez les zones interdites et les allées** : La zone hachurée et l'allée piétonne restent libres. Faites passer la charge autour.
