@@ -52,7 +52,7 @@ export const PROCEDURES = [
     intro: "Votre quart commence. Avant le premier levage, inspectez le pont roulant et essayez ses commandes à vide. Le pont reste hors service tant qu'un défaut n'est pas corrigé.",
     steps: [
       { r: 1, t: "Lire la plaque de charge nominale et les avertissements affichés sur le pont", why: "Vous devez connaître la charge nominale du pont pour rester sous cette valeur." },   // [G p. 108]
-      { r: 2, t: "Inspecter le câble de la boîte de commande : entailles, torsion et usure", why: "Un câble abîmé peut couper une commande ou causer une électrisation." },   // [G p. 108]
+      { r: 2, t: "Inspecter le câble de la boîte de commande : entailles, torsion et usure", why: "" },   // [G p. 108]
       { r: 2, t: "Inspecter le câble de levage : brins cassés, coques et écrasement, puis son enroulement sur le tambour", why: "Un câble usé peut casser sans avertir. Un câble mal enroulé s'écrase sur le tambour." },   // [G p. 108]
       { r: 2, t: "Inspecter le crochet : fissure, déformation et linguet qui se ferme bien", why: "Un crochet ouvert ou sans linguet peut laisser échapper l'élingue." },   // [G p. 108] [RSST 255, 8°]
       { r: 3, t: "Essayer chaque commande à vide : chaque mouvement répond sans jeu, sans délai et sans effort", why: "Une commande qui répond mal fait bouger le pont au mauvais moment." },   // [G p. 108]
@@ -87,7 +87,7 @@ export const PROCEDURES = [
     ],
     traps: [
       { t: "Poser un seul cadenas pour toute l'équipe d'entretien", why: "Chaque personne qui travaille sur le pont pose son propre cadenas." },   // [RSST 197]
-      { t: "Appuyer sur l'arrêt d'urgence de la boîte de commande au lieu de cadenasser", why: "Une autre personne peut réarmer le pont. Le travail d'entretien exige le cadenassage." },   // [RSST 196]
+      { t: "Appuyer sur l'arrêt d'urgence de la boîte de commande au lieu de cadenasser", why: "Avant un entretien, le cadenassage est exigé. Seul le cadenas garde le pont arrêté jusqu'à ce que chaque personne retire le sien." },   // [RSST 195] [RSST 196]
       { t: "Prêter sa clé de cadenas à un collègue pour qu'il le retire à sa place", why: "Le cadenas s'ouvre avec une seule clé, celle de la personne qui l'a posé. Un retrait sans elle suit une démarche de l'employeur." },   // [RSST 195] [RSST 206]
       { t: "Laisser la charge suspendue au crochet pendant le remplacement de la pièce", why: "La charge peut descendre par gravité. Déposez-la avant le cadenassage." },   // [RSST 195] [RSST 201, 2°]
     ],
