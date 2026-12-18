@@ -16,12 +16,12 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | Étape | Section | Durée | Contenu |
 |---|---|---|---|
 | 1 | **Sécurité** | 45–60 min | 9 vignettes illustrées : cadre légal, charge nominale (limiteur de charge), élingage et angle des élingues (types d'élingage, lien vers le calculateur), centre de gravité, balancement (position de l'opérateur), zone de levage (personne ne monte sur la charge), signaux (7 signaux à bras), inspection et fin de course (inspection périodique, registre), cadenassage et panne de courant. Quiz de l'étape : 8 questions de sécurité et 2 signaux à bras. |
-| 2 | **Le pont roulant** | 20–30 min | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce ». |
+| 2 | **Le pont roulant** | 20–30 min | Catalogue 3D de 28 pièces (19 essentielles) : pont, chemin de roulement, chariot, palan, câble, crochet, linguet, fin de course, boîte de commande, sectionneur, plaque, accessoires de levage. Quiz « nommer la pièce » et Quiz 3D « trouver la pièce » (toucher la pièce sur le pont). |
 | 3 | **Prévention** | 30 min | 6 démonstrations : la pratique à risque, une courte reprise des moments clés avec arrêts sur image (2 films), puis le bon geste. Question « Que va-t-il se passer ? » avant chaque film. Quiz de prévention : « Quel geste prévient… ? ». |
-| 4 | **Révision** | 25–35 min | Quiz de révision (10 questions mêlées), 10 règles d'or, liste « Suis-je prêt ? ». |
+| 4 | **Révision** | 25–35 min | Quiz de révision (10 questions mêlées), « Remettre les étapes en ordre » (élingage et levage, inspection avant utilisation, cadenassage avant l'entretien, avec pièges), 10 règles d'or, liste « Suis-je prêt ? ». |
 | Pratique | **Conduite** | 45–60 min | 7 exercices notés sur 100 au simulateur, précédés d'une inspection avant utilisation (une défectuosité est parfois cachée). |
 
-Durée totale : environ 2 h à 2 h 35 de théorie, puis 45 à 60 min de conduite.
+Durée totale en classe : environ 2 h à 2 h 35 de théorie, puis 45 à 60 min de conduite. Le participant seul voit à l'accueil une durée estimée par section et le total (environ 2 h ; `DUREES` dans `src/data.js`, calcul : `node tools/durees.mjs`).
 
 À l'accueil, le pont roulant tourne en 3D. Le participant choisit **son expérience** (Je découvre, J'utilise déjà) :
 le contenu reste le même, le chemin change (sections dans l'ordre, ou un test sur toute la matière, puis seulement les
@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.55** : Édition 1.0 bêta, harmonisation des quatre formations (demande 290) : bouton Précédent du navigateur et geste de retour (la section est dans l'adresse ; le retour ferme d'abord la fenêtre ouverte, met la conduite en pause) ; lecture guidée (le point lu reste net, les autres pâlissent ; Réglages) ; « Remettre les étapes en ordre » dans la Révision (3 procédures tirées du guide Gréage et levage de la CNESST et du RSST) ; Quiz 3D « trouver la pièce » et remise à zéro des pièces vues ; durée en minutes sur les cartes des défis ; durée estimée de chaque section et total à l'accueil.
 - **0.9.53** : Icône de l'application cadrée de plus près : le chariot, le crochet et la charge sont plus gros ; les bouts de la poutre sortent du carré (option --largeur de tools/icones-app.js).
 - **0.9.51** : Textes et narration : révision « de-AI » (demande 285, les quatre) : retrait des formules creuses, des débuts de phrase de remplissage (« Ainsi, », « De plus, ») et des fins qui redisent la phrase ; tournures négatives centrées sur la personne réécrites au positif (le bon geste, puis sa raison). Faits, valeurs et vocabulaire du métier inchangés.
 - **0.9.50** : Plein écran (demande 284, les quatre) : ordinateur, Android et iPad passent en plein écran ; sur iPhone, une aide en trois dessins montre comment ajouter la formation à l'écran d'accueil, d'où elle s'ouvre sans barres du navigateur (manifeste d'application, icône). Téléphone : ligne « Plein écran » dans la feuille Options.

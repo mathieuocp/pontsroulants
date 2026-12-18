@@ -63,6 +63,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
   d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
   (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `npm run test:plein-ecran` (`tests/plein-ecran.js`).
+- **Édition 1.0 bêta** (demande 290 du chariot, les quatre) : historique du navigateur comme le chariot (`initHistory()`,
+  `histState()`, `histSync()`, `histPop()` : section dans l'adresse `#theory`, le retour ferme la fenêtre ouverte, met la conduite
+  en pause) ; lecture guidée (`settings.readFocus`, `#opt-focus`, classe `reading` sur `.sec-text`, `pt-on` sur le point lu) ;
+  « Remettre les étapes en ordre » (`src/procedures.js`, source de chaque étape en commentaire ; écran `#proc`, `startProcedure()`,
+  cartes `assets/cartes/proc-*.jpg` par `tools/cartes.js`) ; Quiz 3D « trouver la pièce » (`startQuiz(true)`, `touchAnswer()`) et
+  remise à zéro des pièces vues (`xp-reset`, `resetSeen()`) ; durées : `duration` des défis, `DUREES` (`src/data.js`, calcul
+  `node tools/durees.mjs`) affichées à l'accueil (`.nav-dur`, `#home-total`).
 - Un seul emplacement de message (`toast()` remplace le message affiché). **Aucun nom de touche dans un texte
   affiché** : `toast(texte, niveau, why, ico)` dessine le bouton à presser (pictogramme `ico` de `src/cheatsheet.js`).
   Seule la voix nomme la touche, selon l'appareil (visite guidée : `tourSteps(dev)` dans `src/tour.js`).

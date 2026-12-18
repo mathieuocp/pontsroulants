@@ -68,6 +68,8 @@ const EXPLORE_HOOK_Y = 2.65;
 // nom dit sans sa parenthèse : « Pont roulant (vue d'ensemble) » se dit « Pont roulant »
 export const partName = (p) => p.n.replace(/\s*\([^)]*\)$/, '');
 export const partVoice = (p) => `${partName(p)}. ${p.d} ${p.r}`;
+// Quiz 3D « trouver la pièce » (comme le chariot et le chargeur) : la voix nomme la pièce à toucher
+export const touchVoice = (p) => `Touchez la pièce : ${p.n}.`;
 
 export class Explorer {
   constructor(app) {
@@ -91,6 +93,8 @@ export class Explorer {
       if (a.dataset.act === 'xp-prev') this.step(-1);
       if (a.dataset.act === 'xp-next') this.step(1);
       if (a.dataset.act === 'xq-start') this.startQuiz();
+      if (a.dataset.act === 'xq-touch') this.startQuiz(true);
+      if (a.dataset.act === 'xp-reset') { this.resetSeen(); if (this.app.flash) this.app.flash('Pièces remises à « non vue ».'); }
     });
     $('#xp-foot').addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
@@ -139,17 +143,21 @@ export class Explorer {
     const st = stepOf('discover');
     if (!top.querySelector('.mode-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head teal"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.title)}</h2><p class="lead">${esc(st.lead)}</p></div></header>`);
     const xh = $('#xp-side .xp-head');
-    if (xh && !xh.querySelector('.xp-obj')) xh.querySelector('h3').insertAdjacentHTML('afterend', `<p class="xp-obj">${esc(st.lead)}</p>`);
+    if (xh && !xh.querySelector('.xp-obj')) xh.querySelector('.xp-title').insertAdjacentHTML('afterend', `<p class="xp-obj">${esc(st.lead)}</p>`);
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
-      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
+      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz : nommer la pièce</span></button>`
+      + `<button class="xt-cat xt-qz" data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le pont roulant."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#i-target"/></svg></span><span class="xt-word">Quiz 3D : trouver la pièce</span></button>`;
     // option « toutes les pièces » (par défaut : les pièces clés) : en bas à gauche, dans le bandeau du bas
     const side = document.createElement('div');
     side.className = 'xt-side';
-    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} clés)</small></label>`;
+    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} clés)</small></label>`
+      + `<button type="button" class="sec-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettez toutes les pièces à « non vue »">Tout décocher</button>`;
     side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
+    side.querySelector('[data-act="xp-reset"]').addEventListener('click', () => { this.resetSeen(); if (this.app.flash) this.app.flash('Pièces remises à « non vue ».'); });
     this.sideEl = side;
     top.addEventListener('click', (e) => {
       if (e.target.closest('[data-act="xq-start"]')) { this.startQuiz(); return; }
+      if (e.target.closest('[data-act="xq-touch"]')) { this.startQuiz(true); return; }
       const c = e.target.closest('[data-cat]');
       if (c) { const o = this.order().filter((i) => PARTS[i].g === +c.dataset.cat); if (o.length) { this.select(o[0]); this.say(); } else { this.topCat = +c.dataset.cat; this.syncTop(); } return; }
       const b = e.target.closest('[data-part]');
@@ -388,15 +396,26 @@ export class Explorer {
     }
   }
 
-  // ---------------------------------------------------------- quiz « nommer la pièce »
-  startQuiz() {
+  // remise à zéro pour un nouveau groupe : toutes les pièces redeviennent « non vue » (comme le chariot)
+  resetSeen() {
+    this.seen.clear();
+    this.app.store.set('partsSeen', []);
+    $$('.xp-item.seen, .xt-part.seen').forEach((b) => b.classList.remove('seen'));
+    this.syncProgress();
+    if (this.syncTop) this.syncTop();
+  }
+
+  // ---------------------------------------------------------- quiz « nommer la pièce » ; touch : « Quiz 3D :
+  // trouver la pièce » (le nom s'affiche, on touche la pièce sur le pont roulant), comme le chariot et le chargeur
+  startQuiz(touch = false) {
     const app = this.app;
+    app.narrator.stop();   // un quiz commence : la narration se tait
     app.closeQuizInvite();
     document.body.classList.add('xp-quiz');
     document.body.classList.remove('xp-catalog');
     this.layoutKey = null;
     const pool = shuffle(PARTS.filter((p) => p.s && p.id !== 'pont')).slice(0, 10);
-    this.quiz = { pool, k: 0, good: 0 };
+    this.quiz = { pool, k: 0, good: 0, touch: !!touch };
     this.askQuiz();
   }
   askQuiz() {
@@ -410,11 +429,24 @@ export class Explorer {
         <h2>Quiz terminé</h2>${solo ? `<div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>` : ''}
         <p>${Q.good === Q.pool.length ? 'Félicitations : chaque pièce est bien nommée.' : `${solo ? `${pct} % de bonnes réponses. ` : ''}Revoyez les pièces clés ★ dans la liste, puis refaites le quiz.`}</p>
         <div class="modal-actions"><button id="xq-again">Recommencer</button><button id="xq-end" class="primary">Terminer</button></div>`;
-      $('#xq-again').onclick = () => this.startQuiz();
+      $('#xq-again').onclick = () => this.startQuiz(Q.touch);
       $('#xq-end').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.overview(); };
       return;
     }
     const p = Q.pool[Q.k];
+    if (Q.touch) {
+      // vue d'ensemble, rien d'allumé : la personne trouve la pièce sur le pont roulant
+      this.overview();
+      $('#xp-label').style.display = 'none';
+      this.hideLabel = true;
+      $('#xq-body').innerHTML = `<div class="xq-head">Quiz · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Score : ${Q.good}` : ''}</div>
+        <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(p.n)}</span></h2>
+        <p class="note">Touchez-la directement sur le pont roulant. Glissez pour tourner autour du pont, et utilisez la molette pour zoomer.</p>
+        <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div><div id="xq-fb"></div>`;
+      $('#xq-skip').onclick = () => this.touchAnswer(-1);
+      this.app.speakPage(touchVoice(p));
+      return;
+    }
     this.select(PARTS.indexOf(p));
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
@@ -435,6 +467,22 @@ export class Explorer {
         <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
       $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
     }));
+  }
+
+  // Quiz 3D : réponse (pièce touchée, ou -1 pour « Je ne sais pas ») ; la bonne pièce s'allume ensuite
+  touchAnswer(j) {
+    const Q = this.quiz;
+    if (!Q || Q.answered === Q.k) return;
+    Q.answered = Q.k;
+    const p = Q.pool[Q.k], i = PARTS.indexOf(p), ok = j === i;
+    if (ok) Q.good++;
+    this.select(i);
+    this.hideLabel = false;
+    const sk = $('#xq-skip'); if (sk) sk.parentElement.remove();
+    const miss = (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].n)}. ` : '') + "Elle s'allume maintenant sur le pont roulant.";
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b>' : `<b class="bad">${miss}</b>`} ${md(p.d)}</div>
+      <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
+    $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
   }
 
   // ---------------------------------------------------------- cadrage (src/cadrage.js)
@@ -572,7 +620,8 @@ export class Explorer {
     });
     window.addEventListener('pointerup', (e) => {
       pts.delete(e.pointerId);
-      if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
+      const touchQ = this.quiz && this.quiz.touch && this.quiz.answered !== this.quiz.k;
+      if (drag && drag.moved < 6 && this.app.mode === 'explore' && (!this.quiz || touchQ)) this.pick(e);
       drag = null;
     });
     // molette : zoom vers le centre de la pièce (centre de rotation), limites selon la taille de la pièce
@@ -591,6 +640,7 @@ export class Explorer {
     if (!hit) return;
     const id = owner.get(hit.object);
     const i = PARTS.findIndex((p) => p.id === id);
+    if (this.quiz && this.quiz.touch) { if (i >= 0) this.touchAnswer(i); return; }
     if (i >= 0) { if (this.filter === 'key' && !PARTS[i].s) this.setFilter('all'); this.select(i); this.say(); }
   }
 

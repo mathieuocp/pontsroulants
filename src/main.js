@@ -20,6 +20,7 @@ import { Safety, RULES } from './rules.js';
 import { TOL, inZone } from './exercises.js';
 import { EXERCISES } from './exercises.js';
 import { DEMOS, DEMO_VOICE } from './demos.js';
+import { PROCEDURES } from './procedures.js';
 import { Explorer, partVoice, partName, EXPLORE_INTRO } from './explore.js';
 import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
@@ -27,7 +28,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalArt, signalPlanche } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf,
+  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf, DUREES, durTxt, durTotal,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -211,11 +212,11 @@ class Input {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', scale: 'auto', narration: true, narrSlides: false, voix: 'homme', student: false, look: 'nuit' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', scale: 'auto', narration: true, narrSlides: false, voix: 'homme', student: false, look: 'nuit', readFocus: true }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
-    this.EXERCISES = EXERCISES; this.DEMOS = DEMOS; this.PARTS = PARTS;   // accès pour les outils (tools/cartes.js) et les tests
+    this.EXERCISES = EXERCISES; this.DEMOS = DEMOS; this.PARTS = PARTS; this.PROCEDURES = PROCEDURES;   // accès pour les outils (tools/cartes.js) et les tests
     this.mode = 'menu';
     this.camIdx = 0;
     this.progress = store.get('progress', {}) || {};
@@ -257,6 +258,7 @@ class App {
     const tick = () => { if (this.step3D()) setTimeout(tick, 0); };
     requestAnimationFrame(() => setTimeout(tick, 0));
     setTimeout(() => { if (!this.steps3D) tick(); }, 250);   // onglet en arrière-plan : la 3D se prépare quand même
+    this.initHistory();
   }
 
   // step3D fait une étape (renvoie vrai s'il en reste) ; init3D termine tout de suite ce qui reste.
@@ -298,6 +300,110 @@ class App {
   }
   init3D() { while (this.step3D()); }
   ensure3D() { if (!this.ready3D) this.init3D(); }
+
+  // ------------------------------------------------------------- Historique du navigateur (comme le chariot)
+  // Chaque section, et chaque fenêtre qui couvre la page (quiz, démonstration, conduite, quiz des pièces,
+  // feuilles du téléphone), ajoute une entrée d'historique : le bouton Précédent du navigateur (ou le geste
+  // de retour du téléphone) ferme la fenêtre ou revient à la section précédente, au lieu de quitter la
+  // formation. La section est aussi dans l'adresse (#theory…) : un rechargement y revient.
+  histState() {
+    const b = document.body.classList, m = this.mode;
+    let ov = '';
+    if (m === 'quiz') ov = 'quiz';
+    else if (m === 'demo-end' || (m === 'demo' && !this.demoPageOn())) ov = 'demo';   // grand écran : la démonstration est la page Prévention
+    else if (m === 'proc') ov = 'proc';
+    else if (['inspection', 'brief', 'play', 'pause', 'report'].includes(m)) ov = 'drive';
+    else if (m === 'explore' && b.contains('xp-quiz')) ov = 'xq';
+    else if (b.contains('phone-ui') && b.contains('nav-open')) ov = 'nav';
+    else if (b.contains('sheet-open')) ov = 'more';
+    const tab = m === 'explore' ? 'discover' : (this.currentTab || 'home');
+    return { tab, ov };
+  }
+
+  initHistory() {
+    this.hist = null;
+    this.histBusy = false;
+    const want = (location.hash || '').slice(1);
+    if (want && want !== 'home' && $('#tab-' + want) && this.unlocked(want)) {
+      this.quietIntro = true;
+      this.selectTab(want);
+      this.quietIntro = false;
+    }
+    this.hist = this.histState();
+    try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* adresse non modifiable */ }
+    addEventListener('popstate', (e) => this.histPop(e.state));
+    // la boucle 3D appelle histSync à chaque image ; avant la 3D (et si l'onglet ne dessine pas), un relais lent
+    setInterval(() => this.histSync(), 250);
+  }
+
+  histSync() {
+    if (!this.hist || this.histBusy) return;
+    const w = this.histState(), h = this.hist;
+    if (w.tab === h.tab && w.ov === h.ov) return;
+    try {
+      if (h.ov && !w.ov) {
+        // fenêtre fermée par son propre bouton : on retire son entrée (sinon Précédent ne ferait rien)
+        this.histBusy = true;
+        history.back();
+        setTimeout(() => { if (this.histBusy) { this.histBusy = false; this.hist = this.histState(); history.replaceState(this.hist, '', '#' + this.hist.tab); } }, 600);
+        return;
+      }
+      if ((h.ov && w.ov) || (w.ov && w.tab !== h.tab && h.ov)) history.replaceState(w, '', '#' + w.tab);
+      else history.pushState(w, '', '#' + w.tab);
+    } catch (e) { /* historique indisponible */ }
+    this.hist = w;
+  }
+
+  histPop(st) {
+    if (this.histBusy) {
+      // retour lancé par histSync : la section a peut-être changé en même temps (ex. quiz → section)
+      this.histBusy = false;
+      this.hist = st || { tab: 'home', ov: '' };
+      this.histSync();
+      return;
+    }
+    const to = st || { tab: 'home', ov: '' }, cur = this.histState();
+    this.hist = to;   // pendant les changements ci-dessous, aucune nouvelle entrée
+    this.histBusy = true;
+    try {
+      if (cur.ov && cur.ov !== to.ov) {
+        if (cur.ov === 'drive' && this.mode === 'play') {
+          // pendant la conduite : Précédent fait comme le bouton Pause (le parcours n'est pas perdu)
+          this.action('pause');
+          this.histBusy = false;
+          this.hist = to;
+          try { history.pushState(cur, '', '#' + cur.tab); } catch (e) { /* */ }
+          this.hist = cur;
+          return;
+        }
+        this.closeOverlay(cur.ov);
+      }
+      if (this.mode === 'menu' || this.mode === 'explore') {
+        const t = to.tab || 'home';
+        if (t !== this.histState().tab && $('#tab-' + t) && this.unlocked(t)) this.selectTab(t);
+      }
+    } finally {
+      this.histBusy = false;
+      this.hist = this.histState();
+      try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* */ }
+    }
+  }
+
+  closeOverlay(ov) {
+    if (ov === 'nav') this.setNavOpen(false);
+    else if (ov === 'more') { if (this.phone && this.phone.setSheet) this.phone.setSheet(false); }
+    else if (ov === 'quiz') this.backToMenu(this.quizFrom || 'synth');
+    else if (ov === 'demo') this.quitDemo();
+    else if (ov === 'proc') this.closeProcedure();
+    else if (ov === 'xq') this.explorer.start(null);
+    else if (ov === 'drive') {
+      // fiche de départ, inspection, pause ou bilan : retour à la page des défis (comme le bouton Menu de la pause)
+      if (this.auto) { this.stopAuto(); this.narrator.stop(); }
+      if (this.mode === 'pause') this.narrator.stop();
+      $('#cheat').classList.add('hidden');
+      this.backToMenu(this.currentTab || 'ex');
+    }
+  }
 
   // ------------------------------------------------------------- rendu 3D
   initRenderer() {
@@ -365,6 +471,7 @@ class App {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
+    this.histSync();
     if (this.mode === 'play') this.updatePlay(dt);
     else if (this.mode === 'demo') this.updateDemo(dt);
     else this.input.read();
@@ -378,6 +485,7 @@ class App {
     this.updateGoalRings();
     if (this.mode === 'menu') this.home3d.update(dt, t); else this.home3d.leave();
     if (this.mode === 'explore') this.explorer.update(dt);
+    else if (this.mode === 'proc' && this.proc) this.procCamera(dt);
     else if (['play', 'demo', 'pause'].includes(this.mode)) this.updateCamera(dt);
     else if (this.mode !== 'shot') this.idleCamera(t);
     this.render();
@@ -605,7 +713,10 @@ class App {
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'demo') return { done: DEMOS.every((d) => (this.demosSeen || {})[d.id]), text: 'voir toutes les démonstrations' };
     if (tab === 'signals') return { done: SIGNALS.every((g) => (this.sigSeen || {})[g.id]) && !!p.signalsQuiz, text: 'voir tous les signaux et faire le quiz des signaux' };
-    if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
+    if (tab === 'synth') {
+      const np = PROCEDURES.filter((pr) => p.procs && p.procs[pr.id]).length;
+      return { done: !!p.review || np >= PROCEDURES.length, text: `faire le quiz de révision ou remettre en ordre les ${PROCEDURES.length} procédures (${np}/${PROCEDURES.length})` };
+    }
     if (tab === 'ex') return { done: false, text: '' };
     return { done: true, text: '' };
   }
@@ -724,6 +835,7 @@ class App {
       items.forEach((el, k) => el && el.classList.toggle('reading', k === i));
       this.figTour(false);
       this.setFigPt(i >= 0 && i < items.length ? i : -1);
+      this.theoryFocus = true;
       if (i >= 0 && i < items.length) this.setTheoryPoint(i);
     });
   }
@@ -769,6 +881,13 @@ class App {
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
     }
     const rs = $('#sec-reset'); if (rs) rs.addEventListener('click', () => this.resetTheory());
+    // durées estimées (DUREES) : sur la ligne de chaque section du menu (visible à l'accueil) et total à l'accueil
+    $$('#side-nav .tabs button[data-tab]').forEach((b) => {
+      const m = DUREES[b.dataset.tab];
+      if (m && !b.querySelector('.nav-dur')) b.insertAdjacentHTML('beforeend', `<span class="nav-dur" aria-label="Durée estimée : ${m} minutes">${durTxt(m)}</span>`);
+    });
+    const tot = Object.values(DUREES).reduce((a, m) => a + m, 0), ha = $('#tab-home .home-actions');
+    if (ha && !$('#home-total')) ha.insertAdjacentHTML('beforeend', `<span class="home-total" id="home-total" title="Durée estimée de toute la formation, à votre rythme">${durTotal(tot)}</span>`);
     $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b><i class="lv-badge" aria-hidden="true">${l.badge}</i>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
@@ -796,7 +915,10 @@ class App {
         <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant">${icon('forward')}</button>
       </div>
     </div>`;
-    $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.theoryFocus = false; this.showTheorySlide(+b.dataset.slide); }));
+    // la personne fait défiler le texte elle-même : tout le texte reprend le même éclairage (comme le chariot)
+    const unfocus = () => { if (!this.theoryFocus) return; this.theoryFocus = false; const t = $('#sec-slide .sec-text'); if (t) t.classList.remove('reading'); };
+    ['wheel', 'touchmove'].forEach((ev) => $('#theory').addEventListener(ev, (e) => { if (e.target.closest('#sec-slide')) unfocus(); }, { passive: true }));
     // Passer au point suivant (comme le chariot, demande 263) : une seule façon, la barre du bas ‹ › ; flèches du clavier
     $('#sec-foot .sf-prev').addEventListener('click', () => this.theoryStep(-1));
     $('#sec-foot .sf-next').addEventListener('click', () => this.theoryStep(1));
@@ -828,7 +950,7 @@ class App {
     this.markTheoryRead(s);
     requestAnimationFrame(() => this.fitSlideText());
     // D3 : toucher un point éclaire la partie du dessin dont il parle
-    box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.setFigPt(+el.dataset.pt); this.setTheoryPoint(+el.dataset.pt); }));
+    box.querySelectorAll('.sec-text ul > li, .sec-text .th-danger').forEach((el) => el.addEventListener('click', () => { this.figTour(false); box.querySelectorAll('.sec-text .reading').forEach((x) => x.classList.remove('reading')); el.classList.add('reading'); this.theoryFocus = true; this.setFigPt(+el.dataset.pt); this.setTheoryPoint(+el.dataset.pt); }));
     const pts = theoryPoints(s), k0 = k < 0 ? pts.length - 1 : k;
     this.setTheoryPoint(k0);
     if (k0) box.querySelectorAll('.sec-text [data-pt]').forEach((el) => el.classList.toggle('reading', +el.dataset.pt === k0));
@@ -850,6 +972,13 @@ class App {
     const pts = theoryPoints(s), n = pts.length;
     k = clamp(k | 0, 0, n - 1);
     this.theoryPt = k;
+    // Lecture guidée (comme le chariot, #opt-focus) : pendant la narration ou le passage d'un point à l'autre,
+    // le point lu reste net et les autres pâlissent
+    const tb = $('#sec-slide .sec-text');
+    if (tb) {
+      tb.querySelectorAll('[data-pt]').forEach((e) => e.classList.toggle('pt-on', +e.dataset.pt === k));
+      tb.classList.toggle('reading', !!this.theoryFocus && this.settings.readFocus !== false);
+    }
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
     foot.querySelector('.sf-text').innerHTML = strong(s.r || pts[k]);
     const i = this.theoryIdx || 0;
@@ -860,6 +989,7 @@ class App {
   theoryStep(d) {
     const i = this.theoryIdx || 0, s = THEORY[i], n = theoryPoints(s).length, k = (this.theoryPt || 0) + d;
     this.theoryUser = true;
+    this.theoryFocus = true;
     if (k >= 0 && k < n) {
       const box = $('#sec-slide .sec-text');
       if (box) box.querySelectorAll('[data-pt]').forEach((el) => el.classList.toggle('reading', +el.dataset.pt === k));
@@ -1143,7 +1273,7 @@ class App {
     const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.img ?? i}.jpg" alt="" loading="lazy">${solo ? `<span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span>` : ''}</span>
       <h3>${esc(ex.title)}</h3>
-      <span class="meta"><span class="tag">${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}</span></span></button>`;
+      <span class="meta"><span class="tag">${esc(ex.duration)}</span></span></button>`;
     const fi = EXERCISES.findIndex((e) => e.free);
     const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
         <span class="vcard-pic"><img class="vcard-img" src="${img}" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
@@ -1183,6 +1313,12 @@ class App {
     }));
     $$('#ready-list [data-goto-step]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.gotoStep)));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
+    // Remettre les étapes en ordre : une carte par procédure (comme le chariot), image de la scène 3D (tools/cartes.js)
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg?v=${VERSION}" alt="" loading="lazy"></span>
+      <h3>${esc(pr.title)}</h3>
+      <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
+    $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
   }
 
   // ------------------------------------------------------------- liaisons
@@ -1222,6 +1358,8 @@ class App {
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
     $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
     $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', S.stillIllus); save(); };
+    $('#opt-focus').checked = S.readFocus !== false;
+    $('#opt-focus').onchange = (e) => { S.readFocus = e.target.checked; save(); const t = $('#sec-slide .sec-text'); if (t) t.classList.toggle('reading', e.target.checked && !!this.theoryFocus); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; if (this.renderer) this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-drive').value = S.drive; $('#opt-drive').onchange = (e) => this.setDrive(e.target.value);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
@@ -1372,7 +1510,9 @@ class App {
       if (!t) return false;
       const rg = document.createRange(); rg.selectNodeContents(t);
       const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
-      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+      // durée estimée affichée (accueil) : c'est elle qui doit tenir dans la ligne
+      const d = b.querySelector('.nav-dur'), dr = d && d.offsetParent !== null ? d.getBoundingClientRect().right : 0;
+      return Math.max(dr, rg.getBoundingClientRect().right) > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
     });
     for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
   }
@@ -1698,6 +1838,111 @@ class App {
     this.selectTab(tab);
   }
 
+
+  // ------------------------------------------------------------- Remettre les étapes en ordre (page Révision, comme le chariot)
+  // Scène 3D derrière le panneau : la caisse prête à lever, le crochet près de la boîte de commande ou le sectionneur.
+  procScene(pr) {
+    this.ensure3D();
+    if (this.mode === 'explore') this.explorer.exit(null);
+    this.world.clear();
+    if (pr.scene === 'caisse') {
+      const ex = EXERCISES.find((e) => e.id === 'caisse');
+      this.ex = ex; ex.setup(this);
+      const l = this.world.loads[0];
+      this.sim.reset({ x: l ? l.x : 0, z: l ? l.z : 0, hookY: 1.35 });
+      this.ex = null;
+    } else if (pr.scene === 'crochet') this.sim.reset({ x: 0, z: 0, hookY: 2.2 });
+    else this.sim.reset({ x: 14, z: -4, hookY: 4.5 });
+    this.crane.rig.visible = false;
+    this.crane.pendant.visible = true;
+    if (this.pontier) this.pontier.hide();
+    this.crane.update(this.simState(), 0);
+  }
+  startProcedure(pr) {
+    this.narrator.stop();
+    this.procScene(pr);
+    const opts = shuffle([...pr.steps.map((s, i) => ({ ...s, i, kind: 'step' })), ...pr.traps.map((s, i) => ({ ...s, i, kind: 'trap' }))]);
+    this.proc = { pr, cam: pr.cam, opts, done: [], traps: new Set(), order: 0, trapErr: 0, fb: { cls: 'info', html: esc(pr.intro) } };
+    this.procLook = null;
+    this.mode = 'proc';
+    this.showScreen('#proc');
+    this.renderProcedure();
+  }
+  procCamera(dt) {
+    const cam = this.camera, c = this.proc.cam, k = this.procLook ? Math.min(1, dt * 2.5) : 1;
+    cam.position.lerp(new THREE.Vector3(...c.pos), k);
+    this.procLook = (this.procLook || new THREE.Vector3(...c.look)).lerp(new THREE.Vector3(...c.look), k);
+    cam.lookAt(this.procLook);
+    cam.fov = 55;
+    // la scène est centrée dans la zone libre à côté du panneau (à droite sur ordinateur, à gauche sur téléphone couché)
+    const W = innerWidth, H = innerHeight, panel = $('#proc .proc-panel'), r = panel && W > 760 ? panel.getBoundingClientRect() : null;
+    let off = 0;
+    if (r) {
+      const L = this.navWidth(), gapL = r.left - L, gapR = W - r.right;
+      off = gapL >= gapR ? W / 2 - (L + r.left) / 2 : W / 2 - (r.right + W) / 2;
+    }
+    if (off) cam.setViewOffset(W, H, off, 0, W, H); else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }
+  renderProcedure() {
+    const P = this.proc, pr = P.pr;
+    const finished = P.done.length === pr.steps.length;
+    const body = $('#proc-body');
+    const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
+    const head = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2></div>`;
+    if (finished) {
+      // évaluation formative (demande 275) : aucun seuil ni verdict ; « À améliorer » dit ce qui reste à travailler
+      this.progress.procs = Object.assign({}, this.progress.procs, { [pr.id]: true });
+      store.set('progress', this.progress); this.syncSteps();
+      const fix = [P.order ? `Étapes choisies hors séquence : ${P.order}. Suivez l'ordre de la procédure complète ci-dessous.` : '',
+        P.trapErr ? `Gestes à risque choisis : ${P.trapErr}. Relisez les étapes : chacune protège contre un risque.` : ''].filter(Boolean);
+      body.innerHTML = `${head}
+        <div class="proc-sub">Procédure terminée</div>
+        ${fix.length ? `<div class="proc-fix"><b>À améliorer</b><ul>${fix.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : '<p class="good">Félicitations. Toutes les étapes sont dans l\'ordre, sans geste à risque.</p>'}
+        <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
+        <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
+      $('#pr-again').onclick = () => this.startProcedure(pr);
+      $('#pr-close').onclick = () => this.closeProcedure();
+      return;
+    }
+    const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
+    body.innerHTML = `${head}
+      <div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>
+      ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
+      <div class="proc-sub">Choisissez la prochaine étape</div>
+      <div class="proc-opts">${left.map((o) => `<button data-k="${o.kind}" data-i="${o.i}" class="${o.kind === 'trap' && P.traps.has(o.i) ? 'trap-hit' : ''}" ${o.kind === 'trap' && P.traps.has(o.i) ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
+      <div class="modal-actions"><button id="pr-quit">Quitter</button></div>`;
+    $('#pr-quit').onclick = () => this.closeProcedure();
+    body.querySelectorAll('.proc-opts button').forEach((b) => b.addEventListener('click', () => this.chooseProcedure(b.dataset.k, +b.dataset.i)));
+  }
+  chooseProcedure(kind, i) {
+    const P = this.proc, pr = P.pr;
+    if (kind === 'trap') {
+      P.traps.add(i); P.trapErr++;
+      this.sfx.thud(0.4);
+      P.fb = { cls: 'bad', html: `<b class="bad">Geste à risque.</b> ${esc(pr.traps[i].why)}` };
+    } else {
+      const s = pr.steps[i];
+      const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
+      if (s.r === minRank) {
+        P.done.push(i);
+        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
+      } else {
+        P.order++;
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt.</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
+      }
+    }
+    this.renderProcedure();
+  }
+  closeProcedure() {
+    this.proc = null;
+    if (this.camera) { this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); }
+    if (this.world) { this.world.clear(); this.sim.reset(); }
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    this.selectTab(this.currentTab || 'synth');
+  }
+
   // ------------------------------------------------------------- exercices
   prepareExercise(ex) {
     this.ensure3D();
@@ -1852,7 +2097,7 @@ class App {
     this.mode = 'brief';
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
-    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `${ex.level} · ${ex.steps.length} étape${ex.steps.length > 1 ? 's' : ''}`;
+    $('#brief-meta').textContent = ex.free ? `${ex.level} · sans consigne · bilan à la fin` : `Niveau : ${ex.level} · Durée : ${ex.duration}`;
     $('#brief-img').src = `assets/cartes/ex-${ex.img ?? EXERCISES.indexOf(ex)}.jpg`;
     $('#brief-text').textContent = ex.text;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');

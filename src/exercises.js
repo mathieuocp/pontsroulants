@@ -17,7 +17,7 @@ function hang(a, load, clear) {
 
 export const EXERCISES = [
   {
-    id: 'prise', level: 'Débutant', title: 'Prise en main', img: 0,
+    id: 'prise', duration: '4–6 min', level: 'Débutant', title: 'Prise en main', img: 0,
     text: "Le crochet est vide. Déplacez le pont et le chariot en vitesse lente jusqu'aux 3 cibles bleues. Arrêtez le crochet au-dessus de chaque cible. Un travailleur se trouve dans la travée : klaxonnez avant de déplacer le pont.",
     goals: ['Relier chaque bouton au bon sens (N, S, E, O)', 'Démarrer et arrêter doucement', 'Klaxonner avant de déplacer le pont', 'Faire l\'essai de la fin de course haute, à vide et lentement'],
     pose: { x: -12, z: 0, hookY: 6 },
@@ -42,7 +42,7 @@ export const EXERCISES = [
     },
   },
   {
-    id: 'caisse', level: 'Débutant', title: "Levage d'une caisse", img: 1,
+    id: 'caisse', duration: '5–8 min', level: 'Débutant', title: "Levage d'une caisse", img: 1,
     text: "L'élingueur attend pour accrocher une caisse de 800 kg avec 4 sangles. Centrez le crochet au-dessus de la caisse et faites une levée d'essai à quelques centimètres du sol. Passez ensuite par-dessus le muret de caisses et déposez la caisse sur les cales de la zone verte.",
     goals: ['Centrer le crochet avant de lever', "Faire la levée d'essai près du sol", 'Transporter la charge entre 30 cm et 2 m du sol', 'Déposer doucement sur les cales'],
     pose: { x: -10, z: -3, hookY: 5 },
@@ -62,7 +62,7 @@ export const EXERCISES = [
     ],
   },
   {
-    id: 'balance', level: 'Intermédiaire', title: 'Contrôle du balancement', img: 2,
+    id: 'balance', duration: '6–10 min', level: 'Intermédiaire', title: 'Contrôle du balancement', img: 2,
     text: "Un bloc d'acier de 2 000 kg traverse un couloir étroit entre 2 machines. Gardez le balancement sous 4° : démarrez en vitesse lente, accélérez, puis ralentissez tôt. Pour arrêter un balancement, faites un petit mouvement dans le sens de la charge.",
     goals: ['Démarrer et arrêter sans à-coup', 'Garder le balancement sous 4°', 'Passer sans toucher les machines', 'Déposer dans la zone verte'],
     pose: { x: -14, z: 0, hookY: 4.5 },
@@ -82,7 +82,7 @@ export const EXERCISES = [
     tick(app) { this.maxSwing = Math.max(this.maxSwing, app.sim.swingDeg); },
   },
   {
-    id: 'personnes', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
+    id: 'personnes', duration: '6–10 min', level: 'Intermédiaire', title: 'Bobine : de chevalet à chevalet', img: 3,
     text: "Une bobine d'acier de 2 500 kg repose sur un chevalet : déposez-la sur le chevalet B, au nord. Un électricien travaille dans une zone interdite, sur le trajet direct. Un piéton marche aussi dans l'allée de l'est. Contournez la zone interdite par l'est, entre la zone et l'allée.",
     goals: ['Prendre et déposer sur un chevalet', 'Contourner la zone interdite', "Contourner l'allée piétonne", 'Klaxonner et ralentir près des personnes'],
     pose: { x: -16, z: -3, hookY: 4.5 },
@@ -103,7 +103,7 @@ export const EXERCISES = [
     ],
   },
   {
-    id: 'poutre', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
+    id: 'poutre', duration: '8–12 min', level: 'Avancé', title: 'Poutre longue et câble guide', img: 4, zoneTol: 0.6,
     text: "L'élingueur attend pour accrocher une poutre de 6 m et de 1 200 kg avec 2 sangles. Il la contrôle ensuite à distance avec un câble guide. Déplacez la poutre lentement entre les piles, jusqu'au support à poutres. Un piéton marche dans l'allée de l'est : faites passer la charge à côté de l'allée.",
     goals: ['Déplacer la poutre lentement', 'Garder la poutre loin des colonnes', "Faire passer la poutre à côté de l'allée et de l'élingueur", 'Déposer sur les cales'],
     pose: { x: -12, z: -5, hookY: 5 },
@@ -132,7 +132,7 @@ export const EXERCISES = [
     },
   },
   {
-    id: 'capacite', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
+    id: 'capacite', duration: '6–10 min', level: 'Avancé', title: 'Plaque et charge nominale', img: 5,
     text: "Trois charges attendent, et la plaque du pont indique 5 t. Lisez l'étiquette de chaque charge et ajoutez le poids des accessoires, comme le palonnier. Déposez ensuite dans la zone verte la seule charge que le pont peut lever. Si vous levez une charge trop lourde, l'exercice s'arrête.",
     goals: ['Lire la plaque de charge nominale', 'Compter le poids des accessoires', 'Choisir la charge que le pont peut lever', 'La déposer dans la zone verte'],
     pose: { x: -8, z: 0, hookY: 5 },
@@ -150,7 +150,7 @@ export const EXERCISES = [
     ],
   },
   {
-    id: 'libre', level: 'Libre', title: 'Conduite libre', img: 6, free: true,
+    id: 'libre', duration: 'Libre', level: 'Libre', title: 'Conduite libre', img: 6, free: true,
     text: "Déplacez librement les charges de l'atelier : le simulateur vérifie toutes les règles. Pour voir le bilan, ouvrez la pause, puis choisissez Voir le bilan.",
     goals: ['Appliquer toutes les règles', "Faire l'inspection, la levée d'essai, le trajet et la dépose"],
     pose: { x: 0, z: 0, hookY: 5 },
@@ -169,7 +169,7 @@ export const EXERCISES = [
     steps: [{ text: 'Le simulateur surveille toutes les règles. Pour le bilan, ouvrez la pause et choisissez Voir le bilan.', check: () => false, target: null }],
   },
   {
-    id: 'arret', level: 'Débutant', title: 'Arrêter le balancement', img: 2,
+    id: 'arret', duration: '4–6 min', level: 'Débutant', title: 'Arrêter le balancement', img: 2,
     text: "Le bloc de 1 000 kg est suspendu à 1 m du sol et il balance. Arrêtez le balancement : quand la charge arrive au bout de sa course, faites un petit mouvement dans le même sens. Ensuite, déposez le bloc dans la zone verte.",
     goals: ['Lire le balancement sur le cadran', 'Suivre la charge par de petits mouvements en vitesse lente', 'Garder le balancement sous 1,5°', 'Déposer dans la zone verte'],
     pose: { x: -6, z: 0, hookY: 5 },

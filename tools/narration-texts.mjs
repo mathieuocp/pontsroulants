@@ -5,7 +5,7 @@ import { STEPS, WELCOME_VOICE, WELCOME_VOICE_CLASSE, THEORY, SIGNALS, SIGNAL_ROL
 import { DEMOS, DEMO_VOICE } from '../src/demos.js';
 import { tourTexts } from '../src/tour.js';
 import { missionTexts } from '../src/pilote.js';
-import { partVoice } from '../src/explore.js';
+import { partVoice, touchVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
 const texts = [
@@ -20,6 +20,7 @@ const texts = [
   VOICE_ESSAI,
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
+  ...PARTS.filter((p) => p.s && p.id !== 'pont').map(touchVoice),
   ...tourTexts(),
   ...missionTexts(),
   ...DEMOS.flatMap((d) => [DEMO_VOICE.bad(d), ...d.bad.caps.map((c) => c[1]), d.reprise && DEMO_VOICE.replay(d), ...(d.reprise ? d.reprise.arrets || [] : []).map((a) => a.say), DEMO_VOICE.good(d), ...d.good.caps.map((c) => c[1]), 'À retenir. ' + d.lesson.join(' ')]),

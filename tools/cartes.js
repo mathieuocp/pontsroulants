@@ -49,6 +49,20 @@ const DEMO_T = [9.2, 3.4, 2.2, 1.5, 3.0, 9.0];
     await shot(`assets/cartes/ex-${i}.jpg`);
     await p.evaluate(() => { app.mode = 'menu'; app.world.clear(); app.sim.reset(); app.camIdx = 0; });
   }
+  // Remettre les étapes en ordre (Révision) : la scène de chaque procédure, vue par sa caméra (src/procedures.js, cam)
+  const np = await p.evaluate(() => app.PROCEDURES.length);
+  for (let i = 0; i < np; i++) {
+    await p.evaluate((i) => {
+      const pr = app.PROCEDURES[i];
+      app.startProcedure(pr);
+      app.mode = 'shot';
+      app.camera.clearViewOffset();
+      app.camera.fov = 34; app.camera.updateProjectionMatrix();   // plus serré que derrière le panneau : la carte est petite
+      app.camera.position.set(...pr.cam.pos); app.camera.lookAt(...pr.cam.look);
+    }, i);
+    await shot(`assets/cartes/proc-${i}.jpg`);
+    await p.evaluate(() => { app.proc = null; app.mode = 'menu'; app.world.clear(); app.sim.reset(); });
+  }
   // image d'accueil : le pont seul, vue en plongée
   await p.setViewportSize({ width: 900, height: 700 });
   await p.evaluate(() => {
