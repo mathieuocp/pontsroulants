@@ -40,31 +40,29 @@ anglais ; ils servent seulement d'indication sur l'esprit (mot simple et concret
 
 ## Contraintes propres au cours (toujours en vigueur)
 
-- **Ton** : bienveillant, encourageant et respectueux, comme un formateur professionnel qui accompagne
-  le participant. **Vouvoiement** toujours. **Jamais familier** : pas d'expressions populaires ni de
+- **Ton** : intention bienveillante, ton neutre et respectueux (demande 200, comme les trois autres
+  formations ; règles communes : compétence `/redaction-formation-fr`). **Vouvoiement** toujours. **Jamais familier** : pas d'expressions populaires ni de
   complicité forcée (« bien joué », « allez », « on y va », « super »).
-  Les phrases restent courtes et claires, mais elles invitent plutôt que d'ordonner. Orienté
+  Les phrases restent courtes et claires ; les consignes sont directes, avec leur raison. Orienté
   prévention (*prévention*, *bonne pratique*, *pratique à risque*, plutôt que *accident*, *faute*).
-  - **Consignes** : donner la raison d'abord, puis l'action, avec un verbe d'invitation quand la
-    sécurité le permet (« Pensez à klaxonner : les personnes proches sont prévenues. »). Les gestes
-    qui protègent une vie restent à l'impératif simple, sans dureté (« Arrêtez le pont : une
+  - **Consignes** : à l'impératif, avec leur raison technique (« Klaxonnez avant de déplacer le pont :
+    les personnes proches sont prévenues. »). Les gestes qui protègent une vie restent à l'impératif
+    simple, sans dureté (« Arrêtez le pont : une
     personne est sous la charge. »). Jamais de ton de reproche ni de menace.
-  - **Après une erreur** (quiz, exercice, bilan) : reconnaître l'effort, expliquer calmement, puis
+  - **Après une erreur** (quiz, exercice, bilan) : expliquer calmement, puis
     montrer le bon geste (« Ce n'est pas la bonne réponse. Ce geste est plus sûr pour cette raison. »). Le mot
     *erreur* est permis ; *faute* est évité devant le participant.
-  - **Après une réussite** : féliciter en une phrase courte, sincère et correcte (« Bonne réponse. »,
-    « Félicitations : vous avez repéré le risque. »). À la fin d'une section : souligner ce que
-    le participant sait faire maintenant.
+  - **Après une réussite** : une phrase courte et sobre (« Bonne réponse. » et la raison), sans
+    exclamation. À la fin d'une section : dire ce que le participant sait faire maintenant.
   - **Accueil et transitions** : un mot d'accueil simple est permis (« Bienvenue »,
     « Passez à la section suivante lorsque vous êtes prêt. »). Pas de ton d'animateur exagéré : pas de blagues, pas de points
     d'exclamation en série.
   - **Narration (voix synthétique)** : français **correct et soigné**, registre écrit courant. Pas de
     langage parlé : pas d'interjections (« ah », « hein », « bon »), pas d'expressions familières, pas de
     contractions orales, pas de phrases qui imitent la conversation. La voix ne doit pas jouer
-    l'humain. Le ton chaleureux passe par le choix des mots (« Pensez à… », « Vous savez maintenant… »),
-    jamais par l'oralité. Les exclamations et les félicitations enthousiastes restent à l'écran
-    (écrit) ; la voix dit une version sobre (« Bonne réponse. »).
-  - **Mises en garde** : la gravité du risque reste claire et factuelle. La chaleur du ton ne doit
+    l'humain. La bienveillance passe par le choix des mots (« Vous savez maintenant… »), jamais par
+    l'oralité ni par l'exclamation. L'écran et la voix disent la même version sobre (« Bonne réponse. »).
+  - **Mises en garde** : la gravité du risque reste claire et factuelle. Le ton ne doit
     jamais atténuer un danger ni changer une donnée de sécurité.
 - **Le pourquoi, puis l'action** : une phrase descriptive (la cause), puis la consigne.
 - **Français du Québec** : *quart de travail*, *klaxon*, *atelier*, *courriel*.

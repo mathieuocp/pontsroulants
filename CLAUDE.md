@@ -133,9 +133,23 @@ La voix est synthétique : le texte narré est en **français correct, registre 
 parlé (pas d'interjections, d'expressions familières ni de tournures de conversation). Ton chaleureux par
 le choix des mots, sobre à l'oral (« Bonne réponse. », « Félicitations. »).
 
+## Compétences communes aux quatre formations (compte claude.ai)
+
+Les règles d'écriture et de création communes au chariot élévateur, au pont roulant, au chargeur sur roues
+et au camion-grue sont dans un seul module, `redaction-formation-fr`, enregistré dans les compétences du
+compte claude.ai (une seule source, mise à jour une fois pour les quatre dépôts) :
+- **`/redaction-formation-fr`** : à appeler pour tout texte de formation (fiche, narration, quiz, bilan,
+  consigne, légende, accueil), qu'on le crée ou qu'on le révise ;
+- **`/formation-ecran`** (du même module) : pour concevoir ou mettre en page une section, une démonstration,
+  un modèle 3D ou une nouvelle formation.
+
+Ce dépôt garde seulement ce qui lui est propre : la terminologie de la machine (`/ste100-writer`,
+`references/francais-quebec.md`), `/publier`, `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs`.
+En cas de différence, ce CLAUDE.md l'emporte.
+
 ## Ton et rédaction (français du Québec)
 
-Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
+Terminologie de la machine : `/ste100-writer` (`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
 - **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - **Ton de la CNESST, adressé au participant** (demande 157 du chariot) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
   précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
@@ -145,13 +159,12 @@ Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/sk
 - **Formulation positive d'abord** (demandes 96, 157) : dire quoi faire. « Ne… jamais » est permis pour une **interdiction
   absolue** (« Ne passez jamais sous une charge suspendue. »), comme dans les guides de la CNESST ; pas de double négation.
   Une phrase peut réunir la cause et l'effet (jusqu'à 20 mots pour une consigne, 25 pour une description).
-- Ton **bienveillant, encourageant et respectueux** (formateur professionnel qui accompagne), au
-  vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Phrases courtes et claires ; on invite plutôt qu'on ordonne (« Pensez à klaxonner avant de
-  déplacer le pont : les personnes proches sont prévenues »). Les gestes qui protègent une vie restent
-  à l'impératif simple, sans dureté.
-- Après une erreur : reconnaître l'effort, expliquer calmement, montrer le bon geste. Après une
-  réussite : féliciter en une phrase courte. Fin de section : dire ce que le participant sait faire.
-- La chaleur du ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
+- **Intention bienveillante, ton neutre** (demande 200, comme les trois autres formations) : respectueux,
+  au vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Les consignes restent directes, à
+  l'impératif, avec leur raison (« Klaxonnez avant de déplacer le pont : les personnes proches sont prévenues. »).
+- Après une erreur : expliquer calmement, puis montrer le bon geste. Après une réussite : « Bonne réponse. »
+  et la raison, sans exclamation. Fin de section : dire ce que le participant sait faire.
+- Le ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
 - **Chaque fait vient d'une source consultée** (demande 187 du chariot, les quatre formations) : une exigence, une valeur, une fréquence ou un article se vérifie dans docs/sources/ (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
   Détails et exemples : `.claude/skills/ste100-writer/references/francais-quebec.md`.
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
