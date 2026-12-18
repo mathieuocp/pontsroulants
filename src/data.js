@@ -53,7 +53,7 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 5;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
-const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
+const WELCOME_BASE = "Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur.";
 export const WELCOME_VOICE = WELCOME_BASE + " Choisissez votre parcours : Je découvre, ou J'utilise déjà.";
 // mode classe (demande 238) : les deux choix sont désactivés ; la voix le dit
 export const WELCOME_VOICE_CLASSE = WELCOME_BASE + " Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l'activer, touchez le bouton En classe, dans le menu.";

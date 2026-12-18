@@ -19,7 +19,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande une attention constante et un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
+- Bienvenue dans la formation sur l'utilisation sécuritaire du pont roulant. Le pont roulant déplace des charges lourdes au-dessus de l'atelier. Chaque levage demande un élingage bien fait, c'est-à-dire une charge bien attachée. Vous verrez d'abord les règles de sécurité, puis les pièces du pont roulant. Des mises en situation vous montreront ensuite les bonnes pratiques. Vous apprendrez aussi les signaux à bras qui guident le pontier. Des quiz vous aideront à vérifier vos apprentissages. À la fin, vous mettrez le tout en pratique au simulateur. Choisissez votre parcours : Je découvre, ou J'utilise déjà.
 - **Je découvre** : Commencez par la section 1. Vous suivez les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
 - **J'utilise déjà** : Commencez par le test de classement. Le test compte 25 questions sur toute la matière. Ensuite viennent les pièces du pont roulant, puis seulement les notions à revoir.
 
@@ -388,7 +388,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Klaxonnez avant de déplacer le pont** : Le klaxon prévient les personnes qui travaillent dans la travée : elles s'éloignent du trajet de la charge.
 - **Passez en vitesse lente près des obstacles et des personnes** : Utilisez la vitesse lente à moins de 3 m d'un obstacle, d'une personne ou de la zone de dépose. En vitesse lente, le pont s'arrête plus court et la charge balance moins.
 - **Arrêtez avant d'inverser le mouvement** : Un changement de sens brusque fait balancer la charge. Attendez l'arrêt complet, puis repartez dans l'autre sens.
-- **Arrêtez la montée avant la fin de course** : La fin de course haute est une sécurité de secours, pas une commande.
+- **Arrêtez la montée avant la fin de course** : La fin de course haute est une sécurité de secours.
 - **Déposez en douceur** : Déposez la charge en vitesse lente, sans balancement : une charge qui balance peut frapper une personne ou un objet.
 - **Ralentissez près des butoirs** : Passez en vitesse lente près des extrémités du pont et du chariot : les butoirs servent seulement en dernier recours.
 - **Contournez les zones interdites et les allées** : La zone hachurée et l'allée piétonne restent libres. Faites passer la charge autour.
