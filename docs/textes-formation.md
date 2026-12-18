@@ -163,7 +163,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### 1. Contourner les personnes avec la charge
 
 - Risque : chute de la charge sur un travailleur
-- Mise en situation : Un travailleur est à son poste, sur le trajet de la charge.
+- Mise en situation : Le pontier déplace une caisse vers sa zone de dépose. Un travailleur est à son établi, sur le trajet de la charge.
 - À observer : Observez le trajet de la charge et la position du travailleur.
 - Pratique à risque : Le pont part en vitesse rapide sans avertissement sonore, en ligne droite.
 - Pratique à risque : La charge passe au-dessus du poste de travail.
@@ -189,9 +189,9 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### 3. Essayer la fin de course au début du quart
 
 - Risque : choc du bloc-crochet contre le tambour
-- Mise en situation : La fin de course haute est défectueuse. Le pontier monte la charge et regarde ailleurs.
+- Mise en situation : La fin de course haute est défectueuse. Le pontier monte la charge et parle à un collègue.
 - À observer : Observez la distance entre le bloc-crochet et le tambour.
-- Pratique à risque : La montée continue en vitesse rapide.
+- Pratique à risque : Le pontier parle à un collègue et regarde ailleurs. La montée continue en vitesse rapide.
 - Pratique à risque : La fin de course laisse la montée continuer.
 - Pratique à risque : Le bloc-crochet frappe le tambour : le câble se rompt.
 - Bonne pratique : Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente.

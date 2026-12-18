@@ -316,10 +316,15 @@ body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 .th-fig[data-pt="6"] .th-svg .hl-6 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
 @media (prefers-reduced-motion: reduce) { .th-fig .th-svg .hl { transition: none; } }
 
-/* Démonstration d'une mission (C5) : légende au-dessus du film, sous la consigne ; boîte de commande en lecture seule */
-#hud .auto-cap { top: auto; bottom: 120px; }
+/* Démonstration d'une mission (C5) : boîte de commande en lecture seule. Légende (demande 282) : la phrase dite
+   s'écrit dans « À faire maintenant » (#hud-steps), avec un petit bouton Arrêter ; aucune carte sur la scène. */
 body.auto-on #pendant { pointer-events: none; }
-body.theme-nuit #hud .auto-cap { background: #1d242e; color: #eef2f6; border-top-color: #78b9d9; }
+body.auto-on #hud-steps .steps-title { align-items: center; }
+#hud-steps .auto-stop { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; min-height: 28px; padding: 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; border-radius: 6px; pointer-events: auto; }
+#hud-steps .auto-stop svg { width: 14px; height: 14px; }
+#hud-steps .auto-stop + #step-count, #hud-steps #step-count + .auto-stop { margin-left: 8px; }
+body.phone-ui #hud-steps .auto-stop span { display: none; }
+body.phone-ui #hud-steps .auto-stop { min-height: 26px; min-width: 30px; padding: 0 6px; justify-content: center; }
 
 /* Accueil, texte agrandi : la colonne du texte du pont est plus étroite que celle du chariot ;
    la phrase sous les niveaux et le bouton « Débuter » prennent chacun toute la largeur (revue G, 150 %) */
@@ -577,3 +582,11 @@ body:not(.mobile) #brief .modal.pr-brief { display: block; width: min(1280px, ca
 #hud #step-text.dest-new.dest-still { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
 @media (prefers-reduced-motion: reduce) { #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; } }
 body.still-illus #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+
+/* Démonstration d'une mission sur téléphone couché (demande 282) : le titre du panneau est caché ; seul le petit
+   bouton Arrêter reste, dans le coin du panneau, à droite de la phrase dite (le panneau garde sa hauteur). */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.auto-on.in-play #hud #hud-steps > .ptitle { display: flex; position: absolute; top: 6px; right: 6px; min-height: 0; margin: 0; }
+  body.auto-on.in-play #hud #hud-steps > .ptitle > span, body.auto-on.in-play #hud #hud-steps > .ptitle::before { display: none; }
+  body.auto-on.in-play #hud #hud-steps #step-text { padding-right: 34px; }
+}

@@ -21,6 +21,14 @@ export class Pontier {
     box.position.copy(HANDS).add(V.set(0, 0.08, 0)); box.castShadow = true; w.g.add(box);
     const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0xc62828 }));
     btn.position.copy(HANDS).add(V.set(0, 0.225, 0)); w.g.add(btn);
+    // bouton du klaxon (face avant du boîtier) : il s'allume quand le pontier klaxonne (demande 283 : le geste se voit)
+    const hb = this.hornBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.02, 12), new THREE.MeshStandardMaterial({ color: 0x2e7d32, emissive: 0x000000 }));
+    hb.rotation.x = Math.PI / 2; hb.position.copy(HANDS).add(V.set(0, 0.15, 0.045)); w.g.add(hb);
+    // ondes sonores autour du boîtier pendant le klaxon (trois anneaux qui s'élargissent)
+    this.waves = [0, 1, 2].map(() => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 40), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0, depthWrite: false }));
+      m.position.copy(HANDS).add(V.set(0, 0.15, 0.05)); m.visible = false; w.g.add(m); return m;
+    });
     // câble de la boîte : du chariot jusqu'au dessus du boîtier
     this.cable = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.9 }));
     scene.add(this.cable);
@@ -75,6 +83,22 @@ export class Pontier {
       fig.atteindre(0, V.set(-0.07, 1.06, 0.3)); fig.atteindre(1, V.set(0.07, 1.06, 0.3));
       this.still = false;
     } else if (!this.still) { fig.pose('telecommande'); this.still = true; }
+    // klaxon (demande 283) : le pouce droit sur le bouton, le bouton s'allume, des ondes partent du boîtier
+    const hk = sim.time - (sim.lastHorn ?? -99), press = hk >= 0 && hk < 1.2;
+    if (press) { fig.atteindre(0, V.set(-0.01, 1.2, 0.36)); this.still = false; }
+    this.hornBtn.material.emissive.setHex(press ? 0x66ff66 : 0x000000);
+    this.waves.forEach((m, i) => {
+      const u = (hk - i * 0.25) / 0.7;
+      m.visible = press && u > 0 && u < 1;
+      if (m.visible) { const r = 0.12 + u * 0.45; m.scale.set(r, r, r); m.material.opacity = 0.9 * (1 - u); }
+    });
+    // tête : le pontier regarde la charge (ou le crochet) ; away : il regarde ailleurs, devant lui
+    const hd = fig.head;
+    if (away) hd.rotation.set(0.12, 0, 0);
+    else {
+      const ty = ld ? ld.g.position.y + (ld.h || 0.5) / 2 : h.y, dx = cx - this.pos.x, dz = cz - this.pos.z;
+      hd.rotation.set(Math.max(-0.9, Math.min(0.5, -Math.atan2(ty - 1.66, Math.hypot(dx, dz)))), 0, 0);
+    }
     // câble : point d'attache sous le chariot → dessus du boîtier
     crane.pendant.visible = false;
     crane.trolley.getWorldPosition(A); A.y = RAIL_Y + 1.3; A.x += 0.5;

@@ -2,7 +2,7 @@
 // L'exercice « Levage d'une caisse » se joue seul, dans l'écran du simulateur : le pilote commande le pont
 // comme un pontier (mêmes commandes, mêmes règles notées), une phase à la fois. Chaque phase a une légende,
 // dite par la voix : elle explique le geste. La phase suivante attend la fin du geste et la fin de la phrase dite
-// (comme le chariot ; sans voix : le temps de la lire). Pas de ralenti : la mission se joue à vitesse réelle.
+// (comme le chariot ; sans voix : le temps de la lire). La dernière phrase finie, le bilan s'ouvre. Pas de ralenti : la mission se joue à vitesse réelle.
 // vitesses de src/sim.js (SPEEDS) : copiées ici, car tools/narration-texts.mjs lit ce fichier sous Node,
 // et sim.js mène à crane.js, qui charge des images (.webp) que Node ne sait pas lire
 const SPEEDS = { bridge: [0.3, 0.9], trolley: [0.22, 0.6] };
@@ -10,6 +10,7 @@ const SPEEDS = { bridge: [0.3, 0.9], trolley: [0.22, 0.6] };
 const ACC = { bridge: 0.5, trolley: 0.45 };
 const off = (a) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false });
 const clearOf = (l) => l.g.position.y;   // hauteur du dessous de la charge
+export const MISSION_END = "La démonstration est terminée. Faites maintenant l'exercice vous-même.";
 
 // commande d'un axe vers une cible : vitesse 2 loin, vitesse 1 en approche, arrêt doux (rampe de freinage)
 function axis(e, v, name, fast) {
@@ -54,11 +55,12 @@ export function missionPhases(ex) {
     } },
     { say: 'Faites retirer les élingues.', go: (a, p) => { if (!p.rig) { p.rig = true; a.action('rig'); } return p.t > 1.5; } },
     { say: 'Montez le crochet au-dessus de la hauteur des têtes.', go: (a) => { const s = a.sim; if (s.hookY > 3) { off(a); return true; } Object.assign(s.cmd, { bridge: 0, trolley: 0, hoist: 1, fast: false }); return false; } },
+    // dernière phrase : le bilan s'ouvre quand elle est finie (demande 282)
+    { say: MISSION_END, go: (a) => { off(a); return true; } },
   ];
 }
 // toutes les phrases dites (tools/narration-texts.mjs)
-export const MISSION_END = "La démonstration est terminée. Faites maintenant l'exercice vous-même.";
-export function missionTexts() { return [...missionPhases({}).map((p) => p.say), MISSION_END]; }
+export function missionTexts() { return missionPhases({}).map((p) => p.say); }
 
 export class AutoPilot {
   constructor(app) {
@@ -68,21 +70,31 @@ export class AutoPilot {
     this.capEl = this.cap();
     this.next();
   }
+  // Légende (demande 282) : la phrase dite s'écrit dans le panneau « À faire maintenant » (#hud-steps), à la place
+  // de la consigne de l'étape, avec un petit bouton Arrêter. Aucune carte sur la scène : sur téléphone comme sur
+  // ordinateur, la machine et la charge restent visibles.
   cap() {
-    let el = document.getElementById('auto-cap');
+    const box = document.getElementById('hud-steps');
+    let el = document.getElementById('auto-stop');
     if (!el) {
-      el = document.createElement('div');
-      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop" data-act="auto-stop">Arrêter la démonstration</button></div><i class="auto-cap-bar"></i>';
-      document.getElementById('hud').appendChild(el);
+      el = document.createElement('button');
+      el.type = 'button'; el.id = 'auto-stop'; el.className = 'auto-stop'; el.dataset.act = 'auto-stop';
+      el.title = 'Arrêter la démonstration'; el.setAttribute('aria-label', 'Arrêter la démonstration');
+      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span>Arrêter</span>';
+      box.querySelector('.steps-title').appendChild(el);
     }
-    el.classList.remove('hidden');
-    return el;
+    document.getElementById('ex-title').textContent = 'Démonstration';
+    document.getElementById('step-hint').textContent = '';
+    const t = document.getElementById('step-text');
+    t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+    return box;
   }
+  get caption() { const ph = this.phases[this.i]; return ph ? ph.say : ''; }
   say(t) {
-    this.capEl.querySelector('#auto-cap-t').textContent = t;
+    document.getElementById('step-text').textContent = t;
     const a = this.app;
-    if (a.settings.sound !== false) a.narrator.say(t, true);
+    // jamais par-dessus une phrase en cours : next() n'est appelé qu'une fois la voix libre (demande 282)
+    if (a.settings.sound !== false) a.narrator.sayNext(t);
   }
   next() {
     this.i++;
@@ -91,11 +103,11 @@ export class AutoPilot {
     // avec la voix, la phase suivante attend la fin de la phrase (tick) ; sans voix, le temps de la lire
     this.p = { t: 0, min: this.voice() ? 0.4 : Math.min(6, 1 + ph.say.length / 18) };
     this.say(ph.say);
-    this.capEl.querySelector('.auto-cap-bar').style.transform = `scaleX(${this.i / this.phases.length})`;
   }
   voice() { const a = this.app; return a.settings.sound !== false && a.narrator.enabled !== false; }
-  // la voix dit encore la phrase de l'étape (garde-fou : 25 s)
-  speaking() { return this.voice() && this.app.narrator.speaking && this.p.t < 25; }
+  // la voix dit encore une phrase (garde-fou si l'audio échoue : narrator.busy)
+  speaking() { return this.voice() && this.app.narrator.busy; }
+  // toutes les phases jouées et la dernière phrase finie : le bilan peut s'ouvrir
   get done() { return this.i >= this.phases.length; }
   // un pas de pilote, avant le pas de simulation
   tick(dt) {
@@ -103,8 +115,15 @@ export class AutoPilot {
     if (!ph) { off(this.app); return; }
     this.p.t += dt;
     const fin = ph.go(this.app, this.p) || (ph.until && ph.until(this.app));
-    if (fin && this.p.t >= this.p.min && !this.speaking()) this.next();
-    else if (this.p.t > 60) this.next();   // garde-fou : une phase bloquée ne fige pas la démonstration
+    // la phrase en cours se termine toujours avant la suite (demande 282) ; une phase bloquée passe après 60 s
+    // dernière phrase : 0,9 s de silence avant le bilan (comme le chariot)
+    const quiet = this.speaking() ? (this.p.quiet = 0) : (this.p.quiet = (this.p.quiet || 0) + dt);
+    const last = this.i === this.phases.length - 1;
+    if ((fin || this.p.t > 60) && this.p.t >= this.p.min && quiet > 0 && (!last || quiet >= 0.9)) this.next();
   }
-  close() { this.capEl.classList.add('hidden'); off(this.app); }
+  close() {
+    const b = document.getElementById('auto-stop'); if (b) b.remove();
+    const t = document.getElementById('step-text'); t.removeAttribute('role'); t.removeAttribute('aria-live');
+    off(this.app);
+  }
 }
