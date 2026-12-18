@@ -66,7 +66,7 @@ async function overlaps(p, sels) {
     else if (!(tour.moved > 0.01)) fail(`${tag} : la visite de l'accueil ne bouge pas`);
     else if (tour.out > 1.02) fail(`${tag} : le pont sort du cadre de l'accueil (${tour.out.toFixed(2)})`);
     else ok(`${tag} : visite de l'accueil (la caméra bouge, le pont reste dans le cadre)`);
-    for (const t of ['home', 'theory', 'discover', 'demo', 'synth', 'ex', 'help']) {
+    for (const t of ['home', 'theory', 'discover', 'demo', 'signals', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
@@ -87,6 +87,32 @@ async function overlaps(p, sels) {
     const xv = await p.evaluate(() => { const v = document.querySelector('#xp-view'), b = document.querySelector('#xp-view .xv-views'); if (!v || v.offsetParent === null) return true; const A = v.getBoundingClientRect(), B = b.getBoundingClientRect(); return B.left >= A.left - 1 && B.right <= A.right + 1; });
     if (!xv) fail(`${tag} : boutons d'angle de vue hors du cadre`);
     ok(`${tag} : sections affichées`);
+    // A+ à 150 % : la largeur du menu et la taille réelle de son texte (taille × zoom) sont identiques sur toutes
+    // les sections, y compris Prévention (mode démonstration), un film et l'écran « À retenir »
+    const navSize = () => p.evaluate(() => {
+      const nav = document.querySelector('#side-nav'), bt = [...document.querySelectorAll('#side-nav .tabs button[data-tab]')].find((x) => x.offsetParent !== null);
+      if (!nav || !bt || getComputedStyle(nav).display === 'none') return null;
+      return `${Math.round(nav.getBoundingClientRect().width)} px, texte ${(parseFloat(getComputedStyle(bt).fontSize) * (bt.currentCSSZoom || 1)).toFixed(2)} px`;
+    });
+    const scale0 = await p.evaluate(() => { const s = app.settings.scale; app.settings.scale = '1.5'; app.applyLook(); return s; });
+    await p.waitForTimeout(500);   // largeur du menu : transition de 0,16 s, plus lente quand la 3D occupe la page
+    const sizes = {};
+    for (const t of ['home', 'theory', 'discover', 'demo', 'signals', 'synth', 'ex', 'help']) {
+      await p.evaluate((t) => app.selectTab(t), t);
+      await p.waitForTimeout(t === 'discover' ? 600 : 250);
+      sizes[t] = await navSize();
+    }
+    await p.evaluate(() => { app.narrator.setEnabled(false); app.startDemo(app.DEMOS[0]); app.setDemoPaused(true); });
+    await p.waitForTimeout(250);
+    sizes.film = await navSize();
+    await p.evaluate(() => app.endDemo());
+    await p.waitForTimeout(250);
+    sizes['à retenir'] = await navSize();
+    await p.evaluate(() => app.quitDemo(true));
+    await p.evaluate((s) => { app.settings.scale = s; app.applyLook(); }, scale0);
+    const seen = Object.entries(sizes).filter(([, v]) => v);
+    if (new Set(seen.map(([, v]) => v)).size > 1) fail(`${tag} : à 150 %, le menu change de taille selon la page : ${seen.map(([t, v]) => `${t} ${v}`).join(' ; ')}`);
+    else ok(`${tag} : à 150 %, menu identique sur ${seen.length} pages (${seen.length ? seen[0][1] : '—'})`);
     // exercices : chaque exercice démarre ; le HUD ne se chevauche pas
     const nEx = await p.evaluate(() => app.EXERCISES.length);
     await p.evaluate(() => app.selectTab('ex'));   // comme l'apprenant : quitter la vue des pièces avant de conduire
@@ -129,6 +155,77 @@ async function overlaps(p, sels) {
     ok(`${tag} : ${nEx} exercices et ${nD} démonstrations`);
     if (errs.length) fail(`${tag} : erreurs de la page :\n  ${errs.join('\n  ')}`);
     await p.close();
+  }
+  // Conduite sur ordinateur (layoutDesk, comme le chariot) : portable 1366 × 768 à 150 % (911 × 512) et grand écran,
+  // à 100 % et 150 % (A+), dans les trois apparences : aucun panneau de conduite sur un autre ni hors de l'écran
+  const PANELS = ['#hud-tl', '#hud-steps', '#hud-tr', '#pendant', '#crane-dash', '#map-panel'];
+  for (const [W, H, dsf] of [[911, 512, 1.5], [1920, 1080, 1]]) {
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dsf });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('pont-tourSeen', 'true'));
+    await p.goto(URL);
+    await p.waitForFunction(() => window.app && window.app.ready3D, null, { timeout: 90000 });
+    let n = 0;
+    for (const look of ['nuit', 'classique', 'clair']) for (const scale of ['1', '1.5']) {
+      await p.evaluate(([look, scale]) => { app.settings.look = look; app.settings.lookChosen = true; app.settings.scale = scale; app.applyLook(); app.selectTab('ex'); }, [look, scale]);
+      for (const i of [0, await p.evaluate(() => app.EXERCISES.length - 1)]) {
+        await p.evaluate((i) => { app.ex = app.EXERCISES[i]; app.pendingFaults = []; app.startPlay(); }, i);
+        await p.waitForTimeout(300);
+        const tag = `${W}×${H} ${look} ${Math.round(scale * 100)} % exercice ${i}`;
+        const ov = await overlaps(p, PANELS);
+        if (ov.length) fail(`${tag} : panneaux de conduite superposés : ${ov.join(', ')}`);
+        const out = await p.evaluate((S) => S.filter((s) => { const e = document.querySelector(s); if (!e || e.offsetParent === null || getComputedStyle(e).display === 'none') return false;
+          const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }), PANELS);
+        if (out.length) fail(`${tag} : panneaux hors de l'écran : ${out.join(', ')}`);
+        // deux colonnes de même largeur (consigne, État du pont, boîte de commande, Évaluation)
+        const ws = await p.evaluate(() => ['#hud-steps', '#hud-tl', '#pendant', '#hud-tr'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().width)));
+        if (Math.max(...ws) - Math.min(...ws) > 1) fail(`${tag} : colonnes de largeurs inégales : ${ws.join(', ')} px`);
+        n++;
+        await p.evaluate(() => app.backToMenu('ex'));
+      }
+    }
+    ok(`${W}×${H} : conduite sans panneau superposé (${n} cas : 3 apparences, 100 % et 150 %)`);
+    // demande 281 : à une nouvelle destination, la caméra ne bouge pas (pas de plan « Objectif ») ; message avec
+    // pictogramme, cible du plan qui pulse plus fort (destCue), consigne en cours mise en évidence (.dest-new)
+    const nd = await p.evaluate(() => { const a = app; a.ex = a.EXERCISES[0]; a.pendingFaults = []; a.startPlay();
+      const bad = [];
+      if (a.nextTarget(0)) { if (!a.cams.objActive) bad.push('pas de plan « Objectif » au départ'); }
+      a.cams.obj = null; document.querySelector('#toasts').innerHTML = ''; a.msg = null;
+      const k0 = a.destKey(); let n = 0;
+      while ((!a.destKey() || a.destKey() === k0) && n++ < 10 && a.ex.steps[a.stepIdx]) { a.ex.steps[a.stepIdx].check = () => true; a.updatePlay(1 / 60); }
+      const t = [...document.querySelectorAll('#toasts .toast')].find((e) => /Prochaine destination/.test(e.textContent));
+      if (!a.destKey() || a.destKey() === k0) bad.push('aucune nouvelle destination');
+      if (a.cams.objActive) bad.push('plan de caméra à la nouvelle destination');
+      if (!t || !t.querySelector('svg.picto')) bad.push('message « Prochaine destination » sans pictogramme');
+      if (!document.querySelector('#step-text.dest-new')) bad.push('consigne non mise en évidence');
+      if (!(a.destCue > performance.now())) bad.push('cible du plan sans pulsation renforcée');
+      return { bad, text: t ? t.textContent.trim() : '' }; });
+    if (nd.bad.length) fail(`${W}×${H} nouvelle destination : ${nd.bad.join(' ; ')}`); else ok(`${W}×${H} : nouvelle destination sans plan de caméra (${nd.text})`);
+    await p.evaluate(() => app.backToMenu('ex'));
+    await ctx.close();
+  }
+  // Fiche de départ d'un exercice : le bouton Commencer se voit sans défiler (portable à 150 %, grand écran, iPhone
+  // paysage ; 100 % et 150 %) ; la liste du clavier garde une commande par ligne
+  const { devices } = require('playwright');
+  for (const [name, opt] of [['911×512', { viewport: { width: 911, height: 512 }, deviceScaleFactor: 1.5 }], ['1920×1080', { viewport: { width: 1920, height: 1080 } }], ['iPhone paysage', { ...devices['iPhone 13 landscape'] }]]) {
+    const ctx = await b.newContext(opt);
+    const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('pont-tourSeen', 'true'));
+    await p.goto(URL);
+    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 90000 });
+    for (const scale of ['1', '1.5']) {
+      const r = await p.evaluate(async (scale) => {
+        app.settings.scale = scale; app.applyLook(); app.selectTab('ex'); app.ex = app.EXERCISES[0]; app.showBrief();
+        await new Promise((res) => setTimeout(res, 400));
+        const g = document.querySelector('#brief-go').getBoundingClientRect();
+        const kb = [...document.querySelectorAll('#brief-keys ul.kb li')].filter((li) => li.getClientRects().length > 1 || li.getBoundingClientRect().height > 2.6 * parseFloat(getComputedStyle(li).lineHeight) * (li.currentCSSZoom || 1)).length;
+        return { vis: g.height > 10 && g.top >= 0 && g.bottom <= innerHeight + 1 && g.left >= 0 && g.right <= innerWidth + 1, y: Math.round(g.top), kb };
+      }, scale);
+      const tag = `${name} ${Math.round(scale * 100)} %`;
+      if (!r.vis) fail(`${tag} : bouton Commencer de la fiche de départ hors de l'écran (y = ${r.y})`); else ok(`${tag} : bouton Commencer visible sans défiler`);
+      if (r.kb) fail(`${tag} : liste du clavier coupée mot par mot (${r.kb} lignes)`);
+    }
+    await ctx.close();
   }
   await b.close();
   if (fails) { console.error(`${fails} problème(s).`); process.exit(1); }

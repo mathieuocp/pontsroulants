@@ -1,5 +1,5 @@
 // npm run test:orientation — vérifie l'orientation : vues 3D, caméras de conduite, textes 3D, commandes, plan, accueil.
-// Repère : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. L'opérateur est au sud et regarde vers le nord :
+// Repère : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. Le pontier est au sud et regarde vers le nord :
 // l'est est à DROITE de l'écran. Le plan et la vue de dessus : nord en haut, est à droite.
 // Chaque vérification est une assertion (code de sortie 1 en cas d'échec). Les captures (tests/captures/orientation/)
 // servent à la vérification visuelle : lettres lisibles, flèches dans le bon sens.
@@ -154,10 +154,10 @@ const check = (name, ok, detail = '') => {
 
   // ------------------------------------------------------------------ 3. Caméras de conduite
   const CAMS = [
-    ['opérateur', (a) => a.right[2] > 0.9 && a.fwd[0] > 0.8 && a.up[1] > 0.8, 'regarde vers le nord, est à droite'],
-    ["vue d'ensemble", (a) => a.right[2] > 0.85 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "derrière l'opérateur (sud), est à droite"],
+    ['pontier', (a) => a.right[2] > 0.9 && a.fwd[0] > 0.8 && a.up[1] > 0.8, 'regarde vers le nord, est à droite'],
+    ["vue d'ensemble", (a) => a.right[2] > 0.85 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "derrière le pontier (sud), est à droite"],
     ['dessus', (a) => a.right[2] > 0.99 && a.up[0] > 0.99 && a.fwd[1] < -0.99, 'nord en haut, est à droite (comme le plan)'],
-    ['Caméraman', (a) => a.right[2] > 0.5 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "du côté sud, l'est reste à droite"],
+    ['vue cinéma', (a) => a.right[2] > 0.5 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "du côté sud, l'est reste à droite"],
     ['crochet', (a) => a.right[2] > 0.5 && a.fwd[0] > 0.5 && a.up[1] > 0.5, "de trois quarts sud-ouest, l'est reste à droite"],
   ];
   for (let cam = 0; cam < CAMS.length; cam++) {
@@ -180,16 +180,16 @@ const check = (name, ok, detail = '') => {
     await p.waitForTimeout(700);
     await p.screenshot({ path: path.join(OUT, `conduite-camera-${cam}.png`) });
   }
-  // touche C : les 5 caméras de conduite, Caméraman au départ ; Caméraman, opérateur et crochet restent dans l'atelier
+  // touche C : les 5 caméras de conduite, vue cinéma au départ ; vue cinéma, pontier et crochet restent dans l'atelier
   const cyc = await p.evaluate(async () => {
     app.ex = app.EXERCISES[0]; app.pendingFaults = []; app.startPlay();
     const seen = [document.querySelector('#cam-label').textContent], pos = [];
     for (let i = 0; i < 5; i++) { app.action('camera'); for (let k = 0; k < 40; k++) app.updateCamera(0.05); seen.push(document.querySelector('#cam-label').textContent); const c = app.camera.position; pos.push([c.x, c.y, c.z]); }
     return { seen, pos };
   });
-  check(`Touche C : 5 caméras (${cyc.seen.join(' → ')})`, cyc.seen[0] === 'Caméraman' && new Set(cyc.seen).size === 5 && cyc.seen[5] === 'Caméraman');
-  check('Caméraman, opérateur et crochet : dans l\'atelier, au-dessus du plancher', [0, 1, 4].map((i) => cyc.pos[i]).every(([x, y, z]) => Math.abs(x) < 25 && Math.abs(z) < 12 && y > 0.5), JSON.stringify(cyc.pos.map((v) => v.map((n) => +n.toFixed(1)))));
-  // lettres au sol vues par l'opérateur (N au fond, E à droite)
+  check(`Touche C : 5 caméras (${cyc.seen.join(' → ')})`, cyc.seen[0] === 'Vue cinéma' && new Set(cyc.seen).size === 5 && cyc.seen[5] === 'Vue cinéma');
+  check('Vue cinéma, pontier et crochet : dans l\'atelier, au-dessus du plancher', [0, 1, 4].map((i) => cyc.pos[i]).every(([x, y, z]) => Math.abs(x) < 25 && Math.abs(z) < 12 && y > 0.5), JSON.stringify(cyc.pos.map((v) => v.map((n) => +n.toFixed(1)))));
+  // lettres au sol vues par le pontier (N au fond, E à droite)
   await p.evaluate(() => { app.ex = app.EXERCISES[6]; app.pendingFaults = []; app.startPlay(); app.camIdx = 0; app.opPos = null; app.sim.x = 8; app.sim.z = 0; app.sim.hookY = 6; });
   await p.waitForTimeout(1200);
   await p.screenshot({ path: path.join(OUT, 'conduite-operateur-lettres-sol.png') });

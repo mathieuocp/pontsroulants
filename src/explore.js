@@ -1,5 +1,5 @@
 // Étape 2 : le pont roulant en 3D, pièce par pièce. Liste des pièces regroupées par partie, filtre
-// « ★ Essentielles / Toutes », pièce mise en évidence (teinte lumineuse) et nommée, caméra qui s'y place,
+// « ★ Clés / Toutes », pièce mise en évidence (teinte lumineuse) et nommée, caméra qui s'y place,
 // fiche (à quoi elle sert + règle de sécurité). Sur grand écran : catalogue (index | fiche | vue encadrée).
 // Quiz en classe : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
@@ -16,10 +16,10 @@ const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--
 export const EXPLORE_INTRO = [
   "Un pont roulant est un appareil de levage. Il lève et déplace des charges lourdes dans un bâtiment, au-dessus du plancher.",
   "Le pont de la formation est un **pont bipoutre de 5 t**. Il roule sur un chemin de roulement fixé aux colonnes. Le chariot porte le palan et roule sur les poutres.",
-  "Le pont fait **3 mouvements** : le pont (nord et sud), le chariot (est et ouest) et le levage (monter et descendre). L'opérateur commande les mouvements avec la **boîte de commande**.",
-  "Chaque mouvement a 2 vitesses. Un premier cran donne la vitesse lente. Un deuxième cran donne la vitesse rapide.",
+  "Le pont roulant fait **3 mouvements**. Le pont roule vers le nord ou le sud, et le chariot vers l'est ou l'ouest. Le palan monte ou descend la charge. La personne qui utilise le pont, le **pontier**, commande les mouvements avec la **boîte de commande**.",
+  "Chaque mouvement a 2 vitesses. Le premier cran du bouton donne la vitesse lente, et le deuxième, la vitesse rapide.",
 ];
-// Vues « à hauteur d'humain » de chaque pièce. Le pont roulant n'a pas de cabine : l'opérateur est debout au
+// Vues « à hauteur d'humain » de chaque pièce. Le pont roulant n'a pas de cabine : le pontier est debout au
 // plancher, au sud de la charge, et il regarde vers le nord (est à droite). Orbite : yaw = -π/2 : caméra au sud.
 //   eye : hauteur des yeux (m) d'une personne au plancher (1,6) ; la caméra regarde la pièce vers le haut.
 //   pitch : angle fixé (vue d'une passerelle ou d'une nacelle, pour les petites pièces en hauteur).
@@ -65,7 +65,9 @@ const OVERVIEW = { yaw: -Math.PI / 4, pitch: 0.3, fill: 0.86 };
 const ANGLES = { iso: [-Math.PI / 4, 0.3], cote: [0, 0.12], face: [-Math.PI / 2, 0.12], dessous: [-Math.PI / 4, -0.25] };
 // le rig d'accessoires est sous le crochet, sa caisse un peu au-dessus du plancher
 const EXPLORE_HOOK_Y = 2.65;
-export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
+// nom dit sans sa parenthèse : « Pont roulant (vue d'ensemble) » se dit « Pont roulant »
+export const partName = (p) => p.n.replace(/\s*\([^)]*\)$/, '');
+export const partVoice = (p) => `${partName(p)}. ${p.d} ${p.r}`;
 
 export class Explorer {
   constructor(app) {
@@ -108,13 +110,12 @@ export class Explorer {
     let rn = 0;
     PART_GROUPS.forEach((g, gi) => PARTS.forEach((p, i) => { if (p.g === gi) this.ref.set(i, String(++rn).padStart(2, '0')); }));
     let html = `<div class="xp-guide">
-      <p class="xp-goal"><b>Objectif :</b> ${esc(stepOf('discover').lead.replace(/^Objectif : /, ''))}</p>
-      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le pont.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>règle de sécurité</b>.</li></ol></div>
-      <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
+      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>clés</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le pont.</li><li>Lisez son <b>rôle</b> et sa <b>règle de sécurité</b>.</li></ol></div>
+      <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Clés <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     PART_GROUPS.forEach((cat, gi) => {
       const items = PARTS.map((p, i) => [p, i]).filter(([p]) => p.g === gi);
       html += `<section class="xp-sec${items.some(([p]) => p.s) ? ' has-key' : ''}" data-cat="${gi}"><div class="xp-cat"><span>${esc(cat)}</span><span class="xp-cat-n"></span></div>`;
-      for (const [p, i] of items) html += `<button class="xp-item${p.s ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.s ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
+      for (const [p, i] of items) html += `<button class="xp-item${p.s ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
       html += '</section>';
     });
     $('#xp-list').innerHTML = html;
@@ -134,12 +135,17 @@ export class Explorer {
     const top = $('#xp-top');
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
+    // en-tête de la section (numéro, titre, objectif), comme les autres sections (demande 263)
+    const st = stepOf('discover');
+    if (!top.querySelector('.mode-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head teal"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.title)}</h2><p class="lead">${esc(st.lead)}</p></div></header>`);
+    const xh = $('#xp-side .xp-head');
+    if (xh && !xh.querySelector('.xp-obj')) xh.querySelector('h3').insertAdjacentHTML('afterend', `<p class="xp-obj">${esc(st.lead)}</p>`);
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
-    // option « toutes les pièces » (par défaut : les essentielles) : en bas à gauche, dans le bandeau du bas
+    // option « toutes les pièces » (par défaut : les pièces clés) : en bas à gauche, dans le bandeau du bas
     const side = document.createElement('div');
     side.className = 'xt-side';
-    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} essentielles)</small></label>`;
+    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} clés)</small></label>`;
     side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
     this.sideEl = side;
     top.addEventListener('click', (e) => {
@@ -166,7 +172,7 @@ export class Explorer {
       b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
     });
     const list = PARTS.map((p, i) => [p, i]).filter(([p]) => p.g === cur && (this.filter !== 'key' || p.s));
-    top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.s ? '<span class="star" title="Pièce essentielle">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('');
+    top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('');
   }
 
   setFilter(f, silent = false) {
@@ -191,7 +197,7 @@ export class Explorer {
   }
   syncProgress() {
     const key = PARTS.filter((p) => p.s), seenKey = key.filter((p) => this.seen.has(p.id)).length;
-    $('#xp-prog-txt').innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues · ${this.seen.size} / ${PARTS.length} en tout`;
+    $('#xp-prog-txt').innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> clés vues · ${this.seen.size} / ${PARTS.length} en tout`;
     $('#xp-bar').style.width = `${(seenKey / key.length) * 100}%`;
     $$('.xp-sec').forEach((sec) => {
       const items = PARTS.filter((p) => p.g === +sec.dataset.cat && (this.filter !== 'key' || p.s));
@@ -213,6 +219,8 @@ export class Explorer {
     app.world.clear();
     app.sim.reset({ x: 0, z: 0, hookY: EXPLORE_HOOK_Y });
     app.crane.rig.visible = true;
+    if (app.pontier) app.pontier.hide();
+    app.crane.pendant.visible = true;   // vue des pièces : la boîte pendante à sa place, sous le chariot
     app.crane.update(app.simState(), 0);
     app.showScreen(null);
     $('#hud').classList.add('hidden');
@@ -274,7 +282,7 @@ export class Explorer {
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
-      d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.d)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>`;
+      d.innerHTML = `<h4>Rôle</h4><p>${md(p.d)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>`;
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
@@ -299,7 +307,7 @@ export class Explorer {
   // Angles de vue. Caméra en orbite : position = cible + (sin(yaw), …, cos(yaw)) × distance, donc
   // yaw = -π/2 : caméra au sud (-x), elle regarde vers le nord ; yaw = 0 : caméra à l'est (+z), elle regarde vers l'ouest.
   //   Gros plan : la vue « à hauteur d'humain » de la pièce (PART_VIEWS).
-  //   Face : du sud, comme l'opérateur (nord devant, est à droite). Côté : de l'est (nord à droite).
+  //   Face : du sud, comme le pontier (nord devant, est à droite). Côté : de l'est (nord à droite).
   //   Isométrique : en hauteur, du coin sud-est. Dessous : du plancher, côté sud-est.
   applyView() { this.syncViewBtns(); this.aim(); }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
@@ -346,9 +354,9 @@ export class Explorer {
     const nav = `<div class="xs-nav"><div class="xs-pn"><button data-act="xp-prev" aria-label="Pièce précédente">${icon('back')} Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ${icon('forward')}</button></div></div>`;
     if (!p) {
       sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le pont roulant bipoutre</h2>${EXPLORE_INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${EXPLORE_INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du pont : elle s'éclaire.</p></div>${nav}</div>`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${EXPLORE_INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du pont : elle s'allume.</p></div>${nav}</div>`;
     } else {
-      sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(PART_GROUPS[p.g])}${p.s ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
+      sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(PART_GROUPS[p.g])}${p.s ? ' · <span class="star">★</span> Pièce clé' : ''}</div>
       <h2>${esc(p.n)}</h2><h4>Fonction</h4><p>${md(p.d)}</p>`;
       ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>${nav}</div>`;
     }
@@ -394,11 +402,13 @@ export class Explorer {
   askQuiz() {
     const Q = this.quiz;
     if (Q.k >= Q.pool.length) {
-      const pct = Math.round((Q.good / Q.pool.length) * 100);
-      if (pct >= 80) this.app.progressSet('partsQuiz');
-      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-        <h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-        <p class="quiz-verdict ${pct >= 80 ? 'good' : 'bad'}">${pct >= 80 ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+      // évaluation formative (demandes 275 et 276) : le quiz fait compte, sans seuil ; le score ne s'affiche
+      // qu'en mode Individuel (en classe, aucun point)
+      const pct = Math.round((Q.good / Q.pool.length) * 100), solo = !!this.app.settings.student;
+      this.app.progressSet('partsQuiz');
+      $('#xq-body').innerHTML = `<div class="xq-head">Quiz · Identification des pièces</div>
+        <h2>Quiz terminé</h2>${solo ? `<div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>` : ''}
+        <p>${Q.good === Q.pool.length ? 'Félicitations : chaque pièce est bien nommée.' : `${solo ? `${pct} % de bonnes réponses. ` : ''}Revoyez les pièces clés ★ dans la liste, puis refaites le quiz.`}</p>
         <div class="modal-actions"><button id="xq-again">Recommencer</button><button id="xq-end" class="primary">Terminer</button></div>`;
       $('#xq-again').onclick = () => this.startQuiz();
       $('#xq-end').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.overview(); };
@@ -409,7 +419,7 @@ export class Explorer {
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'pont')).slice(0, 3)]);
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">Quiz · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Score : ${Q.good}` : ''}</div>
       <p class="xq-q">Quelle est la pièce allumée en bleu ?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {

@@ -120,8 +120,8 @@ export function installPhoneUI(app, o) {
   // feuille d'options, fond, barre d'onglets, coin de la narration
   const practiceIco = (() => { const b = $(`.tabs button[data-tab="${o.practice}"] .ico`); return b ? b.innerHTML : icon('gamepad'); })();
   const tbIco = (n) => `<svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SPRITE[n]}</svg>`;
-  body.insertAdjacentHTML('beforeend', `<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>
-<div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
+  if (!$('#narr-dock')) body.insertAdjacentHTML('beforeend', '<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>');
+  body.insertAdjacentHTML('beforeend', `<div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
 <div id="m-sheet" class="m-sheet" role="dialog" aria-modal="true" aria-labelledby="ms-title" hidden>
   <div class="ms-grip" aria-hidden="true"></div>
   <header class="ms-head"><h2 id="ms-title">Options</h2><button type="button" class="ms-close" data-sheet-close>OK</button></header>
@@ -191,7 +191,7 @@ export function installPhoneUI(app, o) {
     $$('#m-tabbar .tb-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
     $$('.ms-voice').forEach((b) => { if (b.getAttribute('aria-checked') !== String(von)) b.setAttribute('aria-checked', String(von)); });
     const mb = $('#mode-badge'), student = mb ? /Individuel/.test(mb.textContent) : false;
-    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
+    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'Le participant ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
     $$('.ms-mode .ms-val').forEach((e) => { if (e.textContent !== mv) e.textContent = mv; });
     $$('.ms-mode .ms-mode-sub').forEach((e) => { if (e.textContent !== ms) e.textContent = ms; });
     const tp = $('#nav-tools .tt-pct');

@@ -72,7 +72,7 @@ export class CraneSim {
     }
     return best;
   }
-  // charge la plus proche du crochet (pour guider l'opérateur quand le crochet n'est pas centré)
+  // charge la plus proche du crochet (pour guider le pontier quand le crochet n'est pas centré)
   nearestLoad(r = 2) {
     const h = this.hookPos;
     let best = null, bd = r;
@@ -209,7 +209,7 @@ export class CraneSim {
         const sp = Math.hypot(this.wx, this.wz) * this.pendLen;
         this.wx *= -0.3; this.wz *= -0.3;
         // la charge ne traverse pas l'obstacle : le pont et le chariot s'arrêtent à la position d'avant le contact,
-        // et la descente s'arrête (l'opérateur doit reculer ou monter la charge)
+        // et la descente s'arrête (le pontier doit reculer ou monter la charge)
         this.x = x0; this.z = z0; this.vx = 0; this.vz = 0;
         if (this.vy < 0) { this.vy = 0; this.hookY = y0; }
         this.placeLoad(ld);
@@ -244,7 +244,7 @@ export class CraneSim {
     for (const w of this.world.workers) {
       if (w.fallen || w.ghost) continue;   // ghost : démonstration scénarisée, le contact est déclenché par le script
       const dx = Math.max(0, Math.abs(p.x - w.x) - hx), dz = Math.max(0, Math.abs(p.z - w.z) - hz);
-      if (Math.hypot(dx, dz) < w.r && y0 < 1.8) { this.emit('hit_person', { worker: w, load: ld }); return 'personne'; }
+      if (Math.hypot(dx, dz) < w.r && y0 < 1.8) { this.emit('hit_person', { worker: w, load: ld, v: { x: this.vx, z: this.vz } }); return 'personne'; }
     }
     return null;
   }
@@ -254,7 +254,7 @@ export class CraneSim {
     const ld = this.load;
     if (!ld) return;
     this.brokenSling = i;
-    ld.dropped = true; ld.lifted = false; ld.attached = false; ld.vy = 0; ld.tiltV = (i % 2 ? 1 : -1) * 2.2;
+    ld.dropped = true; ld.lifted = false; ld.attached = false; ld.vy = 0; ld.vx = this.vx; ld.vz = this.vz; ld.tiltV = (i % 2 ? 1 : -1) * 2.2;
     this.load = null;
     this.emit('drop', { load: ld });
   }
@@ -263,19 +263,22 @@ export class CraneSim {
     // le bloc-crochet touche le tambour : le câble se rompt
     this.emit('twoblock');
     this.hookFall = { y: this.hookY, vy: 0 };
-    if (this.load) { const ld = this.load; ld.dropped = true; ld.lifted = false; ld.attached = false; ld.vy = 0; ld.tiltV = 0.6; this.load = null; this.emit('drop', { load: ld }); }
+    if (this.load) { const ld = this.load; ld.dropped = true; ld.lifted = false; ld.attached = false; ld.vy = 0; ld.vx = this.vx; ld.vz = this.vz; ld.tiltV = 0.6; this.load = null; this.emit('drop', { load: ld }); }
   }
   fall(l, dt) {
     l.vy -= G * dt;
     l.g.position.y += l.vy * dt;
+    l.g.position.x += (l.vx || 0) * dt; l.g.position.z += (l.vz || 0) * dt;
     l.g.rotation.z += (l.tiltV || 0) * dt;
     l.g.rotation.z = Math.max(-1.2, Math.min(1.2, l.g.rotation.z));
     const sup = this.world.supportY(l.x, l.z, 0.3, l);
     if (l.g.position.y <= sup) {
       l.g.position.y = sup; l.landed = true;
       l.g.rotation.z = Math.sign(l.g.rotation.z) * Math.min(Math.abs(l.g.rotation.z), 0.25);
+      const vx0 = l.vx || 0, vz0 = l.vz || 0;
       this.emit('impact', { load: l, speed: -l.vy });
-      for (const w of this.world.workers) if (!w.fallen && Math.hypot(w.x - l.x, w.z - l.z) < l.radius + 0.5) this.emit('hit_person', { worker: w, load: l });
+      l.vx = 0; l.vz = 0;
+      for (const w of this.world.workers) if (!w.fallen && Math.hypot(w.x - l.x, w.z - l.z) < l.radius + 0.5) this.emit('hit_person', { worker: w, load: l, v: { x: vx0, z: vz0 } });
     }
   }
   fallHook(dt) {

@@ -35,7 +35,6 @@ body #hud #hud-tr { transform: none !important; }
 body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 190px; padding: 8px 10px; transform: none !important; }
 body #hud #minimap { display: block; width: 168px; height: 358px; margin: 0 auto; }
 @media (max-height: 800px) { body #hud #map-panel, body:not(.compact):not(.mobile) #hud #map-panel { width: 156px; } body #hud #minimap { width: 134px; height: 286px; } }
-.map-n { margin-left: auto; color: var(--muted); font-size: 11px; }
 body #hud #crane-dash { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%) !important; display: flex; gap: 18px; align-items: center; padding: 8px 16px; }
 #crane-dash small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 #crane-dash b { font-family: var(--hud-num, inherit); font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
@@ -80,16 +79,16 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 }
 
 /* ---------------- inspection avant utilisation ---------------- */
-.insp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.insp-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); }
-.insp-card p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
-.insp-btns { display: flex; gap: 6px; }
-.insp-btns button { flex: 1; font-size: 13px; padding: 6px 4px; }
-.insp-btns button.on[data-v="ok"] { background: var(--btn-good); color: #fff; }
-.insp-btns button.on[data-v="bad"] { background: var(--btn-bad); color: #fff; }
-.insp-card.truth-bad { outline: 3px solid var(--bad); }
-.insp-card.truth-ok.marked-bad { outline: 2px dashed var(--accent); }
-#insp-result { margin-top: 10px; }
+/* cartes à dessin (demande 278) : 4 au plus par rangée, 6 = 3 + 3, 8 = 4 + 4 ; cartes étroites (dessin de 220 px
+   au plus), centrées, avec de l'air autour ; une page tient à l'écran */
+.pr-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, max(170px, calc(236px / var(--ui-scale, 1))))) !important; justify-content: center; gap: 14px 26px !important; }
+.pr-ic-grid .ic-face > b { font-size: 15px !important; }
+.pr-ic-grid .ic .choice { grid-template-columns: 1fr !important; }
+.pr-ic-grid .ic .choice button { font-size: 14px !important; padding: 6px 4px !important; }
+#inspection .insp-lead { margin-bottom: 8px; }
+#inspection .flip-hint { margin: 0 0 10px; }
+.insp-recaps { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 16px; }
+@media (max-width: 800px) { .pr-ic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .insp-recaps { grid-auto-flow: row; grid-template-rows: none; } }
 .warn-t { color: var(--accent-ink); }
 
 /* ---------------- illustrations propres au pont ---------------- */
@@ -111,6 +110,25 @@ body.demo #hud #pendant, body.demo #hud #crane-dash, body.demo #hud #hud-tl { di
 .sig-quiz .gold-pic { display: grid; place-items: center; min-height: 70px; }
 .sig-desc { margin: 10px 4px 0; font-size: .95em; line-height: 1.4; }
 .quiz-sig { max-width: 260px; margin: 6px auto 10px; background: #fff; border-radius: 8px; padding: 6px; }
+/* image du signal : le personnage du simulateur (assets/signaux, tools/signaux.js) ; le dessin SVG sert de repli */
+.sig-art { display: block; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.sig-art .sig-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sig-art > svg { display: none; }
+.sig-art.sig-noimg .sig-img { display: none; }
+.sig-art.sig-noimg > svg { display: block; width: 100%; height: 100%; }
+.sec-slide .th-fig .sig-art, .sec-slide .th-fig .sig-planche { flex: 1 1 auto; }
+.quiz-sig .sig-art { aspect-ratio: 3 / 2; height: auto; }
+.quiz-sig { max-width: 360px; }
+/* vignette : le personnage un peu agrandi (l'image a de la marge autour de lui) */
+.sec-thumb .th-mini .sig-img, .gold-pic .sig-img { transform: scale(1.3); }
+/* planche des signaux (vignette Signaleur, règle d'or) : six signaux, le même personnage */
+.sig-planche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 2px 6px; width: 100%; height: 100%; min-height: 0; }
+.sp-cell { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sp-cell .sig-art { flex: 1 1 auto; height: auto; }
+.sp-cell .sig-img { transform: scale(1.35); }
+.sp-name { flex: none; text-align: center; font-size: .82em; font-weight: 700; line-height: 1.2; color: #23272b; padding-bottom: 2px; }
+.sec-thumb .th-mini .sp-name, .gold-pic .sp-name { display: none; }
+.sec-thumb .th-mini .sig-planche { gap: 0; }
 @media (max-width: 1000px) { .sec-slide.sig-slide { grid-template-columns: 1fr; } .sec-slide .sig-fig { max-width: none; } .sig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------- calculateur d'élingage ---------------- */
@@ -151,14 +169,14 @@ body:not(.drive-ini) .drive-chip { background: #1e516d; color: #fff; }
 .drive-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
 .drive-seg button { text-align: left; padding: 10px 12px; min-height: 44px; display: grid; gap: 2px; }
 .drive-seg button small { font-weight: 400; font-size: 13px; color: var(--muted); }
-.drive-seg button.on { outline: 3px solid #2b7399; background: #e6f1f7; }
+.drive-seg button.on { outline: 3px solid #2b7399; background: #e6f1f7; color: #1d242e; }
+.drive-seg button.on small { color: #3d4a57; }   /* fond clair : texte foncé, aussi en Nuit */
 .brief-keys ul { margin: 4px 0 0; padding-left: 20px; } .brief-keys li { margin: 2px 0; }
 .drive-offer { margin: 10px 0; padding: 10px 12px; border-left: 4px solid #2b7399; background: #e6f1f7; }
 .drive-offer button { margin-top: 8px; display: block; }
 .rules-table tr.advice td:last-child { color: var(--muted); font-weight: 600; }
 .tag.best { background: #e6f1f7; color: #1e516d; }
 .quiz-missed { margin: 4px 0 10px; padding-left: 20px; } .quiz-missed li { margin: 6px 0; }
-#insp-list.locked .insp-btns button { pointer-events: none; opacity: .75; }
 
 /* ===== 0.4.0 : poste de conduite tactile (gros doigts) =====
    Pouce gauche : la croix (pont N-S, chariot E-O), une seule zone de toucher (glisser d'une flèche à l'autre,
@@ -223,36 +241,13 @@ body.mobile .xp-whole span { font-size: 13px; }
    ils sont vérifiés par npm run test:vues. */
 body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); }
 body.xp-catalog #xp-view .xv-views { display: flex !important; }
-/* Fin de situation (écran « À retenir ») : le menu de gauche garde la taille des autres pages */
-body.demo.with-nav #side-nav { --ui-scale: var(--page-scale, 1); }
 
-/* Conduite (comme le chariot) : pleine largeur, présentation en haut (trois colonnes), puis les 8 exercices,
-   4 par ligne à la taille des cartes du chariot, du plus simple au plus difficile (niveau en étiquette de couleur).
-   La page peut défiler : le texte garde la taille des autres pages. */
-body:not(.phone-ui) #tab-ex .ex-top { display: block; margin-bottom: 0; }
-#tab-ex #ex-free:empty { display: none; }
-body:not(.phone-ui) #tab-ex .ex-welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; padding: 12px 18px; margin: 0; }
-#tab-ex .ex-welcome .exw-b .fold { margin: 0 0 6px; }
-#tab-ex .ex-welcome p { margin: 4px 0; }
-body:not(.phone-ui) #tab-ex .sec-title { margin: 18px 0 10px; }
-body:not(.phone-ui) #ex-list .ex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-#ex-list .ex-card .vcard-pic { position: relative; }
-#ex-list .ex-card h3 { font-size: 1.05em; }
-#ex-list .ex-reco { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: var(--sae-rouge, #c4313a); color: #fff; font-style: normal; font-weight: 700; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
-#ex-list .tag.lvl { display: inline-flex; align-items: center; gap: 5px; }
-#ex-list .tag.lvl::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #78b9d9; }
-#ex-list .tag.lvl-1::before { background: #2e9e4f; } #ex-list .tag.lvl-2::before { background: #f5b800; } #ex-list .tag.lvl-3::before { background: #c4313a; }
-@media (max-width: 1000px) { body:not(.phone-ui) #tab-ex .ex-welcome { grid-template-columns: 1fr; } body:not(.phone-ui) #ex-list .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-#tab-ex .ex-welcome .exw-b { display: contents; }
-#tab-ex .ex-welcome .exw-b .fold { grid-column: 2; }
-#tab-ex .ex-welcome .exw-b .crit, #tab-ex .ex-welcome .exw-b > p { grid-column: 3; }
-#tab-ex .ex-welcome .exw-a { grid-row: 1 / span 4; }
-#tab-ex .ex-welcome .exw-b .fold:first-of-type { grid-row: 1; } #tab-ex .ex-welcome .exw-b .fold:nth-of-type(2) { grid-row: 2; }
-#tab-ex .ex-welcome .exw-b .crit { grid-row: 1 / span 2; margin-top: 0; } #tab-ex .ex-welcome .exw-b > p:not(.crit) { grid-row: 3 / span 2; }
-@media (max-width: 1000px) { #tab-ex .ex-welcome .exw-b { display: block; } #tab-ex .ex-welcome .exw-a { grid-row: auto; } }
-#tab-ex .ex-welcome h3 { font-size: 1.25em; }
-/* Prévention, liste des situations (écran étroit, iPad en paysage) : 4 cartes par ligne si la largeur le permet */
-@media (min-width: 901px) { body:not(.phone-ui) #demo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Page Simulateur (demande 266) : balisage et style du chariot (choice-card, lvl-group, defi-stars, dans style-chariot.css).
+   Fiche de départ d'un défi noté : seuil de réussite et règles d'arrêt. */
+#brief .brief-crit { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #d9342b; background: rgba(217,52,43,.08); }
+/* Prévention, liste des situations : 4 cartes par ligne au plus ; moins si la place manque (texte agrandi A+,
+   portable à 150 %) : une carte garde au moins 200 px, sinon son texte déborde */
+body:not(.phone-ui) #demo-list { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 42px) / 4)), 1fr)); }
 
 /* Accueil (0.7.0) : le pont est long et bas ; le cadre de la visite 3D prend un peu plus de la moitié de la largeur
    pour que le pont soit bien gros (le texte garde sa colonne à gauche). */
@@ -265,7 +260,7 @@ body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 
 /* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
    puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
-body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav, body.demo.with-nav #side-nav { --ui-scale: var(--nav-scale, 1); }
 body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
 
 /* logo du SAE : ramène à la page des formations */
@@ -321,10 +316,15 @@ body.theme-nuit .cs-key rect, body.theme-nuit .cs-body { fill: #2a313b; }
 .th-fig[data-pt="6"] .th-svg .hl-6 { opacity: 1; filter: drop-shadow(0 0 2px #2b7399) drop-shadow(0 0 4px rgba(120, 185, 217, .8)); }
 @media (prefers-reduced-motion: reduce) { .th-fig .th-svg .hl { transition: none; } }
 
-/* Démonstration d'une mission (C5) : légende au-dessus du film, sous la consigne ; boîte de commande en lecture seule */
-#hud .auto-cap { top: auto; bottom: 120px; }
+/* Démonstration d'une mission (C5) : boîte de commande en lecture seule. Légende (demande 282) : la phrase dite
+   s'écrit dans « À faire maintenant » (#hud-steps), avec un petit bouton Arrêter ; aucune carte sur la scène. */
 body.auto-on #pendant { pointer-events: none; }
-body.theme-nuit #hud .auto-cap { background: #1d242e; color: #eef2f6; border-top-color: #78b9d9; }
+body.auto-on #hud-steps .steps-title { align-items: center; }
+#hud-steps .auto-stop { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; min-height: 28px; padding: 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; border-radius: 6px; pointer-events: auto; }
+#hud-steps .auto-stop svg { width: 14px; height: 14px; }
+#hud-steps .auto-stop + #step-count, #hud-steps #step-count + .auto-stop { margin-left: 8px; }
+body.phone-ui #hud-steps .auto-stop span { display: none; }
+body.phone-ui #hud-steps .auto-stop { min-height: 26px; min-width: 30px; padding: 0 6px; justify-content: center; }
 
 /* Accueil, texte agrandi : la colonne du texte du pont est plus étroite que celle du chariot ;
    la phrase sous les niveaux et le bouton « Débuter » prennent chacun toute la largeur (revue G, 150 %) */
@@ -335,3 +335,258 @@ body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale
 
 /* message de conduite : le dessin du bouton à presser, devant le texte (aucun nom de touche à l'écran) */
 #toasts .toast .picto { vertical-align: -5px; margin-right: 2px; }
+
+/* Prévention, bande des situations : le pont garde sa carte Quiz au bout de la ligne (le chariot l'a retirée,
+   demande 127 du chariot, et passe à 6 colonnes) : 6 situations + une colonne plus étroite pour le quiz */
+#demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
+
+/* Conduite sur ordinateur (layoutDesk) : boutons − / + de l'État du pont et de la boîte de commande.
+   Tablette, téléphone et démonstrations : pas de repli (disposition tactile du chariot). */
+body.mobile #hud .drawer-btn, body.touch #hud .drawer-btn, body.demo #hud .drawer-btn { display: none; }
+#hud #hud-tl > .ptitle, #hud #pendant > .ptitle { display: flex; align-items: center; }
+body #hud #hud-tl.collapsed > :not(.ptitle), body #hud #pendant.collapsed > :not(.ptitle) { display: none !important; }
+/* colonne étroite (portable à 150 %) : le libellé de la vue passe sur deux lignes au lieu d'être coupé */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { white-space: normal; height: auto; text-align: center; overflow-wrap: normal; }
+/* panneau de conduite qui défile (consigne, boîte de commande) : ombre en bas tant que la suite est cachée */
+body #hud #pendant[data-more="1"], body #hud #hud-steps[data-more="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, .25)); }
+
+/* Fiche de départ d'un exercice : la fiche défile, le pied (Menu, Commencer) reste visible en bas ;
+   niveau de conduite et commandes sur toute la largeur (le pont n'a pas de zone « situation ») */
+#brief .modal { overflow: auto; max-height: 100%; }
+#brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#brief .modal { padding-bottom: 0; }
+.brief-keys ul.kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: 3px 18px; margin: 4px 0; padding: 0; list-style: none; }
+.brief-keys ul.kb li { margin: 0; }
+.brief-keys ul.kb .kb-k { display: inline-block; min-width: 4.6em; }
+/* titres de la fiche (Objectifs, Niveau de conduite, Clavier) : jamais plus petits que le texte qu'ils coiffent */
+body:not(.phone-ui) #brief .modal h4 { font-size: calc(var(--read, 18px) * 1.15); }
+/* téléphone et tablette : le pont n'a que trois boutons (Vue, son, pause) : une seule rangée, la vue plus large
+   (son libellé passe sur deux lignes au besoin) */
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row .icon-btn:first-child { white-space: normal; height: auto; text-align: center; }
+
+/* ---------------- Illustrations de la Sécurité : la scène suit le point lu, une seule fois (comme le chariot, demandes 162 et 168) ----------------
+   Au repos (aucun point, réglage « Figer les animations »), le dessin est immobile et complet. runIllus (src/main.js) attend
+   3 s à l'ouverture de la fiche (0,8 s à un nouveau point), joue la scène une fois, puis l'arrête. Toucher l'image la rejoue. */
+.th-fig[data-tap] .th-svg { cursor: pointer; }
+.th-svg .pr-trolley, .th-svg .pr-pend, .th-svg .pr-cg-tilt { animation: none; }
+.th-svg .pr-cn-tag, .th-svg .pr-el-ok, .th-svg .pr-el-pad, .th-svg .pr-cg-latch, .th-svg .pr-cg-10, .th-svg .pr-cg-up, .th-svg .pr-b-soft,
+.th-svg .pr-zl-cone, .th-svg .pr-zl-bad, .th-svg .pr-zl-good, .th-svg .pr-zl-horn, .th-svg .pr-in-ok, .th-svg .pr-in-tag { display: none; }
+.th-svg .pr-cl-ok, .th-svg .pr-cn-plate, .th-svg .pr-cn-w, .th-svg .pr-el-f, .th-svg .pr-el-ok, .th-svg .pr-el-pad, .th-svg .pr-cg-dot,
+.th-svg .pr-cg-latch, .th-svg .pr-zl-cone, .th-svg .pr-in-ok, .th-svg .pr-in-es { transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes pr-pop { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes pr-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+@keyframes pr-in { from { opacity: 0; } to { opacity: 1; } }
+/* Cadre légal : 0, le crochet de la formation se trace ; 2, le pont inspecté reçoit son crochet vert ; 4, la norme s'écrit */
+.th-fig[data-pt="0"] .th-svg .th-draw { animation: th-draw 3s ease-in-out both; }
+.th-fig[data-pt="2"] .th-svg .pr-cl-ok { animation: pr-pop .9s ease-out .3s both; }
+.th-svg .pr-cl-ln { transform-box: fill-box; transform-origin: 0 50%; }
+.th-fig[data-pt="4"] .th-svg .pr-cl-ln { animation: pr-write .5s ease-out both; }
+@keyframes pr-write { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Charge nominale : 0, la charge de 6 t décolle, puis retombe ; 1, le poids ; 2, la plaque ; 3, les accessoires s'ajoutent ; 5, l'étiquette de l'élingue */
+.th-fig[data-pt="0"] .th-svg .pr-cn-lift { animation: pr-cn-lift 4s ease-in both; }
+.th-fig[data-pt="0"] .th-svg .pr-cn-sling { animation: pr-cn-snap 4s linear both; }
+@keyframes pr-cn-lift { 0%, 15% { transform: translate(0, 0); } 40%, 55% { transform: translate(0, -7px); } 64% { transform: translate(0, 0); } 70% { transform: translate(0, -1.5px); } 76%, 100% { transform: translate(0, 0); } }
+@keyframes pr-cn-snap { 0%, 55% { opacity: 1; } 58%, 66%, 74% { opacity: .15; } 62%, 70%, 80%, 100% { opacity: 1; } }
+.th-fig[data-pt="2"] .th-svg .pr-cn-plate { animation: pr-pulse 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-cn-acc { animation: pr-cn-acc 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-cn-sum { animation: pr-in 1s ease-out 2.4s both; }
+@keyframes pr-cn-acc { 50% { stroke-width: 3; } }
+.th-fig[data-pt="5"] .th-svg .pr-cn-tag { display: inline; animation: pr-in .8s ease-out .3s both; }
+.th-fig[data-pt="1"] .th-svg .pr-cn-w { animation: pr-pulse 1.2s ease-in-out .2s 2; }
+/* Élingage : 0, à 30° la force double ; 1, 60° et 45° conviennent, pas 30° ; 2, les multiplicateurs, un à un ; 4, les protections */
+.th-fig[data-pt="0"] .th-svg .pr-el-f2 { animation: pr-pulse 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="0"] .th-svg .pr-el-s { animation: pr-cn-acc 1.2s ease-in-out .2s 2; }
+.th-fig[data-pt="1"] .th-svg .pr-el-ok { display: inline; animation: pr-pop .8s ease-out .3s both; }
+.th-fig[data-pt="2"] .th-svg .pr-el-f { animation: pr-pop .8s ease-out .3s both; }
+.th-fig[data-pt="2"] .th-svg .pr-el-f1 { animation-delay: 1.3s; }
+.th-fig[data-pt="2"] .th-svg .pr-el-f2 { animation-delay: 2.3s; }
+.th-fig[data-pt="4"] .th-svg .pr-el-pad { display: inline; animation: pr-pop .8s ease-out .3s both; }
+/* Centre de gravité : 0, crochet décalé, la charge penche en quittant le sol ; 1, le centre de gravité et la levée à la verticale ;
+   2, le linguet fermé ; 3, levée d'essai près du sol */
+.th-fig[data-pt="0"] .th-svg .pr-cg-tilt { animation: pr-cg-tilt 4s ease-in-out both; }
+@keyframes pr-cg-tilt { 0%, 20% { transform: rotate(-14deg); } 60% { transform: rotate(2deg); } 72% { transform: rotate(-1deg); } 82%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="1"] .th-svg .pr-cg-dot { animation: pr-pulse 1s ease-in-out .2s 3; }
+.th-fig[data-pt="3"] .th-svg .pr-cg-lift { animation: pr-cg-lift 3s ease-in-out .3s both; }
+@keyframes pr-cg-lift { from { transform: translate(0, 0); } to { transform: translate(0, -10px); } }
+.th-fig[data-pt="3"] .th-svg .pr-cg-10 { display: inline; animation: pr-in .8s ease-out 2.6s both; }
+.th-fig[data-pt="1"] .th-svg .pr-cg-up { display: inline; animation: pr-cg-up 1.6s ease-out .3s 2 both; }
+@keyframes pr-cg-up { from { opacity: 0; transform: translate(0, 8px); } to { opacity: 1; transform: translate(0, 0); } }
+.th-fig[data-pt="2"] .th-svg .pr-cg-latch { display: inline; animation: pr-in .8s ease-out .3s both; }
+/* Balancement : 0, démarrage et arrêt brusques ; 1, vitesse lente ; 2, arrêt complet avant de changer de direction ;
+   3, petit mouvement dans le sens de la charge */
+.th-svg .pr-b-soft { display: none; }
+.th-fig[data-pt="1"] .th-svg .pr-b-soft { display: inline; }
+.th-fig[data-pt="1"] .th-svg .pr-b-hard { display: none; }
+.th-fig[data-pt="0"] .th-svg .pr-trolley { animation: pr-b0-t 6s linear both; }
+.th-fig[data-pt="0"] .th-svg .pr-pend { animation: pr-b0-p 6s ease-in-out both; }
+@keyframes pr-b0-t { 0%, 8% { transform: translateX(-40px); } 30%, 100% { transform: translateX(20px); } }
+@keyframes pr-b0-p { 0%, 8% { transform: rotate(0); } 14% { transform: rotate(12deg); } 30% { transform: rotate(-14deg); } 42% { transform: rotate(10deg); } 54% { transform: rotate(-7deg); } 66% { transform: rotate(4deg); } 78% { transform: rotate(-2deg); } 90%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="1"] .th-svg .pr-trolley { animation: pr-b1-t 7s ease-in-out both; }
+.th-fig[data-pt="1"] .th-svg .pr-pend { animation: pr-b1-p 7s ease-in-out both; }
+@keyframes pr-b1-t { 0%, 8% { transform: translateX(-40px); } 72%, 100% { transform: translateX(20px); } }
+@keyframes pr-b1-p { 0%, 8% { transform: rotate(0); } 25% { transform: rotate(2.5deg); } 55% { transform: rotate(0); } 72% { transform: rotate(-2deg); } 86%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="3"] .th-svg .pr-trolley { animation: pr-b2-t 6s ease-in-out both; }
+.th-fig[data-pt="3"] .th-svg .pr-pend { animation: pr-b2-p 6s ease-in-out both; }
+@keyframes pr-b2-t { 0%, 36% { transform: translateX(0); } 52%, 100% { transform: translateX(-19px); } }
+@keyframes pr-b2-p { 0% { transform: rotate(12deg); } 18% { transform: rotate(-12deg); } 36% { transform: rotate(12deg); } 52%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="2"] .th-svg .pr-trolley { animation: pr-b4-t 9s ease-in-out both; }
+.th-fig[data-pt="2"] .th-svg .pr-pend { animation: pr-b4-p 9s ease-in-out both; }
+@keyframes pr-b4-t { 0%, 5% { transform: translateX(-40px); } 30%, 62% { transform: translateX(20px); } 90%, 100% { transform: translateX(-20px); } }
+@keyframes pr-b4-p { 0%, 5% { transform: rotate(0); } 12% { transform: rotate(3deg); } 30% { transform: rotate(-3deg); } 40% { transform: rotate(1.5deg); } 50% { transform: rotate(-.7deg); } 58%, 65% { transform: rotate(0); } 72% { transform: rotate(-3deg); } 90% { transform: rotate(3deg); } 96% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
+/* Zone de levage : 0, la charge passe au-dessus du poste ; 1, klaxon, puis la charge fait le tour ; 6, les cônes */
+.th-fig[data-pt="0"] .th-svg .pr-zl-bad { display: inline; animation: pr-zl-bad 4s ease-in-out both; }
+@keyframes pr-zl-bad { 0%, 10% { transform: translate(0, 0); } 60%, 100% { transform: translate(90px, 0); } }
+.th-fig[data-pt="1"] .th-svg .pr-zl-horn { display: inline; animation: th-blink .6s ease-in-out 3 both; }
+.th-fig[data-pt="1"] .th-svg .pr-zl-good { display: inline; animation: pr-zl-good 8s linear both; }
+@keyframes pr-zl-good { 0%, 12% { transform: translate(0, 0); } 27% { transform: translate(0, -48px); } 84% { transform: translate(180px, -48px); } 100% { transform: translate(180px, 0); } }
+.th-fig[data-pt="6"] .th-svg .pr-zl-cone { display: inline; animation: pr-pop .7s ease-out both; }
+/* Inspection : 1, crochets verts sur les pièces vérifiées ; 2, essai de l'arrêt d'urgence ; 3, étiquette « Hors service » ;
+   4, le crochet monte et s'arrête sous la fin de course */
+.th-fig[data-pt="1"] .th-svg .pr-in-ok { display: inline; animation: pr-pop .7s ease-out both; }
+.th-fig[data-pt="2"] .th-svg .pr-in-es { animation: pr-press .9s ease-in-out .3s 2; }
+@keyframes pr-press { 50% { transform: scale(.7); } }
+.th-svg .pr-in-rope { transform-box: view-box; transform-origin: 60px 28px; }
+.th-fig[data-pt="4"] .th-svg .pr-in-rope { animation: pr-in-rope 5s ease-in-out both; }
+.th-fig[data-pt="4"] .th-svg .pr-in-hook { animation: pr-in-hook 5s ease-in-out both; }
+@keyframes pr-in-rope { 0%, 10% { transform: scaleY(1); } 70%, 100% { transform: scaleY(.3); } }
+@keyframes pr-in-hook { 0%, 10% { transform: translate(0, 0); } 70%, 100% { transform: translate(0, -42px); } }
+.th-fig[data-pt="4"] .th-svg .pr-in-ls { animation: th-blink .7s ease-in-out 3.6s 2; }
+.th-fig[data-pt="3"] .th-svg .pr-in-tag { display: inline; animation: pr-in-tag 1.4s ease-out .3s both; }
+@keyframes pr-in-tag { from { opacity: 0; transform: translate(0, -6px); } to { opacity: 1; transform: translate(0, 0); } }
+/* Énergie : 1, le cadenas se ferme ; 2, le sectionneur passe à Arrêt, puis le cadenas personnel le bloque */
+.th-svg .pr-en-lever { transform-box: view-box; transform-origin: 128px 71px; }
+.th-fig[data-pt="2"] .th-svg .pr-en-lever { animation: pr-en-lever 6s ease-in-out both; }
+@keyframes pr-en-lever { 0%, 15% { transform: rotate(-90deg); } 40%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="2"] .th-svg .pr-en-lock { animation: pr-en-lock 6s ease-out both; }
+@keyframes pr-en-lock { 0%, 45% { opacity: 0; transform: translate(0, -12px); } 65%, 100% { opacity: 1; transform: translate(0, 0); } }
+.th-fig[data-pt="1"] .th-svg .pr-en-shackle { animation: pr-en-shackle 2.5s ease-in-out .3s both; }
+.th-fig[data-pt="2"] .th-svg .pr-en-shackle { animation: pr-en-shackle 6s ease-in-out both; }
+@keyframes pr-en-shackle { 0%, 70% { transform: translate(0, -4px); } 88%, 100% { transform: translate(0, 0); } }
+.th-fig[data-pt="1"] .th-svg .pr-en-shackle { animation-name: pr-en-shackle1; }
+@keyframes pr-en-shackle1 { 0%, 20% { transform: translate(0, -4px); } 70%, 100% { transform: translate(0, 0); } }
+/* figé : chaque partie montrée reste visible, à sa place finale */
+body.still-illus .th-fig .th-svg * { animation: none !important; }
+body.still-illus .th-fig[data-pt="3"] .th-svg .pr-cg-lift { transform: translate(0, -10px); }
+
+/* Pied de l'accueil (demande 218) : plus bas, une seule taille de texte dans les deux colonnes, pas de ligne vide.
+   Le bouton « Sources et licence » gardait la hauteur minimale des boutons (40 px) : il creusait une ligne vide. */
+#tab-home .disclaimer { padding-top: 8px; gap: 6px 16px; line-height: 1.4; }
+#tab-home .disclaimer > p, .disclaimer .lic-line { font-size: 1em; opacity: 1; margin: 0; }
+.disclaimer .lic-src { display: inline; min-height: 0; min-width: 0; line-height: inherit; vertical-align: baseline; }
+.disclaimer .ai-badge { gap: 4px; }
+.disclaimer .aib-part { font-size: 1em; font-weight: 600; gap: 6px; }
+.disclaimer .aib-part svg { width: 20px; height: 20px; }
+/* demande 233 : la mention de l'auteur est dans les Réglages ; le texte prend toute la largeur */
+#tab-home .disclaimer > p { flex: 1 1 0; }
+.disclaimer .lic-line a { white-space: nowrap; }
+
+/* Manette dessinée (demande 224, modèle du chariot) : aide-mémoire et consignes de l'exercice */
+.cs-card .pad-icons { max-width: 620px; margin: 0 auto 6px; }
+.brief-keys .pad-icons { max-width: 380px; margin: 4px 0 6px; }
+.brief-keys .padcard, .cs-card .padcard { margin-top: 4px; }
+
+/* Accueil, mode classe (demande 238) : les deux choix sont désactivés, la mention dit comment passer au mode individuel */
+.level-pick.lv-class .level-btn { opacity: .5; cursor: not-allowed; animation: none !important; transform: none !important; box-shadow: none; border-color: var(--line, #c9ced4) !important; }
+.level-pick.lv-class .level-btn::after { display: none; }
+.level-pick.lv-class .level-path b { color: inherit; }
+.level-pick .lv-link, body .level-pick .lv-link:hover { font: inherit; color: inherit; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 700; }
+/* texte des deux choix jamais plus petit que celui du menu (demande 238) */
+body:not(.phone-ui) .level-btn > span { font-size: 1.08em; }
+
+/* Téléphone (demande du propriétaire, 13 déc.) : « Tout décocher » n'occupe plus une ligne sous l'objectif ;
+   petite icône ronde en haut à droite de l'en-tête, comme le bouton discret de l'ordinateur. */
+body.phone-ui .sec-head { position: relative; }
+body.phone-ui .sec-head > .sec-tools { position: absolute !important; top: 4px; right: 0; flex: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+body.phone-ui .sec-head .sec-reset { font-size: 0 !important; gap: 0 !important; width: 32px; height: 32px; padding: 0 !important; justify-content: center; border-radius: 50% !important; min-height: 0 !important; background: transparent !important; border: 1px solid var(--line) !important; color: var(--muted) !important; box-shadow: none !important; }
+body.phone-ui .sec-head .sec-reset svg { width: 16px; height: 16px; }
+body.phone-ui .sec-head > div:not(.sec-tools) { padding-right: 36px; }
+
+/* Accueil : invitation à écouter la narration (demande du propriétaire, 13 déc.) : visible près du bouton de départ,
+   sans obligation ; une touche active la voix, qui lit l'accueil. */
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.home-voice { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; font: inherit; font-weight: 600; font-size: .95em; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; min-height: 44px; }
+.home-voice svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.home-voice:hover { border-color: var(--accent); background: var(--sel-bg); }
+.home-voice[aria-pressed="true"] { border-color: var(--accent); background: var(--sel-bg); }
+.home-voice.off .hv-w { opacity: .45; }
+body:not(.still-illus) .home-voice.off svg { animation: hv-hint 2.4s ease-in-out 1.2s 2; }
+@keyframes hv-hint { 0%, 100% { transform: none; } 50% { transform: scale(1.18); } }
+
+/* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
+.disclaimer .aib-human.aib-pending { color: #a8640a; }
+body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
+
+/* Parité des formations (demande 263) ------------------------------------------------------------------- */
+/* Objectif sous le titre de chaque section : toujours visible (le chariot le cachait en fenêtre basse) */
+#tab-theory.sec-tight .sec-head .lead, #tab-theory.sec-tight2 .sec-head .lead { display: block; }
+/* En classe (par défaut) : pas de choix « Je découvre / J'utilise déjà » à l'accueil ; il revient en mode Individuel */
+body:not(.student) #tab-home .level-pick { display: none !important; }
+/* En-tête de section des pages La machine (catalogue) et Prévention (grand écran) : numéro, titre, objectif */
+#xp-top .mode-head { margin: 0 0 4px; }
+#demo-strip .mode-head { grid-column: 1 / -1; margin: 0 0 4px; zoom: var(--ui-scale, 1); }
+#xp-top .mode-head .tab-title, #hud #demo-strip .mode-head .tab-title { font-size: 2.43em; color: var(--text); }
+#xp-top .mode-head .step-num, #hud #demo-strip .mode-head .step-num { font-size: 3.76em; }
+#xp-top .mode-head .lead, #hud #demo-strip .mode-head .lead { font-size: 1.15em; color: var(--text-2, var(--text)); opacity: 1; }
+.xp-obj { margin: 0 0 6px; font-size: .95em; line-height: 1.35; color: var(--text); }
+body.xp-catalog #xp-side .xp-obj { display: none; }
+/* #hud redéfinit les couleurs du texte (tableau de bord sombre) : l'en-tête reprend celles des pages du menu */
+#hud #demo-strip .mode-head .tab-title { color: #1b1d1f; } #hud #demo-strip .mode-head .lead { color: #36393d; }
+body.theme-clair #xp-top .mode-head .tab-title, body.theme-clair #hud #demo-strip .mode-head .tab-title { color: #13303f; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { color: #51626d; }
+body.theme-nuit #hud #demo-strip .mode-head .tab-title { color: #e3e8ee; } body.theme-nuit #hud #demo-strip .mode-head .lead { color: #cfd7df; }
+body.theme-clair #xp-top .mode-head .lead, body.theme-clair #hud #demo-strip .mode-head .lead { font-size: 1.4em; }
+/* fenêtre basse avec texte agrandi : en-tête plus serré (l'objectif reste) */
+@media (max-height: 820px) {
+  body.ui-xl #xp-top .mode-head, body.ui-xl #hud #demo-strip .mode-head { gap: 12px; margin: 0; padding-bottom: 6px; }
+  body.ui-xl #xp-top .mode-head .tab-title, body.ui-xl #hud #demo-strip .mode-head .tab-title { font-size: 1.7em; }
+  body.ui-xl #xp-top .mode-head .step-num, body.ui-xl #hud #demo-strip .mode-head .step-num { font-size: 2.6em; }
+  body.ui-xl #xp-top .mode-head .lead, body.ui-xl #hud #demo-strip .mode-head .lead { font-size: 1em; }
+}
+/* Inspection : la fenêtre défile au besoin, les boutons Retour / Continuer restent visibles (comme #brief) */
+#inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
+#inspection .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#inspection .insp-why ul { gap: 6px; }
+
+/* Fiche de départ d'un exercice (comme le chariot, avec l'image du défi et les commandes dessinées) :
+   à gauche l'image, la consigne, À retenir et les règles d'arrêt ; à droite les commandes et le niveau de conduite */
+body:not(.mobile) #brief .modal.pr-brief { display: block; width: min(1280px, calc(94vw / var(--ui-scale, 1))); max-width: none; }
+#brief .pr-brief #brief-title { margin: 0 0 2px; }
+#brief .pr-brief #brief-meta { margin: 0 0 10px; }
+.pb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.pb-left, .pb-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#brief .pb-body #brief-text, #brief .pb-body #brief-goals { grid-area: auto; }
+.pb-img { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(24vh / var(--ui-scale, 1)); object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+#brief .pb-body h4 { margin: 4px 0 0; }
+#brief .pb-body p, #brief .pb-body ul { margin: 0; }
+#brief-goals { padding-left: 1.1em; } #brief-goals li { margin: 0 0 3px; }
+#brief .pb-right .cs-card { padding: 8px 10px; }
+#brief .pb-ctl .cs-svg { max-height: calc(25vh / var(--ui-scale, 1)); width: auto; max-width: 100%; margin: 0 auto; }
+#brief .pb-ctl-touch .cs-svg { max-height: calc(34vh / var(--ui-scale, 1)); }
+#brief .pb-right .cs-leg { grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: 4px 8px; font-size: 13px; line-height: 1.2; }
+#brief .pb-right .cs-leg svg { width: 22px; height: 22px; }
+#brief .pb-aim { margin: 0; }
+#brief .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 900px) { .pb-body { grid-template-columns: 1fr; } #brief .pb-right .cs-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Bilan d'un défi (demandes 275 et 276) : titre neutre, étoiles en mode Individuel seulement, puis « À améliorer » */
+#report .rep-stars { display: inline-flex; gap: 3px; margin-left: 10px; font: 900 22px/1 system-ui, sans-serif; vertical-align: -3px; }
+#report .rep-stars i.off { opacity: .35; }
+#report .rep-improve { margin: 14px 0 6px; }
+
+/* Nouvelle destination (demande 281, comme le chariot) : la consigne en cours s'allume une fois (≈ 2 s), sans boucle ;
+   animations réduites (« Figer les animations », préférence du système) : un cadre fixe pendant 3 s (.dest-still) */
+#hud #step-text { border-radius: 4px; }
+@keyframes dest-new { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 185, 217, 0); background: transparent; }
+  25%, 60% { box-shadow: 0 0 0 3px #78b9d9, 0 0 18px rgba(120, 185, 217, .65); background: rgba(43, 115, 153, .9); } }
+#hud #step-text.dest-new { animation: dest-new 2s ease-in-out 1; }
+#hud #step-text.dest-new.dest-still { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+@media (prefers-reduced-motion: reduce) { #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; } }
+body.still-illus #hud #step-text.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+
+/* Démonstration d'une mission sur téléphone couché (demande 282) : le titre du panneau est caché ; seul le petit
+   bouton Arrêter reste, dans le coin du panneau, à droite de la phrase dite (le panneau garde sa hauteur). */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.auto-on.in-play #hud #hud-steps > .ptitle { display: flex; position: absolute; top: 6px; right: 6px; min-height: 0; margin: 0; }
+  body.auto-on.in-play #hud #hud-steps > .ptitle > span, body.auto-on.in-play #hud #hud-steps > .ptitle::before { display: none; }
+  body.auto-on.in-play #hud #hud-steps #step-text { padding-right: 34px; }
+}

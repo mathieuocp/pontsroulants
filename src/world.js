@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { baliseQC } from './signalisation-qc.js';
 import { RAIL_Y, SPAN, RUNWAY, textTexture } from './crane.js';
+import { Personnage } from './personnage.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0.05, map: o.map || null });
 
@@ -37,24 +38,17 @@ function floorTexture() {
   return t;
 }
 
-// Travailleur : bottes, pantalon, veste haute visibilité, casque
+// Travailleur : personnage commun des formations (src/personnage.js) : bottes, pantalon, veste haute
+// visibilité, casque de sécurité. Interface inchangée : g, legs, arms, walkTo, fall({x, z}), update, reset.
 export class Worker {
-  constructor(scene, x, z, { ry = 0, helmet = 0xf2b705, label = '' } = {}) {
-    const g = this.g = new THREE.Group();
-    const m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
-    const add = (geo, mat, x2, y2, z2) => { const o = new THREE.Mesh(geo, mat); o.position.set(x2, y2, z2); o.castShadow = true; g.add(o); return o; };
-    this.legs = [-0.11, 0.11].map((s) => add(new THREE.BoxGeometry(0.16, 0.85, 0.2), m(0x2d3a4f), s, 0.43, 0));
-    add(new THREE.BoxGeometry(0.46, 0.62, 0.28), m(0xff7a1a), 0, 1.17, 0);
-    add(new THREE.BoxGeometry(0.47, 0.05, 0.29), m(0xe8e8e0), 0, 1.06, 0);
-    add(new THREE.BoxGeometry(0.47, 0.05, 0.29), m(0xe8e8e0), 0, 1.24, 0);
-    this.arms = [-0.3, 0.3].map((s) => { const a = add(new THREE.BoxGeometry(0.12, 0.58, 0.14), m(0xff7a1a), s, 1.16, 0); return a; });
-    add(new THREE.SphereGeometry(0.13, 16, 12), m(0xe0b48c), 0, 1.62, 0);
-    const h = add(new THREE.SphereGeometry(0.155, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m(helmet), 0, 1.66, 0);
-    h.scale.set(1, 0.8, 1.1);
+  constructor(scene, x, z, { ry = 0, helmet = 0xf2b705, label = '', role = 'travailleur' } = {}) {
+    const fig = this.fig = new Personnage({ role, casque: helmet });
+    const g = this.g = fig.g;
+    this.legs = fig.legs;
+    this.arms = fig.arms;
     g.position.set(x, 0, z); g.rotation.y = ry;
     scene.add(g);
     this.scene = scene;
-    this.fallen = 0;
     this.walkT = 0;
     this.path = null;
     this.label = label;
@@ -62,29 +56,51 @@ export class Worker {
   }
   get x() { return this.g.position.x; }
   get z() { return this.g.position.z; }
+  get fallen() { return this.fig.fallen; }
+  set fallen(v) { this.fig.fallen = v; }
   // marche vers un point (démonstrations)
   walkTo(x, z, speed = 1.1) { this.path = { x, z, speed }; }
-  fall(dir = 1) { if (!this.fallen) this.fallen = 0.0001; this.fallDir = dir; }
+  // dir : sens de la poussée dans le monde, {x, z} (un nombre = ancien sens, le long de z)
+  fall(dir = 1) { this.fig.tomber(dir); }
   update(dt) {
     if (this.path && !this.fallen) {
       const dx = this.path.x - this.x, dz = this.path.z - this.z, d = Math.hypot(dx, dz);
-      if (d < 0.05) { this.path = null; this.legs.forEach((l) => { l.rotation.x = 0; }); }
+      if (d < 0.05) { this.path = null; this.fig.marche(0, 0); }
       else {
         const s = Math.min(d, this.path.speed * dt);
         this.g.position.x += dx / d * s; this.g.position.z += dz / d * s;
         this.g.rotation.y = Math.atan2(dx, dz);
         this.walkT += dt * 7;
-        this.legs[0].rotation.x = Math.sin(this.walkT) * 0.45; this.legs[1].rotation.x = -Math.sin(this.walkT) * 0.45;
+        this.fig.marche(this.walkT, 1);
       }
     }
-    if (this.fallen && this.fallen < 1) {
-      this.fallen = Math.min(1, this.fallen + dt * 1.6);
-      this.g.rotation.x = this.fallDir * this.fallen * Math.PI / 2 * 0.97;
-      this.g.position.y = 0.12 * this.fallen;
+    // chute accélérée (bascule autour des pieds), puis le corps se couche dans le sens de la poussée
+    this.fig.majChute(dt);
+  }
+  reset() { this.fig.relever(); }
+  dispose() { this.scene.remove(this.g); }
+}
+
+// Piéton d'allée devant une charge suspendue : il ne marche pas vers elle.
+// Distance de l'empreinte de la charge (même mesure que la règle « Contournez les personnes »).
+export const PED_LOAD_CLEAR = 0.6;   // m : il s'arrête avant d'arriver à moins de 0,6 m de l'empreinte
+const PED_LOAD_AHEAD = 2;           // m regardés devant lui
+export const PED_GIVEUP = 5;        // s bloqué : il fait demi-tour dans son allée
+export const loadFootDist = (l, x, z) => Math.hypot(Math.max(0, Math.abs(l.x - x) - l.size[0] / 2), Math.max(0, Math.abs(l.z - z) - l.size[2] / 2));
+// vrai si une charge suspendue est sur les 2 prochains mètres de son trajet vers (tx, tz)
+export function loadAhead(x, z, tx, tz, loads) {
+  const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
+  if (d < 1e-6) return false;
+  const look = Math.min(d, PED_LOAD_AHEAD);
+  for (const l of loads) {
+    if (!l.lifted) continue;
+    const now = loadFootDist(l, x, z);
+    for (let k = 0.3; k <= look + 0.15; k += 0.3) {
+      const f = Math.min(k, look) / d, a = loadFootDist(l, x + dx * f, z + dz * f);
+      if (a < PED_LOAD_CLEAR && a < now) return true;
     }
   }
-  reset() { this.fallen = 0; this.g.rotation.x = 0; this.g.position.y = 0; }
-  dispose() { this.scene.remove(this.g); }
+  return false;
 }
 
 // Charge à lever. size = [x, y, z] (m) ; mass (kg) ; kind : caisse, bloc, poutre, rouleau, moule.
@@ -129,7 +145,7 @@ export class Load {
       pl.position.set(0, size[1] * 0.55, (kind === 'rouleau' ? size[2] / 2 : size[2] / 2) + 0.012);
       g.add(pl);
       const pl2 = pl.clone(); pl2.rotation.y = Math.PI; pl2.position.z = -pl.position.z; g.add(pl2);
-      // faces sud et nord : l'opérateur, au sud, regarde vers le nord ; l'étiquette se lit de face
+      // faces sud et nord : le pontier, au sud, regarde vers le nord ; l'étiquette se lit de face
       if (size[2] >= 0.8) for (const sx of [-1, 1]) {
         const p3 = pl.clone(); p3.rotation.y = sx * Math.PI / 2; p3.position.set(sx * (size[0] / 2 + 0.012), pl.position.y, 0); g.add(p3);
       }
@@ -172,7 +188,7 @@ export class Load {
       const [ax, az] = this.attach[i];
       const local = new THREE.Vector3(ax, this.size[1], az);
       const p = this.g.localToWorld(local.clone());
-      const a = new THREE.Vector3(hook.x, hook.y + 0.06, hook.z);
+      const a = new THREE.Vector3(hook.x, hook.y + 0.03, hook.z);   // creux du crochet (dessus de l'arc, au fond)
       const d = a.clone().sub(p), len = d.length();
       s.position.copy(p).addScaledVector(d, 0.5);
       s.scale.set(1, len, 1);
@@ -223,7 +239,7 @@ export class World {
     };
     line(-RUNWAY - 2, SPAN - 0.4, RUNWAY + 2, SPAN - 0.4); line(-RUNWAY - 2, SPAN + 1.2, RUNWAY + 2, SPAN + 1.2);
     // lettres de direction au sol (correspondent aux boutons de la boîte de commande)
-    // la lettre se lit dans le bon sens pour l'opérateur, au sud, qui regarde vers le nord (et en vue de dessus)
+    // la lettre se lit dans le bon sens pour le pontier, au sud, qui regarde vers le nord (et en vue de dessus)
     const letter = (t, x, z, ry) => {
       const tex = textTexture([t], { w: 256, h: 256, bg: 'rgba(0,0,0,0)', fg: '#1d1f22', border: null, sizes: [210] });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -452,7 +468,7 @@ export class World {
       }
     }
     const tex = textTexture([label], { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#1f7a45', border: null, sizes: [56] });
-    // texte au sol, du côté sud de la zone : il se lit depuis le poste de l'opérateur (au sud, face au nord)
+    // texte au sol, du côté sud de la zone : il se lit depuis le poste du pontier (au sud, face au nord)
     const tw = Math.max(d, 2.2);
     const t = new THREE.Mesh(new THREE.PlaneGeometry(tw, tw * 96 / 512), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.set(-(w / 2 + 0.3), 0.016, 0); g.add(t);
@@ -518,7 +534,7 @@ export class World {
     const t = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.PI / 2; t.position.y = 0.017; g.add(t);
     g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
-    return { x, z, mesh: g, ring };
+    return { x, z, n, mesh: g, ring };
   }
   // balises de la zone de levage (balises tubulaires et chaîne)
   barrier(points) {
@@ -539,6 +555,12 @@ export class World {
     // piétons : va et vient d'un bout à l'autre de leur allée
     for (const w of [...this.workers, ...(this.ambient || [])]) {
       if (w.walkLoop && !w.path && !w.fallen) { w.leg = !w.leg; const p = w.walkLoop[w.leg ? 1 : 0]; w.walkTo(p[0] ?? p, p[1] ?? w.z, 1.0); }
+      // il ne marche pas vers une charge suspendue : il attend, puis fait demi-tour après 5 s
+      if (w.walkLoop && w.path && !w.fallen && loadAhead(w.x, w.z, w.path.x, w.path.z, this.loads)) {
+        w.blocked = true; w.blockT = (w.blockT || 0) + dt;
+        if (w.blockT > PED_GIVEUP) { w.blockT = 0; w.path = null; }   // la boucle choisit l'autre bout de l'allée
+        else { w.fig.marche(w.walkT, 0); w.fig.majChute(dt); continue; }
+      } else { w.blocked = false; w.blockT = 0; }
       w.update(dt);
     }
   }

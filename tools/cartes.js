@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 // moment de la démonstration (s, phase « pratique à risque ») choisi pour la carte
-const DEMO_T = [5.5, 6.5, 2.2, 3, 5, 4];
+const DEMO_T = [9.2, 3.4, 2.2, 1.5, 3.0, 9.0];
 
 (async () => {
   const b = await chromium.launch();
@@ -26,7 +26,7 @@ const DEMO_T = [5.5, 6.5, 2.2, 3, 5, 4];
     await p.evaluate(([i, t]) => {
       app.narrator.setEnabled(false);
       app.startDemo(app.DEMOS[i]);
-      app.endPrediction();
+      app.demoWaitOff(); app.demoPaused = false;
       app.seekGlobal(t);
       app.setDemoPaused(true);
     }, [i, DEMO_T[i] || 4]);
@@ -37,6 +37,7 @@ const DEMO_T = [5.5, 6.5, 2.2, 3, 5, 4];
   for (let i = 0; i < m; i++) {
     await p.evaluate((i) => {
       app.ex = app.EXERCISES[i]; app.pendingFaults = [];
+      if (app.pontier) app.pontier.hide();
       app.startPlay();
       // caméra fixe, à l'intérieur de la travée, centrée sur les charges et les zones de l'exercice
       app.mode = 'shot';

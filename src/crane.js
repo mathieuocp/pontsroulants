@@ -234,7 +234,7 @@ export class Crane {
   }
 
   // Boîte de commande suspendue au chariot, du côté nord du pont (x > 0). Les boutons regardent vers le sud :
-  // l'opérateur, au sud de la charge, tient la boîte devant lui, face au nord.
+  // le pontier, au sud de la charge, tient la boîte devant lui, face au nord.
   buildPendant() {
     const p = this.pendant = new THREE.Group();
     this.trolley.add(p);
@@ -242,7 +242,7 @@ export class Crane {
     this.pendantCable = this.cyl(0.012, top - bot, C.black, 'boite', p, 0, (top + bot) / 2, 0, 'y', { roughness: 0.9, metalness: 0 });
     this.pendantBox = this.box(0.16, 0.42, 0.1, C.yellow, 'boite', p, 0, bot - 0.2, 0);
     this.cyl(0.04, 0.04, C.red, 'urgence', p, 0, bot - 0.06, 0.06, 'z', { r2: 0.045 });
-    // boutons (local +x = est = droite de l'opérateur), dans l'ordre de la boîte à l'écran :
+    // boutons (local +x = est = droite du pontier), dans l'ordre de la boîte à l'écran :
     // monter / descendre, N / S, O / E, marche / klaxon. Les lettres se lisent du sud.
     const BT = [['▲', '▼'], ['N', 'S'], ['O', 'E'], ['MARCHE', 'KLAXON']];
     const BID = [['up', 'down'], ['n', 's'], ['o', 'e'], ['on', 'horn']];
@@ -262,7 +262,7 @@ export class Crane {
 
   // Accessoires de levage (vue des pièces seulement) : sous le crochet, une élingue en chaîne à 2 brins, des
   // manilles, un palonnier, 2 élingues en sangle autour d'une caisse et un câble guide jusqu'au plancher.
-  // Repère : origine = fond du crochet ; le palonnier est orienté est-ouest (z), vu de face par l'opérateur au sud.
+  // Repère : origine = fond du crochet ; le palonnier est orienté est-ouest (z), vu de face par le pontier au sud.
   // floor : hauteur du plancher dans ce repère (le crochet est à -floor du plancher).
   buildRig(floor = -2.65) {
     const g = this.rig = new THREE.Group();
@@ -329,7 +329,7 @@ export class Crane {
   }
 
   // Sectionneur principal sur une colonne (appelé par l'application). ry : orientation de la face avant
-  // (étiquette et levier) ; -π/2 = face vers le sud, visible de l'opérateur qui regarde vers le nord.
+  // (étiquette et levier) ; -π/2 = face vers le sud, visible du pontier qui regarde vers le nord.
   addDisconnect(parent, x, z, ry = 0) {
     const g = new THREE.Group();
     this.box(0.5, 0.7, 0.22, 0x9aa0a6, 'sectionneur', g, 0, 0, 0);

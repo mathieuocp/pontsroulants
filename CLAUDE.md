@@ -16,17 +16,25 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (textes), `src/illustrations.js` (SVG), `src/crane.js` (modèle 3D, pièces nommées),
   `src/world.js` (atelier, charges, travailleurs), `src/sim.js` (physique), `src/rules.js` (règles notées),
   `src/exercises.js`, `src/demos.js`, `src/explore.js` (catalogue 3D), `src/main.js` (application).
-- Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra de l'opérateur regarde vers le
+- **Personnages** (demande 214) : `src/personnage.js` = copie exacte de celui du chariot (personnage commun, casque CSA Z94.1 avec visière, bandeau et serre-nuque). Ne pas le modifier ici : le changer au chariot, puis le recopier. Galerie : https://mathieuocp.github.io/chariotelevateur/partage/galerie.html
+- Axes : x = pont (nord = +x), z = chariot (est = +z), y = hauteur. La caméra du pontier regarde vers le
   nord : → = est = droite de l'écran. Le plan (minimap) et la vue de dessus ont la même orientation : **nord en haut,
-  est à droite**. Vue 3D des pièces : Face = du sud (comme l'opérateur), Côté = de l'est, Isométrique = du sud-est.
-  Vue d'ensemble (conduite) : du sud, un peu à l'est, derrière l'opérateur.
+  est à droite**. Vue 3D des pièces : Face = du sud (comme le pontier), Côté = de l'est, Isométrique = du sud-est.
+  Vue d'ensemble (conduite) : du sud, un peu à l'est, derrière le pontier.
   Tout texte 3D (lettres au sol, étiquettes) doit se lire depuis le sud. Après un changement de caméra, de modèle
   ou de commande : `npm run test:orientation` (assertions, code 1 en cas d'échec ; rapport et captures dans
   `tests/captures/orientation/` : regarder les captures `marque-*` et `piece-boite-boutons`). Tout nouveau texte 3D :
   le créer avec `textTexture` (le test le retrouve et vérifie qu'il se lit de face, non inversé).
+- Illustrations de la Sécurité (comme le chariot, demandes 162 et 168) : chaque point qui se dessine a sa petite scène
+  (`.th-fig[data-pt="N"]`, classes `pr-*` en fin de `app/style.css`), jouée une fois par `runIllus()` (`src/main.js`) après
+  3 s d'arrêt à l'ouverture (0,8 s à un nouveau point) ; aucune boucle sans fin ; toucher l'image rejoue. Au repos, le dessin
+  est complet et immobile (réglage « Figer les animations », `body.still-illus`).
+- Signaux à bras (section Signaux, quiz) : images du personnage du simulateur (variante signaleur) posé dans chaque signal, `assets/signaux/*.webp`, faites par `npm run signaux` (`tools/signaux.js`, scène `tools/signaux-scene.js` réutilisable au camion-grue, poses `tools/signaux-poses.js`) ; repli sur le dessin SVG si une image manque.
 - Accueil : `src/home3d.js` (pont seul en 3D, calque 7, copié dans `#home-3d`). Catalogue des pièces : cadrage
   sur la silhouette (`centerInFrame` dans `src/explore.js`, comme le chariot).
 - Démos : pas fixe 1/120 s (`demoTick`) ; le retour en arrière refait la simulation depuis le début de la phase.
+  Prises de vue (demande 190 du chariot) : vue cinéma par défaut ; `shots: [[t, { pos, look }], [t, null]]` d'une phase
+  donne un gros plan fixe sur le point critique au moment clé (`null` = retour à la vue cinéma), en fondu de 0,9 s.
 - Démarrage en deux temps (comme le chariot) : l'accueil s'affiche, puis la 3D se prépare (`step3D`). Toute fonction
   appelée par programme qui touche `app.world`, `app.sim`, `app.crane` ou `app.renderer` appelle d'abord
   `ensure3D()` ; les tests attendent `app.ready3D`.
@@ -35,6 +43,26 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Visite guidée de l'écran du simulateur : `src/tour.js` (6 étapes au plus, au premier exercice, revue depuis la Pause ;
   les tests posent `pont-tourSeen`). Aide-mémoire dessiné des commandes : `src/cheatsheet.js` (Réglages, Pause, Simulateur). Démonstration d'une mission
   (pilote automatique, voix) : `src/pilote.js` ; tester en appelant `app.updatePlay(1 / 60)` en boucle (le rendu sans écran est lent).
+- **Démonstrations et voix** (demande 282, les quatre) : la narration se termine toujours. La suite (phase, passage, écran de fin,
+  bilan) attend la fin de la phrase (`narrator.busy`, garde-fou si l'audio échoue) ; les phrases de démonstration passent par
+  `narrator.sayNext()` ; seul un geste du participant (Suivant, Arrêter, Pause, changement de page) appelle `narrator.stop()`.
+  La pause fige scène et voix, la reprise repart du même instant. Mission : la phrase dite s'écrit dans « À faire maintenant »
+  (petit bouton Arrêter), aucune carte sur la scène. Test : `npm run test:demo-voix` (voix lente simulée, captures iPhone, iPad, 1366).
+- **Prévention : plans sur chaque geste** (demande 283, les quatre) : chaque légende d'un film (version à risque : l'élément
+  manqué ; bonne version : le bon geste) a son gros plan (`shots`, `el` = élément montré ; pos/look fixes ou fonctions qui suivent
+  le pontier, un travailleur ou la charge : `face()`, `mains()`, `onLoad()` de `src/demos.js`) ; chaque arrêt de reprise a son
+  `shot` (1 s après la phrase, sinon 0,6 s). Le pontier regarde la charge (tête), son klaxon se voit (bouton allumé, ondes).
+  Mises en situation crédibles (tâche normale). Test : `npm run test:demo-plans` ; images des cartes : `node tools/cartes.js`.
+- Guidage vers la destination (demandes 277 et 281, les quatre) : le plan « Objectif » de la caméra (`src/sim-camera.js`,
+  `objectiveShot()`) se joue **au départ du défi seulement** (après la visite guidée si elle s'ouvre). À chaque nouvelle
+  destination, la caméra ne bouge pas : `cueDest()` (`src/main.js`) affiche « Prochaine destination : … » (pictogramme
+  `target`), fait pulser plus fort la cible du plan 3 s (`destCue`, `drawMap()`) et allume une fois la consigne
+  (`#step-text.dest-new`, fixe avec « Figer les animations »). La flèche 3D et les chevrons au sol restent.
+- Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
+  quatre (le modifier dans une formation, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
+  Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
+  d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `npm run test:plein-ecran` (`tests/plein-ecran.js`).
 - Un seul emplacement de message (`toast()` remplace le message affiché). **Aucun nom de touche dans un texte
   affiché** : `toast(texte, niveau, why, ico)` dessine le bouton à presser (pictogramme `ico` de `src/cheatsheet.js`).
   Seule la voix nomme la touche, selon l'appareil (visite guidée : `tourSteps(dev)` dans `src/tour.js`).
@@ -45,8 +73,14 @@ Guide à suivre : `docs/signature-formation.md` du dépôt du chariot (liste à 
 - Apparences : **Nuit** par défaut, Classique et Claire (réglages, `settings.lookChosen`) ; `app/theme-clair.css` et
   `app/theme-nuit.css` sont des copies exactes du chariot. Toute modification de style se vérifie dans les trois.
 - Menu escamotable en rail étroit (`#nav-fold`, `setNavRail`, choix mémorisé `navRail`).
-- Conduite, colonne de gauche : « À faire maintenant » (`#hud-steps`) en haut, état du pont (`#hud-tl`, placé par
-  `placeStateCard`) dessous, boîte de commande en bas.
+- Conduite sur ordinateur (`layoutDesk()`, `src/main.js`, modèle du chariot) : deux colonnes de même largeur (342 px au plus,
+  27 %). Gauche : « À faire maintenant » (`#hud-steps`) en haut, état du pont (`#hud-tl`) dessous, boîte de commande en bas ;
+  droite : évaluation, puis le plan s'il a la place. Tableau du crochet entre les colonnes. Hauteur insuffisante : la consigne
+  rapetisse et défile (la consigne en cours reste entière), la boîte défile (texte jamais réduit), puis État du pont et la boîte se
+  replient d'eux-mêmes (bouton − / +) ; le panneau déplié par la personne reste ouvert, l'autre se replie. La visite guidée
+  déplie le panneau qu'elle présente. Test : `tests/interface.js` (aucun panneau superposé ni hors écran).
+- Menu : même largeur et même taille de texte sur toutes les pages, y compris Prévention (`body.demo.with-nav #side-nav`
+  prend `--nav-scale`, comme le chariot) ; vérifié par `tests/interface.js` à 150 %.
 
 Le chariot change souvent de style. À chaque session :
 
@@ -82,11 +116,13 @@ jour qu'après la fusion.
 - Une série qui reste ouverte (le propriétaire doit répondre) : noter la demande « prête, pas en ligne » dans
   `messagerie/demandes.md` et le dire au propriétaire. Une demande « prête » est publiée avec la série suivante.
 
+**Homogénéité des quatre formations** (demandes 198 et 199 du chariot) : regrouper les petites corrections et publier une seule fois par série. À la fin de chaque série, faire le tour des demandes marquées « les quatre » ou « toutes » dans le registre du chariot (mathieuocp/chariotelevateur, messagerie/demandes.md ; copie locale /home/user/chariotelevateur) et appliquer ici celles qui ne le sont pas encore.
+
 ## Textes (guide de la signature, partie F)
 
 `npm run textes` écrit `docs/textes-formation.md` (tous les textes, règles d'écriture en tête, mots à surveiller).
 Relancer après tout changement de texte. Fiches : `t` = clé (illustrations, quiz, règles d'or), `h` = titre affiché
-(le bon geste). Films : `title` = le bon geste, `risk` = le risque (« Risque : … »). Règles notées : `label` = le bon geste.
+(le bon geste). Films : `title` = le bon geste, `risk` = le risque (« Risque : … »). Règles notées : `label` = le bon geste, à l'impératif (« Contournez les personnes »).
 
 ## Narration
 
@@ -100,6 +136,15 @@ le choix des mots, sobre à l'oral (« Bonne réponse. », « Félicitations. »
 ## Ton et rédaction (français du Québec)
 
 Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/skills/ste100-writer/`).
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
+- **Ton de la CNESST, adressé au participant** (demande 157 du chariot) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
+  précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
+  technique** : « Gardez l'élingue loin des coins vifs. Un coin vif coupe les fibres. » Le risque se nomme avec le mot exact
+  (renversement, coincement, rupture, chute de la charge, électrisation), comme un fait, sans dramatiser ; pas de « mort », « décès »,
+  « accident mortel », ni de récit à sensation.
+- **Formulation positive d'abord** (demandes 96, 157) : dire quoi faire. « Ne… jamais » est permis pour une **interdiction
+  absolue** (« Ne passez jamais sous une charge suspendue. »), comme dans les guides de la CNESST ; pas de double négation.
+  Une phrase peut réunir la cause et l'effet (jusqu'à 20 mots pour une consigne, 25 pour une description).
 - Ton **bienveillant, encourageant et respectueux** (formateur professionnel qui accompagne), au
   vouvoiement, **jamais familier**, jamais autoritaire ni accusateur. Phrases courtes et claires ; on invite plutôt qu'on ordonne (« Pensez à klaxonner avant de
   déplacer le pont : les personnes proches sont prévenues »). Les gestes qui protègent une vie restent
@@ -107,6 +152,7 @@ Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/sk
 - Après une erreur : reconnaître l'effort, expliquer calmement, montrer le bon geste. Après une
   réussite : féliciter en une phrase courte. Fin de section : dire ce que le participant sait faire.
 - La chaleur du ton ne change jamais une donnée de sécurité ni ne rend un danger moins clair.
+- **Chaque fait vient d'une source consultée** (demande 187 du chariot, les quatre formations) : une exigence, une valeur, une fréquence ou un article se vérifie dans docs/sources/ (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
   Détails et exemples : `.claude/skills/ste100-writer/references/francais-quebec.md`.
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - **Personnes : « formateur » et « participant »**, partout (textes, voix, commentaires, consignes). Jamais
@@ -118,7 +164,7 @@ Pour tout texte destiné au participant, appliquer `/ste100-writer` (`.claude/sk
   marquage entre parenthèses.
 - **Termes** : un terme pour une chose ; la liste du pont roulant est en tête de `src/data.js` et dans le guide
   (`francais-quebec.md`). « Chariot » = le chariot porte-palan.
-- Références réglementaires : RSST art. 254.1 (formation), 188.1 à 188.13 (cadenassage), CSA B167.
+- Références réglementaires : RSST art. 254.1 (formation), 195 à 207 (cadenassage, D18), 254 (pont roulant : norme ACNOR B167-1964, citée par le RSST), CSA B167.
 
 ## Contraintes de l'environnement cloud
 
@@ -159,3 +205,12 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
   Le titre d'une fiche = le titre de ce qu'elle montre.
 - Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
   de ses mots ?
+
+## Corrections de texte des formateurs (demande 274, les quatre formations)
+
+`app/correcteur.js` : **copie exacte** du module du chariot (le modifier au chariot, puis le recopier dans les quatre). Réglages › Avancé
+(camion : Réglages) › « Corriger les textes » : le formateur touche un texte, le corrige, puis exporte un fichier
+`corrections-<dépôt>-<version>-<date>.md` (formation, version, endroit, Avant, Après ; mêmes données en JSON à la fin).
+Pour appliquer un fichier reçu : chercher chaque texte « Avant » dans `src/` (ou `index.html`) ; s'il a changé depuis la version
+indiquée, ajuster la correction au texte actuel (garder l'intention du formateur) ; respecter les règles de rédaction ; puis
+`npm run build`, tests, textes et narration, et publier. Signaler au propriétaire toute correction non appliquée et pourquoi.
