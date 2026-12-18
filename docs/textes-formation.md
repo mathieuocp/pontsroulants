@@ -313,7 +313,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 - Situation : Votre quart commence. Avant le premier levage, inspectez le pont roulant et essayez ses commandes à vide. Le pont reste hors service tant qu'un défaut n'est pas corrigé.
 - Étape 1 : Lire la plaque de charge nominale et les avertissements affichés sur le pont. Vous devez connaître la charge nominale du pont pour rester sous cette valeur.
-- Étape 2 : Inspecter le câble de la boîte de commande : entailles, torsion et usure. Un câble abîmé peut couper une commande ou causer une électrisation.
+- Étape 2 : Inspecter le câble de la boîte de commande : entailles, torsion et usure. 
 - Étape 2 : Inspecter le câble de levage : brins cassés, coques et écrasement, puis son enroulement sur le tambour. Un câble usé peut casser sans avertir. Un câble mal enroulé s'écrase sur le tambour.
 - Étape 2 : Inspecter le crochet : fissure, déformation et linguet qui se ferme bien. Un crochet ouvert ou sans linguet peut laisser échapper l'élingue.
 - Étape 3 : Essayer chaque commande à vide : chaque mouvement répond sans jeu, sans délai et sans effort. Une commande qui répond mal fait bouger le pont au mauvais moment.
@@ -336,7 +336,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Étape 6 : Essayer la boîte de commande : le pont ne doit pas bouger. Cet essai vérifie que le cadenassage coupe vraiment le courant avant le début du travail.
 - Étape 7 : À la fin du travail, vérifier que la zone est libre, retirer son cadenas, puis remettre le pont en marche. Le décadenassage et la remise en marche se font en sécurité, une fois chaque personne sortie de la zone.
 - Piège : Poser un seul cadenas pour toute l'équipe d'entretien. Chaque personne qui travaille sur le pont pose son propre cadenas.
-- Piège : Appuyer sur l'arrêt d'urgence de la boîte de commande au lieu de cadenasser. Une autre personne peut réarmer le pont. Le travail d'entretien exige le cadenassage.
+- Piège : Appuyer sur l'arrêt d'urgence de la boîte de commande au lieu de cadenasser. Avant un entretien, le cadenassage est exigé. Seul le cadenas garde le pont arrêté jusqu'à ce que chaque personne retire le sien.
 - Piège : Prêter sa clé de cadenas à un collègue pour qu'il le retire à sa place. Le cadenas s'ouvre avec une seule clé, celle de la personne qui l'a posé. Un retrait sans elle suit une démarche de l'employeur.
 - Piège : Laisser la charge suspendue au crochet pendant le remplacement de la pièce. La charge peut descendre par gravité. Déposez-la avant le cadenassage.
 

@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.56** : Remettre les étapes en ordre : deux raisons sans source retirées ou remplacées par la raison du RSST (art. 195 et 196) ; Quiz 3D « trouver la pièce » : sur écran tactile, la consigne dit de glisser un doigt et de pincer pour zoomer (plus de molette).
 - **0.9.55** : Édition 1.0 bêta, harmonisation des quatre formations (demande 290) : bouton Précédent du navigateur et geste de retour (la section est dans l'adresse ; le retour ferme d'abord la fenêtre ouverte, met la conduite en pause) ; lecture guidée (le point lu reste net, les autres pâlissent ; Réglages) ; « Remettre les étapes en ordre » dans la Révision (3 procédures tirées du guide Gréage et levage de la CNESST et du RSST) ; Quiz 3D « trouver la pièce » et remise à zéro des pièces vues ; durée en minutes sur les cartes des défis ; durée estimée de chaque section et total à l'accueil.
 - **0.9.53** : Icône de l'application cadrée de plus près : le chariot, le crochet et la charge sont plus gros ; les bouts de la poutre sortent du carré (option --largeur de tools/icones-app.js).
 - **0.9.51** : Textes et narration : révision « de-AI » (demande 285, les quatre) : retrait des formules creuses, des débuts de phrase de remplissage (« Ainsi, », « De plus, ») et des fins qui redisent la phrase ; tournures négatives centrées sur la personne réécrites au positif (le bon geste, puis sa raison). Faits, valeurs et vocabulaire du métier inchangés.

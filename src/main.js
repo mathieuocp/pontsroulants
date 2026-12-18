@@ -1926,7 +1926,7 @@ class App {
       const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
       if (s.r === minRank) {
         P.done.push(i);
-        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
+        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b>${s.why ? ' ' + esc(s.why) : ''}` };   // raison seulement si la source la donne
       } else {
         P.order++;
         P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt.</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
