@@ -58,6 +58,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   destination, la caméra ne bouge pas : `cueDest()` (`src/main.js`) affiche « Prochaine destination : … » (pictogramme
   `target`), fait pulser plus fort la cible du plan 3 s (`destCue`, `drawMap()`) et allume une fois la consigne
   (`#step-text.dest-new`, fixe avec « Figer les animations »). La flèche 3D et les chevrons au sol restent.
+- Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
+  quatre (le modifier dans une formation, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
+  Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
+  d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `npm run test:plein-ecran` (`tests/plein-ecran.js`).
 - Un seul emplacement de message (`toast()` remplace le message affiché). **Aucun nom de touche dans un texte
   affiché** : `toast(texte, niveau, why, ico)` dessine le bouton à presser (pictogramme `ico` de `src/cheatsheet.js`).
   Seule la voix nomme la touche, selon l'appareil (visite guidée : `tourSteps(dev)` dans `src/tour.js`).
