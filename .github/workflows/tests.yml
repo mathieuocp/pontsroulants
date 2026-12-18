@@ -49,6 +49,9 @@ jobs:
           [ "$(grep -c "?v=$v\"" index.html)" = 5 ] || { echo "::error file=index.html::index.html doit charger style-chariot.css, style.css et pont-roulant.js avec ?v=$v"; exit 1; }
           echo "Version $v"
 
+      - name: Piéton de l'allée (ne marche pas sous une charge suspendue)
+        run: npm run test:pieton
+
       - name: Test de l'interface
         run: npm run test:interface
 
