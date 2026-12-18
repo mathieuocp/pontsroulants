@@ -68,6 +68,15 @@ export class Narrator {
 
   get available() { return !!this.audio || !!this.synth; }
   get speaking() { return !!(this.current || this.pending || this.queue.length); }
+  // La voix parle encore, et pour de vrai (demande 282 : la suite attend toujours la fin de la phrase).
+  // Garde-fou si l'audio échoue sans prévenir : une phrase qui dure plus de deux fois son temps de lecture
+  // estimé (13 caractères par seconde à vitesse 1), plus 10 s (comme le chariot), n'est plus attendue (elle n'est pas coupée). La pause ne compte pas.
+  get busy() {
+    if (!this.speaking) return false;
+    if (!this.current || this.paused) return true;
+    const len = (this.curText || '').length;   // phrase en cours ; la suivante remet le compteur à zéro
+    return Date.now() - this.startT - (this.pausedMs || 0) < (2 * len / (13 * (this.rate || 1)) + 10) * 1000;
+  }
 
   clean(t) { return clean(t); }
 
@@ -89,6 +98,10 @@ export class Narrator {
     if (this.current) { this.pending = t; return; }
     this.start(t);
   }
+
+  // Phrase d'une démonstration, dite après la précédente (demande 282) : la suite n'est appelée qu'une fois la
+  // voix libre (busy) ; une phrase restée bloquée (audio en panne, garde-fou de busy) est alors remplacée.
+  sayNext(text) { this.say(text, this.speaking && !this.busy); }
 
   // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
   // onitem(i) : appelé quand la voix commence la partie i (surbrillance du point lu) ; -1 à la fin
@@ -140,6 +153,7 @@ export class Narrator {
     const token = {};
     this.current = token;
     this.paused = false;
+    this.startT = Date.now(); this.pausedMs = 0; this.pausedAt = 0;
     this.changed();
     const done = () => {
       if (this.current !== token) return;
@@ -203,7 +217,7 @@ export class Narrator {
   // Pause : la phrase en cours s'arrête là où elle est et reprend au même endroit
   pause() {
     if (!this.current || this.paused) return;
-    this.paused = true;
+    this.paused = true; this.pausedAt = Date.now();
     if (this.audio && !this.audio.paused) this.audio.pause();
     if (this.synth && this.synth.speaking) this.synth.pause();
     this.changed();
@@ -212,6 +226,7 @@ export class Narrator {
   resume() {
     if (!this.paused) return;
     this.paused = false;
+    if (this.pausedAt) { this.pausedMs = (this.pausedMs || 0) + Date.now() - this.pausedAt; this.pausedAt = 0; }
     if (this.audio && this.audio.src && this.audio.paused && this.current) this.audio.play().catch(() => {});
     if (this.synth) this.synth.resume();
     this.changed();

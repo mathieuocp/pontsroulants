@@ -8,7 +8,7 @@ import { cheatSheetHTML, picto, controlsArt } from './cheatsheet.js';
 import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { GuidedTour } from './tour.js';
-import { AutoPilot, MISSION_END } from './pilote.js';
+import { AutoPilot } from './pilote.js';
 import { Pontier } from './pontier.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
@@ -445,15 +445,21 @@ class App {
     if (this.mode === 'demo' && this.demo) {
       // démonstration : la vue cinéma suit la charge et cadre aussi le point important de la scène
       // gros plan sur le point critique au moment clé (phase.shots : [t, { pos, look }] ; null = retour à la vue cinéma)
+      // (demande 283) pos et look : [x, y, z] ou (app) => [x, y, z] (suit le pontier, un travailleur, la charge) ;
+      // arrêt sur image de la reprise : son propre gros plan (arret.shot)
       const ph = this.phaseOf(this.demoRuns[this.runIdx]);
       let shot = null;
       for (const sh of ph.shots || []) if (this.demoT >= sh[0]) shot = sh[1];
+      if (this.demoHold && this.demoHold.arret.shot) shot = this.demoHold.arret.shot;
+      const at = (p) => (typeof p === 'function' ? p(this, ph) : p);
+      const sp = shot && at(shot.pos), sl = shot && at(shot.look);
+      if (!sp || !sl) shot = null;
       const snap = this.camSnap;
       if (this.camSnap) { this.cams.reset(); this.camSnap = false; }
       if (shot !== this.demoShot) { if (!snap) this.cams.changed(); this.demoShot = shot; }
       if (shot) {
         cam.up.set(0, 1, 0); cam.fov = shot.fov || 50; cam.near = 0.05;
-        cam.position.set(...shot.pos); cam.lookAt(...shot.look);
+        cam.position.set(...sp); cam.lookAt(...sl);
         cam.updateProjectionMatrix();
         this.cams.finish(cam, snap ? 0 : dt);
       } else {
@@ -1543,11 +1549,11 @@ class App {
       case 'mute': this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇'; store.set('settings', this.settings); break;
       case 'pause': this.action('pause'); break;
       case 'resume': this.resume(); break;
-      case 'restart': this.startPlay(); break;
+      case 'restart': if (this.auto) this.startAuto(); else this.startPlay(); break;   // démonstration : elle recommence
       case 'drive-normal': this.setDrive('normal'); this.flash('Niveau Normal choisi. Il s\'applique au prochain exercice.'); el.disabled = true; break;
       case 'tour-open': this.tour.open(); break;
       case 'auto-start': this.startAuto(); break;
-      case 'auto-stop': if (this.auto) { this.auto.close(); this.auto = null; document.body.classList.remove('auto-on'); this.narrator.stop(); this.backToMenu('ex'); } break;
+      case 'auto-stop': if (this.auto) { this.stopAuto(); this.narrator.stop(); this.backToMenu('ex'); } break;
       case 'cheat-open': $('#cheat-box').innerHTML = cheatSheetHTML(); $('#pause').classList.add('hidden'); $('#cheat').classList.remove('hidden'); break;
       case 'cheat-close': $('#cheat').classList.add('hidden'); if (this.mode === 'pause') $('#pause').classList.remove('hidden'); break;
       case 'drive-toggle': this.setDrive(this.settings.drive === 'initiation' ? 'normal' : 'initiation'); if (this.mode === 'pause' || this.mode === 'play') this.flash(`Niveau ${this.settings.drive === 'initiation' ? 'Initiation' : 'Normal'}.`); break;
@@ -1682,6 +1688,7 @@ class App {
   }
   backToMenu(tab) {
     this.ensure3D();
+    if (this.auto) { this.stopAuto(); this.narrator.stop(); }   // Pause › Menu pendant une démonstration de mission
     if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(true);
     this.mode = 'menu';
     this.world.clear(); this.sim.reset();
@@ -1883,6 +1890,7 @@ class App {
   startPlay() {
     this.ensure3D();
     this.narrator.stop();
+    if (this.auto) this.stopAuto();   // démonstration recommencée (startAuto crée un nouveau pilote ensuite)
     const ex = this.ex, assist = this.settings.drive === 'initiation';
     this.world.clear();
     this.sim.reset({ ...ex.pose, assist });
@@ -1926,6 +1934,7 @@ class App {
     this.buildExerciseCards();   // carte « Découvrir » : visite faite (✓)
     this.prepareExercise(EXERCISES[this.firstDefi()]);
   }
+  stopAuto() { if (this.auto) this.auto.close(); this.auto = null; document.body.classList.remove('auto-on'); }
   // Démonstration d'une mission (C5) : « Levage d'une caisse » joué par le pilote automatique, voix à chaque geste
   startAuto() {
     this.ensure3D();
@@ -1987,14 +1996,16 @@ class App {
   showStep() {
     const ex = this.ex, st = ex.steps[this.stepIdx];
     $('#step-count').textContent = ex.free ? 'Libre' : `${Math.min(this.stepIdx + 1, ex.steps.length)} / ${ex.steps.length}`;
-    $('#step-text').textContent = st ? st.text : '';
-    $('#step-hint').textContent = st && st.hint ? st.hint : '';
+    // démonstration d'une mission : la phrase dite remplace la consigne (demande 282)
+    $('#step-text').textContent = this.auto ? this.auto.caption : st ? st.text : '';
+    $('#step-hint').textContent = !this.auto && st && st.hint ? st.hint : '';
     $('#step-bar').style.width = `${(this.stepIdx / ex.steps.length) * 100}%`;
     this.safety.fdcAllowed = !!(st && st.fdc);
   }
   action(a) {
     if (a === 'pause') {
-      if (this.mode === 'play') { this.mode = 'pause'; this.showScreen('#pause'); }
+      // démonstration d'une mission : la voix s'arrête au même mot que la scène, et reprend avec elle (demande 282)
+      if (this.mode === 'play') { this.mode = 'pause'; this.showScreen('#pause'); if (this.auto) this.narrator.pause(); }
       else if (this.mode === 'pause') this.resume();
       else if (this.mode === 'demo') {
         // situation prête (page Prévention) : Échap (ou Menu ☰) la lance, comme le bouton « Lancer la situation »
@@ -2049,7 +2060,7 @@ class App {
     const od = $('#opt-drive'); if (od) od.value = this.settings.drive;
     $$('[data-drive]').forEach((b) => { b.classList.toggle('on', b.dataset.drive === this.settings.drive); b.setAttribute('aria-pressed', String(b.dataset.drive === this.settings.drive)); });
   }
-  resume() { this.mode = 'play'; this.showScreen(null); this.input.enabled = true; $('#hud').classList.remove('hidden'); }
+  resume() { this.mode = 'play'; this.showScreen(null); this.input.enabled = !this.auto; $('#hud').classList.remove('hidden'); if (this.auto && this.narrator.paused) this.narrator.resume(); }
 
   updatePlay(dt) {
     this.elapsed += dt;
@@ -2064,10 +2075,12 @@ class App {
     const ex = this.ex;
     if (ex.tick) ex.tick.call(ex, this, dt);
     const st = ex.steps[this.stepIdx];
+    // démonstration d'une mission : le bilan attend la fin du pilote et de sa dernière phrase (demande 282)
+    if (this.auto && this.auto.done) { this.finish(this.stepIdx >= ex.steps.length); return; }
     if (st && st.check.call(ex, this)) {
       this.stepIdx++;
       this.sfx.ding();
-      if (this.stepIdx >= ex.steps.length) { this.finish(true); return; }
+      if (this.stepIdx >= ex.steps.length) { if (this.auto) { this.updateHud(); return; } this.finish(true); return; }
       this.showStep();
       // nouvelle destination (demande 281) : message, plan et consigne ; sinon « Étape terminée »
       if (!this.cueDest()) this.toast('✔ Étape terminée.', 'good');
@@ -2418,7 +2431,7 @@ class App {
   finish(done, manual = false) {
     const ex = this.ex, S = this.safety;
     const demo = !!this.auto;
-    if (demo) { this.auto.close(); this.auto = null; document.body.classList.remove('auto-on'); if (done && this.settings.sound !== false) this.narrator.say(MISSION_END, false); }
+    if (demo) this.stopAuto();   // phrase de fin : dernière phase du pilote
     this.mode = 'report';
     this.input.enabled = false;
     const failed = S.failed;
@@ -2543,6 +2556,7 @@ class App {
     this.demoRetenir = false;
     this.buildTimeline();
     this.demoLayoutKey = null;
+    this.demoPaused = true;   // situation prête, en pause : rien n'est dit avant son lancement (sinon la voix repart au début)
     this.layoutDemo();
     if (document.fonts) document.fonts.ready.then(() => { this.demoLayoutKey = null; if (this.mode === 'demo') this.layoutDemo(); });
     this.startRun(0);
@@ -2589,7 +2603,7 @@ class App {
     this.demoRetenir = false;
     $$('#demo-tl .dtl-seg').forEach((b, k) => b.classList.toggle('on', k === r));
     // la voix annonce chaque partie : la mise en situation, la reprise des moments clés, puis le bon geste
-    if (!this.demoPaused && this.settings.narration) this.narrator.say(DEMO_VOICE[run.kind](this.demo), false);
+    if (!this.demoPaused && this.settings.narration) this.narrator.sayNext(DEMO_VOICE[run.kind](this.demo));
     this.sideSync();
   }
   // un pas fixe de démonstration (1/120 s ; un ralenti ferait moins de pas par seconde, la physique resterait la même)
@@ -2609,17 +2623,18 @@ class App {
   holdStep(dt) {
     const h = this.demoHold, voice = this.settings.narration && this.narrator.enabled !== false;
     if (!h.started) {
-      if (voice && this.narrator.speaking) return;
+      if (voice && this.narrator.busy) return;
       h.started = true; h.t = 0; h.quiet = 0;
       this.arretsSeen.push(h.arret);
-      if (voice) this.narrator.say(h.arret.say, false);
+      if (voice) this.narrator.sayNext(h.arret.say);
       this.sideSync();
       return;
     }
     h.t += dt;
-    if (voice && this.narrator.speaking) { h.quiet = 0; if (h.t < 30) return; }
+    if (voice && this.narrator.busy) { h.quiet = 0; return; }
     h.quiet += dt;
-    if (voice ? h.t < 1 || h.quiet < 0.3 : h.t < Math.max(3, h.arret.say.length / 15)) return;
+    // après la phrase : 1 s pour voir le gros plan, sinon 0,6 s (demande 283 : droit au fait)
+    if (voice ? h.quiet < (h.arret.shot ? 1 : 0.6) : h.t < Math.max(2.5, h.arret.say.length / 15)) return;
     this.demoHold = null;
     document.body.classList.remove('demo-hold');
     this.sideSync();
@@ -2627,7 +2642,7 @@ class App {
   updateDemo(dt) {
     this.input.read();
     this.layoutDemo();
-    if (this.demoRetenir) return;
+    if (this.demoRetenir) { this.retenirStep(dt); return; }
     const run = this.demoRuns[this.runIdx], ph = this.phaseOf(run), w = this.runWin(run);
     if (!this.demoPaused && this.demoHold) this.holdStep(dt);
     else if (!this.demoPaused) {
@@ -2655,7 +2670,7 @@ class App {
     if (ci !== this.capIdx) {
       this.capIdx = ci;
       this.sideSync();
-      if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.say(caps[ci][1], false);
+      if (ci >= 0 && this.settings.narration && !this.demoPaused && run.kind !== 'replay') this.narrator.sayNext(caps[ci][1]);
     }
     this.syncTimeline();
     if (this.demoT >= w.to && !this.demoPaused && this.voiceBusy()) this.voiceWaitT = (this.voiceWaitT || 0) + dt;   // fin du passage : la phrase se termine
@@ -2666,8 +2681,8 @@ class App {
     }
   }
   // Le narrateur parle encore (phrase en cours ou en attente) : la démonstration attend la fin de la phrase
-  // (garde-fou : une voix bloquée plus de 20 s ne fige pas le film)
-  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.speaking) && (this.voiceWaitT || 0) < 20; }
+  // (demande 282 ; garde-fou si l'audio échoue sans prévenir : narrator.busy)
+  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.busy); }
   // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
   startRetenir() {
     // la conclusion revient sur le bon geste : image de la fin de la bonne pratique
@@ -2678,10 +2693,17 @@ class App {
     this.demoRetenir = true;
     this.sideSync();
     const t = 'À retenir. ' + this.demo.lesson.join(' ');
-    if (this.settings.narration) this.narrator.say(t, false);
-    const d = this.demo;
-    clearTimeout(this.retenirT);
-    this.retenirT = setTimeout(() => { if (this.mode === 'demo' && this.demo === d && this.demoRetenir) this.endDemo(); }, Math.max(3500, t.length * 65));
+    if (this.settings.narration) this.narrator.sayNext(t);
+    // l'écran de fin attend la fin de la phrase (demande 282) ; sans voix : le temps de la lire
+    this.retenirT = 0; this.retenirMin = Math.max(3.5, t.length * 0.065);
+  }
+  // À retenir : l'écran de fin s'ouvre quand la voix a fini (jamais pendant une phrase), en pause : il attend
+  retenirStep(dt) {
+    if (this.demoPaused) return;
+    if (this.voiceBusy()) return;
+    this.retenirT += dt;
+    const voice = this.settings.narration && this.narrator.enabled !== false;
+    if (this.retenirT >= (voice ? 1 : this.retenirMin)) this.endDemo();
   }
 
   // Description de la situation : tout ce que la situation a montré reste écrit, par partie
@@ -2894,7 +2916,7 @@ class App {
   }
   // sortie de la situation : panneaux masqués, caméra rendue à tout l'écran
   demoHide() {
-    clearTimeout(this.retenirT);
+    this.retenirT = 0;
     ['#demo-side', '#demo-film', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s).classList.add('hidden'));
     document.body.classList.remove('demo-portrait', 'demo-wrapcap', 'demo-wait', 'demo-wide', 'demo-logopen', 'demo-hold');
     this.demoArmed = false; this.demoRetenir = false; this.demoHold = null;

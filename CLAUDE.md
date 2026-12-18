@@ -43,6 +43,16 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Visite guidée de l'écran du simulateur : `src/tour.js` (6 étapes au plus, au premier exercice, revue depuis la Pause ;
   les tests posent `pont-tourSeen`). Aide-mémoire dessiné des commandes : `src/cheatsheet.js` (Réglages, Pause, Simulateur). Démonstration d'une mission
   (pilote automatique, voix) : `src/pilote.js` ; tester en appelant `app.updatePlay(1 / 60)` en boucle (le rendu sans écran est lent).
+- **Démonstrations et voix** (demande 282, les quatre) : la narration se termine toujours. La suite (phase, passage, écran de fin,
+  bilan) attend la fin de la phrase (`narrator.busy`, garde-fou si l'audio échoue) ; les phrases de démonstration passent par
+  `narrator.sayNext()` ; seul un geste du participant (Suivant, Arrêter, Pause, changement de page) appelle `narrator.stop()`.
+  La pause fige scène et voix, la reprise repart du même instant. Mission : la phrase dite s'écrit dans « À faire maintenant »
+  (petit bouton Arrêter), aucune carte sur la scène. Test : `npm run test:demo-voix` (voix lente simulée, captures iPhone, iPad, 1366).
+- **Prévention : plans sur chaque geste** (demande 283, les quatre) : chaque légende d'un film (version à risque : l'élément
+  manqué ; bonne version : le bon geste) a son gros plan (`shots`, `el` = élément montré ; pos/look fixes ou fonctions qui suivent
+  le pontier, un travailleur ou la charge : `face()`, `mains()`, `onLoad()` de `src/demos.js`) ; chaque arrêt de reprise a son
+  `shot` (1 s après la phrase, sinon 0,6 s). Le pontier regarde la charge (tête), son klaxon se voit (bouton allumé, ondes).
+  Mises en situation crédibles (tâche normale). Test : `npm run test:demo-plans` ; images des cartes : `node tools/cartes.js`.
 - Guidage vers la destination (demandes 277 et 281, les quatre) : le plan « Objectif » de la caméra (`src/sim-camera.js`,
   `objectiveShot()`) se joue **au départ du défi seulement** (après la visite guidée si elle s'ouvre). À chaque nouvelle
   destination, la caméra ne bouge pas : `cueDest()` (`src/main.js`) affiche « Prochaine destination : … » (pictogramme

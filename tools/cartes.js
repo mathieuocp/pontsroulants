@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 // moment de la démonstration (s, phase « pratique à risque ») choisi pour la carte
-const DEMO_T = [5.5, 6.5, 2.2, 3, 5, 4];
+const DEMO_T = [9.2, 3.4, 2.2, 1.5, 3.0, 9.0];
 
 (async () => {
   const b = await chromium.launch();
