@@ -1,6 +1,6 @@
 {
   "name": "formation-pont-roulant",
-  "version": "0.9.49",
+  "version": "0.9.50",
   "description": "Formation à l'utilisation sécuritaire du pont roulant, avec simulateur 3D (Pavillon de l'Avenir).",
   "private": true,
   "scripts": {
@@ -16,8 +16,10 @@
     "test:narration": "node tests/narration-place.js",
     "test:demo-voix": "node tests/demo-voix.js",
     "test:demo-plans": "node tests/demo-plans.js",
+    "test:plein-ecran": "node tests/plein-ecran.js",
+    "icones": "node tools/icones-app.js",
     "test:vignettes": "node tools/ordre-vignettes.mjs",
-    "test": "npm run build && node tools/narration-texts.mjs > /dev/null && npm run -s test:vignettes && npm run test:interface && npm run test:orientation && npm run test:vues && npm run test:mobile && npm run test:debordements && npm run test:narration && npm run test:demo-voix && npm run test:demo-plans",
+    "test": "npm run build && node tools/narration-texts.mjs > /dev/null && npm run -s test:vignettes && npm run test:interface && npm run test:orientation && npm run test:vues && npm run test:mobile && npm run test:debordements && npm run test:narration && npm run test:demo-voix && npm run test:demo-plans && npm run test:plein-ecran",
     "version:bump": "node tools/version.js",
     "test:vues": "node tests/vues-pieces.js",
     "textes": "node tools/textes-formation.mjs",

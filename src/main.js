@@ -1245,6 +1245,7 @@ class App {
     $('#brief-demo').onclick = () => this.startAuto();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+    document.addEventListener('pleinecran', () => this.syncFullscreenBtn());   // app/plein-ecran.js (iPhone, écran d'accueil)
   }
   syncVoiceInfo() {
     const n = this.narrator;
@@ -1283,11 +1284,11 @@ class App {
     $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = n.paused ? 'Reprendre la voix' : n.speaking ? 'Mettre la voix en pause' : 'Lire la page'; t.setAttribute('aria-label', n.paused ? 'Reprendre' : n.speaking ? 'Pause' : 'Lire'); });
   }
   syncFullscreenBtn() {
-    const on = !!document.fullscreenElement;
+    const pe = window.pleinEcran, on = pe ? pe.actif : !!document.fullscreenElement;
     const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
     $$('.fs-btn').forEach((b) => {
       b.innerHTML = on ? svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']) : svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
-      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.title = on ? 'Quitter le plein écran' : pe && pe.aideSeulement ? 'Plein écran : ajouter la formation à l\'écran d\'accueil' : 'Plein écran (F11)';
     });
   }
   // taille réelle (px à l'écran) des titres du menu de gauche : plancher du texte des pages
@@ -1520,7 +1521,7 @@ class App {
       case 'quiz-signals': this.startQuiz('signals', el.dataset.from); break;
       case 'calc': this.selectTab('help'); requestAnimationFrame(() => { const d = $('#calc-slot-tools').closest('details'); d.open = true; d.scrollIntoView({ block: 'start' }); }); break;
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? this.welcomeVoice() : st && st.voice); } break;
-      case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
+      case 'fullscreen': if (window.pleinEcran) window.pleinEcran.basculer(); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'tools': this.selectTab('help'); break;
       case 'help-back': {
         const f = this.helpFrom || { tab: 'home' };
