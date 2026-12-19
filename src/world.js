@@ -451,6 +451,32 @@ export class World {
     this.obstacles.push(o);
     return o;
   }
+  // poste de montage (démonstrations) : établi, pièce en cours de montage, outils et panneau sur poteau.
+  // Le panneau est au bout nord de l'établi, face au sud : il se lit depuis le poste du pontier.
+  // side : côté du travailleur (1 = est, -1 = ouest) ; la pièce est de son côté, le panneau et les outils de l'autre.
+  workbench(x, z, { w = 1.6, d = 0.7, side = -1, label = 'Poste de montage' } = {}) {
+    const g = new THREE.Group();
+    const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const box = (bw, bh, bd, c, px, py, pz, o) => add(new THREE.BoxGeometry(bw, bh, bd), std(c, o), px, py, pz);
+    box(w, 0.06, d, 0x6b4f2f, 0, 0.87, 0, { r: 0.7 });                       // dessus en bois
+    box(w * 0.95, 0.84, d * 0.9, 0x3f6e8c, 0, 0.42, 0, { m: 0.3, r: 0.6 });  // caisson
+    // pièce en cours de montage : plaque d'acier, bride et boulons
+    box(0.62, 0.05, 0.42, 0x8d969e, 0, 0.925, side * 0.08, { m: 0.7, r: 0.4 });
+    add(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 20), std(0x6f7880, { m: 0.8, r: 0.35 }), 0.05, 1.03, side * 0.08);
+    for (const [bx, bz] of [[-0.22, -0.15], [0.22, -0.15], [-0.22, 0.15], [0.22, 0.15]]) add(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 8), std(0x2b3036, { m: 0.6 }), bx, 0.975, bz + side * 0.08);
+    box(0.4, 0.18, 0.2, 0xc62828, -w / 2 + 0.28, 0.99, -side * 0.2, { m: 0.3 });   // coffre à outils
+    box(0.22, 0.16, 0.14, 0x2b3036, -w / 2 + 0.75, 0.98, -side * 0.2, { m: 0.6 });   // étau
+    // panneau « Poste de montage » sur poteau, au bout nord de l'établi, face au sud
+    box(0.04, 0.95, 0.04, 0x2b3036, w / 2 - 0.03, 1.35, -side * 0.12, { m: 0.5 });
+    const tex = textTexture([label], { w: 512, h: 160, bg: '#ffffff', fg: '#16181b', border: '#16181b', sizes: [76] });
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    box(0.02, 0.3, 0.92, 0x2b3036, w / 2 - 0.065, 1.66, -side * 0.12, { m: 0.4 });   // dos du panneau
+    sg.rotation.y = -Math.PI / 2; sg.position.set(w / 2 - 0.08, 1.66, -side * 0.12); g.add(sg);
+    g.position.set(x, 0, z); this.scene.add(g); this.dyn.push(g);
+    const o = { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, h: 0.9, label: 'établi', mesh: g };
+    this.obstacles.push(o);
+    return o;
+  }
   // zone de dépose (carré peint) avec cales en option
   zone(x, z, w, d, { label = 'Zone de dépose', cales = true, color = 0x1f9d55 } = {}) {
     const g = new THREE.Group();

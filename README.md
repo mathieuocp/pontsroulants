@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.59** : Films vraisemblables (demande 295, choix du propriétaire) : « Contourner les personnes avec la charge » se passe à un poste de montage (établi, pièce, panneau) ; la bonne version contourne le poste et pose la caisse dans la zone de dépose. « Guider la charge avec un câble guide » : la poutre va sur le support à poutres près d'une colonne, du côté ouest, hors de l'allée piétonne. Cartes des deux films refaites.
 - **0.9.58** : Films vraisemblables (demande 295) : film « Ralentir tôt avant la dépose », la zone de dépose est dessinée au sol devant la pile ; le bloc a une destination visible. Carte du film refaite.
 - **0.9.57** : Films de prévention : les parties s'appellent « Situation dangereuse » (en rouge) et « Méthode sécuritaire » (en vert) ; les descriptions disent « une situation dangereuse, puis la méthode de travail sécuritaire » (section Prévention, guide du formateur, narration).
 - **0.9.56** : Remettre les étapes en ordre : deux raisons sans source retirées ou remplacées par la raison du RSST (art. 195 et 196) ; Quiz 3D « trouver la pièce » : sur écran tactile, la consigne dit de glisser un doigt et de pincer pour zoomer (plus de molette).

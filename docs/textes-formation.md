@@ -164,27 +164,27 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### 1. Contourner les personnes avec la charge
 
 - Risque : chute de la charge sur un travailleur
-- Mise en situation : Le pontier déplace une caisse vers sa zone de dépose. Un travailleur est à son établi, sur le trajet de la charge.
+- Mise en situation : Le pontier déplace une caisse vers sa zone de dépose. Un travailleur monte une pièce à son établi, sur le trajet de la charge.
 - À observer : Observez le trajet de la charge et la position du travailleur.
-- Pratique à risque : Le pont part en vitesse rapide sans avertissement sonore, en ligne droite.
-- Pratique à risque : La charge passe au-dessus du poste de travail.
-- Pratique à risque : Une sangle cède : la charge tombe sur le poste de travail.
+- Pratique à risque : Le pont part en vitesse rapide sans avertissement sonore, en diagonale vers la zone de dépose.
+- Pratique à risque : La charge passe au-dessus du poste de montage.
+- Pratique à risque : Une sangle cède : la charge tombe sur le poste de montage.
 - Bonne pratique : Le pontier klaxonne. Le chariot part en vitesse lente, puis accélère.
-- Bonne pratique : La charge contourne le poste de travail par l'est.
-- Bonne pratique : La zone sous la charge reste libre.
+- Bonne pratique : La charge contourne le poste de montage par l'est.
+- Bonne pratique : La charge descend dans la zone de dépose, loin du travailleur.
 - À retenir : Klaxonnez avant de déplacer le pont. Faites passer la charge à côté des personnes. Contournez les postes de travail, ou attendez que les personnes s'éloignent.
 
 ### 2. Guider la charge avec un câble guide
 
 - Risque : main coincée entre la charge et une colonne
-- Mise en situation : Un travailleur tient la poutre avec les mains, près d'une colonne.
+- Mise en situation : Le pontier dépose une poutre sur le support à poutres, près d'une colonne. Un travailleur guide la poutre avec les mains.
 - À observer : Observez l'espace entre la poutre, le travailleur et la colonne.
-- Pratique à risque : Le travailleur tient la poutre avec les mains.
-- Pratique à risque : Le chariot avance vers la colonne.
-- Pratique à risque : La poutre balance : la main du travailleur est coincée contre la colonne.
-- Bonne pratique : Le travailleur tient un câble guide, à 4 m de la poutre.
+- Pratique à risque : Le travailleur guide la poutre avec les mains, du côté de la colonne.
+- Pratique à risque : Le chariot avance en vitesse rapide vers le support à poutres.
+- Pratique à risque : Le chariot s'arrête d'un coup. La poutre balance : la main du travailleur est coincée contre la colonne.
+- Bonne pratique : Le travailleur tient un câble guide, à 4 m de la poutre, loin de la colonne.
 - Bonne pratique : En vitesse lente, la poutre balance très peu.
-- Bonne pratique : L'espace entre la charge et la colonne reste libre.
+- Bonne pratique : La poutre descend sur le support. L'espace entre la poutre et la colonne reste libre.
 - À retenir : Gardez vos mains loin de la charge. Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer. Guidez la charge avec un câble guide, à distance.
 
 ### 3. Essayer la fin de course au début du quart
