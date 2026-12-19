@@ -16,6 +16,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Mots à surveiller
 
 - « jamais » : 3
+- « danger » : 2
 
 ## Accueil
 
@@ -29,8 +30,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les trois suivantes sont Équilibre, Balancement et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
 - **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
-- **Prévention** : Objectif : relever les gestes à risque et retenir le bon geste.
-- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique.
+- **Prévention** : Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.
+- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme la méthode sécuritaire. Le film montre d'abord une situation dangereuse. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire.
 - **Signaux** : Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.
 - Voix : La section 4 porte sur les signaux à bras. Quand le pontier voit mal la charge, un signaleur le guide avec des signaux normalisés. Touchez un signal pour voir le geste et lire sa description. La dernière vignette présente le rôle du signaleur. Faites ensuite le quiz des signaux.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.

@@ -20,9 +20,9 @@ export const STEPS = [
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.',
     voice: "La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
-  { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes',
-    lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
-    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme le bon geste. Le film montre d'abord la pratique à risque. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la bonne pratique." },
+  { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les méthodes sécuritaires',
+    lead: 'Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.',
+    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme la méthode sécuritaire. Le film montre d'abord une situation dangereuse. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire." },
   // Signaux (demande 279) : section à part, comme au camion-grue ; les signaux à bras guident le pontier
   { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Suivre le signaleur',
     lead: 'Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.',
