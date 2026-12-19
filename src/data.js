@@ -22,7 +22,7 @@ export const STEPS = [
     voice: "La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les méthodes sécuritaires',
     lead: 'Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.',
-    voice: "La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme la méthode sécuritaire. Le film montre d'abord une situation dangereuse. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire." },
+    voice: "La section 3 porte sur la prévention. Chaque film reproduit un cas réel, décrit dans un rapport d'enquête de la CNESST, puis adapté au pont roulant. Son titre nomme la méthode sécuritaire. Le film montre d'abord la situation dangereuse, comme elle a été vécue. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire." },
   // Signaux (demande 279) : section à part, comme au camion-grue ; les signaux à bras guident le pontier
   { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Suivre le signaleur',
     lead: 'Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.',
@@ -57,7 +57,7 @@ export const THEORY_STEPS = 5;
 // plus 30 s par question de quiz ; Révision : avec les trois procédures à remettre en ordre ;
 // Simulateur : la somme des durées des défis (milieu de chaque fourchette, conduite libre exclue).
 // Affichées à l'accueil sur la ligne de chaque section du menu (« ≈ 15 min »), avec le total (« Environ 2 h »).
-export const DUREES = { theory: 15, discover: 15, demo: 15, signals: 5, synth: 20, ex: 50 };
+export const DUREES = { theory: 15, discover: 15, demo: 10, signals: 5, synth: 20, ex: 50 };
 // format commun aux quatre formations (comme dureeTxt du chariot) : « 25 min », « 1 h 50 », « 2 h »
 export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 export const durTxt = (m) => `≈\u00a0${dureeTxt(m)}`;

@@ -338,7 +338,8 @@ body:not(.phone-ui) #tab-home .home-fig { max-height: calc(86vh / var(--ui-scale
 #toasts .toast .picto { vertical-align: -5px; margin-right: 2px; }
 
 /* Prévention, bande des situations : le pont garde sa carte Quiz au bout de la ligne (le chariot l'a retirée,
-   demande 127 du chariot, et passe à 6 colonnes) : 6 situations + une colonne plus étroite pour le quiz */
+   demande 127 du chariot, et passe à 6 colonnes). La grille garde 6 colonnes (cartes petites) même avec 3 films
+   (cas réels) : les 3 situations et le quiz s'alignent à gauche, sous le titre de la section */
 #demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
 
 /* Conduite sur ordinateur (layoutDesk) : boutons − / + de l'État du pont et de la boîte de commande.
@@ -608,3 +609,8 @@ body:has(#menu:not(.hidden) #tab-home.active):not(.nav-rail):not(.phone-ui) #sid
 #side-nav .tabs button[data-tab].active .nav-dur { color: inherit; opacity: .8; }
 .home-actions { align-items: center; }
 .home-total { font-size: .9em; color: var(--muted, #6b7785); white-space: nowrap; }
+
+/* Prévention : source du film (cas réel, rapport d'enquête de la CNESST), sous le risque */
+#demo-side .ds-src { margin: .15em 0 0; font-size: max(var(--demo-min, 0px), calc(clamp(14px, 1.1vw, 22px) * var(--ui-scale, 1))); line-height: 1.25; font-style: italic; color: var(--text-2, var(--muted)); }
+#demo-side .ds-src:empty { display: none; }
+#demo-end .de-src { margin: 0 0 6px; font-size: 14px; font-style: italic; color: var(--text-2, var(--muted)); }

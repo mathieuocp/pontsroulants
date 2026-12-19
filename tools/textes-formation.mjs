@@ -36,7 +36,7 @@ PARTS.forEach((p) => li(`**${p.n}** : ${p.d} ${p.r || ''}`));
 h(2, 'Section 3 : mises en situation (films)');
 DEMOS.forEach((d, i) => {
   h(3, `${i + 1}. ${d.title}`);
-  li(`Risque : ${d.risk}`); li(`Mise en situation : ${d.predict}`); li(`À observer : ${d.focus}`);
+  li(`Risque : ${d.risk}`); if (d.source) li(d.source); li(`Mise en situation : ${d.predict}`); li(`À observer : ${d.focus}`);
   d.bad.caps.forEach((c) => li(`Pratique à risque : ${c[1]}`));
   ((d.reprise && d.reprise.arrets) || []).forEach((a) => li(`Moment clé (arrêt sur image) : ${a.say}`));
   d.good.caps.forEach((c) => li(`Bonne pratique : ${c[1]}`));

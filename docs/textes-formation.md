@@ -31,7 +31,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.
-- Voix : La section 3 porte sur la prévention. Chaque film reconstitue une situation de travail courante, et son titre nomme la méthode sécuritaire. Le film montre d'abord une situation dangereuse. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire.
+- Voix : La section 3 porte sur la prévention. Chaque film reproduit un cas réel, décrit dans un rapport d'enquête de la CNESST, puis adapté au pont roulant. Son titre nomme la méthode sécuritaire. Le film montre d'abord la situation dangereuse, comme elle a été vécue. Certains films reprennent ensuite les moments clés, avec des arrêts sur image. Chaque film se termine par la méthode de travail sécuritaire.
 - **Signaux** : Objectif : reconnaître les signaux à bras normalisés et suivre le signaleur.
 - Voix : La section 4 porte sur les signaux à bras. Quand le pontier voit mal la charge, un signaleur le guide avec des signaux normalisés. Touchez un signal pour voir le geste et lire sa description. La dernière vignette présente le rôle du signaleur. Faites ensuite le quiz des signaux.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
@@ -161,87 +161,56 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Section 3 : mises en situation (films)
 
 
-### 1. Contourner les personnes avec la charge
+### 1. Vérifier l'élingage et contourner les personnes
 
 - Risque : chute de la charge sur un travailleur
-- Mise en situation : Le pontier déplace une caisse vers sa zone de dépose. Un travailleur monte une pièce à son établi, sur le trajet de la charge.
-- À observer : Observez le trajet de la charge et la position du travailleur.
-- Pratique à risque : Le pont part en vitesse rapide sans avertissement sonore, en diagonale vers la zone de dépose.
-- Pratique à risque : La charge passe au-dessus du poste de montage.
-- Pratique à risque : Une sangle cède : la charge tombe sur le poste de montage.
-- Bonne pratique : Le pontier klaxonne. Le chariot part en vitesse lente, puis accélère.
+- Cas réel : Coffrages Synergy, 2021 (CNESST), adapté au pont roulant
+- Mise en situation : Le pontier déplace une pile de huit panneaux de coffrage, attachée avec deux élingues. Un travailleur monte une pièce à son établi, sur le trajet de la charge.
+- À observer : Observez la position des élingues sur la pile, puis le trajet de la charge.
+- Pratique à risque : Les deux élingues sont mal posées : l'une est presque au bout de la pile de panneaux.
+- Pratique à risque : Le pont part en diagonale, droit vers le poste de montage. La pile tourne sous le crochet.
+- Pratique à risque : L'élingue du bout glisse vers le bord de la pile.
+- Pratique à risque : L'élingue glisse hors de la pile : la charge tombe sur le poste de montage.
+- Bonne pratique : L'élingueur pose les deux élingues de chaque côté du centre de la pile, loin des bouts, puis il les vérifie.
+- Bonne pratique : Levée d'essai à quelques centimètres du sol : la pile reste droite, et les élingues tiennent.
+- Bonne pratique : Le pontier klaxonne, puis le chariot part vers l'est, loin du poste de montage.
 - Bonne pratique : La charge contourne le poste de montage par l'est.
 - Bonne pratique : La charge descend dans la zone de dépose, loin du travailleur.
-- À retenir : Klaxonnez avant de déplacer le pont. Faites passer la charge à côté des personnes. Contournez les postes de travail, ou attendez que les personnes s'éloignent.
+- À retenir : Posez les élingues de chaque côté du centre, loin des bouts : une élingue près d'un bout peut glisser. Faites une levée d'essai à quelques centimètres du sol : la charge doit rester droite et les élingues doivent tenir. Faites passer la charge à côté des personnes : le klaxon ne les protège pas d'une chute de la charge.
 
-### 2. Guider la charge avec un câble guide
+### 2. Centrer le crochet avant de lever
 
-- Risque : main coincée entre la charge et une colonne
-- Mise en situation : Le pontier dépose une poutre sur le support à poutres, près d'une colonne. Un travailleur guide la poutre avec les mains.
-- À observer : Observez l'espace entre la poutre, le travailleur et la colonne.
-- Pratique à risque : Le travailleur guide la poutre avec les mains, du côté de la colonne.
-- Pratique à risque : Le chariot avance en vitesse rapide vers le support à poutres.
-- Pratique à risque : Le chariot s'arrête d'un coup. La poutre balance : la main du travailleur est coincée contre la colonne.
-- Bonne pratique : Le travailleur tient un câble guide, à 4 m de la poutre, loin de la colonne.
-- Bonne pratique : En vitesse lente, la poutre balance très peu.
-- Bonne pratique : La poutre descend sur le support. L'espace entre la poutre et la colonne reste libre.
-- À retenir : Gardez vos mains loin de la charge. Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer. Guidez la charge avec un câble guide, à distance.
-
-### 3. Essayer la fin de course au début du quart
-
-- Risque : choc du bloc-crochet contre le tambour
-- Mise en situation : La fin de course haute est défectueuse. Le pontier monte la charge et parle à un collègue.
-- À observer : Observez la distance entre le bloc-crochet et le tambour.
-- Pratique à risque : Le pontier parle à un collègue et regarde ailleurs. La montée continue en vitesse rapide.
-- Pratique à risque : La fin de course laisse la montée continuer.
-- Pratique à risque : Le bloc-crochet frappe le tambour : le câble se rompt.
-- Bonne pratique : Au début du quart, le pontier essaie la fin de course à vide, en vitesse lente.
-- Bonne pratique : La montée s'arrête seule : la fin de course fonctionne.
-- Bonne pratique : Pendant le travail, le pontier arrête toujours la montée avant la fin de course.
-- À retenir : Faites l'essai de la fin de course au début du quart, à vide et lentement. Si la fin de course reste sans effet, retirez le pont du service. Arrêtez la montée vous-même, avant la fin de course.
-
-### 4. Garder les élingues à 45° ou plus
-
-- Risque : rupture d'une élingue trop à plat
-- Mise en situation : Les élingues sont courtes : elles font un angle de 18° avec la poutre.
-- À observer : Observez l'angle entre les élingues et la poutre.
-- Pratique à risque : Les élingues font un angle de 18° : la force dans chaque élingue est multipliée par 3,2.
-- Pratique à risque : La force dans la sangle dépasse sa charge nominale.
-- Pratique à risque : La sangle cède, et la poutre tombe.
-- Bonne pratique : Avec des élingues longues, l'angle est de 60°.
-- Bonne pratique : La force dans chaque élingue est multipliée par 1,15 seulement.
-- Bonne pratique : La poutre monte, bien droite.
-- À retenir : Gardez un angle d'au moins 45° entre l'élingue et l'horizontale, et visez 60°. À 30°, chaque élingue porte toute la charge. Sous 45°, prenez des élingues plus longues ou une poutre d'écartement.
-
-### 5. Centrer le crochet avant de lever
-
-- Risque : départ en balancier au décollage
-- Mise en situation : Le crochet est décalé par rapport à la caisse. L'élingueur se tient du même côté que le crochet.
-- À observer : Observez la position du crochet par rapport au centre de la caisse.
+- Risque : coincement entre la charge et une machine
+- Cas réel : Pronex Excavation (CNESST), adapté au pont roulant
+- Mise en situation : Le crochet est décalé par rapport à la caisse. L'élingueur se tient entre la caisse et une machine fixe, du côté du crochet.
+- À observer : Observez la position du crochet par rapport au centre de la caisse, puis la place de l'élingueur.
 - Pratique à risque : Le crochet est à 2,4 m de la caisse, et le pontier monte en vitesse rapide.
-- Pratique à risque : Au décollage, la caisse part en balancier.
-- Pratique à risque : La caisse frappe l'élingueur.
+- Pratique à risque : Au décollage, la caisse part en balancier vers l'élingueur.
+- Pratique à risque : La caisse coince l'élingueur contre la machine.
 - Moment clé (arrêt sur image) : Le crochet n'est pas au-dessus du centre : la caisse bascule et glisse vers lui.
-- Moment clé (arrêt sur image) : La caisse part en balancier et frappe l'élingueur.
+- Moment clé (arrêt sur image) : La caisse part en balancier et coince l'élingueur contre la machine.
 - Bonne pratique : Le pont avance lentement : le crochet se place au-dessus du centre de la caisse.
-- Bonne pratique : L'élingueur se tient loin, et le pontier fait une levée d'essai à quelques centimètres du sol.
+- Bonne pratique : L'élingueur se tient loin de la caisse et de la machine. Le pontier fait une levée d'essai à quelques centimètres du sol.
 - Bonne pratique : La caisse décolle à la verticale, sans balancement.
-- À retenir : Placez le crochet à la verticale du centre de gravité. Faites une levée d'essai à quelques centimètres du sol. Tenez-vous loin de la charge au décollage.
+- À retenir : Placez le crochet à la verticale du centre de gravité : la charge décolle alors sans balancer. Faites une levée d'essai à quelques centimètres du sol : si la charge penche, reposez-la et centrez le crochet. Ne restez jamais entre la charge et une machine, une colonne ou un mur : la charge peut vous coincer.
 
-### 6. Ralentir tôt avant la dépose
+### 3. Cadenasser et bloquer les ponts avant l'entretien
 
-- Risque : balancement de la charge à l'arrêt
-- Mise en situation : Le bloc d'acier va à la zone de dépose, devant une pile de caisses.
-- À observer : Observez la vitesse du pont, puis la charge à l'arrêt.
-- Pratique à risque : Le pont démarre tout de suite en vitesse rapide.
-- Pratique à risque : Le pont s'arrête d'un coup, près de la pile.
-- Pratique à risque : La charge continue sur sa lancée et frappe la pile.
-- Moment clé (arrêt sur image) : Le pont est arrêté, mais la charge continue sur sa lancée.
-- Moment clé (arrêt sur image) : La charge part loin devant le crochet, vers la pile.
-- Bonne pratique : Le pont démarre en vitesse lente, puis accélère.
-- Bonne pratique : Le pontier ralentit tôt, avant la pile.
-- Bonne pratique : Un petit mouvement dans le sens de la charge arrête le balancement.
-- À retenir : Démarrez en vitesse lente, puis accélérez. Ralentissez tôt, avant la zone de dépose. Pour arrêter le balancement, faites un petit mouvement dans le sens de la charge.
+- Risque : écrasement contre une poutre du toit
+- Cas réel : rapport d'enquête ED004089, CNESST
+- Mise en situation : Un électricien fait l'entretien d'un pont roulant, sur la passerelle. Un autre pont roulant est en marche sur le même chemin de roulement.
+- À observer : Observez l'autre pont, puis l'espace entre la tête de l'électricien et les poutres du toit.
+- Pratique à risque : L'électricien travaille à côté du chariot. Aucun pont n'est cadenassé, et le chemin de roulement reste ouvert.
+- Pratique à risque : L'autre pont roule vers le pont en entretien.
+- Pratique à risque : L'autre pont frappe le pont en entretien et le pousse d'environ 4,6 m.
+- Pratique à risque : Le chariot passe sous une poutre du toit. La tête de l'électricien est écrasée contre cette poutre.
+- Moment clé (arrêt sur image) : Rien n'arrête l'autre pont : aucun cadenas, et aucune butée sur le chemin de roulement.
+- Moment clé (arrêt sur image) : Au-dessus du chariot, la poutre du toit laisse seulement 9 cm. La tête de l'électricien est plus haute que le chariot.
+- Bonne pratique : Les sectionneurs des deux ponts sont à Arrêt, avec le cadenas de l'électricien : aucun pont ne peut démarrer.
+- Bonne pratique : Des butées bloquent le chemin de roulement entre les deux ponts. Un panneau signale l'entretien.
+- Bonne pratique : Le pontier de l'autre pont est prévenu : son pont reste loin du pont en entretien.
+- Bonne pratique : L'électricien travaille sur la passerelle, sans risque d'être frappé par l'autre pont.
+- À retenir : Avant l'entretien, mettez le sectionneur du pont à Arrêt et posez votre cadenas personnel. Cadenassez aussi l'autre pont du même chemin de roulement : en marche, il peut frapper le pont en entretien. Bloquez le chemin de roulement entre les deux ponts, puis prévenez l'autre pontier : son pont reste loin.
 
 ## Section 4 : signaux
 

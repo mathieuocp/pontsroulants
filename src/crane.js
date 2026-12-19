@@ -340,6 +340,49 @@ export class Crane {
     parent.add(g);
   }
 
+  // Second pont roulant sur le même chemin de roulement (film « entretien » de la Prévention, rapport ED004089 de la
+  // CNESST) : copie du pont (géométries et matériaux partagés), sans boîte pendante ni lumière, avec son bloc-crochet
+  // en haut et une passerelle de service le long de la poutre nord (plancher à 0,4 m sous le dessus des poutres,
+  // garde-corps). Repère du groupe : celui du pont principal (x = 0 au centre du pont). Le groupe n'est pas ajouté
+  // à la scène : l'appelant le place (x) et le retire. Rien n'est enregistré dans this.parts.
+  secondBridge({ trolleyZ = 0, hookY = 7 } = {}) {
+    const g = new THREE.Group();
+    g.name = 'pont-2';
+    const pv = this.pendant.visible, bx = this.bridge.position.x, tz = this.trolley.position.z;
+    this.pendant.visible = false; this.bridge.position.x = 0; this.trolley.position.z = 0;
+    const b = this.bridge.clone(true);
+    this.pendant.visible = pv; this.bridge.position.x = bx; this.trolley.position.z = tz;
+    const lights = [];
+    b.traverse((o) => { if (o.isLight) lights.push(o); if (o.isMesh && o.material === this.beacon.material) o.material = this.mat(C.orange, null); });
+    lights.forEach((l) => l.parent.remove(l));
+    const t = b.children[this.bridge.children.indexOf(this.trolley)] || null;   // chariot (copie)
+    if (t) t.position.z = trolleyZ;
+    g.add(b);
+    g.userData.trolley = t;
+    // bloc-crochet en haut, sous le chariot, et ses 4 brins de câble
+    const h = this.hookBlock.clone(true);
+    h.position.set(0, hookY, trolleyZ); h.rotation.set(0, 0, 0);
+    g.add(h);
+    const top = hookY + HOOK_TO_BLOCK + 0.2;
+    for (const ox of [-0.15, -0.09, 0.09, 0.15]) {
+      const r = this.ropes[0].clone();
+      r.position.set(ox, (PIVOT_Y + top) / 2, trolleyZ); r.quaternion.identity(); r.scale.set(1, PIVOT_Y - top, 1);
+      g.add(r);
+    }
+    // passerelle de service (côté nord) : plancher en caillebotis, plinthe et garde-corps
+    const deckY = RAIL_Y + 0.9, x0 = 0.76, w = 0.8, len = 2 * SPAN - 0.8;
+    g.userData.deckY = deckY + 0.03;
+    this.box(w, 0.05, len, 0x6b7178, null, g, x0 + w / 2, deckY, 0, { metalness: 0.6 });
+    this.box(0.02, 0.15, len, C.yellow, null, g, x0 + w - 0.01, deckY + 0.09, 0);
+    for (let z = -len / 2; z <= len / 2 + 0.01; z += len / 10) this.box(0.05, 1.0, 0.05, C.yellow, null, g, x0 + w - 0.03, deckY + 0.5, z);
+    for (const y of [0.5, 1.0]) this.box(0.05, 0.05, len, C.yellow, null, g, x0 + w - 0.03, deckY + y, 0);
+    for (let z = -len / 2 + 1; z < len / 2; z += 2.2) this.box(0.42, 0.06, 0.06, C.dark, null, g, x0 - 0.05 + 0.21, deckY - 0.06, z);   // consoles
+    // dessus du chariot (le point le plus haut du pont) : la poutre du toit du film passe 9 cm au-dessus
+    g.updateMatrixWorld(true);
+    g.userData.trolleyTop = t ? new THREE.Box3().setFromObject(t).max.y : RAIL_Y + 2.15;
+    return g;
+  }
+
   // État : x (pont), z (chariot), hookY (fond du crochet), swingX / swingZ (angles du câble, rad),
   // ropeLen calculé ici. t : temps (gyrophare).
   update(st, t) {

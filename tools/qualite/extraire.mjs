@@ -62,6 +62,7 @@ DEMOS.forEach((d) => {
   const k = `demos.js:DEMOS[${d.id}]`;
   add(`${k}.title`, d.title);
   add(`${k}.risk`, d.risk);
+  if (d.source) add(`${k}.source`, d.source);
   add(`${k}.summary`, d.summary);
   add(`${k}.predict`, d.predict);
   add(`${k}.focus`, d.focus);

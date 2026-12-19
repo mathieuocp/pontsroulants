@@ -106,7 +106,7 @@ export function loadAhead(x, z, tx, tz, loads) {
 // Charge à lever. size = [x, y, z] (m) ; mass (kg) ; kind : caisse, bloc, poutre, rouleau, moule.
 // attach : points d'élingage (repère de la charge) ; sling : hauteur du crochet au-dessus du dessus de la charge.
 export class Load {
-  constructor(scene, { kind = 'caisse', size = [1.2, 1, 1.2], mass = 800, x = 0, z = 0, y = 0, label = '', sling = 1.6, slingColor = 0x1f5fbf, tag = false, accessory = 0 } = {}) {
+  constructor(scene, { kind = 'caisse', size = [1.2, 1, 1.2], mass = 800, x = 0, z = 0, y = 0, label = '', sling = 1.6, slingColor = 0x1f5fbf, tag = false, accessory = 0, attach = null } = {}) {
     this.scene = scene; this.kind = kind; this.size = size; this.mass = mass; this.accessory = accessory;
     this.sling = sling; this.tag = tag; this.label = label;
     const g = this.g = new THREE.Group();
@@ -116,7 +116,7 @@ export class Load {
       mesh.rotation.x = Math.PI / 2;
       mesh.position.y = size[1] / 2;
     } else {
-      const color = { caisse: 0xc9a16a, bloc: 0x6f757c, poutre: 0x3c6aa8, moule: 0x58606a, lourde: 0x4a4f55 }[kind] || 0xc9a16a;
+      const color = { caisse: 0xc9a16a, bloc: 0x6f757c, poutre: 0x3c6aa8, moule: 0x58606a, lourde: 0x4a4f55, panneaux: 0xb8874a }[kind] || 0xc9a16a;
       mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), std(color, { m: kind === 'caisse' ? 0.02 : 0.6, r: kind === 'caisse' ? 0.85 : 0.45 }));
       mesh.position.y = size[1] / 2;
       if (kind === 'caisse') {
@@ -125,6 +125,14 @@ export class Load {
         for (const sy of [0.08, size[1] - 0.08]) for (const sz of [-1, 1]) {
           const b = new THREE.Mesh(new THREE.BoxGeometry(size[0] + 0.02, 0.1, 0.04), edge);
           b.position.set(0, sy, sz * size[2] / 2); g.add(b);
+        }
+      }
+      if (kind === 'panneaux') {
+        // pile de 8 panneaux de coffrage (contreplaqué, cadre gris) : un joint sombre entre deux panneaux
+        const joint = std(0x4a4f55, { r: 0.7 });
+        for (let i = 1; i < 8; i++) {
+          const j = new THREE.Mesh(new THREE.BoxGeometry(size[0] + 0.012, 0.012, size[2] + 0.012), joint);
+          j.position.y = (size[1] * i) / 8; g.add(j);
         }
       }
       if (kind === 'poutre') {
@@ -152,7 +160,7 @@ export class Load {
     }
     // élingues : 2 ou 4 brins, recalculés à chaque image
     const n = size[0] > 2.5 ? 2 : 4;
-    this.attach = n === 2 ? [[-size[0] * 0.3, 0], [size[0] * 0.3, 0]]
+    this.attach = attach ? attach.map((q) => [...q]) : n === 2 ? [[-size[0] * 0.3, 0], [size[0] * 0.3, 0]]
       : [[-size[0] * 0.42, -size[2] * 0.42], [size[0] * 0.42, -size[2] * 0.42], [size[0] * 0.42, size[2] * 0.42], [-size[0] * 0.42, size[2] * 0.42]];
     this.slings = this.attach.map(() => {
       const s = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.012), std(slingColor, { r: 0.9 }));
@@ -574,6 +582,74 @@ export class World {
       ch.position.set((x1 + x2) / 2, 0.95, (z1 + z2) / 2); ch.rotation.y = -Math.atan2(z2 - z1, x2 - x1); g.add(ch);
     }
     this.scene.add(g); this.dyn.push(g);
+  }
+  // ----------------------------------------------------------- film « entretien » (rapport ED004089 de la CNESST)
+  // objet du film : ajouté à la scène, retiré par clear()
+  addDyn(o) { this.scene.add(o); this.dyn.push(o); return o; }
+  // poutre du toit, d'une colonne à l'autre (ligne de colonnes x), dessous à yb : poutre en I d'acier
+  roofBeam(x, yb) {
+    const g = new THREE.Group(), L = 2 * SPAN + 1.1, m = std(0x4a5560, { m: 0.5, r: 0.5 });
+    for (const [w, h, y] of [[0.3, 0.04, 0.02], [0.3, 0.04, 0.48], [0.03, 0.44, 0.25]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, L), m); b.position.y = y; b.castShadow = true; b.receiveShadow = true; g.add(b);
+    }
+    g.position.set(x, yb, 0);
+    return this.addDyn(g);
+  }
+  // sectionneur d'un pont sur une colonne (face au sud) ; locked : poignée à Arrêt, cadenas et étiquette rouges
+  sectionneur(x, z, { locked = false, label = 'SECTIONNEUR' } = {}) {
+    const g = new THREE.Group();
+    const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; g.add(m); return m; };
+    add(new THREE.BoxGeometry(0.22, 0.7, 0.5), std(0x9aa0a6, { m: 0.4, r: 0.5 }), 0, 0, 0);
+    const lever = add(new THREE.BoxGeometry(0.06, 0.32, 0.06), std(0xc62828, { m: 0.3 }), -0.12, 0.05, 0.29);
+    lever.rotation.x = locked ? -0.5 : 0.5;   // Arrêt : poignée vers le bas
+    const tex = textTexture([label], { w: 256, h: 64, sizes: [40] });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.075), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+    pl.rotation.y = -Math.PI / 2; pl.position.set(-0.115, 0.22, 0); g.add(pl);
+    if (locked) {
+      // cadenas personnel (corps rouge, anse d'acier) et étiquette de cadenassage
+      add(new THREE.BoxGeometry(0.05, 0.07, 0.06), std(0xd32f2f, { m: 0.2, r: 0.5 }), -0.14, -0.2, 0.3);
+      const anse = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 14, Math.PI), std(0xc0c6cc, { m: 0.8, r: 0.3 }));
+      anse.position.set(-0.14, -0.165, 0.3); anse.rotation.y = Math.PI / 2; g.add(anse);
+      add(new THREE.BoxGeometry(0.01, 0.13, 0.08), std(0xc62828, { r: 0.8 }), -0.15, -0.31, 0.3);
+    }
+    g.position.set(x, 1.5, z);
+    return this.addDyn(g);
+  }
+  // butées de condamnation serrées sur les deux rails du chemin de roulement, à x (bandes rouges et blanches)
+  railStops(x) {
+    const g = new THREE.Group();
+    for (const sz of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.36, 0.42), std(k % 2 ? 0xf4f4f0 : 0xc62828, { r: 0.6 }));
+        b.position.set(-0.15 + k * 0.1, RAIL_Y + 0.15, sz * SPAN); b.castShadow = true; g.add(b);
+      }
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), std(0x2b3036, { m: 0.6 }));
+      c.position.set(0, RAIL_Y - 0.03, sz * SPAN); g.add(c);   // pince serrée sur le rail
+    }
+    g.position.x = x;
+    return this.addDyn(g);
+  }
+  // panneau sur poteau, face au sud (se lit du poste du pontier)
+  postSign(x, z, lines, { bg = '#ffd200', fg = '#16181b' } = {}) {
+    const g = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.9, 0.06), std(0x2b3036, { m: 0.5 })); post.position.y = 0.95; post.castShadow = true; g.add(post);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), std(0x2b3036, { m: 0.5 })); base.position.y = 0.03; g.add(base);
+    const tex = textTexture(lines, { w: 512, h: 320, bg, fg, border: fg, sizes: lines.map(() => Math.round(220 / (lines.length + 0.4))) });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    m.rotation.y = -Math.PI / 2; m.position.set(-0.04, 1.6, 0); g.add(m);
+    g.position.set(x, 0, z);
+    return this.addDyn(g);
+  }
+  // personnage porté par un objet mobile (passerelle du second pont) : pivot aux pieds (rotation.x : il se penche
+  // vers l'avant), hors de this.workers (ses coordonnées sont locales) ; retiré avec son parent
+  rider(parent, x, y, z, { ry = 0, ...o } = {}) {
+    const w = new Worker(this.scene, 0, 0, o);
+    this.scene.remove(w.g);
+    const pv = new THREE.Group();
+    pv.rotation.order = 'YXZ'; pv.rotation.y = ry; pv.position.set(x, y, z);
+    pv.add(w.g); parent.add(pv);
+    w.pivot = pv;
+    return w;
   }
   worker(x, z, o) { const w = new Worker(this.scene, x, z, o); this.workers.push(w); return w; }
   load(o) { const l = new Load(this.scene, o); this.loads.push(l); return l; }
