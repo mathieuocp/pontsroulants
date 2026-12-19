@@ -575,7 +575,7 @@ class App {
         this.cams.update(dt, 3);
       }
       if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); cam.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
-      this.updatePontier(this.demoPaused || this.demoHold ? 0 : dt, true, !!ph.opAway);
+      this.updatePontier(this.demoPaused || this.demoHold ? 0 : dt, !ph.noPontier, !!ph.opAway);
       return;
     }
     const mode = this.camIdx % CAM_NAMES.length;
@@ -1240,14 +1240,14 @@ class App {
 
   buildDemoCards() {
     this.demosSeen = store.get('demosSeen', {}) || {};
-    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard${this.demosSeen[d.id] ? ' seen' : ''}" data-demo="${i}" title="${esc(d.summary)}">
+    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard${this.demosSeen[d.id] ? ' seen' : ''}" data-demo="${i}" title="${esc(d.summary + (d.source ? ' ' + d.source + '.' : ''))}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><h3>Quiz de prévention</h3></button>`;
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories des pièces
     // en-tête de la section (numéro, titre, objectif), comme les autres sections (demande 263)
     const dst = stepOf('demo');
-    $('#demo-strip').innerHTML = `<header class="sec-head mode-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${dst.icon}"/></svg><span class="step-num" aria-hidden="true">${String(dst.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(dst.title)}</h2><p class="lead">${esc(dst.lead)}</p></div></header>` + DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary)}">
+    $('#demo-strip').innerHTML = `<header class="sec-head mode-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${dst.icon}"/></svg><span class="step-num" aria-hidden="true">${String(dst.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(dst.title)}</h2><p class="lead">${esc(dst.lead)}</p></div></header>` + DEMOS.map((d, i) => `<button class="ds-card${this.demosSeen[d.id] ? ' read' : ''}" data-demo="${i}" title="${esc(d.summary + (d.source ? ' ' + d.source + '.' : ''))}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">✔</i></span>
       <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
       + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
@@ -1622,7 +1622,7 @@ class App {
       sec.push({ h: 'Présentation', p: EXPLORE_INTRO });
       PARTS.filter((p) => p.s).forEach((p) => sec.push({ h: p.n, p: [partVoice(p).slice(partName(p).length + 2)] }));
     }
-    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [d.predict, ...d.bad.caps.map((c) => c[1]), ...((d.reprise && d.reprise.arrets) || []).map((a) => a.say), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
+    if (t === 'demo') DEMOS.forEach((d, i) => sec.push({ h: `${i + 1}. ${d.title} (risque : ${d.risk})`, p: [...(d.source ? [d.source] : []), d.predict, ...d.bad.caps.map((c) => c[1]), ...((d.reprise && d.reprise.arrets) || []).map((a) => a.say), ...d.good.caps.map((c) => c[1]), ...d.lesson] }));
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
     if (t === 'ex') EXERCISES.forEach((ex) => sec.push({ h: ex.title, p: [ex.text] }));
     return { title: !st || t === 'home' ? 'Accueil' : st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
@@ -2968,6 +2968,7 @@ class App {
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
     $('#ds-title').textContent = d.title;
     if ($('#ds-risk')) $('#ds-risk').innerHTML = d.risk ? `<b>Risque :</b> ${esc(d.risk)}` : '';
+    if ($('#ds-src')) $('#ds-src').textContent = d.source || '';   // cas réel : rapport d'enquête de la CNESST
     const upto = (ph, cond) => (cond === Infinity ? ph.caps : ph.caps.filter((c, i) => i <= cond)).map((c) => ({ t: c[1] }));
     const cur = this.capIdx ?? -1;
     const parts = [];
@@ -3034,7 +3035,7 @@ class App {
     if (wide) {
       const k = this.uiScale || 1, mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
       x = nav + mx; aw = W - x - mx; bottom = H - mb; gap = 12;
-      const n = DEMOS.length + 1, cw = (aw / k - (n - 1) * 8) / n;
+      const n = Math.max(DEMOS.length, 6) + 1, cw = (aw / k - (n - 1) * 8) / n;   // 6 colonnes au moins (app/style.css) : cartes petites
       const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.1 / k), 34, 100));
       strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
       Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt - oy}px`, width: `${aw}px` });
@@ -3179,7 +3180,7 @@ class App {
     this.mode = 'demo-end';
     $('#hud').classList.add('hidden');
     this.sfx.setMotor(0);
-    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette situation est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${esc(d.title)}</h2>${d.source ? `<p class="de-src">${esc(d.source)}</p>` : ''}${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette situation est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
     $('#demo-next-btn').textContent = next ? 'Situation suivante ▶' : 'Quiz de prévention ▶';
     $('#demo-next-btn').dataset.act = next ? 'demo-next' : 'quiz-demos';
     $('#demo-next-btn').dataset.from = 'demo';
