@@ -337,7 +337,7 @@ export const DEMOS = [
   {
     id: 'balancement', title: 'Ralentir tôt avant la dépose', risk: 'balancement de la charge à l\'arrêt', icon: '↔',
     summary: "Le pontier démarre en vitesse rapide et arrête la charge d'un coup, près d'une pile de caisses.",
-    predict: "Le bloc d'acier doit s'arrêter devant une pile de caisses.",
+    predict: "Le bloc d'acier va à la zone de dépose, devant une pile de caisses.",
     focus: 'Observez la vitesse du pont, puis la charge à l\'arrêt.',
     reprise: { de: 8.5, a: 11.2, arrets: [   // le pont s'arrête, la charge continue
       { t: 9.3, say: 'Le pont est arrêté, mais la charge continue sur sa lancée.',
@@ -353,6 +353,7 @@ export const DEMOS = [
       setup(a) {
         const w = a.world;
         this.ld = w.load({ kind: 'bloc', size: [1, 0.8, 1], mass: 2000, x: -13, z: 0, label: '2 000 kg', sling: 1.4, slingColor: 0x6b6f75 });
+        w.zone(-7.0, 0, 1.8, 1.8);   // destination visible : la zone de dépose, devant la pile (demande 295)
         w.obstacle(-3.6, 0, 1.2, 2.4, 2.4, { kind: 'pile', label: 'pile de caisses' });
         this.wk = w.worker(-3, 3.2, { ry: -1.8 });
         hang(a, this.ld, 0.6);

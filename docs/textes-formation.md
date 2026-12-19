@@ -231,7 +231,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### 6. Ralentir tôt avant la dépose
 
 - Risque : balancement de la charge à l'arrêt
-- Mise en situation : Le bloc d'acier doit s'arrêter devant une pile de caisses.
+- Mise en situation : Le bloc d'acier va à la zone de dépose, devant une pile de caisses.
 - À observer : Observez la vitesse du pont, puis la charge à l'arrêt.
 - Pratique à risque : Le pont démarre tout de suite en vitesse rapide.
 - Pratique à risque : Le pont s'arrête d'un coup, près de la pile.
