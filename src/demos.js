@@ -1,5 +1,5 @@
-// Démonstrations scénarisées (section Prévention). Chaque film montre la pratique à risque à vitesse
-// réelle, puis, au besoin, une courte reprise des moments clés, puis la bonne pratique. Les scènes s'inspirent
+// Démonstrations scénarisées (section Prévention). Chaque film montre la situation dangereuse à vitesse
+// réelle, puis, au besoin, une courte reprise des moments clés, puis la méthode sécuritaire. Les scènes s'inspirent
 // de situations décrites dans des rapports d'enquête de la CNESST (charge qui tombe, levée en biais,
 // balancement, rupture d'élingue).
 // Script : { t, do(app) } au temps t (s), ou { when(app), do(app) } dès que la condition est vraie (une fois).
@@ -65,12 +65,12 @@ function hang(a, load, clear) {
   a.safety.trialDone = true;
 }
 
-// Voix du film, au début de chaque partie (comme le chariot) : la situation à risque, la reprise des moments clés, puis le bon geste
+// Voix du film, au début de chaque partie (comme le chariot) : la situation dangereuse, la reprise des moments clés, puis la méthode sécuritaire
 const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 export const DEMO_VOICE = {
   bad: (d) => `Situation ${DEMOS.indexOf(d) + 1} : ${d.title}. ${d.predict}`,
   replay: (d) => `Les moments clés. ${d.focus}`,
-  good: (d) => `La scène reprend, cette fois avec le bon geste : ${lowerFirst(d.title)}.`,
+  good: (d) => `La scène reprend, cette fois avec la méthode sécuritaire : ${lowerFirst(d.title)}.`,
 };
 
 // quiz : question « Quel geste prévient… ? » du quiz de prévention (la bonne réponse est la première).

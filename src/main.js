@@ -2795,7 +2795,7 @@ class App {
     ['#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
     $$('#demo-strip [data-demo]').forEach((b) => b.classList.toggle('on', +b.dataset.demo === DEMOS.indexOf(d)));
     // comme le chariot : la situation à risque, la reprise des moments clés (seulement si le film en a une :
-    // demo.reprise, demande 213), puis le bon geste
+    // demo.reprise, demande 213), puis la méthode sécuritaire
     this.demoRuns = [{ kind: 'bad', speed: 1 }];
     if (d.reprise) this.demoRuns.push({ kind: 'replay', speed: d.reprise.vitesse || 1 });
     this.demoRuns.push({ kind: 'good', speed: 1 });
@@ -2848,7 +2848,7 @@ class App {
     this.capIdx = -1;
     this.demoRetenir = false;
     $$('#demo-tl .dtl-seg').forEach((b, k) => b.classList.toggle('on', k === r));
-    // la voix annonce chaque partie : la mise en situation, la reprise des moments clés, puis le bon geste
+    // la voix annonce chaque partie : la mise en situation, la reprise des moments clés, puis la méthode sécuritaire
     if (!this.demoPaused && this.settings.narration) this.narrator.sayNext(DEMO_VOICE[run.kind](this.demo));
     this.sideSync();
   }
@@ -2929,9 +2929,9 @@ class App {
   // Le narrateur parle encore (phrase en cours ou en attente) : la démonstration attend la fin de la phrase
   // (demande 282 ; garde-fou si l'audio échoue sans prévenir : narrator.busy)
   voiceBusy() { return !!(this.settings.narration && this.narrator.enabled !== false && this.narrator.busy); }
-  // À retenir : les leçons s'ajoutent à la description, sur l'image de la bonne pratique, puis l'écran de fin
+  // À retenir : les leçons s'ajoutent à la description, sur l'image de la méthode sécuritaire, puis l'écran de fin
   startRetenir() {
-    // la conclusion revient sur le bon geste : image de la fin de la bonne pratique
+    // la conclusion revient sur la méthode sécuritaire : image de la fin de la partie sécuritaire
     const gi = this.demoRuns.findIndex((x) => x.kind === 'good'), gp = this.phaseOf(this.demoRuns[gi]);
     this.startRun(gi);
     while (this.demoT < gp.dur - 0.05) this.demoTick();
@@ -2953,7 +2953,7 @@ class App {
   }
 
   // Description de la situation : tout ce que la situation a montré reste écrit, par partie
-  // (pratique à risque, moments clés, bonne pratique, à retenir) ; la ligne en cours est en évidence.
+  // (situation dangereuse, moments clés, méthode sécuritaire, à retenir) ; la ligne en cours est en évidence.
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
@@ -2961,8 +2961,8 @@ class App {
     const k = DEMOS.indexOf(d), at = (x) => runs.findIndex((u) => u.kind === x);
     // passages déjà commencés (À retenir : toutes les parties restent écrites)
     const done = (x) => at(x) >= 0 && (this.demoRetenir || at(x) <= r0), past = (x) => this.demoRetenir || (at(x) >= 0 && at(x) < r0);
-    let badge = 'Pratique à risque', cls = 'bad';
-    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Bonne pratique'; cls = 'good'; } else if (kind === 'replay') { badge = 'Les moments clés'; cls = 'key'; }
+    let badge = 'Situation dangereuse', cls = 'bad';
+    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; } else if (kind === 'good') { badge = 'Méthode sécuritaire'; cls = 'good'; } else if (kind === 'replay') { badge = 'Les moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
@@ -2973,12 +2973,12 @@ class App {
     const parts = [];
     if (this.demoArmed) parts.push({ cls: 'key', h: 'Mise en situation', items: d.focus ? [{ t: d.focus }] : [{ t: d.predict }] });
     else {
-      parts.push({ cls: 'bad', h: 'Pratique à risque', items: [{ t: d.predict }, ...upto(d.bad, past('bad') ? Infinity : cur)] });
+      parts.push({ cls: 'bad', h: 'Situation dangereuse', items: [{ t: d.predict }, ...upto(d.bad, past('bad') ? Infinity : cur)] });
       if (done('replay')) {
         const seen = past('replay') ? (d.reprise.arrets || []) : (this.arretsSeen || []);
         parts.push({ cls: 'key', h: 'Les moments clés', items: seen.length ? seen.map((x) => ({ t: x.say })) : [{ t: d.focus }] });   // avant le premier arrêt : ce qu'il faut observer
       }
-      if (done('good')) parts.push({ cls: 'good', h: 'Bonne pratique', items: upto(d.good, past('good') ? Infinity : cur) });
+      if (done('good')) parts.push({ cls: 'good', h: 'Méthode sécuritaire', items: upto(d.good, past('good') ? Infinity : cur) });
       if (this.demoRetenir) parts.push({ cls: 'ret', h: 'À retenir', items: d.lesson.map((t) => ({ t })) });
     }
     const active = this.demoArmed ? 'key' : this.demoRetenir ? 'ret' : kind === 'good' ? 'good' : kind === 'replay' ? 'key' : 'bad';
@@ -3128,7 +3128,7 @@ class App {
   buildTimeline() {
     const el = $('#demo-tl'), k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
+    const label = { bad: 'Situation dangereuse', replay: 'Les moments clés', good: 'Méthode sécuritaire' };
     // moments clés : les arrêts sur image de la reprise (points rouges)
     const ticks = (run) => { const w = this.runWin(run); return w.arrets.map((a) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, (a.t - w.from) / (w.to - w.from))).toFixed(1)}%, calc(100% - 5px))"></b>`).join(''); };
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
