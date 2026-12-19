@@ -54,6 +54,21 @@ function hands(w, l, r, tilt = 0) {
   w.fig.head.rotation.x = tilt;
 }
 
+// geste du pontier qui arrête le balancement (comme le film « balancement ») : quand la charge est au bout de sa course,
+// petit mouvement en vitesse lente dans son sens, jusqu'à ce que le crochet la rejoigne
+function calmer(a, ph) {
+  const s = a.sim, l = s.load;
+  if (!l || !l.lifted) return;
+  if (ph.nudge) {
+    const [ax, k] = ph.nudge, d = ax === 'bridge' ? l.g.position.x - s.x : l.g.position.z - s.z;
+    if (d * k < 0.08) { cmd(a, {}); ph.nudge = null; }
+    return;
+  }
+  if (s.moving) return;
+  for (const [ax, th, w] of [['bridge', s.thx, s.wx], ['trolley', s.thz, s.wz]]) {
+    if (Math.abs(th) > 0.01 && Math.abs(w) < 0.03) { ph.nudge = [ax, Math.sign(th)]; cmd(a, { [ax]: Math.sign(th) }); return; }
+  }
+}
 const cmd = (a, c) => Object.assign(a.sim.cmd, { bridge: 0, trolley: 0, hoist: 0, fast: false }, c);
 // charge élinguée et déjà suspendue (début de scène)
 function hang(a, load, clear) {
@@ -79,112 +94,134 @@ const demoById = (id) => DEMOS.find((d) => d.id === id);
 export const DEMOS = [
   {
     id: 'personne', title: 'Contourner les personnes avec la charge', risk: 'chute de la charge sur un travailleur', icon: '⚠',
-    summary: "Le pontier déplace la charge en ligne droite au-dessus d'un travailleur.",
-    predict: "Le pontier déplace une caisse vers sa zone de dépose. Un travailleur est à son établi, sur le trajet de la charge.",
+    summary: "Le pontier déplace la charge par le plus court chemin, au-dessus d'un poste de montage occupé.",
+    predict: "Le pontier déplace une caisse vers sa zone de dépose. Un travailleur monte une pièce à son établi, sur le trajet de la charge.",
     focus: 'Observez le trajet de la charge et la position du travailleur.',
     reprise: false,   // le trajet au-dessus du travailleur se voit à vitesse réelle
     quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Contourner le poste, ou attendre que la personne parte", "Klaxonner, puis passer au-dessus en vitesse lente", "Monter la charge plus haut avant de passer au-dessus", "Passer vite pour réduire le temps au-dessus de lui"], e: "Une sangle peut céder à tout moment. Le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge. Faites passer la charge à côté d'elles." },
     lesson: ['Klaxonnez avant de déplacer le pont.', "Faites passer la charge à côté des personnes.", 'Contournez les postes de travail, ou attendez que les personnes s\'éloignent.'],
-    cam: { pos: [-5, 4.4, -8.5], look: [-3, 1.6, 1] },
+    cam: { pos: [-6, 4.4, -8.5], look: [-2.4, 1.3, 0] },
     bad: {
-      dur: 13.5,
-      setup(a) {
+      dur: 11,
+      setup(a, clear = 2.3) {
         const w = a.world;
-        this.ld = w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 900, x: -10, z: 0, label: '900 kg' });
-        // le travailleur fait face à son établi (à l'est), les mains sur la pièce : il ne voit pas la charge arriver
-        this.wk = w.worker(-1.5, 0.3, { ry: 0 }); w.obstacle(-1.5, 1.3, 1.6, 0.9, 0.7, { label: 'établi', color: 0x6a7a8a });
-        hands(this.wk, [-0.18, 0.98, 0.5], [0.18, 0.98, 0.5], 0.45);
-        hang(a, this.ld, 2.4);
+        this.ld = w.load({ kind: 'caisse', size: [1.2, 1, 1.2], mass: 900, x: -8.5, z: -1.8, label: '900 kg' });
+        w.zone(2, 2.2, 1.8, 1.8);   // destination : la zone de dépose, en diagonale au-delà du poste de montage (demande 295)
+        // poste de montage : le travailleur fait face à l'établi (à l'ouest), les mains sur la pièce ; il tourne le dos au trajet
+        w.workbench(-3.9, -1.5, { side: 1 });
+        this.wk = w.worker(-3.9, -0.6, { ry: Math.PI });
+        hands(this.wk, [-0.18, 0.99, 0.62], [0.18, 0.99, 0.62], 0.45);
+        hang(a, this.ld, clear);
       },
+      // trajet le plus court, en diagonale (pont et chariot en même temps), droit au-dessus du poste de montage
       script: [
         { t: 0.6, do: (a) => cmd(a, { bridge: 1, fast: true }) },
-        { when(a) { return a.sim.load && Math.abs(a.sim.load.x - (-1.5)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
+        { t: 3.6, do: (a) => cmd(a, { bridge: 1, trolley: 1, fast: true }) },
+        { when(a) { const l = a.sim.load; return l && Math.hypot(l.x - (-3.9), l.z - (-0.6)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
       ],
-      caps: [[0, "Le pont part en vitesse rapide sans avertissement sonore, en ligne droite."], [8.2, "La charge passe au-dessus du poste de travail."], [10.6, "Une sangle cède : la charge tombe sur le poste de travail."]],
+      caps: [[0, "Le pont part en vitesse rapide sans avertissement sonore, en diagonale vers la zone de dépose."], [4.4, "La charge passe au-dessus du poste de montage."], [6.3, "Une sangle cède : la charge tombe sur le poste de montage."]],
       shots: [
         [0, mains(pontierOf, 'le pontier part en vitesse rapide, sans klaxonner')],
-        [3.2, face(wkOf, 'le travailleur regarde son travail : il ne voit pas la charge', 0.55, 1.0, -0.02, 30)],
-        [8.2, fixe('la charge arrive au-dessus du travailleur', [-4.2, 1.7, -5.6], [-2, 2.4, 0.4])],
-        [10.6, fixe('la charge tombe sur le poste de travail', [-5.5, 2.4, -5.2], [-1.6, 1.4, 0.6])],
+        [2.2, face(wkOf, 'le travailleur regarde sa pièce : il ne voit pas la charge', 0.55, -1.0, -0.02, 30)],
+        [4.4, fixe('la charge arrive au-dessus du travailleur', [-6.8, 1.7, -4.6], [-4.1, 2.4, -0.8])],
+        [6.3, fixe('la charge tombe sur le poste de montage', [-7.6, 2.4, -4.4], [-3.6, 1.0, -0.9])],
       ],
     },
     good: {
-      dur: 22,
-      setup(a) { demoById('personne').bad.setup.call(this, a); },
+      dur: 34,
+      // la charge part plus bas : elle ne passe au-dessus de personne
+      setup(a) { demoById('personne').bad.setup.call(this, a, 1.0); this.back = false; this.down = false; this.nudge = null; this.calm = false; },
       script: [
         { t: 0.3, do: (a) => a.sim.horn() },
-        { t: 0.9, do() { this.wk.fig.head.rotation.set(0.1, -1.1, 0); } },   // le travailleur entend le klaxon et regarde la charge
+        { t: 0.9, do() { this.wk.fig.head.rotation.set(0.1, 1.2, 0); } },   // le travailleur entend le klaxon et regarde la charge
+        // contournement par l'est : le chariot d'abord, loin du poste, puis le pont
         { t: 1.0, do: (a) => cmd(a, { trolley: 1 }) },
         { t: 2.0, do: (a) => cmd(a, { trolley: 1, fast: true }) },
-        { when(a) { return a.sim.z > 2.9; }, do: (a) => cmd(a, { trolley: 1 }) },
-        { when(a) { return a.sim.z > 3.3; }, do: (a) => cmd(a, {}) },
-        { when(a) { return a.sim.z > 3.3 && !a.sim.moving && a.sim.swingDeg < 2.5; }, do: (a) => cmd(a, { bridge: 1 }) },
-        { when(a) { return a.sim.x > -9.75; }, do: (a) => cmd(a, { bridge: 1, fast: true }) },
-        { when(a) { return a.sim.x > 0; }, do: (a) => cmd(a, { bridge: 1 }) },
-        { when(a) { return a.sim.x > 0.8; }, do: (a) => cmd(a, {}) },
+        { when(a) { return a.sim.z > 1.6; }, do: (a) => cmd(a, { trolley: 1 }) },
+        { when(a) { return a.sim.z > 2.15; }, do(a) { cmd(a, {}); this.calm = true; } },
+        { when(a) { return this.calm && a.sim.z > 2.15 && !a.sim.moving && a.sim.swingDeg < 1.2; }, do(a) { this.calm = false; cmd(a, { bridge: 1 }); } },
+        { when(a) { return a.sim.x > -8.2; }, do: (a) => cmd(a, { bridge: 1, fast: true }) },
+        { when(a) { return a.sim.x > 1.0; }, do: (a) => cmd(a, { bridge: 1 }) },
+        { when(a) { return a.sim.x > 1.88; }, do(a) { cmd(a, {}); this.back = true; this.calm = true; } },
+        { when(a) { return this.back && !a.sim.moving && a.sim.swingDeg < 1.0; }, do(a) { this.calm = false; this.down = true; cmd(a, { hoist: -1, fast: true }); } },
+        { when(a) { return this.down && a.sim.load && a.sim.load.g.position.y < 0.32; }, do: (a) => cmd(a, { hoist: -1 }) },
+        { when(a) { return this.down && a.sim.load && !a.sim.load.lifted; }, do: (a) => cmd(a, {}) },
       ],
-      caps: [[0, 'Le pontier klaxonne. Le chariot part en vitesse lente, puis accélère.'], [9, 'La charge contourne le poste de travail par l\'est.'], [17.5, 'La zone sous la charge reste libre.']],
+      tick(a) { if (this.calm) calmer(a, this); },
+      caps: [[0, 'Le pontier klaxonne. Le chariot part en vitesse lente, puis accélère.'], [12, 'La charge contourne le poste de montage par l\'est.'], [26, 'La charge descend dans la zone de dépose, loin du travailleur.']],
       shots: [
         [0, mains(pontierOf, 'le pontier klaxonne avant de partir')],
-        [2.6, face(wkOf, 'le travailleur entend le klaxon et regarde la charge', 0.55, 1.0, -0.02, 30)],
-        [9, fixe('la charge passe à l\'est de l\'établi', [-13.5, 7, -2.5], [-4.5, 0.6, 2.4])],
-        [17.5, fixe('la zone sous la charge reste libre', [-2, 2.2, -4.6], [-1.2, 1.4, 3.2])],
+        [2.6, face(wkOf, 'le travailleur entend le klaxon et regarde la charge', 0.55, -1.0, -0.02, 30)],
+        [5.6, null],   // vue cinéma : le chariot s'éloigne du poste
+        [12, fixe('la charge passe à l\'est du poste de montage', [-11, 4.5, 0.4], [-3.6, 1.0, 0.4])],
+        [26, fixe('la charge descend dans la zone de dépose', [-3, 2.4, 0.6], [2, 0.5, 2.2])],
       ],
     },
   },
   {
     id: 'mains', title: 'Guider la charge avec un câble guide', risk: 'main coincée entre la charge et une colonne', icon: '✋',
-    summary: "Un travailleur guide une poutre avec les mains, entre la charge et une colonne.",
-    predict: "Un travailleur tient la poutre avec les mains, près d'une colonne.",
+    summary: "Un travailleur guide une poutre avec les mains vers le support à poutres, entre la charge et une colonne.",
+    predict: "Le pontier dépose une poutre sur le support à poutres, près d'une colonne. Un travailleur guide la poutre avec les mains.",
     focus: 'Observez l\'espace entre la poutre, le travailleur et la colonne.',
     reprise: false,   // le coincement se voit à vitesse réelle ; une reprise ne montre rien de plus
     quiz: { q: "Quel geste garde le travailleur loin de la charge près d'une colonne ?", a: ["Guider la charge avec un câble guide, à distance", "Guider la charge avec des gants, à deux mains", "Se placer entre la charge et la colonne pour la freiner", "Pousser la charge avec le pied quand elle approche"], e: "La charge balance et peut coincer une personne contre un obstacle. Le câble guide garde la personne loin de la charge." },
     lesson: ['Gardez vos mains loin de la charge.', 'Tenez-vous loin de la charge, jamais entre la charge et un obstacle : elle peut vous coincer.', 'Guidez la charge avec un câble guide, à distance.'],
-    cam: { pos: [5, 3, 0.5], look: [-3, 1.3, 8] },
+    cam: { pos: [5, 3, -0.5], look: [-3, 1.3, -8] },
     bad: {
       dur: 12,
-      setup(a) {
-        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -3, z: 6.4, label: '1 200 kg', sling: 2.4 });
-        this.wk = a.world.worker(-3, 6.9, { ry: Math.PI });
-        this.wk.ghost = true;
-        hands(this.wk, [-0.3, 1.0, 0.36], [0.3, 1.0, 0.36], 0.15);   // les deux mains sur la poutre
+      setup(a, tag = false) {
+        const w = a.world;
+        // destination : le support à poutres, le long du mur ouest, devant la colonne (-3 ; -9,55) (demande 295)
+        w.zone(-3, -7.4, 6.6, 1.6, { label: 'Support à poutres' });
+        this.ld = w.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -3, z: -5.2, label: '1 200 kg', sling: 2.4, tag });
+        if (!tag) {
+          // le travailleur tient la poutre à deux mains, du côté de la colonne
+          this.wk = w.worker(-3, -5.7, { ry: 0 });
+          this.wk.ghost = true;
+          hands(this.wk, [-0.3, 1.0, 0.36], [0.3, 1.0, 0.36], 0.15);
+        }
         hang(a, this.ld, 0.8);
       },
       script: [
-        { t: 0.5, do: (a) => cmd(a, { trolley: 1, fast: true }) },
-        { t: 3.2, do: (a) => cmd(a, {}) },
-        { when(a) { return a.sim.load && a.sim.load.z > 8.1; }, do(a) { demoById('mains').bad.wk.fall({ x: 1, z: 0 }); } },
+        { t: 0.5, do: (a) => cmd(a, { trolley: -1, fast: true }) },
+        { when(a) { return a.sim.z < -7.3; }, do: (a) => cmd(a, {}) },   // arrêt d'un coup au-dessus du support
+        { when(a) { return a.sim.load && a.sim.load.z < -8.1; }, do(a) { demoById('mains').bad.wk.fall({ x: 1, z: 0 }); } },
       ],
       tick(a) {
         // le travailleur reste collé à la poutre, du côté de la colonne
         const l = this.ld, w = this.wk;
-        if (!w.fallen && l) w.g.position.z = Math.min(9.0, l.z + 0.5);
+        if (!w.fallen && l) w.g.position.z = Math.max(-9.0, l.z - 0.5);
       },
-      caps: [[0, 'Le travailleur tient la poutre avec les mains.'], [3, 'Le chariot avance vers la colonne.'], [5, 'La poutre balance : la main du travailleur est coincée contre la colonne.']],
+      caps: [[0, 'Le travailleur guide la poutre avec les mains, du côté de la colonne.'], [2.4, 'Le chariot avance en vitesse rapide vers le support à poutres.'], [5, "Le chariot s'arrête d'un coup. La poutre balance : la main du travailleur est coincée contre la colonne."]],
       shots: [
         [0, mains(wkOf, 'les mains du travailleur sur la poutre', -0.6, 1.1, 2.1, 45, 0.95)],
-        [2.6, fixe('l\'espace entre la poutre, le travailleur et la colonne', [-3.2, 3.4, 2.6], [-3, 0.9, 8.6])],
-        [4.4, fixe('la main coincée contre la colonne', [-5.2, 1.6, 6.6], [-3, 1.0, 8.8], 40)],
+        [2.4, fixe('l\'espace entre la poutre, le travailleur et la colonne', [-3.2, 3.4, -2.4], [-3, 0.9, -8.6])],
+        [4.6, fixe('la main coincée contre la colonne', [-5.4, 1.6, -6.4], [-3, 1.0, -8.8], 40)],
       ],
     },
     good: {
-      dur: 11,
+      dur: 19,
       setup(a) {
-        this.ld = a.world.load({ kind: 'poutre', size: [6, 0.4, 0.3], mass: 1200, x: -3, z: 5.4, label: '1 200 kg', sling: 2.4, tag: true });
-        this.wk = a.world.worker(3.2, 7.8, { ry: -2, helmet: 0xffffff });
+        demoById('mains').bad.setup.call(this, a, true);
+        // le travailleur tient le câble guide, à 4 m de la poutre, loin de la colonne
+        this.wk = a.world.worker(4, -5.6, { ry: -1.75, helmet: 0xffffff });
         this.wk.tagHolder = true; this.ld.tagHolder = this.wk;
-        hang(a, this.ld, 0.8);
+        this.calm = false; this.nudge = null; this.down = false;
       },
       script: [
-        { t: 0.5, do: (a) => cmd(a, { trolley: 1 }) },
-        { t: 5, do: (a) => cmd(a, {}) },
+        { t: 0.5, do: (a) => cmd(a, { trolley: -1 }) },
+        { when(a) { return a.sim.z < -7.36; }, do(a) { cmd(a, {}); this.calm = true; } },
+        { when(a) { return this.calm && !a.sim.moving && a.sim.swingDeg < 0.8; }, do(a) { this.calm = false; this.down = true; cmd(a, { hoist: -1, fast: true }); } },
+        { when(a) { return this.down && a.sim.load && a.sim.load.g.position.y < 0.32; }, do: (a) => cmd(a, { hoist: -1 }) },
+        { when(a) { return this.down && a.sim.load && !a.sim.load.lifted; }, do: (a) => cmd(a, {}) },
       ],
+      tick(a) { if (this.calm) calmer(a, this); },
+      caps: [[0, 'Le travailleur tient un câble guide, à 4 m de la poutre, loin de la colonne.'], [4, 'En vitesse lente, la poutre balance très peu.'], [12, 'La poutre descend sur le support. L\'espace entre la poutre et la colonne reste libre.']],
       shots: [
-        [0, fixe('le travailleur tient le câble guide, loin de la poutre', [4.6, 1.9, 9.8], [1.2, 1.0, 6.6], 45)],
-        [4, onLoad('la poutre avance en vitesse lente et balance très peu', [1.2, 1.3, -4.6], 0.3, 50)],
-        [8, fixe('l\'espace entre la poutre et la colonne reste libre', [-3.2, 3.4, 2.6], [-3, 0.9, 8.6])],
+        [0, fixe('le travailleur tient le câble guide, loin de la poutre', [5.6, 1.9, -3.4], [1.4, 1.0, -6.2], 45)],
+        [4, onLoad('la poutre avance en vitesse lente et balance très peu', [1.2, 1.3, 4.6], 0.3, 50)],
+        [12, fixe('la poutre descend sur le support, l\'espace devant la colonne reste libre', [-3.2, 3.4, -2.4], [-3, 0.6, -8.4])],
       ],
-      caps: [[0, 'Le travailleur tient un câble guide, à 4 m de la poutre.'], [4, 'En vitesse lente, la poutre balance très peu.'], [8, "L'espace entre la charge et la colonne reste libre."]],
     },
   },
   {
