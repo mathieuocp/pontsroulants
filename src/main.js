@@ -1500,7 +1500,12 @@ class App {
     const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight1', 'nav-tight2b', 'nav-tight2', 'nav-tight3'];   // 1 et 2b : cases plus basses, le titre de la formation reste (choix F du propriétaire, 20 déc.) ; 2 : titre masqué
     tiers.forEach((c) => B.toggle(c, false));
     if (!nav || !nav.getClientRects().length) return;   // menu fixe : offsetParent vaut null quand le zoom est de 100 %
+    // la commande de la narration compte toujours dans la hauteur : le menu ne change pas quand la voix démarre
+    // (commande au même endroit sur toutes les pages, tests/narration-place.js)
+    const inl = $('#nc-inline'), hid = inl && inl.classList.contains('hidden');
+    if (hid) inl.classList.remove('hidden');
     for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    if (hid) inl.classList.add('hidden');
     this.fitNavLabels();
   }
 
