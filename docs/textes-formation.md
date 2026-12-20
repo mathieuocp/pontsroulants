@@ -169,7 +169,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - À observer : Observez la position des élingues sur la pile, puis le trajet de la charge.
 - Pratique à risque : Les deux élingues sont mal posées : l'une est presque au bout de la pile de panneaux.
 - Pratique à risque : Le pont part en diagonale, droit vers le poste de montage. La pile tourne sous le crochet.
-- Pratique à risque : L'élingue du bout glisse vers le bord de la pile.
+- Pratique à risque : Le pontier commence la descente en roulant. À la descente, l'élingue du bout glisse vers le bord de la pile.
 - Pratique à risque : L'élingue glisse hors de la pile : la charge tombe sur le poste de montage.
 - Bonne pratique : L'élingueur pose les deux élingues de chaque côté du centre de la pile, loin des bouts, puis il les vérifie.
 - Bonne pratique : Levée d'essai à quelques centimètres du sol : la pile reste droite, et les élingues tiennent.
