@@ -3091,7 +3091,13 @@ class App {
     r.clear();
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
     r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
-    r.render(this.scene, this.camera);
+    // films en 1/3 – 2/3 : le cadre est plus étroit que 16:9 ; le champ vertical s'élargit pour garder le champ
+    // horizontal d'un écran 16:9 (plafonné à 75°), sinon l'action et l'élément nommé sortent des côtés
+    const cam = this.camera, f0 = cam.fov, k = (16 / 9) / cam.aspect;
+    const fw = k > 1 ? Math.max(f0, Math.min(75, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(f0) / 2) * k)))) : f0;
+    if (fw !== f0) { cam.fov = fw; cam.updateProjectionMatrix(); }
+    r.render(this.scene, cam);
+    if (fw !== f0) { cam.fov = f0; cam.updateProjectionMatrix(); }
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
   }
