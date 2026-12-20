@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.66** : Films en 1/3 – 2/3 (choix du propriétaire, les quatre formations) : à l'horizontale, l'étiquette, le titre, la phrase dite en gros caractères et le lecteur sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. Mise en page plus aérée.
 - **0.9.65** : Prévention, caméra de spectateur (demande du propriétaire) : sept plans des films 1 et 3 ne sont plus pris de derrière le pontier ou le travailleur ; klaxon montré de plus loin, dans son contexte. Côtés (est, ouest) vérifiés du point de vue du pontier.
 - **0.9.64** : Durées affichées pour des participants qui lisent en langue seconde : lecture, écoute et quiz comptés une fois et demie plus lents ; le simulateur garde sa durée. Total : environ 2 h 40.
 - **0.9.63** : Références : le cadenassage est cité aux art. 195 à 207 du RSST (les art. 188.1 à 188.13 ont été remplacés par le décret 1112-2023).
