@@ -164,7 +164,8 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
-- **0.9.68** : Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
+- **0.9.69** : Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
+- **0.9.68** : Personnage commun : il peut tomber depuis un sol surélevé (plateau du camion-grue) ; copie identique dans les quatre formations.
 - **0.9.67** : Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés). Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
 - **0.9.66** : Films en 1/3 – 2/3 (choix du propriétaire, les quatre formations) : à l'horizontale, l'étiquette, le titre, la phrase dite en gros caractères et le lecteur sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. Mise en page plus aérée.
 - **0.9.65** : Prévention, caméra de spectateur (demande du propriétaire) : sept plans des films 1 et 3 ne sont plus pris de derrière le pontier ou le travailleur ; klaxon montré de plus loin, dans son contexte. Côtés (est, ouest) vérifiés du point de vue du pontier.
