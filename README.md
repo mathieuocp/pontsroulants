@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.70** : Menu : le titre de la formation reste visible sur un portable (1366 × 768) ; le menu se resserre (marges, hauteur des lignes) sans réduire le texte, et les durées se retirent du menu s'il manque de place.
 - **0.9.68** : Personnage commun : il peut tomber depuis un sol surélevé (plateau du camion-grue) ; copie identique dans les quatre formations.
 - **0.9.67** : Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés). Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
 - **0.9.66** : Films en 1/3 – 2/3 (choix du propriétaire, les quatre formations) : à l'horizontale, l'étiquette, le titre, la phrase dite en gros caractères et le lecteur sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. Mise en page plus aérée.
