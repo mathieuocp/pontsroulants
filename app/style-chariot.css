@@ -455,6 +455,8 @@ body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px
 .thr-bar i { display: block; height: 100%; width: 0; background: var(--good); transition: width .12s; }
 .thr-bar i.r { background: #d08a10; }
 body.pad .kb-only, body.touch .kb-only { display: none; }
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire ; aucun tableau ni dessin des touches (la manette reste) */
+body.touch .kbd-only { display: none !important; }
 
 /* Présentation en tête de la liste des pièces (exploration 3D) */#xp-list { flex: 1 1 0; overflow: auto; min-height: 0; }
 
@@ -4399,6 +4401,10 @@ body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
 /* frise du lecteur : chaque étape garde son nom entier (Ce qui peut arriver, Les moments clés, Le bon geste), un peu d'air entre les noms */
 #demo-cap .dtl-seg { min-width: max-content; }
 #demo-cap .dtl-seg span { padding-right: .7em; }
+/* films en 1/3 – 2/3 : la frise reste dans la colonne de gauche (sinon « Méthode sécuritaire » déborde sur le film) ; un nom
+   trop long pour son étape se termine par « … » (le nom entier est dans l'infobulle) */
+body.demo:not(.demo-portrait) #demo-cap .dtl-seg { min-width: 0; }
+body.demo:not(.demo-portrait) #demo-cap .dtl-seg span { padding-right: .4em; }
 /* Conduite (1.99.2) : trois boutons de même taille, alignés au bas des cartes, libellé sur une ligne */
 .choice-card .free-txt { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
 .choice-card .free-go { justify-self: stretch; align-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-align: center; margin-top: 8px; }
@@ -5203,3 +5209,67 @@ body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-
   body:not(.mobile) #brief .modal.kb-s2 .ka-kb { width: min(100%, 370px); }
 }
 #brief .modal > .modal-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 10px 0 20px; background: var(--panel-solid); z-index: 1; }
+
+/* Sécurité en quatre groupes (plan du 19 déc. 2026, les quatre formations) : chaque groupe a son titre et son court
+   quiz au-dessus de ses vignettes ; la rangée défile si elle est plus large que l'écran, le quiz de la section au bout. */
+#theory .sec-strip.sec-grouped { display: flex; align-items: flex-end; gap: 14px; }
+#theory .sec-grp { flex: var(--n) 0 auto; min-width: calc(var(--n) * 104px + (var(--n) - 1) * 8px); display: flex; flex-direction: column; gap: 4px; }
+#theory .sec-grp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 0 0 3px; border-bottom: 2px solid #4590b7; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--text); }
+#theory .sec-grp-h > span { min-width: 0; }
+#theory .sec-grp-quiz { flex: none; min-height: 28px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1px solid #4590b7; border-radius: 4px; background: var(--card-bg); color: var(--text); }
+#theory .sec-grp-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px; }
+#theory .sec-strip.sec-grouped > .sec-quiz { flex: 0 0 104px; }
+body.phone-ui #theory .sec-grp { min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px); }
+body.phone-ui #theory .sec-grp-row { grid-auto-columns: 132px; gap: 10px; }
+body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
+
+/* Films en 1/3 – 2/3 (choix du propriétaire, 20 déc. 2026, les quatre formations) : à l'horizontale, le tiers de gauche
+   montre le titre et le risque, l'étiquette (Situation dangereuse, Moments clés, Méthode sécuritaire), la phrase dite en
+   gros caractères, puis le lecteur en bas de la colonne (layoutDemo) ; le film occupe les deux tiers de droite, sans
+   texte par-dessus. Mise en page aérée : de l'espace entre les blocs, une seule phrase à la fois. */
+body.demo:not(.demo-portrait) #demo-side { display: flex !important; flex-direction: column; justify-content: flex-start; gap: 18px; overflow: auto;
+  padding: clamp(16px, 1.8vw, 36px); border: 1px solid var(--line, #d5dde2); border-left: 6px solid #da3a42; border-radius: 0; box-shadow: none; }
+body.demo:not(.demo-portrait) #demo-side:has(.ds-tag.key) { border-left-color: #1e516d; }
+body.demo:not(.demo-portrait) #demo-side:has(.ds-tag.good) { border-left-color: #2e7d4f; }
+body.demo:not(.demo-portrait) #demo-side .ds-full { display: flex !important; position: static; order: 1; flex: none; width: auto; max-height: none; gap: 6px; padding: 0; border: 0; background: none; box-shadow: none; }
+body.demo:not(.demo-portrait) #demo-side :is(.ds-log, .ds-num, .ds-src) { display: none; }
+body.demo:not(.demo-portrait) #demo-side .ds-title { font-size: max(calc(var(--demo-min, 0px) * 1.15), calc(clamp(18px, 1.5vw, 30px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo:not(.demo-portrait) #demo-side .ds-now { display: flex !important; order: 2; flex-direction: column; align-items: flex-start; gap: 14px; }
+body.demo:not(.demo-portrait) #demo-side .ds-tag { width: auto; padding: 0; border-right: 0; line-height: 1.2; }
+body.demo:not(.demo-portrait) #demo-side .ds-line { display: block; min-height: 0; margin: 0; font-family: Barlow, system-ui, sans-serif; font-weight: 600; line-height: 1.4; color: inherit;
+  font-size: max(calc(var(--demo-min, 0px) * 1.3), calc(clamp(18px, 1.7vw, 34px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo:not(.demo-portrait):not(.theme-nuit) #demo-side .ds-line.cons { color: #da3a42; }
+body.demo.theme-nuit:not(.demo-portrait) #demo-side .ds-line.cons { color: hsl(357 60% 80%); }
+body.demo:not(.demo-portrait) #demo-side .ds-more { display: none !important; }
+
+/* =====================================================================
+   Mode participant (téléphone ou iPad à la verticale, plan du 19 déc. 2026) : un point par écran.
+   Le dessin d'abord, puis le titre de la fiche et le seul point en cours, en grand, avec de l'air autour.
+   La zone du bas garde la position (2 / 5) et les flèches ; glisser la fiche passe au point suivant.
+   Style sobre et adulte, couleurs SAE. Le format formateur (téléviseur, à l'horizontale) ne change pas.
+   ===================================================================== */
+@media (orientation: portrait) and (max-width: 1000px) {
+  body #theory .sec-slide:not(.wide) { display: flex; flex-direction: column; gap: 22px; padding: 18px 18px 26px; }
+  body #theory .sec-slide:not(.wide) .th-fig { order: -1; width: 100%; max-width: none; margin: 0; padding: 6px; }
+  body #theory .sec-slide:not(.wide) .th-fig .th-svg { max-height: 38vh; }
+  body #theory .sec-slide:not(.wide) .th-fig figcaption { display: none; }
+  body #theory .sec-slide:not(.wide) .sec-text { font-size: 1em; }
+  body #theory .sec-slide:not(.wide) .sec-text h3 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: .01em; }
+  body #theory .sec-slide:not(.wide) .sec-text ul { margin: 0; padding: 0; list-style: none; display: block; }
+  body #theory .sec-slide:not(.wide) .sec-text [data-pt]:not(.pt-on) { display: none; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on { display: block; margin: 0; padding: 4px 0 4px 16px; border: 0; border-left: 4px solid var(--sae-bleu, #2b7399); border-radius: 0; background: none; box-shadow: none; font-size: 20px; line-height: 1.6; color: var(--text); opacity: 1; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on::before { content: none; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on b, body #theory .sec-slide:not(.wide) .sec-text .pt-on strong { color: inherit; }
+  body #theory .sec-text .pt-on { animation: pt-in .25s ease-out; }
+  body #theory .sec-foot .sf-text { display: none; }
+  body #theory .sec-foot .sf-pos { justify-content: center; font-size: 17px; }
+  body #theory .sec-foot .sf-pos b { display: none; }
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 1000px) {
+  body #theory .sec-slide:not(.wide) { gap: 30px; padding: 28px 36px 36px; }
+  body #theory .sec-slide:not(.wide) .sec-text { max-width: 680px; margin: 0 auto; width: 100%; }
+  body #theory .sec-slide:not(.wide) .sec-text h3 { font-size: 28px; margin-bottom: 18px; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on { font-size: 25px; padding-left: 20px; }
+}
+@keyframes pt-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { body #theory .sec-text .pt-on { animation: none; } }
