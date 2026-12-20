@@ -13,7 +13,7 @@ const ground = (u, y = 118) => `<defs><pattern id="ic-h-${u}" width="5" height="
   <rect x="0" y="${y}" width="200" height="${130 - y}" fill="url(#ic-h-${u})"/><line x1="0" y1="${y}" x2="200" y2="${y}" stroke="${INK}" stroke-width="1.4"/>`;
 
 // Étiquette technique : texte en capitales, ligne de rappel et point sur la pièce.
-const tag = (t, x, y, anchor = 'start') => `<text x="${x}" y="${y}" fill="${INK}" font-size="7.5" font-weight="600" letter-spacing=".04em" text-anchor="${anchor}">${t}</text>`;
+const tag = (t, x, y, anchor = 'start') => `<text x="${x}" y="${y}" fill="${INK}" font-size="7.5" font-weight="600" letter-spacing="0" text-anchor="${anchor}">${t}</text>`;
 const lead = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width=".75" fill="none"/><circle cx="${x2}" cy="${y2}" r="1.5" fill="${INK}"/>`;
 
 // Pointe de flèche pleine, orientée en degrés (0 = vers la droite).

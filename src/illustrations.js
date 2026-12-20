@@ -11,7 +11,9 @@ const INK = '#23272b', GRY = '#4a4f55', YEL = '#f5b800', STEEL = '#d6d6d0', WHT 
 const r2 = (n) => Math.round(n * 100) / 100;
 const AXIS = 'stroke-dasharray="6 2 1 2"';
 
-function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0.04 } = {}) {
+// Lisibilité au téléphone (demande du propriétaire, les quatre formations) : 7,5 au moins, lettres rapprochées (0,02 em au plus).
+function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0 } = {}) {
+  size = Math.max(size, 7.5); ls = Math.min(ls, 0.02);
   return `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-weight="${weight}" letter-spacing="${ls}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
 }
 function head(x, y, dx, dy, c = INK, s = 4.5) {
@@ -123,8 +125,8 @@ export const THEORY_ILLUS = {
 
   'Charge nominale': svg(
     // pont et plaque
-    girder(8, 232, 14) + H([2], `<g class="pr-cn-plate"><rect x="92" y="25" width="56" height="17" fill="${WHT}" stroke="${INK}" stroke-width="1"/>`
-    + txt(120, 32, 'Charge nominale', { anchor: 'middle', size: 4.6, ls: 0 }) + txt(120, 40, '5 t', { anchor: 'middle', size: 8, weight: 800 }) + '</g>')
+    girder(8, 232, 14) + H([2], `<g class="pr-cn-plate"><rect x="80" y="23" width="80" height="21" fill="${WHT}" stroke="${INK}" stroke-width="1"/>`
+    + txt(120, 31.5, 'Charge nominale', { anchor: 'middle', size: 7.5, ls: 0 }) + txt(120, 41, '5 t', { anchor: 'middle', size: 8, weight: 800 }) + '</g>')
     // gauche : 4,2 t + 0,1 t : conforme
     + H([1, 3, 5], trolley(60, 14) + hook(60, 32, 76)
     + `<path class="pr-cn-acc" d="M60 76 L40 98 M60 76 L80 98" stroke="${GRN}" stroke-width="1.2"/>`
@@ -215,8 +217,11 @@ export const THEORY_ILLUS = {
   'Communication et signaux': svg(
     ['monter', 'descendre', 'pont', 'chariot', 'arret', 'urgence'].map((id, i) => {
       const cx = 30 + (i % 3) * 78, base = i < 3 ? 76 : 152;
+      // étiquette longue sur deux lignes (« Déplacer / le chariot »), pour garder 7,5 sans déborder de la colonne
+      const lab = SIGNAL_LABEL[id], cut = lab.length > 10 ? lab.search(/ (le |d')|'/) : -1;
+      const lines = cut < 0 ? [lab] : lab[cut] === "'" ? [lab.slice(0, cut - 1), lab.slice(cut - 1)] : [lab.slice(0, cut), lab.slice(cut + 1)];
       return H(id === 'urgence' ? [2, 3] : id === 'arret' ? [2, 4] : [2], `<g transform="translate(${cx} ${base - 10}) scale(.62) translate(-120 -150)">${SIGNAL_BODY[id]()}</g>`
-        + txt(cx + 12, base, SIGNAL_LABEL[id], { anchor: 'middle', size: 5.8, weight: 700 }));
+        + lines.map((l, k) => txt(cx + 12, base + (lines.length > 1 ? -2.5 + k * 7.5 : 0), l, { anchor: 'middle', size: 5.8, weight: 700 })).join(''));
     }).join('')
   ),
 
@@ -229,15 +234,15 @@ export const THEORY_ILLUS = {
     + H([0, 1], leader(58, 54, 30, 50) + txt(4, 47, 'Câble', { size: 5.5 })
     + leader(56, 96, 26, 108) + txt(4, 116, 'Linguet', { size: 5.5 })
     + leader(61, 102, 92, 120) + txt(80, 129, 'Crochet', { size: 5.5 })
-    + [[29, 44.5, 0.3], [36, 113.5, 0.9], [113, 126.5, 1.5]].map(([x, y, d]) => `<g class="pr-in-ok" style="animation-delay:${d}s">${ok(x, y, 0.5)}</g>`).join(''))
+    + [[35, 44.5, 0.3], [44, 113.5, 0.9], [125, 126.5, 1.5]].map(([x, y, d]) => `<g class="pr-in-ok" style="animation-delay:${d}s">${ok(x, y, 0.5)}</g>`).join(''))
     // boîte de commande
     + H([2, 3], `<path d="M140 19 V58" stroke="${INK}" stroke-width=".8"/><rect x="128" y="58" width="24" height="56" rx="3" fill="${YEL}" stroke="${INK}" stroke-width="1.1"/>`
     + `<circle class="pr-in-es" cx="140" cy="67" r="5" fill="${RED}" stroke="${INK}" stroke-width=".8"/>`
     + [0, 1, 2].map((k) => `<rect x="132" y="${77 + k * 11}" width="7" height="7" fill="#222" /><rect x="141" y="${77 + k * 11}" width="7" height="7" fill="#222"/>`).join('')
-    + leader(145, 66, 172, 60) + txt(174, 62, "Arrêt d'urgence", { size: 5.5 }) + leader(152, 96, 172, 98) + txt(174, 100, 'Boîte de commande', { size: 5.5 })
+    + leader(145, 66, 172, 60) + txt(174, 58, 'Arrêt', { size: 5.5 }) + txt(174, 66, "d'urgence", { size: 5.5 }) + leader(152, 96, 172, 98) + txt(174, 96, 'Boîte de', { size: 5.5 }) + txt(174, 104, 'commande', { size: 5.5 })
     // point 3 : étiquette « Hors service » sur la boîte de commande
-    + `<g class="pr-in-tag"><path d="M140 114 V120" stroke="${INK}" stroke-width=".7"/><rect x="126" y="120" width="28" height="18" fill="#fff" stroke="${RED}" stroke-width="1.2"/>`
-    + txt(140, 128, 'Hors', { anchor: 'middle', size: 5.5, fill: RED, weight: 800 }) + txt(140, 135, 'service', { anchor: 'middle', size: 5.5, fill: RED, weight: 800 }) + '</g>')
+    + `<g class="pr-in-tag"><path d="M140 114 V120" stroke="${INK}" stroke-width=".7"/><rect x="120" y="120" width="40" height="20" fill="#fff" stroke="${RED}" stroke-width="1.2"/>`
+    + txt(140, 129, 'Hors', { anchor: 'middle', size: 5.5, fill: RED, weight: 800 }) + txt(140, 137, 'service', { anchor: 'middle', size: 5.5, fill: RED, weight: 800 }) + '</g>')
     // élingue
     + H([1], `<path d="M178 132 c10 -12 30 -12 40 0" stroke="${BLU}" stroke-width="4" fill="none"/>` + txt(198, 146, 'Élingues', { anchor: 'middle', size: 5.5 })
     + `<g class="pr-in-ok" style="animation-delay:2.1s">${ok(224, 143.5, 0.5)}</g>`
@@ -358,7 +363,7 @@ export const GOLD_ILLUS = {
     + `<path d="M38 80 V66" stroke="${GRY}" stroke-width=".8"/>` + sx(54, 150, 0.75, person(54, 150))
     // travailleur alerté qui s'éloigne de la travée
     + sx(170, 150, 0.75, person(170, 150)) + arrow(186, 128, 226, 128, { c: GRN, w: 1.2 })
-    + num(150, 84, 2) + txt(164, 92, "Les personnes s'éloignent", { size: 6.5, upper: false })
+    + num(150, 84, 2) + txt(164, 92, 'Les personnes', { size: 6.5, upper: false }) + txt(164, 100, "s'éloignent", { size: 6.5, upper: false })
     + ground(6, 234, 150, { d: 3, step: 5 })),
 
   // Règle « Déposez la charge » : ne laissez jamais une charge suspendue sans surveillance : pontier qui part (non), charge déposée (oui)
@@ -366,11 +371,11 @@ export const GOLD_ILLUS = {
     + trolley(58, 10) + hook(58, 28, 60) + sling(58, 60, 78, 18) + box(36, 78, 44, 26)
     + sx(98, 148, 0.7, person(98, 148)) + arrow(108, 120, 122, 120, { c: RED, w: 1.2 })
     + `<g class="th-blink">${no(92, 52)}</g>`
-    + txt(64, 158, 'Charge suspendue, pontier parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
+    + txt(64, 158, 'Pontier parti : non', { anchor: 'middle', size: 5.6, fill: RED, upper: false })
     + `<path d="M130 18 V146" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 3"/>`
     // droite : la charge est posée sur des cales, le crochet est remonté
     + trolley(184, 10) + hook(184, 28, 52)
     + box(162, 114, 44, 26) + `<rect x="166" y="140" width="10" height="8" fill="${GRY}" stroke="${INK}" stroke-width=".8"/><rect x="192" y="140" width="10" height="8" fill="${GRY}" stroke="${INK}" stroke-width=".8"/>`
-    + ok(220, 100) + txt(184, 158, 'Charge déposée sur des cales', { anchor: 'middle', size: 5.6, fill: GRN, upper: false })
+    + ok(220, 100) + txt(184, 158, 'Charge sur des cales', { anchor: 'middle', size: 5.6, fill: GRN, upper: false })
     + ground(6, 234, 148, { d: 3, step: 5 })),
 };
