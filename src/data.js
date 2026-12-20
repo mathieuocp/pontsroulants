@@ -59,7 +59,11 @@ export const THEORY_STEPS = 5;
 // Affichées à l'accueil sur la ligne de chaque section du menu (« ≈ 15 min »), avec le total (« Environ 2 h »).
 // Sécurité (20 déc. 2026) : 1 333 mots + quiz de 10 questions = 15,3 min, plus 4 courts quiz par groupe, 13 questions
 // (6,5 min) = 21,8 → 20 min.
-export const DUREES = { theory: 20, discover: 15, demo: 10, signals: 5, synth: 20, ex: 50 };
+// Participants qui lisent en langue seconde (demande du propriétaire, 20 déc. 2026, les quatre formations) : les valeurs
+// ci-dessus valent pour une lecture dans sa langue ; lecture, écoute et quiz sont comptés une fois et demie plus lents.
+// Le simulateur garde sa durée. Arrondi à 5 min.
+const DUREES_BASE = { theory: 20, discover: 15, demo: 10, signals: 5, synth: 20, ex: 50 }, LENT = 1.5;
+export const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'ex' ? v : Math.round((v * LENT) / 5) * 5]));
 // format commun aux quatre formations (comme dureeTxt du chariot) : « 25 min », « 1 h 50 », « 2 h »
 export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 export const durTxt = (m) => `≈\u00a0${dureeTxt(m)}`;

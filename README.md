@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.64** : Durées affichées pour des participants qui lisent en langue seconde : lecture, écoute et quiz comptés une fois et demie plus lents ; le simulateur garde sa durée. Total : environ 2 h 40.
 - **0.9.63** : Références : le cadenassage est cité aux art. 195 à 207 du RSST (les art. 188.1 à 188.13 ont été remplacés par le décret 1112-2023).
 - **0.9.62** : Sécurité en quatre groupes, comme les trois autres formations (plan du 19 déc. 2026) : Vos droits et obligations (Loi), Avant de commencer (Inspection, Capacité, Élingage, Équilibre), Pendant le travail (Personnes, Balancement), À la fin du travail (Énergie). Chaque groupe a son titre et son court quiz (4 questions au plus) ; la fiche Personnes passe après les fiches de préparation. Texte des fiches inchangé. Durée de la section : 20 min.
 - **0.9.61** : Prévention, film 1 : l'élingue glisse à la descente, comme dans le cas réel (Coffrages Synergy). Lisibilité au téléphone : textes des vignettes à 7,5 au moins, lettres rapprochées, étiquettes longues sur deux lignes ; style du chariot recopié (capitales moins espacées).
