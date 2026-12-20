@@ -646,8 +646,6 @@ body.demo:not(.demo-portrait) #demo-side .ds-line { display: block; min-height: 
 body.demo:not(.demo-portrait):not(.theme-nuit) #demo-side .ds-line.cons { color: #da3a42; }
 body.demo.theme-nuit:not(.demo-portrait) #demo-side .ds-line.cons { color: hsl(357 60% 80%); }
 body.demo:not(.demo-portrait) #demo-side .ds-more { display: none !important; }
-
-/* =====================================================================
    Mode participant (téléphone ou iPad à la verticale, plan du 19 déc. 2026, comme le chariot élévateur) :
    un point par écran. Le dessin d'abord, puis le titre de la fiche et le seul point en cours, en grand,
    avec de l'air autour. La zone du bas garde la position (2 / 5) et les flèches ; glisser la fiche passe
@@ -680,3 +678,13 @@ body.demo:not(.demo-portrait) #demo-side .ds-more { display: none !important; }
 }
 @keyframes pt-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { body :is(.sec-deck, #_p) .sec-text .pt-on { animation: none; } }
+=======
+/* colonne étroite des films : la frise du lecteur reste dans la colonne (sinon « Méthode sécuritaire » déborde sur le film) ;
+   un nom trop long pour son étape se termine par « … » (le nom entier est dans l'infobulle) */
+body.demo:not(.demo-portrait) #demo-cap .dtl-seg { min-width: 0; }
+body.demo:not(.demo-portrait) #demo-cap .dtl-seg span { padding-right: .4em; }
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire. Aucun dessin du clavier ni tableau des touches ;
+   l'aide-mémoire montre la boîte de commande de l'écran (et la manette, qu'on peut brancher sur une tablette) */
+body.touch .kbd-only, body.touch .cs-card:has(> svg.cs-svg[aria-label="Clavier"]) { display: none !important; }
+
+/* ==============================================================

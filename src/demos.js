@@ -325,7 +325,7 @@ export const DEMOS = [
         [0, fixe('les deux sectionneurs à Arrêt, cadenassés', [-4.9, 1.75, -8.0], [-3.33, 1.4, -9.55], 38)],
         [5, fixe('les butées sur le rail, entre les deux ponts', [-7.6, 9.3, 6.2], [-5.6, 8.3, 9.0], 45)],
         [7.6, fixe('le panneau « Entretien » sous les butées', [-8.2, 1.8, -1.6], [-5.6, 1.5, -3.2], 40)],
-        [10, fixe('le pontier de l\'autre pont, prévenu, loin du pont en entretien', [-7.2, 1.9, -8.4], [-8.2, 3.5, -1.0], 66)],
+        [10, fixe('le pontier de l\'autre pont, prévenu, loin du pont en entretien', [-7.2, 1.9, -8.4], [-9.7, 3.3, -1.4], 66)],
         [14.5, fixe('l\'électricien travaille sur la passerelle du pont en entretien', [-5.2, 10.8, 5.0], [-1.3, 10.0, 2.0], 45)],
       ],
     },
