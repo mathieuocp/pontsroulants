@@ -86,6 +86,14 @@ async function overlaps(p, sels) {
     await p.waitForTimeout(300);
     const xv = await p.evaluate(() => { const v = document.querySelector('#xp-view'), b = document.querySelector('#xp-view .xv-views'); if (!v || v.offsetParent === null) return true; const A = v.getBoundingClientRect(), B = b.getBoundingClientRect(); return B.left >= A.left - 1 && B.right <= A.right + 1; });
     if (!xv) fail(`${tag} : boutons d'angle de vue hors du cadre`);
+    // Sécurité en quatre groupes (20 déc. 2026) : titres, 8 fiches, un court quiz par groupe
+    const grp = await p.evaluate(() => {
+      app.selectTab('theory');
+      const r = { h: document.querySelectorAll('#theory .sec-grp-h').length, t: document.querySelectorAll('#theory .sec-thumb[data-slide]').length, q: [] };
+      for (const g of [1, 2, 3, 4]) { document.querySelector(`#theory .sec-grp-quiz[data-grp="${g}"]`).click(); r.q.push(app.quiz ? app.quiz.qs.length : 0); app.backToMenu('theory'); }
+      return r;
+    });
+    if (grp.h !== 4 || grp.t !== 8 || grp.q.some((n) => n < 1 || n > 4)) fail(`${tag} : Sécurité en groupes : ${JSON.stringify(grp)}`);
     ok(`${tag} : sections affichées`);
     // A+ à 150 % : la largeur du menu et la taille réelle de son texte (taille × zoom) sont identiques sur toutes
     // les sections, y compris Prévention (mode démonstration), un film et l'écran « À retenir »

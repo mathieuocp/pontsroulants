@@ -28,7 +28,7 @@ import { HomeTurntable } from './home3d.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, GOLD_ILLUS, signalArt, signalPlanche } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf, DUREES, durTxt, durTotal,
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY_GROUPS, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, SIGNALS, SIGNAL_ROLE, INSPECTION, WELCOME_VOICE, WELCOME_VOICE_CLASSE, HOME_MARKS, PARTS, LEVELS, levelOf, DUREES, durTxt, durTotal,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -904,9 +904,15 @@ class App {
 
   buildTheoryDeck() {
     this.theoryRead = store.get('theoryRead', {}) || {};
+    // quatre groupes (SAFETY_GROUPS, champ g), chacun avec son titre et son court quiz ; le quiz de la section au bout
+    const thumb = (s, i) => `<button class="sec-thumb${this.theoryRead[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.h || s.t)}">
+        <span class="th-mini">${THEORY_ILLUS[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`;
     $('#theory').innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${THEORY.map((s, i) => `<button class="sec-thumb${this.theoryRead[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.h || s.t)}">
-        <span class="th-mini">${THEORY_ILLUS[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
+      <div class="sec-strip sec-grouped" role="tablist">${SAFETY_GROUPS.map((name, g) => {
+        const items = THEORY.map((s, i) => [s, i]).filter(([s]) => s.g === g + 1);
+        return `<div class="sec-grp" style="--n:${items.length}"><div class="sec-grp-h"><span>${esc(name)}</span><button type="button" class="sec-grp-quiz" data-act="quiz-rules" data-grp="${g + 1}" data-from="theory" title="Court quiz : ${esc(name)}">Quiz</button></div>
+          <div class="sec-grp-row">${items.map(([s, i]) => thumb(s, i)).join('')}</div></div>`;
+      }).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
       <div class="sec-foot" id="sec-foot">
@@ -1655,7 +1661,7 @@ class App {
   uiAct(act, el) {
     this.sfx.init();
     switch (act) {
-      case 'quiz-rules': this.startQuiz('rules', el.dataset.from); break;
+      case 'quiz-rules': this.startQuiz(el.dataset.grp ? 'rules-' + el.dataset.grp : 'rules', el.dataset.from); break;
       case 'quiz-demos': this.startQuiz('demos', el.dataset.from); break;
       case 'quiz-review': this.startQuiz('review', el.dataset.from); break;
       case 'quiz-signals': this.startQuiz('signals', el.dataset.from); break;
@@ -1721,6 +1727,8 @@ class App {
     const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalArt(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     // quiz de l'étape Sécurité : 8 questions de sécurité et 2 signaux à bras (le quiz des signaux y est fusionné)
     if (kind === 'rules') base = shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 10);
+    // court quiz d'un groupe de la Sécurité : les questions de ses fiches, 4 au plus
+    else if (/^rules-\d$/.test(kind)) { const ts = new Set(THEORY.filter((t) => t.g === +kind.slice(6)).map((t) => t.t)); base = shuffle(QUIZ.filter((q) => q.s === 'theory' && ts.has(q.r))).slice(0, 4); }
     else if (kind === 'demos') base = demoQ();
     else if (kind === 'signals') base = [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ())];
     else if (kind === 'placement') {

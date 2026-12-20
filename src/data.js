@@ -13,10 +13,10 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
-    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les trois suivantes sont Équilibre, Balancement et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.",
+    voice: "La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Les premières vignettes du haut forment quatre groupes. Le premier, Loi, présente le cadre légal. Avant de commencer, il y a Inspection, Capacité, Élingage et Équilibre. Pendant le travail, il y a Personnes et Balancement. À la fin du travail, il y a Énergie. Un court quiz termine chaque groupe.",
     // demande 243 (comme le chariot) : mot écrit sous la vignette → titre de la fiche ; la vignette nommée par la voix s'éclaire
-    cards: [['loi', 'Cadre légal (Québec)'], ['personnes', 'Zone de levage et personnes'], ['inspection', 'Inspection et fin de course'], ['capacité', 'Charge nominale'], ['élingage', 'Élingage et angle des élingues'],
-      ['équilibre', 'Centre de gravité et crochet'], ['balancement', 'Balancement de la charge'], ['énergie', 'Énergie et cadenassage']] },
+    cards: [['loi', 'Cadre légal (Québec)'], ['inspection', 'Inspection et fin de course'], ['capacité', 'Charge nominale'], ['élingage', 'Élingage et angle des élingues'],
+      ['équilibre', 'Centre de gravité et crochet'], ['personnes', 'Zone de levage et personnes'], ['balancement', 'Balancement de la charge'], ['énergie', 'Énergie et cadenassage']] },
   { tab: 'discover', n: 2, title: 'Le pont roulant', icon: 'pont', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.',
     voice: "La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne." },
@@ -57,7 +57,9 @@ export const THEORY_STEPS = 5;
 // plus 30 s par question de quiz ; Révision : avec les trois procédures à remettre en ordre ;
 // Simulateur : la somme des durées des défis (milieu de chaque fourchette, conduite libre exclue).
 // Affichées à l'accueil sur la ligne de chaque section du menu (« ≈ 15 min »), avec le total (« Environ 2 h »).
-export const DUREES = { theory: 15, discover: 15, demo: 10, signals: 5, synth: 20, ex: 50 };
+// Sécurité (20 déc. 2026) : 1 333 mots + quiz de 10 questions = 15,3 min, plus 4 courts quiz par groupe, 13 questions
+// (6,5 min) = 21,8 → 20 min.
+export const DUREES = { theory: 20, discover: 15, demo: 10, signals: 5, synth: 20, ex: 50 };
 // format commun aux quatre formations (comme dureeTxt du chariot) : « 25 min », « 1 h 50 », « 2 h »
 export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 export const durTxt = (m) => `≈\u00a0${dureeTxt(m)}`;
@@ -76,9 +78,11 @@ export const HOME_MARKS = [['règles de sécurité', 'theory'], ['pièces', 'dis
 // t : titre ; w : mot de la vignette ; d : le risque ; p : les règles ; r : phrase clé (barre du bas, comme le chariot) ;
 // img : légende de l'image. Ordre (demande 264) : la loi, puis la zone sous la charge, puis l'ordre d'un levage ;
 // dans chaque fiche, le geste qui protège la vie d'abord.
+// quatre groupes (plan du 19 déc. 2026, les quatre formations) : champ g ; dans chaque groupe, l'ordre d'importance reste
+export const SAFETY_GROUPS = ['Vos droits et obligations', 'Avant de commencer', 'Pendant le travail', 'À la fin du travail'];
 export const THEORY = [
   {
-    t: 'Cadre légal (Québec)', h: 'Se former avant d\'utiliser le pont', w: 'Loi',
+    t: 'Cadre légal (Québec)', h: 'Se former avant d\'utiliser le pont', g: 1, w: 'Loi',
     d: "Le règlement exige une **formation** avant d'utiliser un pont roulant (RSST, art. 254.1). Cette formation vous apprend à reconnaître les **situations à risque**.",
     p: [
       "Un formateur vous donne une formation **théorique et pratique** (RSST, art. 254.1).",
@@ -91,7 +95,57 @@ export const THEORY = [
     img: "Trois exigences : être formé, vérifier le pont à chaque quart et suivre la norme CSA B167.",
   },
   {
-    t: 'Zone de levage et personnes', h: 'Garder la zone sous la charge libre', w: 'Personnes',
+    t: 'Inspection et fin de course', h: 'Inspecter le pont à chaque quart', g: 2, w: 'Inspection',
+    d: "Un câble usé, un crochet ouvert ou un frein faible peuvent **lâcher sans avertir**.",
+    p: [
+      "Au début du quart, inspectez le **câble**, le **crochet** et son linguet, puis les **élingues** et les autres accessoires.",
+      "À vide, essayez l'**arrêt d'urgence**, le **frein** et le **klaxon** : un défaut se voit alors sans charge suspendue. Essayez ensuite la **fin de course haute** en vitesse lente.",
+      "Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.",
+      "La **fin de course haute** arrête la montée avant que le bloc-crochet touche le tambour. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.",
+      "Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).",
+    ],
+    r: "Inspectez le pont au début du quart ; s'il a un défaut, mettez-le hors service.",
+    img: "À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course. Un défaut : étiquette « Hors service » sur la boîte.",
+  },
+  {
+    t: 'Charge nominale', h: 'Respecter la charge nominale', g: 2, w: 'Capacité',
+    d: "Une charge trop lourde peut **casser le câble** ou une élingue. La charge tombe alors d'un coup.",
+    p: [
+      "**Trouvez le poids** de la charge avant de lever. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.",
+      "La **charge nominale** est le poids maximal que le pont peut lever. La **plaque** du pont l'indique : restez sous cette valeur.",
+      "Le poids à lever comprend la charge **et** ses accessoires. Ce sont les élingues, les **manilles** qui les fixent à la charge et le **palonnier**, une poutre de levage.",
+      "Certains ponts ont un **limiteur de charge**. Il protège le pont, pas les élingues : une élingue peut casser avant qu'il bloque la levée.",
+      "Chaque élingue a une **étiquette** avec sa charge nominale. Si l'étiquette manque ou est illisible, retirez l'élingue du service.",
+    ],
+    r: "Trouvez le poids de la charge et des accessoires ; restez sous la charge nominale.",
+    img: "Pont de 5 t : 4,2 t de charge et 0,1 t d'accessoires restent sous la limite. La charge de 6 t la dépasse : elle décolle, puis retombe.",
+  },
+  {
+    t: 'Élingage et angle des élingues', h: 'Garder les élingues à 45° ou plus', g: 2, w: 'Élingage',
+    d: "Plus les élingues sont **à plat**, plus la force dans chaque élingue augmente. À 30°, chaque élingue porte **tout le poids** de la charge.",
+    p: [
+      "Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les élingues d'être trop à plat.",
+      "À 60°, la force dans chaque élingue est multipliée par **1,15**. À 45°, elle est multipliée par **1,41**. À 30°, elle **double**.",
+      "Utilisez une élingue droite, **sans nœud ni torsion** : un nœud réduit beaucoup la résistance de l'élingue. Si elle est abîmée, retirez-la du service.",
+      "Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.",
+      "La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.",
+    ],
+    r: "Gardez les élingues à 45° ou plus, protégées des arêtes vives, sans nœud ni torsion.",
+    img: "La même charge de 2 t pend à des élingues à 60°, à 45° et à 30°. Le chiffre du bas multiplie la force dans chaque élingue. Sous 45°, l'élingage ne convient pas.",
+  },
+  {
+    t: 'Centre de gravité et crochet', h: 'Centrer le crochet sur la charge', g: 2, w: 'Équilibre',
+    d: "Si le crochet est à côté du **centre de gravité**, la charge **penche** en quittant le sol. Elle peut alors glisser hors des élingues.",
+    p: [
+      "Repérez le **centre de gravité** de la charge, le point où son poids s'équilibre. Placez le crochet juste au-dessus pour lever **à la verticale**, sans tirer ni traîner la charge (RSST, art. 255, 2°). Une levée en biais fait balancer la charge au décollage.",
+      "Accrochez l'élingue **au fond du crochet** : sur la pointe, le crochet porte beaucoup moins. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.",
+      "Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite, que les élingues tiennent et que le **frein** retient la charge.",
+    ],
+    r: "Centrez le crochet au-dessus du centre de gravité, puis faites une levée d'essai.",
+    img: "Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai, à quelques centimètres du sol. Le crochet à côté de ce point fait pencher la charge.",
+  },
+  {
+    t: 'Zone de levage et personnes', h: 'Garder la zone sous la charge libre', g: 3, w: 'Personnes',
     d: "Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.",
     p: [
       "Faites passer la charge **à côté des personnes**, pas au-dessus d'elles (RSST, art. 255, 6°). **Klaxonnez** avant de déplacer le pont : le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge.",
@@ -105,57 +159,7 @@ export const THEORY = [
     img: "Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.",
   },
   {
-    t: 'Inspection et fin de course', h: 'Inspecter le pont à chaque quart', w: 'Inspection',
-    d: "Un câble usé, un crochet ouvert ou un frein faible peuvent **lâcher sans avertir**.",
-    p: [
-      "Au début du quart, inspectez le **câble**, le **crochet** et son linguet, puis les **élingues** et les autres accessoires.",
-      "À vide, essayez l'**arrêt d'urgence**, le **frein** et le **klaxon** : un défaut se voit alors sans charge suspendue. Essayez ensuite la **fin de course haute** en vitesse lente.",
-      "Si vous trouvez un défaut, mettez une **étiquette** « Hors service » sur la boîte de commande et avisez votre superviseur.",
-      "La **fin de course haute** arrête la montée avant que le bloc-crochet touche le tambour. C'est une sécurité de secours, pas une commande : arrêtez vous-même la montée avant d'y arriver.",
-      "Une personne qualifiée fait aussi l'**inspection périodique** du pont. Elle note les résultats dans le **registre** (CSA B167).",
-    ],
-    r: "Inspectez le pont au début du quart ; s'il a un défaut, mettez-le hors service.",
-    img: "À vérifier : câble, crochet et linguet, élingues, boîte de commande, arrêt d'urgence, fin de course. Un défaut : étiquette « Hors service » sur la boîte.",
-  },
-  {
-    t: 'Charge nominale', h: 'Respecter la charge nominale', w: 'Capacité',
-    d: "Une charge trop lourde peut **casser le câble** ou une élingue. La charge tombe alors d'un coup.",
-    p: [
-      "**Trouvez le poids** de la charge avant de lever. Il figure sur le bon de livraison, sur le plan ou sur une marque de la pièce.",
-      "La **charge nominale** est le poids maximal que le pont peut lever. La **plaque** du pont l'indique : restez sous cette valeur.",
-      "Le poids à lever comprend la charge **et** ses accessoires. Ce sont les élingues, les **manilles** qui les fixent à la charge et le **palonnier**, une poutre de levage.",
-      "Certains ponts ont un **limiteur de charge**. Il protège le pont, pas les élingues : une élingue peut casser avant qu'il bloque la levée.",
-      "Chaque élingue a une **étiquette** avec sa charge nominale. Si l'étiquette manque ou est illisible, retirez l'élingue du service.",
-    ],
-    r: "Trouvez le poids de la charge et des accessoires ; restez sous la charge nominale.",
-    img: "Pont de 5 t : 4,2 t de charge et 0,1 t d'accessoires restent sous la limite. La charge de 6 t la dépasse : elle décolle, puis retombe.",
-  },
-  {
-    t: 'Élingage et angle des élingues', h: 'Garder les élingues à 45° ou plus', w: 'Élingage',
-    d: "Plus les élingues sont **à plat**, plus la force dans chaque élingue augmente. À 30°, chaque élingue porte **tout le poids** de la charge.",
-    p: [
-      "Gardez au moins **45°** entre chaque élingue et l'horizontale, et visez **60°**. Sous 45°, prenez des élingues plus longues ou une **poutre d'écartement** : elle empêche les élingues d'être trop à plat.",
-      "À 60°, la force dans chaque élingue est multipliée par **1,15**. À 45°, elle est multipliée par **1,41**. À 30°, elle **double**.",
-      "Utilisez une élingue droite, **sans nœud ni torsion** : un nœud réduit beaucoup la résistance de l'élingue. Si elle est abîmée, retirez-la du service.",
-      "Mettez des **protections** sur les arêtes vives de la charge : une arête vive peut couper ou user l'élingue.",
-      "La charge nominale de l'élingue change selon le **type d'élingage** : **vertical**, **nœud coulant** ou **panier**. En nœud coulant, cette charge nominale est plus basse : lisez l'étiquette.",
-    ],
-    r: "Gardez les élingues à 45° ou plus, protégées des arêtes vives, sans nœud ni torsion.",
-    img: "La même charge de 2 t pend à des élingues à 60°, à 45° et à 30°. Le chiffre du bas multiplie la force dans chaque élingue. Sous 45°, l'élingage ne convient pas.",
-  },
-  {
-    t: 'Centre de gravité et crochet', h: 'Centrer le crochet sur la charge', w: 'Équilibre',
-    d: "Si le crochet est à côté du **centre de gravité**, la charge **penche** en quittant le sol. Elle peut alors glisser hors des élingues.",
-    p: [
-      "Repérez le **centre de gravité** de la charge, le point où son poids s'équilibre. Placez le crochet juste au-dessus pour lever **à la verticale**, sans tirer ni traîner la charge (RSST, art. 255, 2°). Une levée en biais fait balancer la charge au décollage.",
-      "Accrochez l'élingue **au fond du crochet** : sur la pointe, le crochet porte beaucoup moins. Vérifiez ensuite que le **linguet**, la petite barrière du crochet, est fermé.",
-      "Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite, que les élingues tiennent et que le **frein** retient la charge.",
-    ],
-    r: "Centrez le crochet au-dessus du centre de gravité, puis faites une levée d'essai.",
-    img: "Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai, à quelques centimètres du sol. Le crochet à côté de ce point fait pencher la charge.",
-  },
-  {
-    t: 'Balancement de la charge', h: 'Démarrer et arrêter en douceur', w: 'Balancement',
+    t: 'Balancement de la charge', h: 'Démarrer et arrêter en douceur', g: 3, w: 'Balancement',
     d: "Si le pont ou le chariot démarre ou s'arrête **trop vite**, la charge **se balance**. Elle peut alors frapper une personne ou un objet.",
     p: [
       "Démarrez en **vitesse lente**, puis ralentissez **tôt** près des obstacles et avant la dépose.",
@@ -167,7 +171,7 @@ export const THEORY = [
     img: "Démarrage brusque : la charge reste en arrière, puis elle se balance. Démarrage en vitesse lente : la charge reste presque immobile.",
   },
   {
-    t: "Énergie et cadenassage", h: 'Cadenasser avant l\'entretien', w: 'Énergie',
+    t: "Énergie et cadenassage", h: 'Cadenasser avant l\'entretien', g: 4, w: 'Énergie',
     d: "Pendant un entretien, un pont qui **démarre** peut coincer le travailleur. Les **barres collectrices** amènent le courant au pont. Elles sont sous tension : les toucher cause une **électrisation**.",
     p: [
       "Avant un **entretien**, une **réparation** ou un **déblocage**, **cadenassez** le pont (RSST, art. 195 à 207).",

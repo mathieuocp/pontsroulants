@@ -27,7 +27,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Sections
 
 - **Sécurité** : Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.
-- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Chaque vignette présente un cas, avec son image. Les cinq premières vignettes sont Loi, Personnes, Inspection, Capacité et Élingage. Les trois suivantes sont Équilibre, Balancement et Énergie. Regardez d'abord l'image : elle montre ce qui se passe.
+- Voix : La section 1 porte sur la sécurité. Vous y apprendrez à reconnaître les situations à risque et à appliquer les règles de sécurité. Les premières vignettes du haut forment quatre groupes. Le premier, Loi, présente le cadre légal. Avant de commencer, il y a Inspection, Capacité, Élingage et Équilibre. Pendant le travail, il y a Personnes et Balancement. À la fin du travail, il y a Énergie. Un court quiz termine chaque groupe.
 - **Le pont roulant** : Objectif : identifier les pièces du pont roulant et leur rôle dans la sécurité.
 - Voix : La section 2 présente le pont roulant. Vous y apprendrez à identifier ses pièces et leur rôle dans la sécurité. Choisissez une pièce dans la liste : elle s'allume sur le pont. Pour chaque pièce marquée d'une étoile, retenez son rôle et la règle de sécurité qui l'accompagne.
 - **Prévention** : Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.
@@ -52,18 +52,6 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Au Québec, la **CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST). La CNESST est la Commission des normes, de l'équité, de la santé et de la sécurité du travail. Ses inspecteurs peuvent **arrêter des travaux** à risque (LSST, art. 186).
 - Phrase clé (barre du bas) : Suivez la formation, inspectez le pont à chaque quart et respectez les règles de l'employeur.
 - Image : Trois exigences : être formé, vérifier le pont à chaque quart et suivre la norme CSA B167.
-
-### Garder la zone sous la charge libre
-
-- Risque : Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.
-- Faites passer la charge **à côté des personnes**, pas au-dessus d'elles (RSST, art. 255, 6°). **Klaxonnez** avant de déplacer le pont : le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge.
-- Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).
-- Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée (RSST, art. 255, 5°). Déposez-la avant de partir. À la fin du quart, montez aussi le crochet plus haut que les têtes et coupez le courant : le crochet reste hors de portée.
-- L'**élingueur**, la personne qui attache la charge, guide une charge longue à distance avec un **câble guide** (RSST, art. 255, 4°). Près de la charge, ses mains peuvent être coincées contre un obstacle.
-- Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.
-- Mettez des **cônes, des balises ou un ruban** autour de la zone de levage : les passants voient sa limite.
-- Phrase clé (barre du bas) : Faites passer la charge à côté des personnes ; restez au poste tant qu'elle est suspendue.
-- Image : Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.
 
 ### Inspecter le pont à chaque quart
 
@@ -106,6 +94,18 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Montez la charge de **quelques centimètres**, puis arrêtez : c'est la **levée d'essai**. Vérifiez que la charge reste droite, que les élingues tiennent et que le **frein** retient la charge.
 - Phrase clé (barre du bas) : Centrez le crochet au-dessus du centre de gravité, puis faites une levée d'essai.
 - Image : Le crochet au-dessus du centre de gravité (point jaune) garde la charge droite pendant la levée d'essai, à quelques centimètres du sol. Le crochet à côté de ce point fait pencher la charge.
+
+### Garder la zone sous la charge libre
+
+- Risque : Une charge suspendue peut **tomber** à tout moment sur la zone qui se trouve dessous.
+- Faites passer la charge **à côté des personnes**, pas au-dessus d'elles (RSST, art. 255, 6°). **Klaxonnez** avant de déplacer le pont : le klaxon avertit les personnes, mais il ne les protège pas d'une chute de la charge.
+- Le crochet transporte **des charges seulement**. Ne montez jamais sur le crochet, la charge ou une élingue : au moindre mouvement, vous pouvez chuter (RSST, art. 255, 7°).
+- Restez à votre poste tant que la charge est **suspendue** : elle peut tomber ou être heurtée (RSST, art. 255, 5°). Déposez-la avant de partir. À la fin du quart, montez aussi le crochet plus haut que les têtes et coupez le courant : le crochet reste hors de portée.
+- L'**élingueur**, la personne qui attache la charge, guide une charge longue à distance avec un **câble guide** (RSST, art. 255, 4°). Près de la charge, ses mains peuvent être coincées contre un obstacle.
+- Si vous déplacez le pont avec la boîte de commande, **marchez à côté** de la charge, face au trajet. Gardez une voie libre pour vous retirer.
+- Mettez des **cônes, des balises ou un ruban** autour de la zone de levage : les passants voient sa limite.
+- Phrase clé (barre du bas) : Faites passer la charge à côté des personnes ; restez au poste tant qu'elle est suspendue.
+- Image : Le trajet de la charge (pointillé vert) fait le tour du poste de travail. Des cônes marquent la zone, et la zone sous la charge reste libre.
 
 ### Démarrer et arrêter en douceur
 
