@@ -1516,10 +1516,15 @@ class App {
 
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
   fitNav() {
-    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight1', 'nav-tight2b', 'nav-tight2', 'nav-tight3'];   // 1 et 2b : cases plus basses, le titre de la formation reste (choix F du propriétaire, 20 déc.) ; 2 : titre masqué
     tiers.forEach((c) => B.toggle(c, false));
-    if (!nav || nav.offsetParent === null) return;
+    if (!nav || !nav.getClientRects().length) return;   // menu fixe : offsetParent vaut null quand le zoom est de 100 %
+    // la commande de la narration compte toujours dans la hauteur : le menu ne change pas quand la voix démarre
+    // (commande au même endroit sur toutes les pages, tests/narration-place.js)
+    const inl = $('#nc-inline'), hid = inl && inl.classList.contains('hidden');
+    if (hid) inl.classList.remove('hidden');
     for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    if (hid) inl.classList.add('hidden');
     this.fitNavLabels();
   }
 
@@ -1528,18 +1533,22 @@ class App {
   fitNavLabels() {
     const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
     L.forEach((b) => { b.style.fontSize = ''; });
+    document.body.classList.remove('nav-dur-off');
     if (!L.length || document.body.classList.contains('phone-ui')) return;
     let fs = parseFloat(getComputedStyle(L[0]).fontSize);
-    const over = () => L.some((b) => {
+    const over = (dur) => L.some((b) => {
       const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
       if (!t) return false;
       const rg = document.createRange(); rg.selectNodeContents(t);
       const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
-      // durée estimée affichée (accueil) : c'est elle qui doit tenir dans la ligne
-      const d = b.querySelector('.nav-dur'), dr = d && d.offsetParent !== null ? d.getBoundingClientRect().right : 0;
+      // durée estimée affichée (accueil) : elle doit aussi tenir dans la ligne
+      const d = dur && b.querySelector('.nav-dur'), dr = d && d.getClientRects().length ? d.getBoundingClientRect().right : 0;
       return Math.max(dr, rg.getBoundingClientRect().right) > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
     });
-    for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
+    // les durées ne tiennent pas, les noms oui : les durées se retirent (le total reste à côté de « Débuter ») ; le texte du
+    // menu garde sa taille (choix F du propriétaire, 20 déc. 2026)
+    if (over(true) && !over(false)) { document.body.classList.add('nav-dur-off'); return; }
+    for (let n = 0; n < 16 && over(true); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur ; si le contenu dépasse, tout l'accueil est réduit juste assez
