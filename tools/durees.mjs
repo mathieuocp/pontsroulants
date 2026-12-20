@@ -1,5 +1,6 @@
 // Durées estimées des sections (demande 290, les quatre formations) : calcul des valeurs de DUREES (src/data.js).
 // Usage : node tools/durees.mjs   (affiche le détail ; recopier les minutes arrondies dans DUREES si elles changent)
+// Les valeurs calculées ici sont celles de DUREES_BASE ; DUREES les multiplie par 1,5 (langue seconde), sauf le simulateur.
 // Méthode commune aux quatre formations :
 //   mots narrés de la section ÷ 130 mots par minute, plus la durée des films, plus 30 s par question de quiz ;
 //   Simulateur : la somme des durées des défis (milieu de chaque fourchette, conduite libre exclue).
