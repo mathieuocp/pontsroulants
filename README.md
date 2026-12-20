@@ -164,6 +164,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Versions
 
+- **0.9.63** : Références : le cadenassage est cité aux art. 195 à 207 du RSST (les art. 188.1 à 188.13 ont été remplacés par le décret 1112-2023).
 - **0.9.62** : Sécurité en quatre groupes, comme les trois autres formations (plan du 19 déc. 2026) : Vos droits et obligations (Loi), Avant de commencer (Inspection, Capacité, Élingage, Équilibre), Pendant le travail (Personnes, Balancement), À la fin du travail (Énergie). Chaque groupe a son titre et son court quiz (4 questions au plus) ; la fiche Personnes passe après les fiches de préparation. Texte des fiches inchangé. Durée de la section : 20 min.
 - **0.9.61** : Prévention, film 1 : l'élingue glisse à la descente, comme dans le cas réel (Coffrages Synergy). Lisibilité au téléphone : textes des vignettes à 7,5 au moins, lettres rapprochées, étiquettes longues sur deux lignes ; style du chariot recopié (capitales moins espacées).
 - **0.9.60** : Prévention, films tirés de cas réels (demande 298) : « Vérifier l'élingage et contourner les personnes » (élingue mal posée qui glisse, cas Coffrages Synergy, 2021) ; « Centrer le crochet avant de lever » (travailleur coincé contre une machine, cas Pronex Excavation) ; nouveau film « Cadenasser et bloquer les ponts avant l'entretien » (rapport d'enquête ED004089, Castech, Thetford Mines, 2015). Retirés : fin de course, angle des élingues, balancement, câble guide. Chaque film affiche sa source.
@@ -353,7 +354,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Sources
 
-- RSST, art. 254.1 (formation des opérateurs de pont roulant) et art. 188.1 à 188.13 (cadenassage).
+- RSST, art. 254.1 (formation des opérateurs de pont roulant) et art. 195 à 207 (cadenassage).
 - CSA B167 (édition en vigueur), *Ponts roulants, portiques, ponts et monorails : inspection, essais, entretien et utilisation*.
 - CNESST et IRSST : publications sur la sécurité des appareils de levage et l'élingage.
 - CCHST : *Ponts roulants — signaux à bras* et fiches sur l'élingage.
