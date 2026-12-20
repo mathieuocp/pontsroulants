@@ -98,14 +98,15 @@ export const DEMOS = [
     // Rapport d'enquête de la CNESST, Coffrages Synergy (8 juillet 2021) : huit panneaux de coffrage attachés avec deux
     // élingues synthétiques ; à la descente, une élingue glisse et la charge tombe. Causes retenues : méthode d'élingage
     // inappropriée et approximative, rotation de la charge. Adapté au pont roulant : la pile mal élinguée tourne
-    // pendant le trajet, au-dessus d'un poste de montage occupé ; l'élingue glisse et la pile tombe.
+    // pendant le trajet ; le pontier commence la descente en roulant, au-dessus d'un poste de montage occupé ;
+    // à la descente, l'élingue glisse et la pile tombe.
     id: 'personne', title: 'Vérifier l\'élingage et contourner les personnes', risk: 'chute de la charge sur un travailleur', icon: '⚠',
     source: 'Cas réel : Coffrages Synergy, 2021 (CNESST), adapté au pont roulant',
-    summary: "Une pile de panneaux mal élinguée tourne pendant le trajet. Une élingue glisse au-dessus d'un poste de montage occupé.",
+    summary: "Une pile de panneaux mal élinguée tourne pendant le trajet. À la descente, au-dessus d'un poste de montage occupé, une élingue glisse.",
     predict: "Le pontier déplace une pile de huit panneaux de coffrage, attachée avec deux élingues. Un travailleur monte une pièce à son établi, sur le trajet de la charge.",
     focus: 'Observez la position des élingues sur la pile, puis le trajet de la charge.',
     reprise: false,   // la pile qui tourne et l'élingue qui glisse se voient à vitesse réelle, en gros plan
-    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Vérifier l'élingage par une levée d'essai, puis contourner les personnes", "Klaxonner, puis passer au-dessus du travailleur en vitesse lente", "Monter la charge plus haut avant de passer au-dessus du poste", "Passer vite pour réduire le temps au-dessus du travailleur"], e: "Une élingue mal posée peut glisser pendant le trajet, et la charge tombe. La levée d'essai montre si la charge reste droite et si les élingues tiennent. Ensuite, faites passer la charge à côté des personnes." },
+    quiz: { q: "Quel geste prévient la chute d'une charge sur un travailleur ?", a: ["Vérifier l'élingage par une levée d'essai, puis contourner les personnes", "Klaxonner, puis passer au-dessus du travailleur en vitesse lente", "Monter la charge plus haut avant de passer au-dessus du poste", "Passer vite pour réduire le temps au-dessus du travailleur"], e: "Une élingue mal posée peut glisser pendant le trajet ou à la descente, et la charge tombe. La levée d'essai montre si la charge reste droite et si les élingues tiennent. Ensuite, faites passer la charge à côté des personnes." },
     lesson: ["Posez les élingues de chaque côté du centre, loin des bouts : une élingue près d'un bout peut glisser.", "Faites une levée d'essai à quelques centimètres du sol : la charge doit rester droite et les élingues doivent tenir.", "Faites passer la charge à côté des personnes : le klaxon ne les protège pas d'une chute de la charge."],
     cam: { pos: [-6, 4.4, -8.5], look: [-2.4, 1.3, 0] },
     bad: {
@@ -120,28 +121,30 @@ export const DEMOS = [
         w.workbench(-3.9, -1.5, { side: 1 });
         this.wk = w.worker(-3.9, -0.6, { ry: Math.PI });
         hands(this.wk, [-0.18, 0.99, 0.62], [0.18, 0.99, 0.62], 0.45);
-        this.yaw = 0;
+        this.yaw = 0; this.downT = 0;
         if (!ok) hang(a, this.ld, 2.3);
       },
-      // trajet le plus court, en diagonale (pont et chariot en même temps), droit au-dessus du poste de montage
+      // trajet le plus court, en diagonale (pont et chariot en même temps), droit au-dessus du poste de montage ;
+      // le pontier commence la descente en roulant (cas réel : l'élingue glisse à la descente)
       script: [
         { t: 0.6, do: (a) => cmd(a, { bridge: 1, fast: true }) },
         { t: 3.6, do: (a) => cmd(a, { bridge: 1, trolley: 1, fast: true }) },
-        { when(a) { const l = a.sim.load; return l && Math.hypot(l.x - (-3.9), l.z - (-0.6)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
+        { when(a) { const l = a.sim.load; return l && l.x > -6.2; }, do(a) { cmd(a, { bridge: 1, trolley: 1, hoist: -1, fast: true }); this.downT = a.demoT; } },
+        { when(a) { const l = a.sim.load; return l && this.downT && Math.hypot(l.x - (-3.9), l.z - (-0.6)) < 0.35; }, do(a) { a.sim.breakSling(1); cmd(a, {}); } },
       ],
-      // la pile tourne sous le crochet, et l'élingue du bout sud glisse vers le bout de la pile, puis hors de la pile
+      // la pile tourne sous le crochet ; à la descente, l'élingue du bout glisse vers le bout de la pile, puis hors de la pile
       tick(a) {
         const t = a.demoT, l = this.ld;
         if (a.sim.load !== l) return;
         this.yaw = Math.min(0.55, Math.max(0, t - 1.2) * 0.11);
         l.g.rotation.y = this.yaw;
-        l.attach[0][0] = -1.18 - Math.min(0.24, Math.max(0, t - 4.2) * 0.12);
+        if (this.downT) l.attach[0][0] = -1.18 - Math.min(0.24, (t - this.downT) * 0.16);
       },
-      caps: [[0, "Les deux élingues sont mal posées : l'une est presque au bout de la pile de panneaux."], [2.4, "Le pont part en diagonale, droit vers le poste de montage. La pile tourne sous le crochet."], [4.4, "L'élingue du bout glisse vers le bord de la pile."], [6.3, "L'élingue glisse hors de la pile : la charge tombe sur le poste de montage."]],
+      caps: [[0, "Les deux élingues sont mal posées : l'une est presque au bout de la pile de panneaux."], [2.4, "Le pont part en diagonale, droit vers le poste de montage. La pile tourne sous le crochet."], [4.2, "Le pontier commence la descente en roulant. À la descente, l'élingue du bout glisse vers le bord de la pile."], [6.3, "L'élingue glisse hors de la pile : la charge tombe sur le poste de montage."]],
       shots: [
         [0, onLoad('l\'élingue posée presque au bout de la pile', [-2.0, 0.9, -2.6], 0.3, 40)],
         [2.4, fixe('le travailleur regarde sa pièce, sous le trajet de la pile', [-2.0, 1.9, 1.6], [-4.6, 1.5, -1.2], 45)],
-        [4.0, onLoad('l\'élingue glisse vers le bord de la pile', [-1.6, 1.0, -2.6], 0.3, 40)],
+        [4.0, onLoad('à la descente, l\'élingue glisse vers le bord de la pile', [-1.6, 1.0, -2.6], 0.3, 40)],
         [6.3, fixe('la charge tombe sur le poste de montage', [-7.6, 2.4, -4.4], [-3.6, 1.0, -0.9])],
       ],
     },
