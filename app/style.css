@@ -653,3 +653,17 @@ body.demo:not(.demo-portrait) #demo-cap .dtl-seg span { padding-right: .4em; }
 /* écran tactile (téléphone, tablette) : pas de clavier pour conduire. Aucun dessin du clavier ni tableau des touches ;
    l'aide-mémoire montre la boîte de commande de l'écran (et la manette, qu'on peut brancher sur une tablette) */
 body.touch .kbd-only, body.touch .cs-card:has(> svg.cs-svg[aria-label="Clavier"]) { display: none !important; }
+
+/* Menu de gauche (choix F du propriétaire, 20 déc. 2026) : sur un portable 1366 × 768, le titre de la formation reste
+   sous le logo, comme au chariot. La version n'est plus répétée sous le titre (elle reste au bas du menu, comme au
+   chariot). Si le menu dépasse la fenêtre, fitNav() resserre d'abord les cases (nav-tight1, puis nav-tight2b :
+   marges et hauteur des lignes, jamais la taille du texte) ; le titre se masque seulement ensuite (nav-tight2). */
+body:not(.phone-ui) #side-nav .brand-title .brand-ver { display: none; }
+body.nav-tight1:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight1:not(.mobile) #side-nav .tabs button { padding-top: 5px; padding-bottom: 5px; }
+body.nav-tight1 #side-nav .tabs .nav-sep { margin-top: 3px; padding-top: 6px; }
+body.nav-tight1 #side-nav .brand { margin-bottom: 0; }
+body.nav-tight2b:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight2b:not(.mobile) #side-nav .tabs button { padding-top: 2px; padding-bottom: 2px; }
+body.nav-tight2b:not(.mobile) #side-nav .tabs .ico, body.nav-tight2b:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 26px; height: 26px; }
+body.nav-tight2b #side-nav .tabs .nav-sep { margin-top: 2px; padding-top: 2px; }
+body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
+body.nav-dur-off #side-nav .tabs button[data-tab] .nav-dur { display: none !important; }   /* fitNavLabels() : durées qui ne tiennent pas dans la ligne */
