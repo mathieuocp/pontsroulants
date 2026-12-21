@@ -47,6 +47,24 @@ const THEORY_NEXT = 'Appuyez sur Suivant pour continuer.';
 const slideVoice = (s) => [`${s.h || s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), THEORY_NEXT];
 // texte d'une fiche de sécurité (titre, danger, alinéas) : le même pour l'affichage et la mesure (fitSlideText)
 // data-pt = numéro du point (barre du bas ‹ › et voix : 0 = risque, 1… = alinéas)
+// Mode participant (téléphone ou iPad à la verticale, un point par écran) : glisser la fiche vers la gauche ou
+// la droite passe au point suivant ou précédent (comme le chariot élévateur). Bords de l'écran laissés au geste
+// « retour » de Safari ; boutons, champs et outils interactifs gardent leurs propres gestes.
+const swipePoints = (el, step) => {
+  let t0 = null;
+  el.addEventListener('touchstart', (e) => {
+    const x = e.touches.length === 1 ? e.touches[0].clientX : -1;
+    t0 = x > 24 && x < innerWidth - 24 && !e.target.closest('button, a, input, select, canvas, .cg-tool') ? { x, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (!t0) return;
+    const t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - t0.x : 0, dy = t ? t.clientY - t0.y : 0;
+    t0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy) || !matchMedia('(orientation: portrait) and (max-width: 1000px)').matches) return;
+    step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => { t0 = null; }, { passive: true });
+};
 const theoryTextHtml = (s, extra = '') => `<h3>${esc(s.h || s.t)}</h3>${s.d ? `<p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p, i) => `<li data-pt="${i + 1}">${strong(p)}</li>`).join('')}</ul>${extra}`;
 // points d'une fiche, dans l'ordre de la voix (le risque, puis les alinéas)
 const theoryPoints = (s) => [s.d, ...s.p];
@@ -928,6 +946,7 @@ class App {
     // Passer au point suivant (comme le chariot, demande 263) : une seule façon, la barre du bas ‹ › ; flèches du clavier
     $('#sec-foot .sf-prev').addEventListener('click', () => this.theoryStep(-1));
     $('#sec-foot .sf-next').addEventListener('click', () => this.theoryStep(1));
+    swipePoints($('#sec-slide'), (d) => this.theoryStep(d));
     if (!this.theoryKeys) {
       this.theoryKeys = true;
       addEventListener('keydown', (e) => {
